@@ -19,11 +19,12 @@ interface Settled<T> {
 /**
  * Fetches `path` from the API. Loading is derived: a request is in flight whenever the latest settled
  * result belongs to a different request key. Every screen can therefore render loading, error and data states.
+ * Changing `refreshKey` refetches, for example when a persisted event says new data exists.
  */
-export function useApi<T>(path: string | null): ApiState<T> {
+export function useApi<T>(path: string | null, refreshKey: string | number = ""): ApiState<T> {
   const [nonce, setNonce] = useState(0);
   const [settled, setSettled] = useState<Settled<T> | null>(null);
-  const key = `${path}#${nonce}`;
+  const key = `${path}#${refreshKey}:${nonce}`;
 
   useEffect(() => {
     if (path === null) return;

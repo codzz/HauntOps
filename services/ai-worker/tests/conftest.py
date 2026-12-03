@@ -37,7 +37,7 @@ def database_url() -> Iterator[str]:
 def conn(database_url: str) -> Iterator[psycopg.Connection[dict[str, Any]]]:
     with psycopg.connect(database_url, row_factory=dict_row, autocommit=True) as c:
         c.execute(
-            "TRUNCATE outbox_messages, incident_events, agent_runs, investigation_jobs, investigations, "
+            "TRUNCATE outbox_messages, incident_events, evidence, log_records, agent_runs, investigation_jobs, investigations, "
             "incidents, project_services, project_members, projects, users CASCADE"
         )
     with psycopg.connect(database_url, row_factory=dict_row, autocommit=False) as c:
@@ -103,3 +103,16 @@ def one(conn: psycopg.Connection[Any], sql: str, *params: Any) -> dict[str, Any]
         row = cur.fetchone()
         assert row is not None, sql
         return row
+
+
+def insert_logs(conn: psycopg.Connection[Any], project_id: uuid.UUID, records: list[dict[str, Any]], origin: str = "Demo") -> None:
+    """Insert log records the way the API's ingestion endpoint stores them. Test data only."""
+    with conn.transaction(), conn.cursor() as cur:
+        for i, r in enumerate(records):
+            cur.execute(
+                """INSERT INTO log_records (id, project_id, source, source_record_id, logged_at, level, service, message,
+                                            request_id, trace_id, attributes, origin, ingested_at)
+                   VALUES (%s, %s, 'test.jsonl', %s, %s, %s, %s, %s, %s, NULL, '{}'::jsonb, %s, now())""",
+                (uuid.uuid4(), project_id, f"t-{uuid.uuid4().hex[:8]}-{i}", r["at"], r.get("level", "Error"), r["service"],
+                 r["message"], r.get("request_id"), origin),
+            )

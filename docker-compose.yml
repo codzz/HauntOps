@@ -29,6 +29,10 @@ services:
       ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB:-hauntops};Username=${POSTGRES_USER:-hauntops};Password=${POSTGRES_PASSWORD}
       HAUNTOPS_PROFILE: ${HAUNTOPS_PROFILE:-demo}
       HAUNTOPS_MODEL_MODE: ${HAUNTOPS_MODEL_MODE:-replay}
+      HAUNTOPS_DEMO_DIR: /demo
+    volumes:
+      # Demo fixtures (logs today, repositories later). Read-only; only used by the demo profile seeder.
+      - ./demo:/demo:ro
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     healthcheck:

@@ -24,9 +24,13 @@ output.AppendLine();
 foreach (var file in Directory.GetFiles(contractsDir, "*.schema.json").OrderBy(f => f, StringComparer.Ordinal))
 {
     var schema = await JsonSchema.FromFileAsync(file);
+    // One namespace per schema (like one Python module per schema), so nested type names such as
+    // TimeWindow in different contracts cannot collide. incident-event.schema.json -> HauntOps.Contracts.IncidentEventSchema.
+    var stem = Path.GetFileName(file)[..^".schema.json".Length];
+    var schemaNamespace = "HauntOps.Contracts." + string.Concat(stem.Split('-').Select(p => char.ToUpperInvariant(p[0]) + p[1..])) + "Schema";
     var settings = new CSharpGeneratorSettings
     {
-        Namespace = "HauntOps.Contracts",
+        Namespace = schemaNamespace,
         ClassStyle = CSharpClassStyle.Poco,
         JsonLibrary = CSharpJsonLibrary.SystemTextJson,
         DateTimeType = "System.DateTimeOffset",
@@ -35,6 +39,7 @@ foreach (var file in Directory.GetFiles(contractsDir, "*.schema.json").OrderBy(f
         GenerateDataAnnotations = true,
         GenerateOptionalPropertiesAsNullable = true,
         RequiredPropertiesMustBeDefined = true,
+        TypeNameGenerator = new TitleFirstTypeNameGenerator(),
     };
     var generator = new CSharpGenerator(schema, settings);
     output.AppendLine($"// ---- {Path.GetFileName(file)} ----");
@@ -47,3 +52,10 @@ Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputFile))!);
 await File.WriteAllTextAsync(outputFile, output.ToString().Replace("\r\n", "\n"));
 Console.WriteLine($"Wrote {outputFile}");
 return 0;
+
+/// <summary>Uses a schema's title as its class name when it has one, instead of the property name it appears under.</summary>
+internal sealed class TitleFirstTypeNameGenerator : DefaultTypeNameGenerator
+{
+    protected override string Generate(JsonSchema schema, string? typeNameHint) =>
+        schema.HasTypeNameTitle ? schema.Title! : base.Generate(schema, typeNameHint);
+}

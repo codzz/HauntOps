@@ -584,5 +584,57 @@ BEGIN
     VALUES ('20261203152933_OneActiveInvestigationPerIncident', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203170047_LogRecords') THEN
+    CREATE TABLE log_records (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        source character varying(100) NOT NULL,
+        source_record_id character varying(200),
+        logged_at timestamp with time zone NOT NULL,
+        level character varying(10) NOT NULL,
+        service character varying(200) NOT NULL,
+        message character varying(8000) NOT NULL,
+        request_id character varying(200),
+        trace_id character varying(200),
+        attributes jsonb NOT NULL,
+        origin character varying(20) NOT NULL,
+        ingested_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_log_records PRIMARY KEY (id),
+        CONSTRAINT fk_log_records_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203170047_LogRecords') THEN
+    CREATE INDEX ix_log_records_project_id_logged_at ON log_records (project_id, logged_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203170047_LogRecords') THEN
+    CREATE INDEX ix_log_records_project_id_request_id ON log_records (project_id, request_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203170047_LogRecords') THEN
+    CREATE UNIQUE INDEX ix_log_records_project_id_source_source_record_id ON log_records (project_id, source, source_record_id) WHERE source_record_id IS NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203170047_LogRecords') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261203170047_LogRecords', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

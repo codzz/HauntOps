@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Incidents;
 using HauntOps.Api.Investigations;
+using HauntOps.Api.Logs;
 using HauntOps.Api.Projects;
 using HauntOps.Api.Realtime;
 using HauntOps.Api.Seed;
@@ -53,6 +54,11 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("auth", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = authLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // Log ingestion is a webhook-style endpoint: limit per signed-in user (falling back to client address).
+    var ingestLimit = builder.Configuration.GetValue("RateLimit:IngestPerMinute", 60);
+    o.AddPolicy("ingest", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = ingestLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 
 var app = builder.Build();
@@ -66,6 +72,8 @@ if (profile == "demo")
     await DemoSeeder.SeedAsync(
         scope.ServiceProvider.GetRequiredService<HauntOpsDbContext>(),
         scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
+        app.Configuration["HAUNTOPS_DEMO_DIR"],
+        app.Logger,
         CancellationToken.None);
     app.Logger.LogInformation("Demo profile: demo data seeded (labelled DEMO DATA).");
 }
@@ -86,6 +94,8 @@ app.MapAuthEndpoints(profile);
 app.MapProjectEndpoints();
 app.MapIncidentEndpoints();
 app.MapInvestigationEndpoints();
+app.MapEvidenceEndpoints();
+app.MapLogEndpoints();
 app.MapHub<InvestigationHub>(InvestigationHub.Path);
 
 app.Run();

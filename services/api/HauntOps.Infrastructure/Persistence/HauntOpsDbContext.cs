@@ -20,6 +20,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<IncidentReport> IncidentReports => Set<IncidentReport>();
     public DbSet<Approval> Approvals => Set<Approval>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<LogRecord> LogRecords => Set<LogRecord>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -214,6 +215,28 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.DecidedBy).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.ProjectId, x.Status });
+        });
+
+        b.Entity<LogRecord>(e =>
+        {
+            e.ToTable("log_records");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Source).HasMaxLength(100).IsRequired();
+            e.Property(x => x.SourceRecordId).HasMaxLength(200);
+            e.Property(x => x.Level).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.Service).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Message).HasMaxLength(8000).IsRequired();
+            e.Property(x => x.RequestId).HasMaxLength(200);
+            e.Property(x => x.TraceId).HasMaxLength(200);
+            e.Property(x => x.Attributes).HasColumnType("jsonb");
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            // The log investigator reads by project and time window, and correlates by request id.
+            e.HasIndex(x => new { x.ProjectId, x.LoggedAt });
+            e.HasIndex(x => new { x.ProjectId, x.RequestId });
+            e.HasIndex(x => new { x.ProjectId, x.Source, x.SourceRecordId })
+                .IsUnique()
+                .HasFilter("source_record_id IS NOT NULL");
         });
 
         b.Entity<OutboxMessage>(e =>

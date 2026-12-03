@@ -12,25 +12,28 @@ import json
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, TypedDict
 
 import psycopg
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
+from hauntops_worker.agents.log_investigator import AGENT_NAME as LOGS, MAX_RECORDS as MAX_LOG_RECORDS, LogRow
+from hauntops_worker.agents.log_investigator import investigate as investigate_logs
 from hauntops_worker.agents.triage import AGENT_NAME as TRIAGE, TriageInput, run_triage
 from hauntops_worker.config import Settings
 from hauntops_worker.contracts.generated.investigation_job_payload_schema import InvestigationJobPayload
-from hauntops_worker.contracts.generated.triage_output_schema import TriageOutput
 from hauntops_worker.db import Origin, append_event
+from hauntops_worker.evidence import EvidenceDraft, insert_evidence
 from hauntops_worker.jobs import ClaimedJob, mark_succeeded, record_failure
 from hauntops_worker.models import ModelProvider
 from hauntops_worker.safety import redact, truncate
 
 # Stages from the investigation plan that this worker version does not run yet. Reported, not hidden.
-NOT_YET_AVAILABLE = ["log_investigator", "code_investigator", "analyst_critic", "report"]
+NOT_YET_AVAILABLE = ["code_investigator", "analyst_critic", "report"]
 _RUN_STATUS = {"completed": "Completed", "unavailable": "Unavailable", "failed": "Failed"}
 
 
@@ -53,8 +56,9 @@ class Context:
     deadline: float
 
 
-class GraphState(TypedDict):
+class GraphState(TypedDict, total=False):
     stages_run: list[str]
+    time_window: dict[str, str]
 
 
 def load_context(conn: psycopg.Connection[Any], job: ClaimedJob, settings: Settings) -> Context:
@@ -118,20 +122,31 @@ def start_investigation(conn: psycopg.Connection[Any], ctx: Context, model_mode:
                {"attempt": ctx.job.attempts, "maxAttempts": ctx.job.max_attempts, "modelMode": model_mode})
 
 
-def run_stage(conn: psycopg.Connection[Any], ctx: Context, agent: str, compute: Callable[[], TriageOutput]) -> str:
-    """Run one agent stage, or reuse its result if an earlier attempt already finished it."""
+@dataclass(frozen=True)
+class StageResult:
+    output: BaseModel
+    evidence: list[EvidenceDraft] = field(default_factory=list)
+    # Labels the agent's terminal event: Recorded for replayed model output, Demo when it summarises demo data.
+    origin: Origin = "Live"
+
+
+def run_stage(conn: psycopg.Connection[Any], ctx: Context, agent: str, compute: Callable[[], StageResult]) -> dict[str, Any]:
+    """
+    Run one agent stage, or reuse its stored output if an earlier attempt already finished it.
+    The stage's evidence, output and terminal event are committed together, so a crash mid-stage leaves nothing half-written.
+    """
     if time.monotonic() > ctx.deadline:
         raise NonRetryable("The job exceeded its time limit.")
 
     with conn.transaction(), conn.cursor() as cur:
         _assert_lease(cur, ctx)
         cur.execute(
-            "SELECT id, status FROM agent_runs WHERE investigation_id = %s AND agent_name = %s ORDER BY started_at DESC LIMIT 1",
+            "SELECT id, status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s ORDER BY started_at DESC LIMIT 1",
             (ctx.investigation_id, agent),
         )
         previous = cur.fetchone()
-        if previous and previous["status"] in ("Completed", "Unavailable", "Failed"):
-            return str(previous["status"]).lower()
+        if previous and previous["status"] in ("Completed", "Unavailable", "Failed") and previous["output"] is not None:
+            return dict(previous["output"])
         if previous and previous["status"] == "Running":
             cur.execute("UPDATE agent_runs SET status = 'Failed', completed_at = now(), error = %s WHERE id = %s",
                         ("Interrupted: the previous attempt stopped before this stage finished.", previous["id"]))
@@ -143,14 +158,17 @@ def run_stage(conn: psycopg.Connection[Any], ctx: Context, agent: str, compute: 
         )
         _event(cur, ctx, "agent.started", {"agent": agent, "agentRunId": str(run_id), "attempt": ctx.job.attempts})
 
-    output = compute()
-    data = output.model_dump(mode="json")
+    result = compute()
+    data = result.output.model_dump(mode="json")
     status = data["status"]
-    origin: Origin = "Recorded" if (data.get("modelCall") or {}).get("origin") == "Recorded" else "Live"
+    if sorted(str(e.id) for e in result.evidence) != sorted(data["evidenceIds"]):
+        raise NonRetryable(f"Stage {agent} cited evidence ids that it did not produce.")
     error = "; ".join(data["errors"])[:1000] or None
 
     with conn.transaction(), conn.cursor() as cur:
         _assert_lease(cur, ctx)
+        insert_evidence(cur, project_id=ctx.project_id, incident_id=ctx.incident_id,
+                        investigation_id=ctx.investigation_id, drafts=result.evidence)
         cur.execute(
             "UPDATE agent_runs SET status = %s, output = %s::jsonb, error = %s, completed_at = now() WHERE id = %s",
             (_RUN_STATUS[status], json.dumps(data), error, run_id),
@@ -163,21 +181,66 @@ def run_stage(conn: psycopg.Connection[Any], ctx: Context, agent: str, compute: 
             "limitations": data["limitations"][:5],
             "missingInformation": data["missingInformation"][:5],
             "modelOrigin": (data.get("modelCall") or {}).get("origin"),
-        }, origin)
-    return status
+            "evidenceCount": len(result.evidence),
+        }, result.origin)
+    return data
+
+
+def load_log_rows(conn: psycopg.Connection[Any], ctx: Context, start: datetime, end: datetime) -> tuple[list[LogRow], bool, bool]:
+    """Rows inside the window for this project only. Returns (rows, project_has_logs, truncated)."""
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("SELECT EXISTS (SELECT 1 FROM log_records WHERE project_id = %s) AS has_logs", (ctx.project_id,))
+        has_logs = bool(cur.fetchone()["has_logs"])  # type: ignore[index]
+        if not has_logs:
+            return [], False, False
+        cur.execute(
+            """
+            SELECT id, logged_at, level, service, message, request_id, source, source_record_id, origin
+            FROM log_records
+            WHERE project_id = %s AND logged_at >= %s AND logged_at <= %s
+            ORDER BY logged_at, id
+            LIMIT %s
+            """,
+            (ctx.project_id, start, end, MAX_LOG_RECORDS + 1),
+        )
+        fetched = cur.fetchall()
+    rows = [LogRow(id=str(r["id"]), logged_at=r["logged_at"], level=r["level"], service=r["service"], message=r["message"],
+                   request_id=r["request_id"], source=r["source"], source_record_id=r["source_record_id"], origin=r["origin"])
+            for r in fetched[:MAX_LOG_RECORDS]]
+    return rows, True, len(fetched) > MAX_LOG_RECORDS
 
 
 def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProvider, settings: Settings):  # noqa: ANN201
-    def triage_node(state: GraphState) -> dict[str, list[str]]:
-        run_stage(conn, ctx, TRIAGE, lambda: run_triage(
-            ctx.triage_input, provider,
-            max_output_tokens=settings.max_output_tokens, max_validation_retries=settings.max_validation_retries))
-        return {"stages_run": [*state["stages_run"], TRIAGE]}
+    def triage_node(state: GraphState) -> dict[str, Any]:
+        def compute() -> StageResult:
+            output = run_triage(ctx.triage_input, provider, max_output_tokens=settings.max_output_tokens,
+                                max_validation_retries=settings.max_validation_retries)
+            replayed = output.modelCall is not None and output.modelCall.origin.value == "Recorded"
+            return StageResult(output, origin="Recorded" if replayed else "Live")
+
+        data = run_stage(conn, ctx, TRIAGE, compute)
+        return {"stages_run": [*state["stages_run"], TRIAGE], "time_window": data["timeWindow"]}
+
+    def log_node(state: GraphState) -> dict[str, Any]:
+        window = state["time_window"]
+        start, end = datetime.fromisoformat(window["start"]), datetime.fromisoformat(window["end"])
+
+        def compute() -> StageResult:
+            rows, has_logs, truncated = load_log_rows(conn, ctx, start, end)
+            output, evidence = investigate_logs(rows, window_start=start, window_end=end, project_id=str(ctx.project_id),
+                                                project_has_logs=has_logs, truncated=truncated)
+            demo = any(e.origin == "Demo" for e in evidence) or any(r.origin == "Demo" for r in rows)
+            return StageResult(output, evidence, origin="Demo" if demo else "Live")
+
+        run_stage(conn, ctx, LOGS, compute)
+        return {"stages_run": [*state["stages_run"], LOGS]}
 
     graph = StateGraph(GraphState)
     graph.add_node(TRIAGE, triage_node)
+    graph.add_node(LOGS, log_node)
     graph.add_edge(START, TRIAGE)
-    graph.add_edge(TRIAGE, END)
+    graph.add_edge(TRIAGE, LOGS)
+    graph.add_edge(LOGS, END)
     return graph.compile()
 
 
@@ -190,9 +253,8 @@ def finish(conn: psycopg.Connection[Any], ctx: Context, stages_run: list[str]) -
         _event(cur, ctx, "investigation.completed", {
             "stagesRun": stages_run,
             "stagesNotYetAvailable": NOT_YET_AVAILABLE,
-            "note": "This worker version runs triage only. Evidence collection and root cause analysis are not available yet.",
+            "note": "This worker version runs triage and log investigation. Code analysis and root cause analysis are not available yet.",
         })
-
 
 def process_job(conn: psycopg.Connection[Any], job: ClaimedJob, provider: ModelProvider, settings: Settings) -> str:
     """Returns "succeeded", "retry", "dead_lettered" or "lease_lost"."""

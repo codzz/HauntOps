@@ -141,6 +141,8 @@ public static class IncidentEndpoints
         if (string.IsNullOrWhiteSpace(r.Description)) errors["description"] = ["Description is required."];
         else if (r.Description.Length > 20000) errors["description"] = ["Description must be 20000 characters or fewer."];
         if (r.Severity is null || !Enum.IsDefined(r.Severity.Value)) errors["severity"] = ["Severity must be Low, Medium, High or Critical."];
+        if (r.OccurredAt is { } occurred && (occurred > DateTimeOffset.UtcNow.AddMinutes(5) || occurred < DateTimeOffset.UtcNow.AddYears(-10)))
+            errors["occurredAt"] = ["Start time must not be in the future or more than 10 years ago."];
         return errors;
     }
 }

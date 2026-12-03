@@ -96,3 +96,22 @@ export interface RecentEvent {
   createdAt: string;
   incidentTitle: string;
 }
+
+/** Mirrors contracts/evidence-item.schema.json. */
+export interface Evidence {
+  schemaVersion: 1;
+  id: string;
+  investigationId: string;
+  type: "Log" | "Commit" | "SourceFile" | "Analyzer" | "Reproduction" | "Other";
+  provider: string;
+  sourceRef: string | null;
+  title: string;
+  summary: string;
+  occurredAt: string | null;
+  collectedAt: string;
+  excerpt: string | null;
+  metadata: Record<string, unknown>;
+  reliability: number;
+  reliabilityNotes: string | null;
+  origin: DataOrigin;
+}

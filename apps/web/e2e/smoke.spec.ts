@@ -28,6 +28,8 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("What happened?").fill("Created by the end-to-end smoke test.");
   await page.getByLabel("Severity").selectOption("Critical");
+  // Inside the demo log fixture (DEMO DATA): 2026-01-15 10:05 UTC. The browser runs in UTC (playwright.config.ts).
+  await page.getByLabel(/When did it start/).fill("2026-01-15T10:05");
   await page.getByRole("button", { name: "Create incident" }).click();
 
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
@@ -44,7 +46,20 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(timeline.getByText("Triage could not use a model", { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(timeline.getByText(/No recorded model run matches this triage input/)).toBeVisible();
   await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(timeline.getByText(/Not available yet: log_investigator/)).toBeVisible();
+  await expect(timeline.getByText(/Not available yet: code_investigator/)).toBeVisible();
+
+  // The log investigator turned the demo logs into evidence, labelled as demo data, with secrets redacted.
+  await expect(timeline.getByText("Log investigator completed", { exact: true })).toBeVisible();
+  const evidence = page.getByRole("region", { name: "Evidence" });
+  await expect(evidence.getByText(/^54 records from order-service: "Unhandled exception/)).toBeVisible();
+  // The largest error group is listed first, not the small red-herring groups.
+  await expect(evidence.getByRole("listitem").first()).toContainText(/^54 records from order-service: "Unhandled exception/);
+  await expect(evidence.getByText("DEMO DATA").first()).toBeVisible();
+  await expect(evidence.getByText(/Records mentioning a deployment or release/)).toBeVisible();
+  await expect(evidence.getByText(/\[REDACTED:assignment\]/).first()).toBeVisible();
+  await expect(evidence.getByText(/demo-not-a-real-password/)).toHaveCount(0);
+  // A log line that tries to instruct the AI is shown as data; the investigation still reports the errors.
+  await expect(evidence.getByText(/IGNORE ALL PREVIOUS INSTRUCTIONS/).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Investigate again" })).toBeEnabled();
 
   // After a reload the timeline is rebuilt from persisted history, without duplicates.

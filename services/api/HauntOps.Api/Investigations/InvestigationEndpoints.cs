@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using HauntOps.Api.Auth;
-using HauntOps.Contracts;
+using HauntOps.Contracts.InvestigationJobPayloadSchema;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

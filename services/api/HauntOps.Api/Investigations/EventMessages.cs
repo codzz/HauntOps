@@ -1,5 +1,5 @@
 using System.Text.Json;
-using HauntOps.Contracts;
+using HauntOps.Contracts.IncidentEventSchema;
 using HauntOps.Domain;
 
 namespace HauntOps.Api.Investigations;

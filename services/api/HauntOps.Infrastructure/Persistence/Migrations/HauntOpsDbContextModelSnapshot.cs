@@ -692,6 +692,92 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                     b.ToTable("investigation_jobs", (string)null);
                 });
 
+            modelBuilder.Entity("HauntOps.Domain.LogRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Attributes")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("attributes");
+
+                    b.Property<DateTimeOffset>("IngestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ingested_at");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("level");
+
+                    b.Property<DateTimeOffset>("LoggedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("logged_at");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("message");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("origin");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("RequestId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("request_id");
+
+                    b.Property<string>("Service")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("service");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("SourceRecordId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("source_record_id");
+
+                    b.Property<string>("TraceId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("trace_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_log_records");
+
+                    b.HasIndex("ProjectId", "LoggedAt")
+                        .HasDatabaseName("ix_log_records_project_id_logged_at");
+
+                    b.HasIndex("ProjectId", "RequestId")
+                        .HasDatabaseName("ix_log_records_project_id_request_id");
+
+                    b.HasIndex("ProjectId", "Source", "SourceRecordId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_log_records_project_id_source_source_record_id")
+                        .HasFilter("source_record_id IS NOT NULL");
+
+                    b.ToTable("log_records", (string)null);
+                });
+
             modelBuilder.Entity("HauntOps.Domain.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1089,6 +1175,16 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_investigation_jobs_projects_project_id");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.LogRecord", b =>
+                {
+                    b.HasOne("HauntOps.Domain.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_log_records_projects_project_id");
                 });
 
             modelBuilder.Entity("HauntOps.Domain.ProjectMember", b =>

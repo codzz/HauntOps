@@ -22,5 +22,8 @@ public enum EvidenceRelation { Supporting, Contradicting }
 
 public enum ApprovalStatus { Pending, Approved, Rejected }
 
+// Not named LogLevel, which would clash with Microsoft.Extensions.Logging.LogLevel.
+public enum LogSeverity { Trace, Debug, Info, Warn, Error, Fatal }
+
 /// <summary>Where the data in a record came from. Anything but Live must be labelled in the UI.</summary>
 public enum DataOrigin { Live, Demo, Recorded }

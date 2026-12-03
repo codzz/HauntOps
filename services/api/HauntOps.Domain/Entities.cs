@@ -188,6 +188,26 @@ public class Approval
     public string? ExecutionResult { get; set; }
 }
 
+/// <summary>A structured log record received through the log ingestion API (contracts/log-ingest-request.schema.json).</summary>
+public class LogRecord
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    /// <summary>Name of the log stream or file the record came from.</summary>
+    public string Source { get; set; } = "";
+    /// <summary>The sender's own id for the record. Used to skip duplicates on re-ingestion.</summary>
+    public string? SourceRecordId { get; set; }
+    public DateTimeOffset LoggedAt { get; set; }
+    public LogSeverity Level { get; set; }
+    public string Service { get; set; } = "";
+    public string Message { get; set; } = "";
+    public string? RequestId { get; set; }
+    public string? TraceId { get; set; }
+    public string Attributes { get; set; } = "{}";
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+    public DateTimeOffset IngestedAt { get; set; }
+}
+
 public class OutboxMessage
 {
     public Guid Id { get; set; }

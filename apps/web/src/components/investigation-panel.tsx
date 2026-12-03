@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { OriginBadge } from "@/components/badges";
+import { EvidenceList } from "@/components/evidence-list";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -32,10 +33,12 @@ function EventDetails({ event }: { event: IncidentEvent }) {
   const limitations = strings(p.limitations);
   const missing = strings(p.missingInformation);
   const notYet = strings(p.stagesNotYetAvailable);
-  if (!summary && !error && !note && limitations.length + missing.length + notYet.length === 0) return null;
+  const evidenceCount = typeof p.evidenceCount === "number" ? p.evidenceCount : 0;
+  if (!summary && !error && !note && evidenceCount === 0 && limitations.length + missing.length + notYet.length === 0) return null;
   return (
     <div className="mt-1 space-y-1 text-sm">
       {summary && <p>{summary}</p>}
+      {evidenceCount > 0 && <p className="text-muted-foreground">Evidence collected: {evidenceCount} (listed below)</p>}
       {error && <p className="text-destructive">Error: {error}</p>}
       {note && <p className="text-muted-foreground">{note}</p>}
       {notYet.length > 0 && <p className="text-muted-foreground">Not available yet: {notYet.join(", ")}</p>}
@@ -110,6 +113,8 @@ function ActiveInvestigation({ investigation, onRestart, busy }: { investigation
   // Persisted events are newer than the investigation record fetched at page load.
   const status = statusFromEvents(events) ?? investigation.status;
   const active = status === "Queued" || status === "Running";
+  // Evidence is written in the same transaction as a stage's terminal event, so refetch when one arrives.
+  const finishedStages = events.filter((e) => /^agent\.(completed|unavailable|failed)$/.test(e.type)).length;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -130,6 +135,7 @@ function ActiveInvestigation({ investigation, onRestart, busy }: { investigation
         {busy ? "Starting…" : active ? "Investigation in progress" : "Investigate again"}
       </Button>
       <Timeline events={events} live={live} error={error} />
+      <EvidenceList incidentId={investigation.incidentId} investigationId={investigation.id} refreshKey={finishedStages} />
     </div>
   );
 }

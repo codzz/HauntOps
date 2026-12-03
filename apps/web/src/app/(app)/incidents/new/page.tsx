@@ -21,6 +21,7 @@ function NewIncidentForm() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [severity, setSeverity] = useState("High");
+  const [occurredAt, setOccurredAt] = useState("");
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -44,7 +45,11 @@ function NewIncidentForm() {
     try {
       const incident = await api<Incident>("/incidents", {
         method: "POST",
-        body: JSON.stringify({ projectId: projectId || null, title, description, severity }),
+        // datetime-local is the browser's local time; send it as an absolute instant.
+        body: JSON.stringify({
+          projectId: projectId || null, title, description, severity,
+          occurredAt: occurredAt ? new Date(occurredAt).toISOString() : null,
+        }),
       });
       router.push(`/incidents/${incident.id}`);
     } catch (err) {
@@ -77,6 +82,12 @@ function NewIncidentForm() {
         <Label htmlFor="description">What happened?</Label>
         <Textarea id="description" rows={6} value={description} onChange={(e) => setDescription(e.target.value)} aria-invalid={!!field("description")} />
         {field("description") && <p className="text-sm text-destructive">{field("description")}</p>}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="occurredAt">When did it start? (optional, your local time)</Label>
+        <Input id="occurredAt" type="datetime-local" value={occurredAt} onChange={(e) => setOccurredAt(e.target.value)} aria-invalid={!!field("occurredAt")} />
+        <p className="text-xs text-muted-foreground">Used to choose which logs and changes are investigated. Without it, the 6 hours before the incident was created are used.</p>
+        {field("occurredAt") && <p className="text-sm text-destructive">{field("occurredAt")}</p>}
       </div>
       <div className="space-y-2">
         <Label htmlFor="severity">Severity</Label>

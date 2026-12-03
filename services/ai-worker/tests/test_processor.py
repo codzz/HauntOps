@@ -68,7 +68,7 @@ def test_replay_without_a_recording_reports_unavailable_and_completes_honestly(c
 
     assert one(conn, "SELECT status FROM investigation_jobs WHERE id = %s", ids["job"])["status"] == "Succeeded"
     assert one(conn, "SELECT status FROM investigations WHERE id = %s", ids["investigation"])["status"] == "Completed"
-    run = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s", ids["investigation"])
+    run = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", ids["investigation"], "triage")
     assert run["status"] == "Unavailable"
     output = run["output"]
     jsonschema.validate(output, TRIAGE_SCHEMA)
@@ -80,9 +80,13 @@ def test_replay_without_a_recording_reports_unavailable_and_completes_honestly(c
     assert "No affected service was specified on the incident." in output["missingInformation"]
 
     evs = events(conn, ids["investigation"])
-    assert [e["type"] for e in evs] == ["investigation.started", "agent.started", "agent.unavailable", "investigation.completed"]
+    assert [e["type"] for e in evs] == ["investigation.started", "agent.started", "agent.unavailable",
+                                        "agent.started", "agent.unavailable", "investigation.completed"]
+    # No logs were ingested for this project, and the log investigator says so.
+    logs = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", ids["investigation"], "log_investigator")
+    assert logs["status"] == "Unavailable" and "No log records exist for this project" in logs["output"]["limitations"][0]
     assert all(e["origin"] == "Live" for e in evs)  # nothing was replayed, so nothing is labelled recorded
-    assert evs[-1]["payload"]["stagesNotYetAvailable"] == ["log_investigator", "code_investigator", "analyst_critic", "report"]
+    assert evs[-1]["payload"]["stagesNotYetAvailable"] == ["code_investigator", "analyst_critic", "report"]
     assert_events_have_outbox_rows_and_match_contract(conn, evs)
 
 
@@ -95,7 +99,7 @@ def test_live_run_is_recorded_and_the_recording_replays_as_a_recorded_run(conn: 
     assert calls[0].headers["Authorization"] == "Bearer test-key-not-real"
     recordings = list(Path(settings.recordings_dir).glob("triage-*.json"))
     assert len(recordings) == 1
-    live_output = one(conn, "SELECT output FROM agent_runs WHERE investigation_id = %s", first["investigation"])["output"]
+    live_output = one(conn, "SELECT output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", first["investigation"], "triage")["output"]
     assert live_output["modelCall"]["origin"] == "Live"
 
     # A second incident with identical input replays the recording without any model call.
@@ -105,7 +109,7 @@ def test_live_run_is_recorded_and_the_recording_replays_as_a_recorded_run(conn: 
     assert run_one(conn, settings, replay) == "succeeded"
     assert len(calls) == 1
 
-    run = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s", second["investigation"])
+    run = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", second["investigation"], "triage")
     assert run["status"] == "Completed"
     output = run["output"]
     jsonschema.validate(output, TRIAGE_SCHEMA)
@@ -129,7 +133,7 @@ def test_model_output_that_breaks_the_schema_is_rejected_not_used(conn: psycopg.
     assert run_one(conn, settings, mock_live(json.dumps(bad), calls)) == "succeeded"
     assert len(calls) == settings.max_validation_retries + 1  # bounded retries for live output
 
-    run = one(conn, "SELECT status, output, error FROM agent_runs WHERE investigation_id = %s", ids["investigation"])
+    run = one(conn, "SELECT status, output, error FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", ids["investigation"], "triage")
     assert run["status"] == "Failed"
     output = run["output"]
     jsonschema.validate(output, TRIAGE_SCHEMA)
@@ -142,7 +146,7 @@ def test_model_output_that_breaks_the_schema_is_rejected_not_used(conn: psycopg.
 def test_non_json_model_output_is_rejected(conn: psycopg.Connection[Any], settings: Settings) -> None:
     ids = seed_job(conn)
     assert run_one(conn, settings, mock_live("Sure! Here is the triage: it's the database.")) == "succeeded"
-    output = one(conn, "SELECT output FROM agent_runs WHERE investigation_id = %s", ids["investigation"])["output"]
+    output = one(conn, "SELECT output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", ids["investigation"], "triage")["output"]
     assert output["status"] == "failed"
     assert "not valid JSON" in output["errors"][0]
 
@@ -158,7 +162,7 @@ def test_a_retried_job_reuses_finished_stages(conn: psycopg.Connection[Any], set
         conn.execute("UPDATE investigations SET status = 'Running' WHERE id = %s", (ids["investigation"],))
     assert run_one(conn, settings, provider) == "succeeded"
     assert len(calls) == 1  # the model was not called again
-    assert one(conn, "SELECT count(*) AS n FROM agent_runs WHERE investigation_id = %s", ids["investigation"])["n"] == 1
+    assert one(conn, "SELECT count(*) AS n FROM agent_runs WHERE investigation_id = %s", ids["investigation"])["n"] == 2  # one per stage
 
 
 def test_an_invalid_job_payload_is_dead_lettered_without_retry(conn: psycopg.Connection[Any], settings: Settings) -> None:

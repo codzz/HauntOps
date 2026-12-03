@@ -1,6 +1,6 @@
 using System.Text.Json;
 using HauntOps.Api.Investigations;
-using HauntOps.Contracts;
+using HauntOps.Contracts.IncidentEventSchema;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.SignalR;

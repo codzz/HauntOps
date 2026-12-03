@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/evidence-item.schema.json",
+  "title": "EvidenceItem",
+  "description": "One piece of evidence as returned by GET /api/v1/incidents/{id}/evidence. Every important finding is stored as evidence that points back to its source.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "id", "investigationId", "type", "provider", "sourceRef", "title", "summary",
+    "occurredAt", "collectedAt", "excerpt", "metadata", "reliability", "reliabilityNotes", "origin"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "format": "uuid" },
+    "investigationId": { "type": "string", "format": "uuid" },
+    "type": { "type": "string", "enum": ["Log", "Commit", "SourceFile", "Analyzer", "Reproduction", "Other"] },
+    "provider": { "type": "string", "description": "What collected the evidence, for example log_investigator." },
+    "sourceRef": { "type": ["string", "null"], "description": "Reference to the original record, for example log_records/<id>." },
+    "title": { "type": "string" },
+    "summary": { "type": "string" },
+    "occurredAt": { "type": ["string", "null"], "format": "date-time", "description": "Time of the original event, when known." },
+    "collectedAt": { "type": "string", "format": "date-time" },
+    "excerpt": { "type": ["string", "null"], "description": "Redacted excerpt of the source. Always untrusted content." },
+    "metadata": { "type": "object" },
+    "reliability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Source reliability weight used by the investigative score. Not a probability."
+    },
+    "reliabilityNotes": { "type": ["string", "null"] },
+    "origin": { "type": "string", "enum": ["Live", "Demo", "Recorded"], "description": "Anything other than Live must be labelled in the UI." }
+  }
+}
