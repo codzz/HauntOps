@@ -1,0 +1,224 @@
+using HauntOps.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace HauntOps.Infrastructure.Persistence;
+
+public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : DbContext(options)
+{
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
+    public DbSet<ProjectService> ProjectServices => Set<ProjectService>();
+    public DbSet<Incident> Incidents => Set<Incident>();
+    public DbSet<Investigation> Investigations => Set<Investigation>();
+    public DbSet<InvestigationJob> InvestigationJobs => Set<InvestigationJob>();
+    public DbSet<AgentRun> AgentRuns => Set<AgentRun>();
+    public DbSet<Evidence> Evidence => Set<Evidence>();
+    public DbSet<Hypothesis> Hypotheses => Set<Hypothesis>();
+    public DbSet<HypothesisEvidence> HypothesisEvidence => Set<HypothesisEvidence>();
+    public DbSet<IncidentEvent> IncidentEvents => Set<IncidentEvent>();
+    public DbSet<IncidentReport> IncidentReports => Set<IncidentReport>();
+    public DbSet<Approval> Approvals => Set<Approval>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        // Enums are stored as text so the Python worker needs no mapping table.
+        b.Entity<User>(e =>
+        {
+            e.ToTable("users");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Email).HasMaxLength(320).IsRequired();
+            e.HasIndex(x => x.Email).IsUnique();
+            e.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
+            e.Property(x => x.PasswordHash).IsRequired();
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+        });
+
+        b.Entity<Project>(e =>
+        {
+            e.ToTable("projects");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(4000);
+            e.Property(x => x.RepositoryUrl).HasMaxLength(2000);
+            e.Property(x => x.DefaultBranch).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => x.CreatedAt);
+        });
+
+        b.Entity<ProjectMember>(e =>
+        {
+            e.ToTable("project_members");
+            e.HasKey(x => new { x.ProjectId, x.UserId });
+            e.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.UserId);
+        });
+
+        b.Entity<ProjectService>(e =>
+        {
+            e.ToTable("project_services");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ProjectId, x.Name }).IsUnique();
+        });
+
+        b.Entity<Incident>(e =>
+        {
+            e.ToTable("incidents");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Title).HasMaxLength(300).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(20000).IsRequired();
+            e.Property(x => x.Severity).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Source).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.IdempotencyKey).HasMaxLength(200);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<ProjectService>().WithMany().HasForeignKey(x => x.ServiceId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.ProjectId, x.Status });
+            e.HasIndex(x => new { x.ProjectId, x.Severity });
+            e.HasIndex(x => new { x.ProjectId, x.CreatedAt });
+            e.HasIndex(x => new { x.ProjectId, x.IdempotencyKey }).IsUnique().HasFilter("idempotency_key IS NOT NULL");
+        });
+
+        b.Entity<Investigation>(e =>
+        {
+            e.ToTable("investigations");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.ModelOrigin).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ProjectId, x.IncidentId });
+            e.HasIndex(x => new { x.ProjectId, x.Status });
+        });
+
+        b.Entity<InvestigationJob>(e =>
+        {
+            e.ToTable("investigation_jobs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.LockedBy).HasMaxLength(200);
+            e.Property(x => x.IdempotencyKey).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Payload).HasColumnType("jsonb");
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.IdempotencyKey).IsUnique();
+            // Worker claim query: status = queued and available_at <= now, or expired lease.
+            e.HasIndex(x => new { x.Status, x.AvailableAt });
+            e.HasIndex(x => x.LeaseExpiresAt);
+        });
+
+        b.Entity<AgentRun>(e =>
+        {
+            e.ToTable("agent_runs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.AgentName).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Output).HasColumnType("jsonb");
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.InvestigationId);
+        });
+
+        b.Entity<Evidence>(e =>
+        {
+            e.ToTable("evidence");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Type).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Provider).HasMaxLength(100).IsRequired();
+            e.Property(x => x.SourceRef).HasMaxLength(2000);
+            e.Property(x => x.Title).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Summary).IsRequired();
+            e.Property(x => x.Metadata).HasColumnType("jsonb");
+            e.Property(x => x.Reliability).HasPrecision(3, 2);
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.ToTable(t => t.HasCheckConstraint("ck_evidence_reliability", "reliability >= 0 AND reliability <= 1"));
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ProjectId, x.IncidentId });
+            e.HasIndex(x => x.InvestigationId);
+        });
+
+        b.Entity<Hypothesis>(e =>
+        {
+            e.ToTable("hypotheses");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.InvestigativeScore).HasPrecision(8, 3);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.AffectedServices).HasColumnType("jsonb");
+            e.Property(x => x.VerificationPlan).HasColumnType("jsonb");
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.InvestigationId, x.Rank });
+        });
+
+        b.Entity<HypothesisEvidence>(e =>
+        {
+            e.ToTable("hypothesis_evidence");
+            e.HasKey(x => new { x.HypothesisId, x.EvidenceId });
+            e.Property(x => x.Relation).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Hypothesis>().WithMany().HasForeignKey(x => x.HypothesisId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Evidence>().WithMany().HasForeignKey(x => x.EvidenceId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.EvidenceId);
+        });
+
+        b.Entity<IncidentEvent>(e =>
+        {
+            e.ToTable("incident_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Sequence).UseIdentityAlwaysColumn();
+            e.Property(x => x.Type).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Payload).HasColumnType("jsonb");
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.Sequence).IsUnique();
+            e.HasIndex(x => new { x.InvestigationId, x.Sequence });
+            e.HasIndex(x => new { x.IncidentId, x.Sequence });
+        });
+
+        b.Entity<IncidentReport>(e =>
+        {
+            e.ToTable("incident_reports");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Content).HasColumnType("jsonb");
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ProjectId, x.IncidentId });
+        });
+
+        b.Entity<Approval>(e =>
+        {
+            e.ToTable("approvals");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.ActionType).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Destination).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Payload).HasColumnType("jsonb");
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.DecidedBy).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.ProjectId, x.Status });
+        });
+
+        b.Entity<OutboxMessage>(e =>
+        {
+            e.ToTable("outbox_messages");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Type).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Payload).HasColumnType("jsonb");
+            // Publisher scans unpublished rows in creation order.
+            e.HasIndex(x => x.CreatedAt).HasFilter("published_at IS NULL");
+        });
+    }
+}

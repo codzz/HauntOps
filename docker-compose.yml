@@ -18,5 +18,24 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: ./services/api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB:-hauntops};Username=${POSTGRES_USER:-hauntops};Password=${POSTGRES_PASSWORD}
+      HAUNTOPS_PROFILE: ${HAUNTOPS_PROFILE:-demo}
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
 volumes:
   hauntops_pgdata:

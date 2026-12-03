@@ -1,0 +1,26 @@
+namespace HauntOps.Domain;
+
+// Enums are stored as text so the Python worker can read and write them without a mapping table.
+
+public enum ProjectRole { Owner, Member }
+
+public enum IncidentSeverity { Low, Medium, High, Critical }
+
+public enum IncidentStatus { Open, Investigating, Resolved }
+
+public enum InvestigationStatus { Queued, Running, Completed, Failed }
+
+public enum JobStatus { Queued, Running, Succeeded, Failed, DeadLettered }
+
+public enum AgentRunStatus { Running, Completed, Failed, Unavailable }
+
+public enum EvidenceType { Log, Commit, SourceFile, Analyzer, Reproduction, Other }
+
+public enum HypothesisStatus { Proposed, Supported, Challenged, Rejected }
+
+public enum EvidenceRelation { Supporting, Contradicting }
+
+public enum ApprovalStatus { Pending, Approved, Rejected }
+
+/// <summary>Where the data in a record came from. Anything but Live must be labelled in the UI.</summary>
+public enum DataOrigin { Live, Demo, Recorded }

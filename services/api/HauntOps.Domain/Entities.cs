@@ -1,0 +1,200 @@
+namespace HauntOps.Domain;
+
+public class User
+{
+    public Guid Id { get; set; }
+    public string Email { get; set; } = "";
+    public string DisplayName { get; set; } = "";
+    public string PasswordHash { get; set; } = "";
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+public class Project
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = "";
+    public string? Description { get; set; }
+    public string? RepositoryUrl { get; set; }
+    public string DefaultBranch { get; set; } = "main";
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+    public DateTimeOffset? LastDiscoveryAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+/// <summary>Grants a user access to a project. Every project-scoped query goes through this.</summary>
+public class ProjectMember
+{
+    public Guid ProjectId { get; set; }
+    public Guid UserId { get; set; }
+    public ProjectRole Role { get; set; }
+}
+
+public class ProjectService
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public string Name { get; set; } = "";
+    public string? Language { get; set; }
+    public string? Framework { get; set; }
+    public string? Path { get; set; }
+}
+
+public class Incident
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid? ServiceId { get; set; }
+    public string Title { get; set; } = "";
+    public string Description { get; set; } = "";
+    public IncidentSeverity Severity { get; set; }
+    public IncidentStatus Status { get; set; } = IncidentStatus.Open;
+    public string Source { get; set; } = "manual";
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+    public DateTimeOffset? OccurredAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public string? IdempotencyKey { get; set; }
+}
+
+public class Investigation
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid IncidentId { get; set; }
+    public InvestigationStatus Status { get; set; } = InvestigationStatus.Queued;
+    /// <summary>Live when a real model ran, Recorded when a stored model run was replayed.</summary>
+    public DataOrigin ModelOrigin { get; set; } = DataOrigin.Recorded;
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
+}
+
+public class InvestigationJob
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid InvestigationId { get; set; }
+    public JobStatus Status { get; set; } = JobStatus.Queued;
+    public int Attempts { get; set; }
+    public int MaxAttempts { get; set; } = 3;
+    public DateTimeOffset AvailableAt { get; set; }
+    public DateTimeOffset? LeaseExpiresAt { get; set; }
+    public string? LockedBy { get; set; }
+    public string? LastError { get; set; }
+    public string IdempotencyKey { get; set; } = "";
+    /// <summary>JSON document validated against contracts/ in Task 4.</summary>
+    public string Payload { get; set; } = "{}";
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+public class AgentRun
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid InvestigationId { get; set; }
+    public string AgentName { get; set; } = "";
+    public AgentRunStatus Status { get; set; }
+    public DateTimeOffset StartedAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
+    public string? Output { get; set; }
+    public string? Error { get; set; }
+}
+
+public class Evidence
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid IncidentId { get; set; }
+    public Guid InvestigationId { get; set; }
+    public EvidenceType Type { get; set; }
+    public string Provider { get; set; } = "";
+    public string? SourceRef { get; set; }
+    public string Title { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public DateTimeOffset? OccurredAt { get; set; }
+    public DateTimeOffset CollectedAt { get; set; }
+    public string? Excerpt { get; set; }
+    public string Metadata { get; set; } = "{}";
+    /// <summary>0 to 1 weight used by the investigative score. Not a probability.</summary>
+    public decimal Reliability { get; set; }
+    public string? ReliabilityNotes { get; set; }
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+}
+
+public class Hypothesis
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid InvestigationId { get; set; }
+    public int Rank { get; set; }
+    public string Explanation { get; set; } = "";
+    /// <summary>Heuristic investigative score. Never a probability.</summary>
+    public decimal InvestigativeScore { get; set; }
+    public string ScoreRationale { get; set; } = "";
+    public HypothesisStatus Status { get; set; } = HypothesisStatus.Proposed;
+    public string AffectedServices { get; set; } = "[]";
+    public string VerificationPlan { get; set; } = "[]";
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+}
+
+public class HypothesisEvidence
+{
+    public Guid HypothesisId { get; set; }
+    public Guid EvidenceId { get; set; }
+    public EvidenceRelation Relation { get; set; }
+}
+
+public class IncidentEvent
+{
+    public Guid Id { get; set; }
+    /// <summary>Database-generated, strictly increasing. Clients order and resume by this value.</summary>
+    public long Sequence { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid IncidentId { get; set; }
+    public Guid? InvestigationId { get; set; }
+    public string Type { get; set; } = "";
+    public string Payload { get; set; } = "{}";
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+public class IncidentReport
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid IncidentId { get; set; }
+    public Guid InvestigationId { get; set; }
+    public string Markdown { get; set; } = "";
+    public string Content { get; set; } = "{}";
+    public DataOrigin Origin { get; set; } = DataOrigin.Recorded;
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+public class Approval
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid IncidentId { get; set; }
+    public string ActionType { get; set; } = "";
+    public string Destination { get; set; } = "";
+    public string Reason { get; set; } = "";
+    public string Risk { get; set; } = "";
+    public string Payload { get; set; } = "{}";
+    public ApprovalStatus Status { get; set; } = ApprovalStatus.Pending;
+    public DateTimeOffset RequestedAt { get; set; }
+    public Guid? DecidedBy { get; set; }
+    public DateTimeOffset? DecidedAt { get; set; }
+    /// <summary>For example "not executed: integration not configured". Never a simulated success.</summary>
+    public string? ExecutionResult { get; set; }
+}
+
+public class OutboxMessage
+{
+    public Guid Id { get; set; }
+    public Guid? ProjectId { get; set; }
+    public string Type { get; set; } = "";
+    public string Payload { get; set; } = "{}";
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? PublishedAt { get; set; }
+    public int Attempts { get; set; }
+}

@@ -10,3 +10,7 @@ Recorded during Task 1 on the development machine (Windows, PowerShell).
 | PostgreSQL | 17 (container image `postgres:17-alpine`) | |
 | Docker Desktop | 4.101.0 (engine 29.10.1) | Installed via winget. In existing Windows shells, add C:\Program Files\Docker\Docker\resources\bin to PATH. |
 | Git | 2.41.0 | |
+
+## API packages
+
+EF Core 9.0.4 with Npgsql.EntityFrameworkCore.PostgreSQL 9.0.4 and EFCore.NamingConventions 9.0.0. Microsoft.EntityFrameworkCore.Relational is pinned in Infrastructure because Npgsql 9.0.4 would otherwise resolve EF Core 9.0.1 in dependent projects. Tests use Testcontainers.PostgreSql 4.4.0 (requires Docker).

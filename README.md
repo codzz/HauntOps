@@ -22,7 +22,7 @@ Four ecosystems share one database and one set of JSON Schema contracts. Postgre
 
 ## Status
 
-Work in progress. Milestone 0 (Task 1) is in place: repository skeleton, Kiro steering and specs, and a PostgreSQL Compose stack. The API, web UI, worker and investigation engine land in later tasks. See `.kiro/specs/` for the plan.
+Work in progress. Tasks 1-2 are in place: repository skeleton, Kiro steering and specs, a PostgreSQL Compose stack, and an ASP.NET Core API that applies EF Core migrations at startup and serves `/health`. The web UI, worker and investigation engine land in later tasks. See `.kiro/specs/` for the plan.
 
 Verified: `scripts/smoke-compose.ps1` starts the Compose stack and PostgreSQL reports healthy.
 
@@ -35,7 +35,7 @@ cp .env.example .env     # then set POSTGRES_PASSWORD
 docker compose up -d
 ```
 
-Today this starts PostgreSQL only. Other services are added task by task.
+Today this starts PostgreSQL and the API (http://127.0.0.1:8080/health). Other services are added task by task.
 
 ## Principles
 
