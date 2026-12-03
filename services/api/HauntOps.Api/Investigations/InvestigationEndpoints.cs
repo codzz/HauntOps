@@ -61,7 +61,8 @@ public static class InvestigationEndpoints
                 InvestigationId = investigation.Id, Type = QueuedEventType, Origin = DataOrigin.Live, CreatedAt = now,
                 Payload = JsonSerializer.Serialize(new { investigationId = investigation.Id, jobId = job.Id })
             };
-            incident.Status = IncidentStatus.Investigating;
+            // A resolved incident stays resolved when it is investigated again; reopening is an explicit action.
+            if (incident.Status != IncidentStatus.Resolved) incident.Status = IncidentStatus.Investigating;
 
             db.Investigations.Add(investigation);
             db.InvestigationJobs.Add(job);

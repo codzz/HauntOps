@@ -65,7 +65,7 @@ export default function OverviewPage() {
             )}
           </section>
 
-          <section className="space-y-3">
+          <section aria-label="Recently resolved" className="space-y-3">
             <h2 className="text-lg font-medium">Recently resolved</h2>
             {data.recentlyResolved.length === 0 ? (
               <p className="text-sm text-muted-foreground">No resolved incidents yet.</p>

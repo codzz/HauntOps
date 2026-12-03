@@ -33,6 +33,8 @@ Event `type` values are dotted lower-case names.
 | Type | Written by | Payload |
 |---|---|---|
 | `investigation.queued` | API | `investigationId`, `jobId` |
+| `incident.resolved` | API | `resolvedBy`, `note` (no investigation id) |
+| `incident.reopened` | API | `reopenedBy` (no investigation id) |
 | `investigation.started` | worker | `attempt`, `maxAttempts`, `modelMode` |
 | `agent.started` | worker | `agent`, `agentRunId`, `attempt` |
 | `agent.completed` / `agent.unavailable` / `agent.failed` | worker | `agent`, `agentRunId`, `status`, `summary`, `limitations`, `missingInformation`, `modelOrigin`, `evidenceCount` |

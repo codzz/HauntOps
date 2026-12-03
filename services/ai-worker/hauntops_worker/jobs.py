@@ -162,6 +162,10 @@ def _fail_investigation(cur: psycopg.Cursor[Any], investigation_id: uuid.UUID, a
         "UPDATE investigations SET status = 'Failed', completed_at = now() WHERE id = %s AND status IN ('Queued', 'Running')",
         (investigation_id,),
     )
+    cur.execute(
+        "UPDATE incidents SET status = 'Open' WHERE id = (SELECT incident_id FROM investigations WHERE id = %s) AND status = 'Investigating'",
+        (investigation_id,),
+    )
     _event_for_investigation(cur, investigation_id, "investigation.failed",
                              {"attempts": attempts, "maxAttempts": max_attempts, "error": error})
 

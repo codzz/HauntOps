@@ -1,0 +1,86 @@
+"use client";
+
+import { useState } from "react";
+import { ErrorBlock, LoadingBlock } from "@/components/states";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ApiError, api, fieldError } from "@/lib/api";
+import type { ProjectRole, Service } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
+
+export function ServicesCard({ projectId, myRole }: { projectId: string; myRole: ProjectRole | null }) {
+  const services = useApi<Service[]>(`/projects/${projectId}/services`);
+  const [name, setName] = useState("");
+  const [language, setLanguage] = useState("");
+  const [error, setError] = useState<ApiError | null>(null);
+  const [busy, setBusy] = useState(false);
+  const isOwner = myRole === "Owner";
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/projects/${projectId}/services`, { method: "POST", body: JSON.stringify({ name, language }) });
+      setName(""); setLanguage("");
+      services.reload();
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not add the service."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(id: string) {
+    setError(null);
+    try {
+      await api(`/projects/${projectId}/services/${id}`, { method: "DELETE" });
+      services.reload();
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not remove the service."));
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader><CardTitle>Services</CardTitle></CardHeader>
+      <CardContent className="space-y-4 text-sm">
+        {services.loading && !services.data && <LoadingBlock rows={1} />}
+        {services.error && <ErrorBlock message={services.error} onRetry={services.reload} />}
+        {services.data && services.data.length === 0 && (
+          <p className="text-muted-foreground">No services registered. Add the services that make up this project so incidents and evidence can be mapped to them.</p>
+        )}
+        {services.data && services.data.length > 0 && (
+          <ul aria-label="Project services" className="divide-y rounded-lg border">
+            {services.data.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+                <span>
+                  <span className="font-medium">{s.name}</span>
+                  {s.language && <span className="text-muted-foreground"> · {s.language}</span>}
+                </span>
+                {isOwner && <Button variant="outline" size="sm" onClick={() => void remove(s.id)}>Remove</Button>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {isOwner && (
+          <form className="flex flex-wrap items-end gap-3" onSubmit={add} noValidate>
+            <div className="min-w-48 flex-1 space-y-2">
+              <Label htmlFor="service-name">Service name</Label>
+              <Input id="service-name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!fieldError(error, "name")} />
+            </div>
+            <div className="min-w-32 space-y-2">
+              <Label htmlFor="service-language">Language (optional)</Label>
+              <Input id="service-language" value={language} onChange={(e) => setLanguage(e.target.value)} />
+            </div>
+            <Button type="submit" disabled={busy || !name.trim()}>{busy ? "Adding…" : "Add service"}</Button>
+          </form>
+        )}
+        {error && <Alert variant="destructive" role="alert"><AlertDescription>{fieldError(error, "name") ?? error.message}</AlertDescription></Alert>}
+      </CardContent>
+    </Card>
+  );
+}

@@ -56,6 +56,8 @@ public class Incident
     public DateTimeOffset? OccurredAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public string? IdempotencyKey { get; set; }
+    public DateTimeOffset? ResolvedAt { get; set; }
+    public string? ResolutionNote { get; set; }
 }
 
 public class Investigation

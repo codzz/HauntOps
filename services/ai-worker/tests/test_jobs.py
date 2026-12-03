@@ -90,6 +90,7 @@ def test_final_failure_dead_letters_the_job_and_fails_the_investigation(conn: ps
     assert record_failure(conn, job, "w", "still broken", retryable=True, backoff_base=10, backoff_max=300) == "dead_lettered"
     assert one(conn, "SELECT status FROM investigation_jobs WHERE id = %s", ids["job"])["status"] == "DeadLettered"
     assert one(conn, "SELECT status FROM investigations WHERE id = %s", ids["investigation"])["status"] == "Failed"
+    assert one(conn, "SELECT status FROM incidents WHERE id = %s", ids["incident"])["status"] == "Open"
     evs = events(conn, ids["investigation"])
     assert [e["type"] for e in evs] == ["investigation.failed"]
     # Every event has its outbox row so the API broadcasts it.

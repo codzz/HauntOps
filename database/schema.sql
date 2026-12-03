@@ -651,5 +651,34 @@ BEGIN
     VALUES ('20261203181104_UserIsAdmin', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203183342_IncidentResolution') THEN
+    ALTER TABLE incidents ADD resolution_note character varying(4000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203183342_IncidentResolution') THEN
+    ALTER TABLE incidents ADD resolved_at timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203183342_IncidentResolution') THEN
+    CREATE INDEX ix_incidents_project_id_resolved_at ON incidents (project_id, resolved_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203183342_IncidentResolution') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261203183342_IncidentResolution', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

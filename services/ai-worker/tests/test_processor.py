@@ -68,6 +68,8 @@ def test_replay_without_a_recording_reports_unavailable_and_completes_honestly(c
 
     assert one(conn, "SELECT status FROM investigation_jobs WHERE id = %s", ids["job"])["status"] == "Succeeded"
     assert one(conn, "SELECT status FROM investigations WHERE id = %s", ids["investigation"])["status"] == "Completed"
+    # The investigation is over, so the incident goes back to Open for a person to resolve.
+    assert one(conn, "SELECT status FROM incidents WHERE id = %s", ids["incident"])["status"] == "Open"
     run = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", ids["investigation"], "triage")
     assert run["status"] == "Unavailable"
     output = run["output"]

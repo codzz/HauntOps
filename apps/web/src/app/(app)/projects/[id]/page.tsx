@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { OriginBadge } from "@/components/badges";
 import { IncidentRow } from "@/components/incident-row";
 import { MembersCard } from "@/components/members-card";
+import { ServicesCard } from "@/components/services-card";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,6 +49,7 @@ export default function ProjectDetailPage() {
         </CardContent>
       </Card>
 
+      <ServicesCard projectId={p.id} myRole={p.myRole} />
       <MembersCard projectId={p.id} myRole={p.myRole} myUserId={me.data?.id ?? null} />
 
       <section className="space-y-3">

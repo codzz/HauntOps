@@ -97,3 +97,34 @@ test("the demo project lists its members and the demo user owns it", async ({ pa
   await expect(members).toContainText("Owner");
   await expect(page.getByLabel("Add a member by email")).toBeVisible();
 });
+
+test("an incident can be resolved with a note, appears under recently resolved, and can be reopened", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await page.goto("/incidents/new");
+  const title = `Lifecycle ${Date.now()}`;
+  await page.getByLabel("Project").selectOption({ label: "Sample e-commerce (DEMO DATA)" });
+  // The demo project has registered services (DEMO DATA), so the service picker appears.
+  await page.getByLabel(/Affected service/).selectOption({ label: "order-service" });
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("What happened?").fill("Created by the end-to-end lifecycle test.");
+  await page.getByRole("button", { name: "Create incident" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.getByText("Service: order-service")).toBeVisible();
+
+  // A note is required.
+  await page.getByRole("button", { name: "Resolve incident" }).click();
+  await expect(page.getByText("A resolution note is required to resolve an incident.")).toBeVisible();
+  await page.getByLabel("Resolution note").fill("Rolled back the release (test).");
+  await page.getByRole("button", { name: "Resolve incident" }).click();
+  await expect(page.getByLabel("Resolution note")).toHaveText("Rolled back the release (test).");
+
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  const resolved = page.getByRole("region", { name: "Recently resolved" });
+  await expect(resolved.getByRole("link", { name: new RegExp(title) })).toBeVisible();
+
+  await resolved.getByRole("link", { name: new RegExp(title) }).click();
+  await page.getByRole("button", { name: "Reopen" }).click();
+  await expect(page.getByRole("button", { name: "Resolve incident" })).toBeVisible();
+});

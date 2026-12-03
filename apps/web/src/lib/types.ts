@@ -63,6 +63,19 @@ export interface Incident {
   origin: DataOrigin;
   occurredAt: string | null;
   createdAt: string;
+  serviceId: string | null;
+  serviceName: string | null;
+  resolvedAt: string | null;
+  resolutionNote: string | null;
+}
+
+export interface Service {
+  id: string;
+  projectId: string;
+  name: string;
+  language: string | null;
+  framework: string | null;
+  path: string | null;
 }
 
 export interface IncidentList {

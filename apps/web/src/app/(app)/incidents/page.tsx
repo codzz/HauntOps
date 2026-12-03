@@ -7,7 +7,7 @@ import { NativeSelect } from "@/components/native-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { IncidentList, Project } from "@/lib/types";
+import type { IncidentList, Project, Service } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 export default function IncidentsPage() {
@@ -15,6 +15,8 @@ export default function IncidentsPage() {
   const [status, setStatus] = useState("");
   const [severity, setSeverity] = useState("");
   const [projectId, setProjectId] = useState("");
+  const [serviceId, setServiceId] = useState("");
+  const services = useApi<Service[]>(projectId ? `/projects/${projectId}/services` : null);
 
   const projects = useApi<Project[]>("/projects");
   const path = useMemo(() => {
@@ -23,11 +25,12 @@ export default function IncidentsPage() {
     if (status) params.set("status", status);
     if (severity) params.set("severity", severity);
     if (projectId) params.set("projectId", projectId);
+    if (projectId && serviceId) params.set("serviceId", serviceId);
     const qs = params.toString();
     return `/incidents${qs ? `?${qs}` : ""}`;
-  }, [q, status, severity, projectId]);
+  }, [q, status, severity, projectId, serviceId]);
   const { data, error, loading, reload } = useApi<IncidentList>(path);
-  const filtered = q.trim() || status || severity || projectId;
+  const filtered = q.trim() || status || severity || projectId || serviceId;
 
   return (
     <div className="space-y-6">
@@ -38,14 +41,22 @@ export default function IncidentsPage() {
         </Link>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="search">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="search">
         <Input aria-label="Search incidents" placeholder="Search title or description" value={q} onChange={(e) => setQ(e.target.value)} />
-        <NativeSelect aria-label="Filter by project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+        <NativeSelect aria-label="Filter by project" value={projectId} onChange={(e) => { setProjectId(e.target.value); setServiceId(""); }}>
           <option value="">All projects</option>
           {projects.data?.map((p) => (
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
         </NativeSelect>
+        {projectId && services.data && services.data.length > 0 && (
+          <NativeSelect aria-label="Filter by service" value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
+            <option value="">All services</option>
+            {services.data.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </NativeSelect>
+        )}
         <NativeSelect aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Any status</option>
           <option>Open</option>

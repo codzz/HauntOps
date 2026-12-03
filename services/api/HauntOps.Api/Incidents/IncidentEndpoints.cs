@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using System.Text.Json;
 using HauntOps.Api.Auth;
+using HauntOps.Api.Investigations;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -7,17 +9,34 @@ using Microsoft.EntityFrameworkCore;
 namespace HauntOps.Api.Incidents;
 
 public record CreateIncidentRequest(
-    Guid? ProjectId, string? Title, string? Description, IncidentSeverity? Severity, DateTimeOffset? OccurredAt);
+    Guid? ProjectId, string? Title, string? Description, IncidentSeverity? Severity, DateTimeOffset? OccurredAt, Guid? ServiceId);
+
+/// <summary>
+/// Partial update. Status may be set to Resolved (a resolution note is required) or Open (reopen).
+/// Investigating is set only by starting an investigation. Set ClearService to remove the service link.
+/// </summary>
+public record UpdateIncidentRequest(
+    IncidentStatus? Status, string? ResolutionNote, IncidentSeverity? Severity, Guid? ServiceId, bool ClearService);
 
 public record IncidentDto(
     Guid Id, Guid ProjectId, string ProjectName, string Title, string Description, IncidentSeverity Severity,
-    IncidentStatus Status, string Source, DataOrigin Origin, DateTimeOffset? OccurredAt, DateTimeOffset CreatedAt);
+    IncidentStatus Status, string Source, DataOrigin Origin, DateTimeOffset? OccurredAt, DateTimeOffset CreatedAt,
+    Guid? ServiceId, string? ServiceName, DateTimeOffset? ResolvedAt, string? ResolutionNote);
 
 public record IncidentListDto(int Total, IReadOnlyList<IncidentDto> Items);
 
 public static class IncidentEndpoints
 {
     private const int MaxPageSize = 100;
+    private const int MaxResolutionNote = 4000;
+
+    private sealed record Row(Incident Incident, string ProjectName, string? ServiceName);
+
+    private static IQueryable<Row> WithNames(HauntOpsDbContext db, IQueryable<Incident> incidents) =>
+        incidents.Select(i => new Row(
+            i,
+            db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First(),
+            db.ProjectServices.Where(s => s.Id == i.ServiceId).Select(s => s.Name).FirstOrDefault()));
 
     public static void MapIncidentEndpoints(this WebApplication app)
     {
@@ -32,10 +51,19 @@ public static class IncidentEndpoints
             var project = await db.AccessibleProjects(userId).FirstOrDefaultAsync(p => p.Id == request.ProjectId, ct);
             if (project is null) return Results.NotFound(); // also covers projects the caller cannot access
 
+            string? serviceName = null;
+            if (request.ServiceId is { } serviceId)
+            {
+                serviceName = await db.ProjectServices.Where(s => s.Id == serviceId && s.ProjectId == project.Id).Select(s => s.Name).FirstOrDefaultAsync(ct);
+                if (serviceName is null)
+                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["serviceId"] = ["The service does not belong to this project."] });
+            }
+
             var incident = new Incident
             {
                 Id = Guid.NewGuid(),
                 ProjectId = project.Id,
+                ServiceId = request.ServiceId,
                 Title = request.Title!.Trim(),
                 Description = request.Description!.Trim(),
                 Severity = request.Severity!.Value,
@@ -47,18 +75,18 @@ public static class IncidentEndpoints
             };
             db.Incidents.Add(incident);
             await db.SaveChangesAsync(ct);
-            return Results.Created($"/api/v1/incidents/{incident.Id}", ToDto(incident, project.Name));
+            return Results.Created($"/api/v1/incidents/{incident.Id}", ToDto(new Row(incident, project.Name, serviceName)));
         });
 
         group.MapGet("/", async (
             ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct,
-            Guid? projectId, IncidentStatus? status, IncidentSeverity? severity, string? q, int? skip, int? take) =>
+            Guid? projectId, Guid? serviceId, IncidentStatus? status, IncidentSeverity? severity, string? q, int? skip, int? take) =>
         {
             var userId = principal.GetUserId();
-            var query = db.Incidents
-                .Where(i => db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId));
+            var query = db.Incidents.Where(i => db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId));
 
             if (projectId is not null) query = query.Where(i => i.ProjectId == projectId);
+            if (serviceId is not null) query = query.Where(i => i.ServiceId == serviceId);
             if (status is not null) query = query.Where(i => i.Status == status);
             if (severity is not null) query = query.Where(i => i.Severity == severity);
             if (!string.IsNullOrWhiteSpace(q))
@@ -68,23 +96,81 @@ public static class IncidentEndpoints
             }
 
             var total = await query.CountAsync(ct);
-            var rows = await query
-                .OrderByDescending(i => i.CreatedAt)
-                .Skip(Math.Max(0, skip ?? 0))
-                .Take(Math.Clamp(take ?? 50, 1, MaxPageSize))
-                .Select(i => new { Incident = i, ProjectName = db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First() })
+            var rows = await WithNames(db, query
+                    .OrderByDescending(i => i.CreatedAt)
+                    .Skip(Math.Max(0, skip ?? 0))
+                    .Take(Math.Clamp(take ?? 50, 1, MaxPageSize)))
                 .ToListAsync(ct);
-            return new IncidentListDto(total, rows.Select(r => ToDto(r.Incident, r.ProjectName)).ToList());
+            return new IncidentListDto(total, rows.Select(ToDto).ToList());
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
         {
             var userId = principal.GetUserId();
-            var row = await db.Incidents
-                .Where(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId))
-                .Select(i => new { Incident = i, ProjectName = db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First() })
+            var row = await WithNames(db, db.Incidents.Where(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId)))
                 .FirstOrDefaultAsync(ct);
-            return row is null ? Results.NotFound() : Results.Ok(ToDto(row.Incident, row.ProjectName));
+            return row is null ? Results.NotFound() : Results.Ok(ToDto(row));
+        });
+
+        group.MapPatch("/{id:guid}", async (Guid id, UpdateIncidentRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var userId = principal.GetUserId();
+            var incident = await db.Incidents.FirstOrDefaultAsync(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId), ct);
+            if (incident is null) return Results.NotFound();
+
+            var errors = new Dictionary<string, string[]>();
+            if (request.Severity is { } sev && !Enum.IsDefined(sev)) errors["severity"] = ["Severity must be Low, Medium, High or Critical."];
+            if (request.Status is { } st && st is not (IncidentStatus.Resolved or IncidentStatus.Open))
+                errors["status"] = ["Status can be set to Resolved or Open. Investigating is set by starting an investigation."];
+            if (request.Status == IncidentStatus.Resolved && incident.Status != IncidentStatus.Resolved)
+            {
+                if (string.IsNullOrWhiteSpace(request.ResolutionNote)) errors["resolutionNote"] = ["A resolution note is required to resolve an incident."];
+                else if (request.ResolutionNote.Length > MaxResolutionNote) errors["resolutionNote"] = [$"The resolution note must be {MaxResolutionNote} characters or fewer."];
+            }
+            if (request.ServiceId is { } serviceId &&
+                !await db.ProjectServices.AnyAsync(s => s.Id == serviceId && s.ProjectId == incident.ProjectId, ct))
+                errors["serviceId"] = ["The service does not belong to this incident's project."];
+            if (errors.Count > 0) return Results.ValidationProblem(errors);
+
+            var now = DateTimeOffset.UtcNow;
+            if (request.Severity is { } severity) incident.Severity = severity;
+            if (request.ClearService) incident.ServiceId = null;
+            else if (request.ServiceId is { } newService) incident.ServiceId = newService;
+
+            string? eventType = null;
+            object? eventPayload = null;
+            if (request.Status == IncidentStatus.Resolved && incident.Status != IncidentStatus.Resolved)
+            {
+                incident.Status = IncidentStatus.Resolved;
+                incident.ResolvedAt = now;
+                incident.ResolutionNote = request.ResolutionNote!.Trim();
+                eventType = "incident.resolved";
+                eventPayload = new { resolvedBy = userId, note = incident.ResolutionNote };
+            }
+            else if (request.Status == IncidentStatus.Open && incident.Status == IncidentStatus.Resolved)
+            {
+                incident.Status = IncidentStatus.Open;
+                incident.ResolvedAt = null;
+                incident.ResolutionNote = null;
+                eventType = "incident.reopened";
+                eventPayload = new { reopenedBy = userId };
+            }
+
+            if (eventType is not null)
+            {
+                // The status change and its history event are committed together.
+                var evt = new IncidentEvent
+                {
+                    Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id, InvestigationId = null,
+                    Type = eventType, Payload = JsonSerializer.Serialize(eventPayload), Origin = DataOrigin.Live, CreatedAt = now
+                };
+                db.IncidentEvents.Add(evt);
+                db.OutboxMessages.Add(OutboxMessages.ForEvent(evt, now));
+            }
+            await db.SaveChangesAsync(ct);
+
+            var row = await WithNames(db, db.Incidents.Where(i => i.Id == incident.Id)).FirstAsync(ct);
+            return Results.Ok(ToDto(row));
         });
 
         app.MapGet("/api/v1/dashboard", async (ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
@@ -95,13 +181,9 @@ public static class IncidentEndpoints
             var investigating = await incidents.CountAsync(i => i.Status == IncidentStatus.Investigating, ct);
             var critical = await incidents.CountAsync(i =>
                 i.Status != IncidentStatus.Resolved && (i.Severity == IncidentSeverity.High || i.Severity == IncidentSeverity.Critical), ct);
-            var recent = await incidents.OrderByDescending(i => i.CreatedAt).Take(5)
-                .Select(i => new { Incident = i, ProjectName = db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First() })
-                .ToListAsync(ct);
-            var recentlyResolved = await incidents.Where(i => i.Status == IncidentStatus.Resolved)
-                .OrderByDescending(i => i.CreatedAt).Take(5)
-                .Select(i => new { Incident = i, ProjectName = db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First() })
-                .ToListAsync(ct);
+            var recent = await WithNames(db, incidents.OrderByDescending(i => i.CreatedAt).Take(5)).ToListAsync(ct);
+            var recentlyResolved = await WithNames(db, incidents.Where(i => i.Status == IncidentStatus.Resolved)
+                .OrderByDescending(i => i.ResolvedAt).Take(5)).ToListAsync(ct);
             var projects = await db.AccessibleProjects(userId).CountAsync(ct);
             // Real persisted investigation events only. Nothing is shown when nothing has happened.
             var recentEvents = await db.IncidentEvents
@@ -120,15 +202,19 @@ public static class IncidentEndpoints
                 open,
                 investigating,
                 criticalOrHigh = critical,
-                recentIncidents = recent.Select(r => ToDto(r.Incident, r.ProjectName)),
-                recentlyResolved = recentlyResolved.Select(r => ToDto(r.Incident, r.ProjectName)),
+                recentIncidents = recent.Select(ToDto),
+                recentlyResolved = recentlyResolved.Select(ToDto),
                 recentEvents
             };
         }).RequireAuthorization();
     }
 
-    private static IncidentDto ToDto(Incident i, string projectName) =>
-        new(i.Id, i.ProjectId, projectName, i.Title, i.Description, i.Severity, i.Status, i.Source, i.Origin, i.OccurredAt, i.CreatedAt);
+    private static IncidentDto ToDto(Row r)
+    {
+        var i = r.Incident;
+        return new(i.Id, i.ProjectId, r.ProjectName, i.Title, i.Description, i.Severity, i.Status, i.Source, i.Origin,
+            i.OccurredAt, i.CreatedAt, i.ServiceId, r.ServiceName, i.ResolvedAt, i.ResolutionNote);
+    }
 
     private static string EscapeLike(string s) => s.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 

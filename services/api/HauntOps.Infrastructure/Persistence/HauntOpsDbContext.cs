@@ -78,8 +78,10 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.Source).HasMaxLength(50).IsRequired();
             e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.IdempotencyKey).HasMaxLength(200);
+            e.Property(x => x.ResolutionNote).HasMaxLength(4000);
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<ProjectService>().WithMany().HasForeignKey(x => x.ServiceId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.ProjectId, x.ResolvedAt });
             e.HasIndex(x => new { x.ProjectId, x.Status });
             e.HasIndex(x => new { x.ProjectId, x.Severity });
             e.HasIndex(x => new { x.ProjectId, x.CreatedAt });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { OriginBadge, SeverityBadge, StatusBadge } from "@/components/badges";
+import { IncidentControls } from "@/components/incident-controls";
 import { InvestigationPanel } from "@/components/investigation-panel";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,10 +44,12 @@ export default function IncidentDetailPage() {
             <div>Source: {incident.source}</div>
             <div>Received: {new Date(incident.createdAt).toLocaleString()}</div>
             <div>Occurred: {incident.occurredAt ? new Date(incident.occurredAt).toLocaleString() : "not provided"}</div>
+            <div>Service: {incident.serviceName ?? "not set"}</div>
           </dl>
         </CardContent>
       </Card>
 
+      <IncidentControls incident={incident} onChanged={reload} />
       <InvestigationPanel incidentId={incident.id} onStarted={reload} />
     </div>
   );

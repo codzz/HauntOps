@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api, fieldError } from "@/lib/api";
-import type { Incident, Project } from "@/lib/types";
+import type { Incident, Project, Service } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 function NewIncidentForm() {
@@ -22,6 +22,8 @@ function NewIncidentForm() {
   const [description, setDescription] = useState("");
   const [severity, setSeverity] = useState("High");
   const [occurredAt, setOccurredAt] = useState("");
+  const [serviceId, setServiceId] = useState("");
+  const services = useApi<Service[]>(projectId ? `/projects/${projectId}/services` : null);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -47,7 +49,7 @@ function NewIncidentForm() {
         method: "POST",
         // datetime-local is the browser's local time; send it as an absolute instant.
         body: JSON.stringify({
-          projectId: projectId || null, title, description, severity,
+          projectId: projectId || null, title, description, severity, serviceId: serviceId || null,
           occurredAt: occurredAt ? new Date(occurredAt).toISOString() : null,
         }),
       });
@@ -65,7 +67,7 @@ function NewIncidentForm() {
     <form className="max-w-xl space-y-4" onSubmit={submit} noValidate>
       <div className="space-y-2">
         <Label htmlFor="project">Project</Label>
-        <NativeSelect id="project" value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-invalid={!!field("projectId")}>
+        <NativeSelect id="project" value={projectId} onChange={(e) => { setProjectId(e.target.value); setServiceId(""); }} aria-invalid={!!field("projectId")}>
           <option value="">Select a project…</option>
           {projects.data?.map((p) => (
             <option key={p.id} value={p.id}>{p.name}</option>
@@ -73,6 +75,18 @@ function NewIncidentForm() {
         </NativeSelect>
         {field("projectId") && <p className="text-sm text-destructive">{field("projectId")}</p>}
       </div>
+      {services.data && services.data.length > 0 && (
+        <div className="space-y-2">
+          <Label htmlFor="service">Affected service (optional)</Label>
+          <NativeSelect id="service" value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
+            <option value="">Not sure</option>
+            {services.data.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </NativeSelect>
+          {field("serviceId") && <p className="text-sm text-destructive">{field("serviceId")}</p>}
+        </div>
+      )}
       <div className="space-y-2">
         <Label htmlFor="title">Title</Label>
         <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={!!field("title")} />

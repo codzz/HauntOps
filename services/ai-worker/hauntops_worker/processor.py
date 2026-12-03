@@ -250,6 +250,8 @@ def finish(conn: psycopg.Connection[Any], ctx: Context, stages_run: list[str]) -
         if not mark_succeeded(cur, ctx.job, ctx.worker_id):
             raise LeaseLost()
         cur.execute("UPDATE investigations SET status = 'Completed', completed_at = now() WHERE id = %s", (ctx.investigation_id,))
+        # The investigation is over; the incident waits for a person to resolve it.
+        cur.execute("UPDATE incidents SET status = 'Open' WHERE id = %s AND status = 'Investigating'", (ctx.incident_id,))
         _event(cur, ctx, "investigation.completed", {
             "stagesRun": stages_run,
             "stagesNotYetAvailable": NOT_YET_AVAILABLE,
