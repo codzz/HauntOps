@@ -1,8 +1,60 @@
-// Readable names for event types. Unknown types are shown as their raw type name, never hidden.
-const labels: Record<string, string> = {
-  "investigation.queued": "Investigation queued",
+import type { IncidentEvent, InvestigationStatus } from "@/lib/types";
+
+const agentNames: Record<string, string> = {
+  triage: "Triage",
 };
 
-export function eventLabel(type: string): string {
-  return labels[type] ?? type;
+function agentName(e: IncidentEvent): string {
+  const agent = typeof e.payload.agent === "string" ? e.payload.agent : "Agent";
+  return agentNames[agent] ?? agent;
+}
+
+/** Readable name for an event. Unknown types are shown as their raw type name, never hidden. */
+export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
+  const ev = e as IncidentEvent;
+  switch (e.type) {
+    case "investigation.queued":
+      return "Investigation queued";
+    case "investigation.started":
+      return `Investigation started (attempt ${String(e.payload.attempt ?? "?")} of ${String(e.payload.maxAttempts ?? "?")})`;
+    case "investigation.completed":
+      return "Investigation completed";
+    case "investigation.retry_scheduled":
+      return `Attempt failed; retry scheduled in ${String(e.payload.retryInSeconds ?? "?")} s`;
+    case "investigation.failed":
+      return "Investigation failed";
+    case "agent.started":
+      return `${agentName(ev)} started`;
+    case "agent.completed":
+      return `${agentName(ev)} completed`;
+    case "agent.unavailable":
+      return `${agentName(ev)} could not use a model`;
+    case "agent.failed":
+      return `${agentName(ev)} failed`;
+    default:
+      return e.type;
+  }
+}
+
+/** The investigation state implied by its persisted events, newest first. Null when no event says. */
+export function statusFromEvents(events: IncidentEvent[]): InvestigationStatus | null {
+  for (let i = events.length - 1; i >= 0; i--) {
+    switch (events[i].type) {
+      case "investigation.completed":
+        return "Completed";
+      case "investigation.failed":
+        return "Failed";
+      case "investigation.retry_scheduled":
+        return "Queued";
+      case "investigation.started":
+      case "agent.started":
+      case "agent.completed":
+      case "agent.unavailable":
+      case "agent.failed":
+        return "Running";
+      case "investigation.queued":
+        return "Queued";
+    }
+  }
+  return null;
 }

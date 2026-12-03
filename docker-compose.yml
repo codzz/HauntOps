@@ -38,6 +38,31 @@ services:
       retries: 10
       start_period: 15s
 
+  worker:
+    build:
+      context: ./services/ai-worker
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy # the API applies migrations; the worker never touches the schema
+    environment:
+      HAUNTOPS_DATABASE_URL: postgresql://${POSTGRES_USER:-hauntops}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-hauntops}
+      HAUNTOPS_MODEL_MODE: ${HAUNTOPS_MODEL_MODE:-replay}
+      HAUNTOPS_RECORD_RUNS: ${HAUNTOPS_RECORD_RUNS:-false}
+      HAUNTOPS_MODEL_PROVIDER: ${HAUNTOPS_MODEL_PROVIDER:-}
+      HAUNTOPS_MODEL_NAME: ${HAUNTOPS_MODEL_NAME:-}
+      HAUNTOPS_MODEL_ENDPOINT: ${HAUNTOPS_MODEL_ENDPOINT:-}
+      HAUNTOPS_MODEL_API_KEY: ${HAUNTOPS_MODEL_API_KEY:-}
+    volumes:
+      # Recordings live in the repository so recorded runs can be reviewed and committed.
+      - ./services/ai-worker/recordings:/app/recordings
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time; p='/tmp/hauntops-worker-health'; sys.exit(0 if os.path.exists(p) and time.time() - os.path.getmtime(p) < 60 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
   web:
     build:
       context: ./apps/web

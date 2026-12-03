@@ -6,6 +6,7 @@ The JSON Schema files in `contracts/` are the source of truth for data that cros
 |---|---|
 | `investigation-job-payload.schema.json` | `investigation_jobs.payload` (API writes, worker reads) |
 | `incident-event.schema.json` | Events sent over SignalR and returned by `GET /api/v1/investigations/{id}/events` |
+| `triage-output.schema.json` | `agent_runs.output` for the triage agent (worker writes, API and UI read) |
 
 Evidence, hypothesis and report schemas are added in the tasks that first produce them. Keep only `*.schema.json` files in `contracts/`; the Python generator reads every file in the folder.
 
@@ -29,8 +30,14 @@ Event `type` values are dotted lower-case names.
 | Type | Written by | Payload |
 |---|---|---|
 | `investigation.queued` | API | `investigationId`, `jobId` |
+| `investigation.started` | worker | `attempt`, `maxAttempts`, `modelMode` |
+| `agent.started` | worker | `agent`, `agentRunId`, `attempt` |
+| `agent.completed` / `agent.unavailable` / `agent.failed` | worker | `agent`, `agentRunId`, `status`, `summary`, `limitations`, `missingInformation`, `modelOrigin` |
+| `investigation.retry_scheduled` | worker | `attempt`, `maxAttempts`, `retryInSeconds`, `error` |
+| `investigation.failed` | worker | `attempts`, `maxAttempts`, `error` |
+| `investigation.completed` | worker | `stagesRun`, `stagesNotYetAvailable`, `note` |
 
-The worker adds its types in later tasks.
+`agent.*` events use origin `Recorded` when the model output came from a recorded run, otherwise `Live`.
 
 Rules for anyone who writes an event (API or worker):
 1. Insert the `incident_events` row and an `outbox_messages` row (`type = "incident_event.persisted"`, `payload = {"eventId": "<id>"}`) in the same transaction.

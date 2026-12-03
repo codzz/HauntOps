@@ -86,7 +86,7 @@ export default function OverviewPage() {
                   <li key={e.id}>
                     <Link href={`/incidents/${e.incidentId}`} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm hover:bg-muted/50">
                       <span>
-                        <span className="font-medium">{eventLabel(e.type)}</span>
+                        <span className="font-medium">{eventLabel({ type: e.type, payload: {} })}</span>
                         <span className="text-muted-foreground"> · {e.incidentTitle}</span>
                       </span>
                       <span className="flex items-center gap-2 text-xs text-muted-foreground">

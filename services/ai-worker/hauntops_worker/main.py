@@ -1,0 +1,118 @@
+"""Worker entry point: poll for jobs, keep the lease alive while processing, report health through a file."""
+
+from __future__ import annotations
+
+import logging
+import signal
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+from hauntops_worker.config import Settings
+from hauntops_worker.db import connect
+from hauntops_worker.jobs import ClaimedJob, claim_next, dead_letter_exhausted, renew_lease
+from hauntops_worker.models import LiveProvider, ModelProvider, ModelRequest, ModelResult, ModelUnavailable, RecordingProvider, ReplayProvider
+from hauntops_worker.processor import process_job
+
+log = logging.getLogger("hauntops.worker")
+
+
+class UnavailableProvider:
+    """Used when live mode is misconfigured: every agent reports the configuration problem instead of guessing."""
+
+    def __init__(self, reason: str) -> None:
+        self._reason = reason
+
+    def complete(self, request: ModelRequest) -> ModelResult:
+        raise ModelUnavailable(self._reason)
+
+
+def build_provider(settings: Settings) -> ModelProvider:
+    if settings.model_mode == "replay":
+        provider = ReplayProvider(settings.recordings_dir)
+        log.info("Model mode: replay (recorded runs only). %d recording(s) loaded from %s.",
+                 provider.recording_count, settings.recordings_dir)
+        return provider
+    try:
+        live = LiveProvider(provider=settings.live_provider, model=settings.live_model, endpoint=settings.live_endpoint,
+                            api_key=settings.live_api_key, timeout_seconds=settings.model_timeout_seconds)
+    except ModelUnavailable as ex:
+        log.error("Live model mode is misconfigured: %s", ex)
+        return UnavailableProvider(str(ex))
+    log.info("Model mode: live (%s, model %s). Recording runs: %s.", settings.live_provider, settings.live_model, settings.record_runs)
+    return RecordingProvider(live, settings.recordings_dir) if settings.record_runs else live
+
+
+class Heartbeat:
+    """Renews the job lease on its own connection until stopped."""
+
+    def __init__(self, settings: Settings, job: ClaimedJob) -> None:
+        self._settings = settings
+        self._job = job
+        self._stop = threading.Event()
+        self.lost = threading.Event()
+        self._thread = threading.Thread(target=self._run, name=f"heartbeat-{job.id}", daemon=True)
+
+    def __enter__(self) -> Heartbeat:
+        self._thread.start()
+        return self
+
+    def __exit__(self, *_: Any) -> None:
+        self._stop.set()
+        self._thread.join(timeout=5)
+
+    def _run(self) -> None:
+        with connect(self._settings.database_url.get_secret_value()) as conn:
+            while not self._stop.wait(self._settings.heartbeat_interval_seconds):
+                try:
+                    if not renew_lease(conn, self._job.id, self._settings.worker_id, self._settings.lease_seconds):
+                        log.warning("Lost the lease on job %s.", self._job.id)
+                        self.lost.set()
+                        return
+                    touch(self._settings.health_file)  # a long job is still a healthy worker
+                except Exception:  # noqa: BLE001
+                    log.exception("Lease renewal failed for job %s.", self._job.id)
+
+
+def touch(path: Path | None) -> None:
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(str(time.time()), encoding="utf-8")
+
+
+def run(settings: Settings, stop: threading.Event) -> None:
+    provider = build_provider(settings)
+    log.info("Worker %s started.", settings.worker_id)
+    while not stop.is_set():
+        try:
+            with connect(settings.database_url.get_secret_value()) as conn:
+                while not stop.is_set():
+                    touch(settings.health_file)
+                    if (n := dead_letter_exhausted(conn)) > 0:
+                        log.warning("Dead-lettered %d job(s) whose final attempt timed out.", n)
+                    job = claim_next(conn, settings.worker_id, settings.lease_seconds)
+                    if job is None:
+                        stop.wait(settings.poll_interval_seconds)
+                        continue
+                    log.info("Claimed job %s (attempt %d of %d).", job.id, job.attempts, job.max_attempts)
+                    with Heartbeat(settings, job):
+                        outcome = process_job(conn, job, provider, settings)
+                    log.info("Job %s finished: %s.", job.id, outcome)
+        except Exception:  # noqa: BLE001 - database outages: wait and reconnect
+            log.exception("Worker loop error; reconnecting in 5 seconds.")
+            stop.wait(5)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    settings = Settings.from_env()
+    stop = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    run(settings, stop)
+    log.info("Worker stopped.")
+
+
+if __name__ == "__main__":
+    main()

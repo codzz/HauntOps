@@ -12,7 +12,8 @@ test("sign in with the demo account, see labelled demo data, create an incident,
 
   // Seeded demo incident is labelled.
   await page.getByRole("link", { name: "Incidents", exact: true }).click();
-  const demoRow = page.getByRole("link", { name: /Checkout returns HTTP 500/ });
+  await expect(page.getByRole("heading", { name: "Incidents", exact: true })).toBeVisible();
+  const demoRow = page.getByRole("main").getByRole("listitem").getByRole("link", { name: /Checkout returns HTTP 500/ });
   await expect(demoRow).toBeVisible();
   await expect(demoRow).toContainText("DEMO DATA");
 
@@ -32,14 +33,19 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(page.getByText("No investigation has run for this incident.")).toBeVisible();
 
-  // Investigate queues a job and the persisted event appears in the timeline.
+  // Investigate queues a job; the worker claims it and every persisted step appears live.
   await page.getByRole("button", { name: "Investigate", exact: true }).click();
   const timeline = page.getByRole("list", { name: "Investigation timeline" });
   await expect(timeline.getByText("Investigation queued")).toBeVisible();
-  await expect(page.getByText("Waiting for an investigation worker")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Investigation in progress" })).toBeDisabled();
   // The SignalR connection works through the web app's /api proxy.
   await expect(page.getByText("Live", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(timeline.getByText(/Investigation started \(attempt 1 of 3\)/)).toBeVisible({ timeout: 20_000 });
+  // Replay mode with no recorded run: triage says so instead of inventing output.
+  await expect(timeline.getByText("Triage could not use a model", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(timeline.getByText(/No recorded model run matches this triage input/)).toBeVisible();
+  await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(timeline.getByText(/Not available yet: log_investigator/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Investigate again" })).toBeEnabled();
 
   // After a reload the timeline is rebuilt from persisted history, without duplicates.
   await page.reload();

@@ -1,0 +1,588 @@
+-- Generated from the API's EF Core migrations by scripts/export-schema.ps1. Do not edit.
+-- Used by worker tests only. The API applies migrations itself at startup.
+CREATE TABLE IF NOT EXISTS __ef_migrations_history (
+    migration_id character varying(150) NOT NULL,
+    product_version character varying(32) NOT NULL,
+    CONSTRAINT pk___ef_migrations_history PRIMARY KEY (migration_id)
+);
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE outbox_messages (
+        id uuid NOT NULL,
+        project_id uuid,
+        type character varying(100) NOT NULL,
+        payload jsonb NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        published_at timestamp with time zone,
+        attempts integer NOT NULL,
+        CONSTRAINT pk_outbox_messages PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE projects (
+        id uuid NOT NULL,
+        name character varying(200) NOT NULL,
+        description character varying(4000),
+        repository_url character varying(2000),
+        default_branch character varying(200) NOT NULL,
+        origin character varying(20) NOT NULL,
+        last_discovery_at timestamp with time zone,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_projects PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE users (
+        id uuid NOT NULL,
+        email character varying(320) NOT NULL,
+        display_name character varying(200) NOT NULL,
+        password_hash text NOT NULL,
+        origin character varying(20) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_users PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE project_services (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        name character varying(200) NOT NULL,
+        language text,
+        framework text,
+        path text,
+        CONSTRAINT pk_project_services PRIMARY KEY (id),
+        CONSTRAINT fk_project_services_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE project_members (
+        project_id uuid NOT NULL,
+        user_id uuid NOT NULL,
+        role character varying(20) NOT NULL,
+        CONSTRAINT pk_project_members PRIMARY KEY (project_id, user_id),
+        CONSTRAINT fk_project_members_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_project_members_users_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE incidents (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        service_id uuid,
+        title character varying(300) NOT NULL,
+        description character varying(20000) NOT NULL,
+        severity character varying(20) NOT NULL,
+        status character varying(20) NOT NULL,
+        source character varying(50) NOT NULL,
+        origin character varying(20) NOT NULL,
+        occurred_at timestamp with time zone,
+        created_at timestamp with time zone NOT NULL,
+        idempotency_key character varying(200),
+        CONSTRAINT pk_incidents PRIMARY KEY (id),
+        CONSTRAINT fk_incidents_project_services_service_id FOREIGN KEY (service_id) REFERENCES project_services (id) ON DELETE SET NULL,
+        CONSTRAINT fk_incidents_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE approvals (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        incident_id uuid NOT NULL,
+        action_type character varying(100) NOT NULL,
+        destination character varying(500) NOT NULL,
+        reason text NOT NULL,
+        risk text NOT NULL,
+        payload jsonb NOT NULL,
+        status character varying(20) NOT NULL,
+        requested_at timestamp with time zone NOT NULL,
+        decided_by uuid,
+        decided_at timestamp with time zone,
+        execution_result text,
+        CONSTRAINT pk_approvals PRIMARY KEY (id),
+        CONSTRAINT fk_approvals_incidents_incident_id FOREIGN KEY (incident_id) REFERENCES incidents (id) ON DELETE CASCADE,
+        CONSTRAINT fk_approvals_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_approvals_users_decided_by FOREIGN KEY (decided_by) REFERENCES users (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE investigations (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        incident_id uuid NOT NULL,
+        status character varying(20) NOT NULL,
+        model_origin character varying(20) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        completed_at timestamp with time zone,
+        CONSTRAINT pk_investigations PRIMARY KEY (id),
+        CONSTRAINT fk_investigations_incidents_incident_id FOREIGN KEY (incident_id) REFERENCES incidents (id) ON DELETE CASCADE,
+        CONSTRAINT fk_investigations_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE agent_runs (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        investigation_id uuid NOT NULL,
+        agent_name character varying(100) NOT NULL,
+        status character varying(20) NOT NULL,
+        started_at timestamp with time zone NOT NULL,
+        completed_at timestamp with time zone,
+        output jsonb,
+        error text,
+        CONSTRAINT pk_agent_runs PRIMARY KEY (id),
+        CONSTRAINT fk_agent_runs_investigations_investigation_id FOREIGN KEY (investigation_id) REFERENCES investigations (id) ON DELETE CASCADE,
+        CONSTRAINT fk_agent_runs_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE evidence (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        incident_id uuid NOT NULL,
+        investigation_id uuid NOT NULL,
+        type character varying(30) NOT NULL,
+        provider character varying(100) NOT NULL,
+        source_ref character varying(2000),
+        title character varying(500) NOT NULL,
+        summary text NOT NULL,
+        occurred_at timestamp with time zone,
+        collected_at timestamp with time zone NOT NULL,
+        excerpt text,
+        metadata jsonb NOT NULL,
+        reliability numeric(3,2) NOT NULL,
+        reliability_notes text,
+        origin character varying(20) NOT NULL,
+        CONSTRAINT pk_evidence PRIMARY KEY (id),
+        CONSTRAINT ck_evidence_reliability CHECK (reliability >= 0 AND reliability <= 1),
+        CONSTRAINT fk_evidence_incidents_incident_id FOREIGN KEY (incident_id) REFERENCES incidents (id) ON DELETE CASCADE,
+        CONSTRAINT fk_evidence_investigations_investigation_id FOREIGN KEY (investigation_id) REFERENCES investigations (id) ON DELETE CASCADE,
+        CONSTRAINT fk_evidence_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE hypotheses (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        investigation_id uuid NOT NULL,
+        rank integer NOT NULL,
+        explanation text NOT NULL,
+        investigative_score numeric(8,3) NOT NULL,
+        score_rationale text NOT NULL,
+        status character varying(20) NOT NULL,
+        affected_services jsonb NOT NULL,
+        verification_plan jsonb NOT NULL,
+        origin character varying(20) NOT NULL,
+        CONSTRAINT pk_hypotheses PRIMARY KEY (id),
+        CONSTRAINT fk_hypotheses_investigations_investigation_id FOREIGN KEY (investigation_id) REFERENCES investigations (id) ON DELETE CASCADE,
+        CONSTRAINT fk_hypotheses_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE incident_events (
+        id uuid NOT NULL,
+        sequence bigint GENERATED ALWAYS AS IDENTITY,
+        project_id uuid NOT NULL,
+        incident_id uuid NOT NULL,
+        investigation_id uuid,
+        type character varying(100) NOT NULL,
+        payload jsonb NOT NULL,
+        origin character varying(20) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_incident_events PRIMARY KEY (id),
+        CONSTRAINT fk_incident_events_incidents_incident_id FOREIGN KEY (incident_id) REFERENCES incidents (id) ON DELETE CASCADE,
+        CONSTRAINT fk_incident_events_investigations_investigation_id FOREIGN KEY (investigation_id) REFERENCES investigations (id) ON DELETE CASCADE,
+        CONSTRAINT fk_incident_events_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE incident_reports (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        incident_id uuid NOT NULL,
+        investigation_id uuid NOT NULL,
+        markdown text NOT NULL,
+        content jsonb NOT NULL,
+        origin character varying(20) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_incident_reports PRIMARY KEY (id),
+        CONSTRAINT fk_incident_reports_incidents_incident_id FOREIGN KEY (incident_id) REFERENCES incidents (id) ON DELETE CASCADE,
+        CONSTRAINT fk_incident_reports_investigations_investigation_id FOREIGN KEY (investigation_id) REFERENCES investigations (id) ON DELETE CASCADE,
+        CONSTRAINT fk_incident_reports_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE investigation_jobs (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        investigation_id uuid NOT NULL,
+        status character varying(20) NOT NULL,
+        attempts integer NOT NULL,
+        max_attempts integer NOT NULL,
+        available_at timestamp with time zone NOT NULL,
+        lease_expires_at timestamp with time zone,
+        locked_by character varying(200),
+        last_error text,
+        idempotency_key character varying(200) NOT NULL,
+        payload jsonb NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        updated_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_investigation_jobs PRIMARY KEY (id),
+        CONSTRAINT fk_investigation_jobs_investigations_investigation_id FOREIGN KEY (investigation_id) REFERENCES investigations (id) ON DELETE CASCADE,
+        CONSTRAINT fk_investigation_jobs_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE TABLE hypothesis_evidence (
+        hypothesis_id uuid NOT NULL,
+        evidence_id uuid NOT NULL,
+        relation character varying(20) NOT NULL,
+        CONSTRAINT pk_hypothesis_evidence PRIMARY KEY (hypothesis_id, evidence_id),
+        CONSTRAINT fk_hypothesis_evidence_evidence_evidence_id FOREIGN KEY (evidence_id) REFERENCES evidence (id) ON DELETE CASCADE,
+        CONSTRAINT fk_hypothesis_evidence_hypotheses_hypothesis_id FOREIGN KEY (hypothesis_id) REFERENCES hypotheses (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_agent_runs_investigation_id ON agent_runs (investigation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_agent_runs_project_id ON agent_runs (project_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_approvals_decided_by ON approvals (decided_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_approvals_incident_id ON approvals (incident_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_approvals_project_id_status ON approvals (project_id, status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_evidence_incident_id ON evidence (incident_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_evidence_investigation_id ON evidence (investigation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_evidence_project_id_incident_id ON evidence (project_id, incident_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_hypotheses_investigation_id_rank ON hypotheses (investigation_id, rank);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_hypotheses_project_id ON hypotheses (project_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_hypothesis_evidence_evidence_id ON hypothesis_evidence (evidence_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incident_events_incident_id_sequence ON incident_events (incident_id, sequence);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incident_events_investigation_id_sequence ON incident_events (investigation_id, sequence);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incident_events_project_id ON incident_events (project_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE UNIQUE INDEX ix_incident_events_sequence ON incident_events (sequence);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incident_reports_incident_id ON incident_reports (incident_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incident_reports_investigation_id ON incident_reports (investigation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incident_reports_project_id_incident_id ON incident_reports (project_id, incident_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incidents_project_id_created_at ON incidents (project_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE UNIQUE INDEX ix_incidents_project_id_idempotency_key ON incidents (project_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incidents_project_id_severity ON incidents (project_id, severity);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incidents_project_id_status ON incidents (project_id, status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_incidents_service_id ON incidents (service_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE UNIQUE INDEX ix_investigation_jobs_idempotency_key ON investigation_jobs (idempotency_key);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_investigation_jobs_investigation_id ON investigation_jobs (investigation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_investigation_jobs_lease_expires_at ON investigation_jobs (lease_expires_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_investigation_jobs_project_id ON investigation_jobs (project_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_investigation_jobs_status_available_at ON investigation_jobs (status, available_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_investigations_incident_id ON investigations (incident_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_investigations_project_id_incident_id ON investigations (project_id, incident_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_investigations_project_id_status ON investigations (project_id, status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_outbox_messages_created_at ON outbox_messages (created_at) WHERE published_at IS NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_project_members_user_id ON project_members (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE UNIQUE INDEX ix_project_services_project_id_name ON project_services (project_id, name);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE INDEX ix_projects_created_at ON projects (created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    CREATE UNIQUE INDEX ix_users_email ON users (email);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203135846_InitialSchema') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261203135846_InitialSchema', '9.0.4');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203152933_OneActiveInvestigationPerIncident') THEN
+    DROP INDEX ix_investigations_incident_id;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203152933_OneActiveInvestigationPerIncident') THEN
+    CREATE UNIQUE INDEX ux_investigations_one_active_per_incident ON investigations (incident_id) WHERE status IN ('Queued', 'Running');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203152933_OneActiveInvestigationPerIncident') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261203152933_OneActiveInvestigationPerIncident', '9.0.4');
+    END IF;
+END $EF$;
+COMMIT;
+

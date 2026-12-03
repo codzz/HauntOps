@@ -1,0 +1,105 @@
+"""
+Test database: a throwaway PostgreSQL container with the schema from database/schema.sql, which is
+generated from the API's EF Core migrations (scripts/export-schema.ps1). Requires Docker.
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import psycopg
+import pytest
+from psycopg.rows import dict_row
+from testcontainers.community.postgres import PostgresContainer
+
+from hauntops_worker.config import Settings
+
+REPO = Path(__file__).resolve().parents[3]
+SCHEMA = REPO / "database" / "schema.sql"
+CONTRACTS = REPO / "contracts"
+
+
+@pytest.fixture(scope="session")
+def database_url() -> Iterator[str]:
+    with PostgresContainer("postgres:17-alpine", driver=None) as pg:
+        url = pg.get_connection_url()
+        with psycopg.connect(url, autocommit=True) as conn:
+            conn.execute(SCHEMA.read_text(encoding="utf-8"))
+        yield url
+
+
+@pytest.fixture
+def conn(database_url: str) -> Iterator[psycopg.Connection[dict[str, Any]]]:
+    with psycopg.connect(database_url, row_factory=dict_row, autocommit=True) as c:
+        c.execute(
+            "TRUNCATE outbox_messages, incident_events, agent_runs, investigation_jobs, investigations, "
+            "incidents, project_services, project_members, projects, users CASCADE"
+        )
+    with psycopg.connect(database_url, row_factory=dict_row, autocommit=False) as c:
+        yield c
+
+
+@pytest.fixture
+def settings(database_url: str, tmp_path: Path) -> Settings:
+    return Settings(
+        database_url=database_url, recordings_dir=tmp_path / "recordings", worker_id="test-worker",
+        lease_seconds=30, retry_backoff_base_seconds=10, retry_backoff_max_seconds=300,
+    )
+
+
+def seed_job(
+    conn: psycopg.Connection[Any],
+    *,
+    description: str = "Checkout requests fail with HTTP 500 since the latest deploy. Customers cannot place orders.",
+    occurred_at: datetime | None = datetime(2026, 1, 15, 10, 0, tzinfo=UTC),
+    services: tuple[str, ...] = ("orders", "payments"),
+    max_attempts: int = 3,
+    payload_override: dict[str, Any] | None = None,
+) -> dict[str, uuid.UUID]:
+    """Insert a project, incident, queued investigation and job, the way the API does. Test data only."""
+    ids = {k: uuid.uuid4() for k in ("project", "incident", "investigation", "job", "user")}
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("INSERT INTO projects (id, name, default_branch, origin, created_at) VALUES (%s, 'test project', 'main', 'Demo', now())",
+                    (ids["project"],))
+        for name in services:
+            cur.execute("INSERT INTO project_services (id, project_id, name) VALUES (%s, %s, %s)", (uuid.uuid4(), ids["project"], name))
+        cur.execute(
+            """INSERT INTO incidents (id, project_id, title, description, severity, status, source, origin, occurred_at, created_at)
+               VALUES (%s, %s, 'Checkout errors (test data)', %s, 'High', 'Investigating', 'manual', 'Demo', %s, now())""",
+            (ids["incident"], ids["project"], description, occurred_at),
+        )
+        cur.execute(
+            """INSERT INTO investigations (id, project_id, incident_id, status, model_origin, created_at)
+               VALUES (%s, %s, %s, 'Queued', 'Recorded', now())""",
+            (ids["investigation"], ids["project"], ids["incident"]),
+        )
+        payload = payload_override or {
+            "schemaVersion": 1, "investigationId": str(ids["investigation"]), "incidentId": str(ids["incident"]),
+            "projectId": str(ids["project"]), "requestedBy": str(ids["user"]), "requestedAt": datetime.now(UTC).isoformat(),
+        }
+        cur.execute(
+            """INSERT INTO investigation_jobs (id, project_id, investigation_id, status, attempts, max_attempts, available_at,
+                                                idempotency_key, payload, created_at, updated_at)
+               VALUES (%s, %s, %s, 'Queued', 0, %s, now(), %s, %s::jsonb, now(), now())""",
+            (ids["job"], ids["project"], ids["investigation"], max_attempts, f"investigation:{ids['investigation']}", json.dumps(payload)),
+        )
+    return ids
+
+
+def events(conn: psycopg.Connection[Any], investigation_id: uuid.UUID) -> list[dict[str, Any]]:
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("SELECT * FROM incident_events WHERE investigation_id = %s ORDER BY sequence", (investigation_id,))
+        return list(cur.fetchall())
+
+
+def one(conn: psycopg.Connection[Any], sql: str, *params: Any) -> dict[str, Any]:
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute(sql, params)
+        row = cur.fetchone()
+        assert row is not None, sql
+        return row

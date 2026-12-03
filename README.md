@@ -22,7 +22,7 @@ Four ecosystems share one database and one set of JSON Schema contracts. Postgre
 
 ## Status
 
-Work in progress. Tasks 1-3 are in place: repository skeleton, Kiro steering and specs, a PostgreSQL Compose stack, an ASP.NET Core API (local accounts, project-scoped projects and incidents, demo seed), a Next.js web UI, and the job queue with a transactional outbox and live SignalR timeline. Clicking **Investigate** queues a real job and shows the persisted event live. No worker exists yet (Task 5), so the investigation honestly stays queued. See `.kiro/specs/` for the plan.
+Work in progress. Tasks 1-3 are in place: repository skeleton, Kiro steering and specs, a PostgreSQL Compose stack, an ASP.NET Core API (local accounts, project-scoped projects and incidents, demo seed), a Next.js web UI, and the job queue with a transactional outbox and live SignalR timeline. A Python LangGraph worker claims jobs and runs the triage stage, and every step appears live in the incident timeline. In the default replay mode the worker uses only recorded model runs; until runs are recorded (see `services/ai-worker/recordings/README.md`), triage reports that no recording exists and lists the facts it can derive. Evidence collection and root cause analysis are later tasks. See `.kiro/specs/` for the plan.
 
 Verified: `scripts/smoke-compose.ps1` starts the Compose stack and PostgreSQL reports healthy.
 
@@ -35,15 +35,21 @@ cp .env.example .env     # then set POSTGRES_PASSWORD
 docker compose up -d
 ```
 
-Today this starts PostgreSQL, the API (http://127.0.0.1:8080/health) and the web UI at **http://127.0.0.1:3000**. With `HAUNTOPS_PROFILE=demo` (the default in `.env.example`) click **Explore the demo** on the login page. All seeded data is labelled DEMO DATA. Other services are added task by task.
+Today this starts PostgreSQL, the API (http://127.0.0.1:8080/health), the investigation worker and the web UI at **http://127.0.0.1:3000**. With `HAUNTOPS_PROFILE=demo` (the default in `.env.example`) click **Explore the demo** on the login page. All seeded data is labelled DEMO DATA. Other services are added task by task.
 
 ### Tests
 
 ```bash
 cd services/api && dotnet test          # needs Docker (Testcontainers)
+cd services/ai-worker && uv run pytest  # needs Docker; applies database/schema.sql
 cd apps/web && npm run lint && npm run e2e   # e2e needs the demo stack running
 powershell -ExecutionPolicy Bypass -File scripts/generate-contracts.ps1 -Check   # generated contract types are current
+powershell -ExecutionPolicy Bypass -File scripts/export-schema.ps1 -Check       # database/schema.sql matches the migrations
 ```
+
+## Data leaving your machine
+
+Replay mode (the default) sends nothing to any model provider. In live mode the worker sends the incident title, description, severity, reported times and project service names to the configured OpenAI-compatible endpoint, after redacting secret-like values. Nothing else leaves the host.
 
 ## Principles
 

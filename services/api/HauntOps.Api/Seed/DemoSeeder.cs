@@ -13,6 +13,7 @@ namespace HauntOps.Api.Seed;
 public static class DemoSeeder
 {
     public const string DemoEmail = "demo@hauntops.local";
+    public static readonly DateTimeOffset DemoOccurredAt = new(2026, 1, 15, 10, 0, 0, TimeSpan.Zero);
 
     public static async Task SeedAsync(HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct)
     {
@@ -40,7 +41,8 @@ public static class DemoSeeder
             Description = "Simulated incident for the demo project. Customers report failures when placing orders. " +
                           "Use Investigate to run the recorded demo investigation.",
             Severity = IncidentSeverity.High, Status = IncidentStatus.Open, Source = "demo",
-            Origin = DataOrigin.Demo, OccurredAt = now.AddHours(-2), CreatedAt = now
+            // Fixed start time: it is part of the model input, so recorded demo runs replay on every fresh install.
+            Origin = DataOrigin.Demo, OccurredAt = DemoOccurredAt, CreatedAt = now
         };
 
         db.Users.Add(user);

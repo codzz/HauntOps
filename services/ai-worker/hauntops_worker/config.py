@@ -1,0 +1,59 @@
+"""Worker settings, read from environment variables. Secrets are held as SecretStr and never logged."""
+
+from __future__ import annotations
+
+import os
+import socket
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field, SecretStr
+
+_DEFAULT_RECORDINGS = Path(__file__).resolve().parent.parent / "recordings"
+
+
+class Settings(BaseModel):
+    database_url: SecretStr
+    model_mode: Literal["replay", "live"] = "replay"
+    recordings_dir: Path = _DEFAULT_RECORDINGS
+    # When true in live mode, every model call is also saved as a recording for later replay.
+    record_runs: bool = False
+
+    live_provider: str = "openai-compatible"
+    live_model: str = ""
+    live_endpoint: str = "https://api.openai.com/v1"
+    live_api_key: SecretStr | None = None
+
+    worker_id: str = Field(default_factory=lambda: f"{socket.gethostname()}-{os.getpid()}")
+    poll_interval_seconds: float = Field(default=2.0, gt=0)
+    lease_seconds: int = Field(default=60, ge=5)
+    heartbeat_interval_seconds: float = Field(default=15.0, gt=0)
+    job_timeout_seconds: int = Field(default=600, ge=1)
+    max_graph_iterations: int = Field(default=10, ge=1)
+    model_timeout_seconds: float = Field(default=60.0, gt=0)
+    max_output_tokens: int = Field(default=1500, ge=1, le=32000)
+    max_validation_retries: int = Field(default=2, ge=0, le=5)
+    retry_backoff_base_seconds: int = Field(default=10, ge=0)
+    retry_backoff_max_seconds: int = Field(default=300, ge=0)
+    health_file: Path | None = None
+
+    @classmethod
+    def from_env(cls) -> Settings:
+        env = os.environ
+        url = env.get("HAUNTOPS_DATABASE_URL")
+        if not url:
+            raise SystemExit("HAUNTOPS_DATABASE_URL is not set (see .env.example).")
+        values: dict[str, object] = {
+            "database_url": url,
+            "model_mode": env.get("HAUNTOPS_MODEL_MODE", "replay").strip().lower(),
+            "record_runs": env.get("HAUNTOPS_RECORD_RUNS", "false").strip().lower() == "true",
+            "live_provider": env.get("HAUNTOPS_MODEL_PROVIDER") or "openai-compatible",
+            "live_model": env.get("HAUNTOPS_MODEL_NAME", ""),
+            "live_endpoint": env.get("HAUNTOPS_MODEL_ENDPOINT") or "https://api.openai.com/v1",
+            "live_api_key": env.get("HAUNTOPS_MODEL_API_KEY") or None,
+        }
+        if env.get("HAUNTOPS_RECORDINGS_DIR"):
+            values["recordings_dir"] = Path(env["HAUNTOPS_RECORDINGS_DIR"])
+        if env.get("HAUNTOPS_WORKER_HEALTH_FILE"):
+            values["health_file"] = Path(env["HAUNTOPS_WORKER_HEALTH_FILE"])
+        return cls.model_validate(values)

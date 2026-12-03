@@ -22,3 +22,7 @@ Next.js 16.5.0, React 19.3.1, Tailwind CSS 4.3.3, shadcn/ui (base-nova style), @
 ## Contract code generation
 
 C#: NJsonSchema.CodeGeneration.CSharp 11.3.2 (`tools/contract-codegen`). Python: datamodel-code-generator 0.28.5 run with `uvx --python 3.12` because it does not support Python 3.14 yet.
+
+## Worker packages
+
+Python 3.12 (`services/ai-worker/.python-version`, image `python:3.12-slim`), managed with uv (`uv.lock`). LangGraph 1.2.25, Pydantic 2.14.4, psycopg 3.3.9, httpx 0.29.0. Tests: pytest 9.2.0, testcontainers 4.15.0, jsonschema 4.26.0.

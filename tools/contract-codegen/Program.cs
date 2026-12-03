@@ -31,6 +31,7 @@ foreach (var file in Directory.GetFiles(contractsDir, "*.schema.json").OrderBy(f
         JsonLibrary = CSharpJsonLibrary.SystemTextJson,
         DateTimeType = "System.DateTimeOffset",
         ArrayType = "System.Collections.Generic.List",
+        ArrayInstanceType = "System.Collections.Generic.List",
         GenerateDataAnnotations = true,
         GenerateOptionalPropertiesAsNullable = true,
         RequiredPropertiesMustBeDefined = true,

@@ -1,6 +1,6 @@
 # Investigation engine: tasks
 
-- [ ] 5. Worker with job claiming, triage agent, replay provider
+- [x] 5. Worker with job claiming, triage agent, replay provider (30 worker tests; no recorded runs exist yet, they need a model API key)
 - [ ] 6. Evidence model, structured-log ingestion, log investigator
 - [ ] 7. Analyzer contract, discovery, code investigator (C# and Python) with fixtures
 - [ ] 8. Analyst/critic, scoring heuristic, recorded reproduction

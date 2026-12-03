@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/triage-output.schema.json",
+  "title": "TriageOutput",
+  "description": "Output of the triage agent, stored in agent_runs.output. Deterministic facts (time window, missing information) are always present. Model-derived fields are null when no model output was available, and the reason is listed in limitations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "agent", "status", "summary", "findings", "evidenceIds", "missingInformation",
+    "limitations", "errors", "severityAssessment", "affectedServices", "timeWindow", "modelCall"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "agent": { "type": "string", "const": "triage" },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "unavailable", "failed"],
+      "description": "completed: model output validated. unavailable: no model output could be obtained (for example no recorded run). failed: an error stopped the agent."
+    },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "findings": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "evidenceIds": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+    "missingInformation": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } },
+    "limitations": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "errors": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "severityAssessment": {
+      "type": ["string", "null"],
+      "enum": ["Low", "Medium", "High", "Critical", null],
+      "description": "The model's severity assessment. Null without model output."
+    },
+    "affectedServices": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "type": "string", "maxLength": 200 },
+      "description": "Services the model considers affected. Only names that exist in the project's service list are kept."
+    },
+    "timeWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end", "basis"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" },
+        "basis": { "type": "string", "maxLength": 500, "description": "Which incident timestamps the window was derived from." }
+      }
+    },
+    "modelCall": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["provider", "model", "origin", "recordingId"],
+      "properties": {
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "origin": { "type": "string", "enum": ["Live", "Recorded"] },
+        "recordingId": { "type": ["string", "null"], "description": "Recording file id when origin is Recorded." }
+      }
+    }
+  }
+}
