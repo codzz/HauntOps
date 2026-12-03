@@ -106,3 +106,26 @@ def test_crashed_final_attempt_is_dead_lettered_by_the_sweep(conn: psycopg.Conne
     assert dead_letter_exhausted(conn) == 1
     assert one(conn, "SELECT status FROM investigation_jobs WHERE id = %s", ids["job"])["status"] == "DeadLettered"
     assert one(conn, "SELECT status FROM investigations WHERE id = %s", ids["investigation"])["status"] == "Failed"
+
+
+def test_an_operator_retried_job_is_processed_again(conn: psycopg.Connection[Any], settings: Any) -> None:
+    from hauntops_worker.models import ReplayProvider
+    from hauntops_worker.processor import process_job
+
+    ids = seed_job(conn, max_attempts=1)
+    job = claim_next(conn, "w", 30)
+    assert job is not None
+    assert record_failure(conn, job, "w", "boom", retryable=True, backoff_base=10, backoff_max=300) == "dead_lettered"
+
+    # The state the API's admin retry endpoint leaves (see OperationsEndpoints.cs).
+    with conn.transaction():
+        conn.execute("UPDATE investigation_jobs SET status = 'Queued', attempts = 0, available_at = now(), locked_by = NULL, "
+                     "lease_expires_at = NULL WHERE id = %s", (ids["job"],))
+        conn.execute("UPDATE investigations SET status = 'Queued', completed_at = NULL WHERE id = %s", (ids["investigation"],))
+
+    retried = claim_next(conn, settings.worker_id, settings.lease_seconds)
+    assert retried is not None and retried.id == ids["job"] and retried.attempts == 1
+    assert process_job(conn, retried, ReplayProvider(settings.recordings_dir), settings) == "succeeded"
+    assert one(conn, "SELECT status FROM investigations WHERE id = %s", ids["investigation"])["status"] == "Completed"
+    types = [e["type"] for e in events(conn, ids["investigation"])]
+    assert types[0] == "investigation.failed" and types[-1] == "investigation.completed"

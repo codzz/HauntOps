@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { OriginBadge } from "@/components/badges";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
@@ -182,6 +183,15 @@ export default function SettingsPage() {
 
       {me.data && <ChangePasswordCard user={me.data} />}
       {me.data?.isAdmin && <UsersCard />}
+      {me.data?.isAdmin && (
+        <Card>
+          <CardHeader><CardTitle>Operations</CardTitle></CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <p className="text-muted-foreground">Inspect investigation jobs that failed or used all their attempts, and retry them.</p>
+            <Link href="/settings/operations"><Button variant="outline">Open operations</Button></Link>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader><CardTitle>Deployment</CardTitle></CardHeader>

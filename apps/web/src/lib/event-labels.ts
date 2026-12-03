@@ -24,6 +24,8 @@ export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
       return `Attempt failed; retry scheduled in ${String(e.payload.retryInSeconds ?? "?")} s`;
     case "investigation.failed":
       return "Investigation failed";
+    case "investigation.retry_requested":
+      return "Retry requested by an administrator";
     case "agent.started":
       return `${agentName(ev)} started`;
     case "agent.completed":
@@ -46,6 +48,7 @@ export function statusFromEvents(events: IncidentEvent[]): InvestigationStatus |
       case "investigation.failed":
         return "Failed";
       case "investigation.retry_scheduled":
+      case "investigation.retry_requested":
         return "Queued";
       case "investigation.started":
       case "agent.started":

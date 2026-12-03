@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using HauntOps.Api.Admin;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Incidents;
 using HauntOps.Api.Investigations;
@@ -94,6 +95,7 @@ app.MapAuthEndpoints(profile);
 app.MapAccountEndpoints();
 app.MapMemberEndpoints();
 app.MapServiceEndpoints();
+app.MapOperationsEndpoints();
 app.MapProjectEndpoints();
 app.MapIncidentEndpoints();
 app.MapInvestigationEndpoints();

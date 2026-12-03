@@ -62,6 +62,11 @@ test("first-run setup, user management, password change and project sharing", as
   await page.getByRole("button", { name: "Create user" }).click();
   await expect(page.getByRole("list", { name: "Users" })).toContainText(teammate.email);
 
+  // The admin can open the operations view of the job queue.
+  await page.getByRole("button", { name: "Open operations" }).click();
+  await expect(page.getByRole("heading", { name: "Operations" })).toBeVisible();
+  await expect(page.getByLabel("Job status")).toHaveValue("DeadLettered");
+
   // The admin creates a project and shares it with the teammate.
   await page.goto("/projects/new");
   await page.getByLabel("Name").fill(`Shared ${run}`);
@@ -79,6 +84,7 @@ test("first-run setup, user management, password change and project sharing", as
   await expect(page.getByRole("main").getByText(`Shared ${run}`)).toBeVisible();
   await page.goto("/settings");
   await expect(page.getByRole("list", { name: "Users" })).toHaveCount(0); // not an administrator
+  await expect(page.getByRole("button", { name: "Open operations" })).toHaveCount(0);
   await page.getByLabel("Current password").fill(teammate.password);
   await page.getByLabel("New password (at least 12 characters)").fill(teammate.next);
   await page.getByLabel("Confirm new password").fill(teammate.next);
