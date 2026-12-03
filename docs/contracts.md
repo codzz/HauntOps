@@ -1,0 +1,41 @@
+# Contracts
+
+The JSON Schema files in `contracts/` are the source of truth for data that crosses a process boundary (API, worker, browser). C# and Pydantic types are generated from them. Do not edit generated files.
+
+| Schema | Used for |
+|---|---|
+| `investigation-job-payload.schema.json` | `investigation_jobs.payload` (API writes, worker reads) |
+| `incident-event.schema.json` | Events sent over SignalR and returned by `GET /api/v1/investigations/{id}/events` |
+
+Evidence, hypothesis and report schemas are added in the tasks that first produce them. Keep only `*.schema.json` files in `contracts/`; the Python generator reads every file in the folder.
+
+## Regenerate
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/generate-contracts.ps1          # regenerate
+powershell -ExecutionPolicy Bypass -File scripts/generate-contracts.ps1 -Check   # fail if generated files are stale (CI runs this)
+```
+
+Outputs:
+- C#: `services/api/HauntOps.Contracts/Generated/Contracts.g.cs` (NJsonSchema 11.3.2, via `tools/contract-codegen`)
+- Python: `services/ai-worker/hauntops_worker/contracts/generated/` (datamodel-code-generator 0.28.5 on Python 3.12, via `uvx`)
+
+The staleness check compares file contents with normalized line endings, so Git's CRLF conversion on Windows does not cause false failures.
+
+## Events and the outbox
+
+Event `type` values are dotted lower-case names.
+
+| Type | Written by | Payload |
+|---|---|---|
+| `investigation.queued` | API | `investigationId`, `jobId` |
+
+The worker adds its types in later tasks.
+
+Rules for anyone who writes an event (API or worker):
+1. Insert the `incident_events` row and an `outbox_messages` row (`type = "incident_event.persisted"`, `payload = {"eventId": "<id>"}`) in the same transaction.
+2. Never broadcast directly. The API's outbox publisher sends the event to SignalR group `investigation:<id>` after it is committed.
+3. Delivery is at least once. Clients de-duplicate by event `id` and order by `sequence`.
+4. Set `origin` honestly: `Recorded` for replayed model output, `Demo` for fixture data, `Live` otherwise.
+
+Clients recover after a disconnect with `GET /api/v1/investigations/{id}/events?afterSequence=<last seen>`.

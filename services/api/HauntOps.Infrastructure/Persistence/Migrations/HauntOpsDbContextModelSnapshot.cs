@@ -592,7 +592,9 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasName("pk_investigations");
 
                     b.HasIndex("IncidentId")
-                        .HasDatabaseName("ix_investigations_incident_id");
+                        .IsUnique()
+                        .HasDatabaseName("ux_investigations_one_active_per_incident")
+                        .HasFilter("status IN ('Queued', 'Running')");
 
                     b.HasIndex("ProjectId", "IncidentId")
                         .HasDatabaseName("ix_investigations_project_id_incident_id");

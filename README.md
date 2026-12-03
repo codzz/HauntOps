@@ -22,7 +22,7 @@ Four ecosystems share one database and one set of JSON Schema contracts. Postgre
 
 ## Status
 
-Work in progress. Tasks 1-3 are in place: repository skeleton, Kiro steering and specs, a PostgreSQL Compose stack, an ASP.NET Core API (local accounts, project-scoped projects and incidents, demo seed), and a Next.js web UI. The worker and investigation engine land in later tasks, so the Investigate button is disabled for now. See `.kiro/specs/` for the plan.
+Work in progress. Tasks 1-3 are in place: repository skeleton, Kiro steering and specs, a PostgreSQL Compose stack, an ASP.NET Core API (local accounts, project-scoped projects and incidents, demo seed), a Next.js web UI, and the job queue with a transactional outbox and live SignalR timeline. Clicking **Investigate** queues a real job and shows the persisted event live. No worker exists yet (Task 5), so the investigation honestly stays queued. See `.kiro/specs/` for the plan.
 
 Verified: `scripts/smoke-compose.ps1` starts the Compose stack and PostgreSQL reports healthy.
 
@@ -42,6 +42,7 @@ Today this starts PostgreSQL, the API (http://127.0.0.1:8080/health) and the web
 ```bash
 cd services/api && dotnet test          # needs Docker (Testcontainers)
 cd apps/web && npm run lint && npm run e2e   # e2e needs the demo stack running
+powershell -ExecutionPolicy Bypass -File scripts/generate-contracts.ps1 -Check   # generated contract types are current
 ```
 
 ## Principles
@@ -60,7 +61,8 @@ cd apps/web && npm run lint && npm run e2e   # e2e needs the demo stack running
 apps/web/     Next.js UI (Task 3)
 services/     ASP.NET Core API (Task 2) and Python worker (Task 5)
 demo/         sample e-commerce fixtures (Tasks 6-7)
-docs/         versions, troubleshooting, operations
+contracts/    JSON Schema source of truth (see docs/contracts.md)
+docs/         versions, contracts, troubleshooting, operations
 scripts/      helper scripts
 ```
 

@@ -42,8 +42,10 @@ export function useApi<T>(path: string | null): ApiState<T> {
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
   const current = settled?.key === key ? settled : null;
+  // While the same path reloads, keep showing the previous data instead of flashing an empty screen.
+  const stale = !current && settled && settled.key.startsWith(`${path}#`) ? settled : null;
   return {
-    data: current?.data ?? null,
+    data: current?.data ?? stale?.data ?? null,
     error: current?.error ?? null,
     loading: path !== null && current === null,
     reload,

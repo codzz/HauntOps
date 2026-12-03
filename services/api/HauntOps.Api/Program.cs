@@ -2,7 +2,9 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Incidents;
+using HauntOps.Api.Investigations;
 using HauntOps.Api.Projects;
+using HauntOps.Api.Realtime;
 using HauntOps.Api.Seed;
 using HauntOps.Domain;
 using HauntOps.Infrastructure;
@@ -22,6 +24,11 @@ builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSignalR()
+    .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSingleton<IEventBroadcaster, SignalREventBroadcaster>();
+builder.Services.AddSingleton<OutboxPublisher>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<OutboxPublisher>());
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -78,6 +85,8 @@ app.MapGet("/health", async (HauntOpsDbContext db, CancellationToken ct) =>
 app.MapAuthEndpoints(profile);
 app.MapProjectEndpoints();
 app.MapIncidentEndpoints();
+app.MapInvestigationEndpoints();
+app.MapHub<InvestigationHub>(InvestigationHub.Path);
 
 app.Run();
 

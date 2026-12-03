@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/incident-event.schema.json",
+  "title": "IncidentEventMessage",
+  "description": "An event as sent to clients over SignalR and returned by GET /api/v1/investigations/{id}/events. Events are persisted before they are broadcast. Clients order and resume by sequence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "sequence", "projectId", "incidentId", "type", "payload", "origin", "createdAt"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "format": "uuid" },
+    "sequence": { "type": "integer", "format": "int64", "description": "Database-assigned, strictly increasing." },
+    "projectId": { "type": "string", "format": "uuid" },
+    "incidentId": { "type": "string", "format": "uuid" },
+    "investigationId": { "type": ["string", "null"], "format": "uuid" },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+      "description": "Dotted lower-case name, for example investigation.queued."
+    },
+    "payload": { "type": "object", "description": "Event-specific details. Shape depends on type." },
+    "origin": { "type": "string", "enum": ["Live", "Demo", "Recorded"], "description": "Anything other than Live must be labelled in the UI." },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}

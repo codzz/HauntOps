@@ -13,4 +13,12 @@ Recorded during Task 1 on the development machine (Windows, PowerShell).
 
 ## API packages
 
-EF Core 9.0.4 with Npgsql.EntityFrameworkCore.PostgreSQL 9.0.4 and EFCore.NamingConventions 9.0.0. Microsoft.EntityFrameworkCore.Relational is pinned in Infrastructure because Npgsql 9.0.4 would otherwise resolve EF Core 9.0.1 in dependent projects. Tests use Testcontainers.PostgreSql 4.4.0 (requires Docker).
+EF Core 9.0.4 with Npgsql.EntityFrameworkCore.PostgreSQL 9.0.4 and EFCore.NamingConventions 9.0.0. Microsoft.EntityFrameworkCore.Relational is pinned in Infrastructure because Npgsql 9.0.4 would otherwise resolve EF Core 9.0.1 in dependent projects. Tests use Testcontainers.PostgreSql 4.17.0 (requires Docker), Microsoft.AspNetCore.SignalR.Client 9.0.4 and NJsonSchema 11.3.2 (contract validation).
+
+## Web packages
+
+Next.js 16.5.0, React 19.3.1, Tailwind CSS 4.3.3, shadcn/ui (base-nova style), @microsoft/signalr 11.0.x, @playwright/test (Chromium) for end-to-end tests. Next.js 16 renamed middleware to `proxy.ts`; Cache Components are left off.
+
+## Contract code generation
+
+C#: NJsonSchema.CodeGeneration.CSharp 11.3.2 (`tools/contract-codegen`). Python: datamodel-code-generator 0.28.5 run with `uvx --python 3.12` because it does not support Python 3.14 yet.

@@ -2,4 +2,4 @@
 
 - [x] 2. API skeleton, schema and migrations; `/health`; API container in Compose
 - [x] 3. Web shell, local auth, projects and incidents CRUD, demo seed (21 API tests, 2 Playwright tests pass)
-- [ ] 4. JSON Schema contracts and codegen, job queue, outbox, SignalR, live timeline
+- [x] 4. JSON Schema contracts and codegen, job queue, outbox, SignalR, live timeline (30 API tests, 2 Playwright tests; CI workflow written, not yet run on GitHub)

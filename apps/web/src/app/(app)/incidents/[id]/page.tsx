@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { OriginBadge, SeverityBadge, StatusBadge } from "@/components/badges";
+import { InvestigationPanel } from "@/components/investigation-panel";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Incident } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -13,7 +13,7 @@ export default function IncidentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data: incident, error, loading, reload } = useApi<Incident>(`/incidents/${id}`);
 
-  if (loading) return <LoadingBlock />;
+  if (loading && !incident) return <LoadingBlock />;
   if (error) return <ErrorBlock message={error} onRetry={reload} />;
   if (!incident) return null;
 
@@ -47,21 +47,7 @@ export default function IncidentDetailPage() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Investigation</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <p className="text-muted-foreground">
-            No investigation has run for this incident. The timeline, evidence, root cause analysis, report and proposed
-            actions appear here once an investigation produces real events.
-          </p>
-          <Button disabled title="The investigation engine is not connected yet">
-            Investigate
-          </Button>
-          <p className="text-xs text-muted-foreground">The Investigate action is disabled until the investigation engine is available.</p>
-        </CardContent>
-      </Card>
+      <InvestigationPanel incidentId={incident.id} onStarted={reload} />
     </div>
   );
 }

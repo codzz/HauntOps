@@ -31,7 +31,19 @@ test("sign in with the demo account, see labelled demo data, create an incident,
 
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(page.getByText("No investigation has run for this incident.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Investigate" })).toBeDisabled();
+
+  // Investigate queues a job and the persisted event appears in the timeline.
+  await page.getByRole("button", { name: "Investigate", exact: true }).click();
+  const timeline = page.getByRole("list", { name: "Investigation timeline" });
+  await expect(timeline.getByText("Investigation queued")).toBeVisible();
+  await expect(page.getByText("Waiting for an investigation worker")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Investigation in progress" })).toBeDisabled();
+  // The SignalR connection works through the web app's /api proxy.
+  await expect(page.getByText("Live", { exact: true })).toBeVisible({ timeout: 15_000 });
+
+  // After a reload the timeline is rebuilt from persisted history, without duplicates.
+  await page.reload();
+  await expect(timeline.getByText("Investigation queued")).toHaveCount(1);
 
   // The new incident appears in the list and the search finds it.
   await page.getByRole("link", { name: "Incidents", exact: true }).click();

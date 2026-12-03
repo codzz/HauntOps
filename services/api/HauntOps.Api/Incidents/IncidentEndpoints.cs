@@ -103,6 +103,17 @@ public static class IncidentEndpoints
                 .Select(i => new { Incident = i, ProjectName = db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First() })
                 .ToListAsync(ct);
             var projects = await db.AccessibleProjects(userId).CountAsync(ct);
+            // Real persisted investigation events only. Nothing is shown when nothing has happened.
+            var recentEvents = await db.IncidentEvents
+                .Where(e => e.InvestigationId != null && db.AccessibleProjects(userId).Any(p => p.Id == e.ProjectId))
+                .OrderByDescending(e => e.Sequence)
+                .Take(10)
+                .Select(e => new
+                {
+                    e.Id, e.Sequence, e.Type, e.IncidentId, e.InvestigationId, e.Origin, e.CreatedAt,
+                    IncidentTitle = db.Incidents.Where(i => i.Id == e.IncidentId).Select(i => i.Title).First()
+                })
+                .ToListAsync(ct);
             return new
             {
                 projects,
@@ -110,7 +121,8 @@ public static class IncidentEndpoints
                 investigating,
                 criticalOrHigh = critical,
                 recentIncidents = recent.Select(r => ToDto(r.Incident, r.ProjectName)),
-                recentlyResolved = recentlyResolved.Select(r => ToDto(r.Incident, r.ProjectName))
+                recentlyResolved = recentlyResolved.Select(r => ToDto(r.Incident, r.ProjectName)),
+                recentEvents
             };
         }).RequireAuthorization();
     }

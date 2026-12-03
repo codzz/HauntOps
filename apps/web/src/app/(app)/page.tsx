@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { OriginBadge } from "@/components/badges";
 import { IncidentRow } from "@/components/incident-row";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { eventLabel } from "@/lib/event-labels";
 import type { Dashboard } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -74,9 +76,28 @@ export default function OverviewPage() {
 
           <section className="space-y-3">
             <h2 className="text-lg font-medium">Agent activity</h2>
-            <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-              No investigations have run. Agent activity appears here only when real investigation events exist.
-            </p>
+            {data.recentEvents.length === 0 ? (
+              <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                No investigations have run. Agent activity appears here only when real investigation events exist.
+              </p>
+            ) : (
+              <ul className="divide-y rounded-lg border">
+                {data.recentEvents.map((e) => (
+                  <li key={e.id}>
+                    <Link href={`/incidents/${e.incidentId}`} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm hover:bg-muted/50">
+                      <span>
+                        <span className="font-medium">{eventLabel(e.type)}</span>
+                        <span className="text-muted-foreground"> · {e.incidentTitle}</span>
+                      </span>
+                      <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <OriginBadge origin={e.origin} />
+                        {new Date(e.createdAt).toLocaleString()}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </>
       )}

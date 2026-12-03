@@ -52,4 +52,47 @@ export interface Dashboard {
   criticalOrHigh: number;
   recentIncidents: Incident[];
   recentlyResolved: Incident[];
+  recentEvents: RecentEvent[];
+}
+
+export type InvestigationStatus = "Queued" | "Running" | "Completed" | "Failed";
+export type JobStatus = "Queued" | "Running" | "Succeeded" | "Failed" | "DeadLettered";
+
+export interface Investigation {
+  id: string;
+  projectId: string;
+  incidentId: string;
+  status: InvestigationStatus;
+  modelOrigin: DataOrigin;
+  createdAt: string;
+  completedAt: string | null;
+  jobStatus: JobStatus | null;
+  jobAttempts: number;
+  jobMaxAttempts: number;
+  jobLastError: string | null;
+}
+
+/** Mirrors contracts/incident-event.schema.json. */
+export interface IncidentEvent {
+  schemaVersion: 1;
+  id: string;
+  sequence: number;
+  projectId: string;
+  incidentId: string;
+  investigationId: string | null;
+  type: string;
+  payload: Record<string, unknown>;
+  origin: DataOrigin;
+  createdAt: string;
+}
+
+export interface RecentEvent {
+  id: string;
+  sequence: number;
+  type: string;
+  incidentId: string;
+  investigationId: string;
+  origin: DataOrigin;
+  createdAt: string;
+  incidentTitle: string;
 }

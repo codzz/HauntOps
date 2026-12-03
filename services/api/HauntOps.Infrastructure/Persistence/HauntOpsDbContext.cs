@@ -95,6 +95,11 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.ProjectId, x.IncidentId });
             e.HasIndex(x => new { x.ProjectId, x.Status });
+            // Idempotent enqueue: at most one queued or running investigation per incident, even under concurrent requests.
+            e.HasIndex(x => x.IncidentId)
+                .IsUnique()
+                .HasFilter("status IN ('Queued', 'Running')")
+                .HasDatabaseName("ux_investigations_one_active_per_incident");
         });
 
         b.Entity<InvestigationJob>(e =>

@@ -10,11 +10,13 @@ namespace HauntOps.Tests;
 /// <summary>Starts a throwaway PostgreSQL container and hosts the real API against it. Requires Docker.</summary>
 public sealed class PostgresFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder()
-        .WithImage("postgres:17-alpine")
-        .Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
-    public async Task InitializeAsync() => await _postgres.StartAsync();
+    public async Task InitializeAsync()
+    {
+        await _postgres.StartAsync();
+        _ = Server; // start the API host now so startup migrations have run before any test touches the database
+    }
 
     public new async Task DisposeAsync()
     {
@@ -48,8 +50,16 @@ public sealed class PostgresFixture : WebApplicationFactory<Program>, IAsyncLife
         var client = CreateClient();
         var response = await client.PostAsJsonAsync("/api/v1/auth/login", new { email, password });
         response.EnsureSuccessStatusCode();
+        var cookie = response.Headers.GetValues("Set-Cookie").First(c => c.StartsWith("hauntops.auth=")).Split(';')[0];
+        _sessionCookies.AddOrUpdate(client, cookie);
         return (client, user.Id);
     }
+
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<HttpClient, string> _sessionCookies = new();
+
+    /// <summary>The "name=value" session cookie of a client created by CreateSignedInClientAsync.</summary>
+    public string SessionCookieFor(HttpClient client) =>
+        _sessionCookies.TryGetValue(client, out var cookie) ? cookie : throw new InvalidOperationException("Client was not signed in by the fixture.");
 
     public HauntOpsDbContext CreateDbContext()
     {

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/investigation-job-payload.schema.json",
+  "title": "InvestigationJobPayload",
+  "description": "Payload stored in investigation_jobs.payload. Written by the API, read by the worker. The worker must reject a payload that does not validate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "investigationId", "incidentId", "projectId", "requestedBy", "requestedAt"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "investigationId": { "type": "string", "format": "uuid" },
+    "incidentId": { "type": "string", "format": "uuid" },
+    "projectId": { "type": "string", "format": "uuid" },
+    "requestedBy": { "type": "string", "format": "uuid", "description": "User who requested the investigation." },
+    "requestedAt": { "type": "string", "format": "date-time" }
+  }
+}
