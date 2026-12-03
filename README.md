@@ -22,7 +22,7 @@ Four ecosystems share one database and one set of JSON Schema contracts. Postgre
 
 ## Status
 
-Work in progress. Tasks 1-2 are in place: repository skeleton, Kiro steering and specs, a PostgreSQL Compose stack, and an ASP.NET Core API that applies EF Core migrations at startup and serves `/health`. The web UI, worker and investigation engine land in later tasks. See `.kiro/specs/` for the plan.
+Work in progress. Tasks 1-3 are in place: repository skeleton, Kiro steering and specs, a PostgreSQL Compose stack, an ASP.NET Core API (local accounts, project-scoped projects and incidents, demo seed), and a Next.js web UI. The worker and investigation engine land in later tasks, so the Investigate button is disabled for now. See `.kiro/specs/` for the plan.
 
 Verified: `scripts/smoke-compose.ps1` starts the Compose stack and PostgreSQL reports healthy.
 
@@ -35,7 +35,14 @@ cp .env.example .env     # then set POSTGRES_PASSWORD
 docker compose up -d
 ```
 
-Today this starts PostgreSQL and the API (http://127.0.0.1:8080/health). Other services are added task by task.
+Today this starts PostgreSQL, the API (http://127.0.0.1:8080/health) and the web UI at **http://127.0.0.1:3000**. With `HAUNTOPS_PROFILE=demo` (the default in `.env.example`) click **Explore the demo** on the login page. All seeded data is labelled DEMO DATA. Other services are added task by task.
+
+### Tests
+
+```bash
+cd services/api && dotnet test          # needs Docker (Testcontainers)
+cd apps/web && npm run lint && npm run e2e   # e2e needs the demo stack running
+```
 
 ## Principles
 

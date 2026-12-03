@@ -1,5 +1,14 @@
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using HauntOps.Api.Auth;
+using HauntOps.Api.Incidents;
+using HauntOps.Api.Projects;
+using HauntOps.Api.Seed;
+using HauntOps.Domain;
 using HauntOps.Infrastructure;
 using HauntOps.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,16 +16,57 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException(
         "ConnectionStrings:Default is not configured. Set ConnectionStrings__Default (see .env.example).");
+var profile = (builder.Configuration["HAUNTOPS_PROFILE"] ?? "standard").Trim().ToLowerInvariant();
 
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddProblemDetails();
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.Cookie.Name = "hauntops.auth";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax;
+        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // Secure when served over HTTPS
+        o.ExpireTimeSpan = TimeSpan.FromHours(8);
+        o.SlidingExpiration = true;
+        // This is an API: answer 401/403 instead of redirecting to a login page.
+        o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
+        o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
+    });
+builder.Services.AddAuthorization();
+
+var authLimit = builder.Configuration.GetValue("RateLimit:AuthPerMinute", 10);
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("auth", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = authLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
 
 var app = builder.Build();
 
 // The API owns the schema. Apply migrations at startup, waiting for the database to accept connections.
 await ApplyMigrationsAsync(app);
 
+if (profile == "demo")
+{
+    using var scope = app.Services.CreateScope();
+    await DemoSeeder.SeedAsync(
+        scope.ServiceProvider.GetRequiredService<HauntOpsDbContext>(),
+        scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
+        CancellationToken.None);
+    app.Logger.LogInformation("Demo profile: demo data seeded (labelled DEMO DATA).");
+}
+
 app.UseExceptionHandler();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/health", async (HauntOpsDbContext db, CancellationToken ct) =>
 {
@@ -24,6 +74,10 @@ app.MapGet("/health", async (HauntOpsDbContext db, CancellationToken ct) =>
     var body = new { status = databaseUp ? "healthy" : "unhealthy", database = databaseUp ? "up" : "down" };
     return databaseUp ? Results.Ok(body) : Results.Json(body, statusCode: StatusCodes.Status503ServiceUnavailable);
 });
+
+app.MapAuthEndpoints(profile);
+app.MapProjectEndpoints();
+app.MapIncidentEndpoints();
 
 app.Run();
 

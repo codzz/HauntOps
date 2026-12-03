@@ -37,5 +37,23 @@ services:
       retries: 10
       start_period: 15s
 
+  web:
+    build:
+      context: ./apps/web
+      args:
+        API_BASE_URL: http://api:8080
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
 volumes:
   hauntops_pgdata:
