@@ -636,5 +636,20 @@ BEGIN
     VALUES ('20261203170047_LogRecords', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203181104_UserIsAdmin') THEN
+    ALTER TABLE users ADD is_admin boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261203181104_UserIsAdmin') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261203181104_UserIsAdmin', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

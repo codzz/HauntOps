@@ -7,6 +7,30 @@ export interface User {
   email: string;
   displayName: string;
   origin: DataOrigin;
+  isAdmin: boolean;
+}
+
+export type ProjectRole = "Owner" | "Member";
+
+export interface Member {
+  userId: string;
+  email: string;
+  displayName: string;
+  role: ProjectRole;
+  origin: DataOrigin;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  displayName: string;
+  isAdmin: boolean;
+  origin: DataOrigin;
+  createdAt: string;
+}
+
+export interface SetupStatus {
+  status: "open" | "complete" | "disabled";
 }
 
 export interface AppConfig {
@@ -24,6 +48,7 @@ export interface Project {
   lastDiscoveryAt: string | null;
   createdAt: string;
   openIncidents: number;
+  myRole: ProjectRole | null;
 }
 
 export interface Incident {

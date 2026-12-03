@@ -4,16 +4,18 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { OriginBadge } from "@/components/badges";
 import { IncidentRow } from "@/components/incident-row";
+import { MembersCard } from "@/components/members-card";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { IncidentList, Project } from "@/lib/types";
+import type { IncidentList, Project, User } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
   const project = useApi<Project>(`/projects/${id}`);
   const incidents = useApi<IncidentList>(`/incidents?projectId=${id}&take=10`);
+  const me = useApi<User>("/auth/me");
 
   if (project.loading) return <LoadingBlock />;
   if (project.error) return <ErrorBlock message={project.error} onRetry={project.reload} />;
@@ -45,6 +47,8 @@ export default function ProjectDetailPage() {
           </p>
         </CardContent>
       </Card>
+
+      <MembersCard projectId={p.id} myRole={p.myRole} myUserId={me.data?.id ?? null} />
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Recent incidents</h2>

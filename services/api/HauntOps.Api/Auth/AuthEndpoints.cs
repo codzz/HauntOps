@@ -11,7 +11,7 @@ namespace HauntOps.Api.Auth;
 
 public record LoginRequest(string? Email, string? Password);
 
-public record UserDto(Guid Id, string Email, string DisplayName, DataOrigin Origin);
+public record UserDto(Guid Id, string Email, string DisplayName, DataOrigin Origin, bool IsAdmin);
 
 public static class AuthEndpoints
 {
@@ -68,9 +68,9 @@ public static class AuthEndpoints
         }).RequireAuthorization();
     }
 
-    private static UserDto ToDto(User u) => new(u.Id, u.Email, u.DisplayName, u.Origin);
+    public static UserDto ToDto(User u) => new(u.Id, u.Email, u.DisplayName, u.Origin, u.IsAdmin);
 
-    private static Task SignInAsync(HttpContext http, User user)
+    public static Task SignInAsync(HttpContext http, User user)
     {
         var identity = new ClaimsIdentity(
             [

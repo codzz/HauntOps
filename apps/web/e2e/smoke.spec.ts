@@ -85,3 +85,15 @@ test("the integrations page does not claim any integration is connected", async 
   await expect(page.getByText("Not available yet").first()).toBeVisible();
   await expect(page.getByText("Connected", { exact: true })).toHaveCount(0);
 });
+
+test("the demo project lists its members and the demo user owns it", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await page.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: /^Sample e-commerce \(DEMO DATA\)/ }).click();
+  const members = page.getByRole("list", { name: "Project members" });
+  await expect(members).toContainText("demo@hauntops.local");
+  await expect(members).toContainText("Owner");
+  await expect(page.getByLabel("Add a member by email")).toBeVisible();
+});

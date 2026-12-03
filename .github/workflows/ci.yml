@@ -73,13 +73,19 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
-      # The smoke script creates .env from .env.example with a random database password.
+      # The smoke script creates .env from .env.example with random secrets.
+      # All browser tests sign in from one address, so the auth rate limit is raised for this test stack only.
       - run: pwsh -File scripts/smoke-compose.ps1
+        env:
+          HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE: "200"
       - run: npm ci
         working-directory: apps/web
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web
+      # The CI stack is always a fresh install, so the first-run setup spec runs too.
       - run: npm run e2e
         working-directory: apps/web
+        env:
+          E2E_FRESH_INSTALL: "1"
       - if: failure()
         run: docker compose logs --tail 200

@@ -10,7 +10,7 @@ public record CreateProjectRequest(string? Name, string? Description, string? Re
 
 public record ProjectDto(
     Guid Id, string Name, string? Description, string? RepositoryUrl, string DefaultBranch,
-    DataOrigin Origin, DateTimeOffset? LastDiscoveryAt, DateTimeOffset CreatedAt, int OpenIncidents);
+    DataOrigin Origin, DateTimeOffset? LastDiscoveryAt, DateTimeOffset CreatedAt, int OpenIncidents, ProjectRole? MyRole);
 
 public static class ProjectEndpoints
 {
@@ -36,7 +36,7 @@ public static class ProjectEndpoints
             db.Projects.Add(project);
             db.ProjectMembers.Add(new ProjectMember { ProjectId = project.Id, UserId = principal.GetUserId(), Role = ProjectRole.Owner });
             await db.SaveChangesAsync(ct);
-            return Results.Created($"/api/v1/projects/{project.Id}", ToDto(project, 0));
+            return Results.Created($"/api/v1/projects/{project.Id}", ToDto(project, 0, ProjectRole.Owner));
         });
 
         group.MapGet("/", async (ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
@@ -47,10 +47,11 @@ public static class ProjectEndpoints
                 .Select(p => new
                 {
                     Project = p,
-                    Open = db.Incidents.Count(i => i.ProjectId == p.Id && i.Status != IncidentStatus.Resolved)
+                    Open = db.Incidents.Count(i => i.ProjectId == p.Id && i.Status != IncidentStatus.Resolved),
+                    Role = db.ProjectMembers.Where(m => m.ProjectId == p.Id && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefault()
                 })
                 .ToListAsync(ct);
-            return rows.Select(r => ToDto(r.Project, r.Open));
+            return rows.Select(r => ToDto(r.Project, r.Open, r.Role));
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
@@ -61,16 +62,17 @@ public static class ProjectEndpoints
                 .Select(p => new
                 {
                     Project = p,
-                    Open = db.Incidents.Count(i => i.ProjectId == p.Id && i.Status != IncidentStatus.Resolved)
+                    Open = db.Incidents.Count(i => i.ProjectId == p.Id && i.Status != IncidentStatus.Resolved),
+                    Role = db.ProjectMembers.Where(m => m.ProjectId == p.Id && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefault()
                 })
                 .FirstOrDefaultAsync(ct);
             // 404 (not 403) so the existence of other projects is not revealed.
-            return row is null ? Results.NotFound() : Results.Ok(ToDto(row.Project, row.Open));
+            return row is null ? Results.NotFound() : Results.Ok(ToDto(row.Project, row.Open, row.Role));
         });
     }
 
-    private static ProjectDto ToDto(Project p, int open) =>
-        new(p.Id, p.Name, p.Description, p.RepositoryUrl, p.DefaultBranch, p.Origin, p.LastDiscoveryAt, p.CreatedAt, open);
+    private static ProjectDto ToDto(Project p, int open, ProjectRole? role) =>
+        new(p.Id, p.Name, p.Description, p.RepositoryUrl, p.DefaultBranch, p.Origin, p.LastDiscoveryAt, p.CreatedAt, open, role);
 
     private static Dictionary<string, string[]> Validate(CreateProjectRequest r)
     {

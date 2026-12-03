@@ -43,9 +43,17 @@ Today this starts PostgreSQL, the API (http://127.0.0.1:8080/health), the invest
 cd services/api && dotnet test          # needs Docker (Testcontainers)
 cd services/ai-worker && uv run pytest  # needs Docker; applies database/schema.sql
 cd apps/web && npm run lint && npm run e2e   # e2e needs the demo stack running
+powershell -ExecutionPolicy Bypass -File scripts/e2e-fresh-install.ps1   # first-run setup e2e on a throwaway stack
 powershell -ExecutionPolicy Bypass -File scripts/generate-contracts.ps1 -Check   # generated contract types are current
 powershell -ExecutionPolicy Bypass -File scripts/export-schema.ps1 -Check       # database/schema.sql matches the migrations
 ```
+
+## Accounts
+
+- **First administrator:** set `HAUNTOPS_SETUP_TOKEN` in `.env` to a long random value, start the stack, then open http://127.0.0.1:3000/setup (the login page links to it while setup is open). Setup closes as soon as one administrator exists.
+- **Users:** administrators create accounts in Settings and share the initial password privately. Everyone can change their own password in Settings.
+- **Sharing:** project owners add and remove members on the project page. A project always keeps at least one owner.
+- **Demo:** the demo profile also seeds a demo account (DEMO DATA) that signs in with "Explore the demo" and has no password.
 
 ## Data leaving your machine
 

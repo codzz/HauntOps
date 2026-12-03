@@ -1,0 +1,82 @@
+using System.Security.Claims;
+using HauntOps.Api.Auth;
+using HauntOps.Domain;
+using HauntOps.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace HauntOps.Api.Projects;
+
+public record AddMemberRequest(string? Email, ProjectRole? Role);
+public record MemberDto(Guid UserId, string Email, string DisplayName, ProjectRole Role, DataOrigin Origin);
+
+/// <summary>Project sharing. Any member can list members; only owners add or remove them. A project always keeps an owner.</summary>
+public static class MemberEndpoints
+{
+    public static void MapMemberEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/v1/projects/{id:guid}/members").RequireAuthorization();
+
+        group.MapGet("/", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            if (await RoleOf(db, id, principal.GetUserId(), ct) is null) return Results.NotFound();
+            // Order before projecting: EF cannot translate ordering on a projected record.
+            var rows = await db.ProjectMembers
+                .Where(m => m.ProjectId == id)
+                .Join(db.Users, m => m.UserId, u => u.Id, (m, u) => new { User = u, m.Role })
+                .OrderBy(r => r.User.Email)
+                .ToListAsync(ct);
+            return Results.Ok(rows.Select(r => new MemberDto(r.User.Id, r.User.Email, r.User.DisplayName, r.Role, r.User.Origin)));
+        });
+
+        group.MapPost("/", async (Guid id, AddMemberRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var role = await RoleOf(db, id, principal.GetUserId(), ct);
+            if (role is null) return Results.NotFound();
+            if (role != ProjectRole.Owner) return Results.Problem("Only project owners can add members.", statusCode: StatusCodes.Status403Forbidden);
+
+            var email = AccountRules.NormalizeEmail(request.Email);
+            if (email is null) return Results.ValidationProblem(new Dictionary<string, string[]> { ["email"] = ["A valid email address is required."] });
+            var newRole = request.Role ?? ProjectRole.Member;
+            if (!Enum.IsDefined(newRole)) return Results.ValidationProblem(new Dictionary<string, string[]> { ["role"] = ["Role must be Owner or Member."] });
+
+            // Users are created by an administrator; owners can only share with existing accounts.
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
+            if (user is null) return Results.Problem("No HauntOps user has this email. Ask an administrator to create the account first.", statusCode: StatusCodes.Status404NotFound);
+            if (await db.ProjectMembers.AnyAsync(m => m.ProjectId == id && m.UserId == user.Id, ct))
+                return Results.Problem("This user is already a member of the project.", statusCode: StatusCodes.Status409Conflict);
+
+            db.ProjectMembers.Add(new ProjectMember { ProjectId = id, UserId = user.Id, Role = newRole });
+            await db.SaveChangesAsync(ct);
+            return Results.Created($"/api/v1/projects/{id}/members/{user.Id}", new MemberDto(user.Id, user.Email, user.DisplayName, newRole, user.Origin));
+        });
+
+        group.MapDelete("/{userId:guid}", async (Guid id, Guid userId, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var callerId = principal.GetUserId();
+            var role = await RoleOf(db, id, callerId, ct);
+            if (role is null) return Results.NotFound();
+            // Owners remove anyone; members may only leave.
+            if (role != ProjectRole.Owner && userId != callerId)
+                return Results.Problem("Only project owners can remove other members.", statusCode: StatusCodes.Status403Forbidden);
+
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            // Lock the project's owner rows so two owners removing each other at once cannot leave the project ownerless.
+            var owners = await db.ProjectMembers
+                .FromSql($"SELECT * FROM project_members WHERE project_id = {id} AND role = 'Owner' FOR UPDATE")
+                .Select(m => m.UserId)
+                .ToListAsync(ct);
+            var member = await db.ProjectMembers.FirstOrDefaultAsync(m => m.ProjectId == id && m.UserId == userId, ct);
+            if (member is null) return Results.NotFound();
+            if (member.Role == ProjectRole.Owner && owners.Count <= 1)
+                return Results.Problem("A project must keep at least one owner. Add another owner first.", statusCode: StatusCodes.Status409Conflict);
+
+            db.ProjectMembers.Remove(member);
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.NoContent();
+        });
+    }
+
+    private static Task<ProjectRole?> RoleOf(HauntOpsDbContext db, Guid projectId, Guid userId, CancellationToken ct) =>
+        db.ProjectMembers.Where(m => m.ProjectId == projectId && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefaultAsync(ct);
+}

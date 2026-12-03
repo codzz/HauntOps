@@ -32,14 +32,18 @@ public sealed class PostgresFixture : WebApplicationFactory<Program>, IAsyncLife
     }
 
     /// <summary>Creates a user with a known password directly in the database and returns a client signed in as that user.</summary>
-    public async Task<(HttpClient Client, Guid UserId)> CreateSignedInClientAsync(string? email = null)
+    /// <summary>Password of every user created by the fixture. Test value only.</summary>
+    public const string TestPassword = "test-password-123!";
+
+    public async Task<(HttpClient Client, Guid UserId)> CreateSignedInClientAsync(
+        string? email = null, bool isAdmin = false, HauntOps.Domain.DataOrigin origin = HauntOps.Domain.DataOrigin.Demo)
     {
         email ??= $"user-{Guid.NewGuid():N}@example.test";
-        const string password = "test-password-123!";
+        const string password = TestPassword;
         var user = new HauntOps.Domain.User
         {
-            Id = Guid.NewGuid(), Email = email, DisplayName = "Test User",
-            Origin = HauntOps.Domain.DataOrigin.Demo, CreatedAt = DateTimeOffset.UtcNow
+            Id = Guid.NewGuid(), Email = email, DisplayName = "Test User", IsAdmin = isAdmin,
+            Origin = origin, CreatedAt = DateTimeOffset.UtcNow
         };
         user.PasswordHash = new Microsoft.AspNetCore.Identity.PasswordHasher<HauntOps.Domain.User>().HashPassword(user, password);
         await using (var db = CreateDbContext())
@@ -73,3 +77,7 @@ public sealed class PostgresFixture : WebApplicationFactory<Program>, IAsyncLife
 
 [CollectionDefinition("postgres")]
 public class PostgresCollection : ICollectionFixture<PostgresFixture>;
+
+/// <summary>Own database: first-run setup depends on no administrator existing yet.</summary>
+[CollectionDefinition("setup")]
+public class SetupCollection : ICollectionFixture<PostgresFixture>;

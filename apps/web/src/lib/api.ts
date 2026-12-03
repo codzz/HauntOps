@@ -35,6 +35,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       // response had no JSON body
     }
     const message =
+      (response.status === 429 ? "Too many attempts. Wait a minute and try again." : undefined) ??
       problem.detail ??
       (problem.errors ? "Please correct the highlighted fields." : undefined) ??
       problem.title ??

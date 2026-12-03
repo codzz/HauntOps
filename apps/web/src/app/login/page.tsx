@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -7,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
-import type { AppConfig } from "@/lib/types";
+import type { AppConfig, SetupStatus } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 export default function LoginPage() {
   const router = useRouter();
   const config = useApi<AppConfig>("/config");
+  const setup = useApi<SetupStatus>("/setup/status");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +66,12 @@ export default function LoginPage() {
             {busy ? "Signing in…" : "Sign in"}
           </Button>
         </form>
+
+        {setup.data?.status === "open" && (
+          <p className="border-t pt-4 text-sm">
+            First run? <Link href="/setup" className="font-medium underline underline-offset-2">Create the administrator account</Link>
+          </p>
+        )}
 
         {config.data?.demoMode && (
           <div className="space-y-2 border-t pt-4">

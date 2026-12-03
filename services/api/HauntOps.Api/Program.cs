@@ -91,6 +91,8 @@ app.MapGet("/health", async (HauntOpsDbContext db, CancellationToken ct) =>
 });
 
 app.MapAuthEndpoints(profile);
+app.MapAccountEndpoints();
+app.MapMemberEndpoints();
 app.MapProjectEndpoints();
 app.MapIncidentEndpoints();
 app.MapInvestigationEndpoints();

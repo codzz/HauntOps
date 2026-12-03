@@ -30,6 +30,8 @@ services:
       HAUNTOPS_PROFILE: ${HAUNTOPS_PROFILE:-demo}
       HAUNTOPS_MODEL_MODE: ${HAUNTOPS_MODEL_MODE:-replay}
       HAUNTOPS_DEMO_DIR: /demo
+      HAUNTOPS_SETUP_TOKEN: ${HAUNTOPS_SETUP_TOKEN:-}
+      RateLimit__AuthPerMinute: ${HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE:-10}
     volumes:
       # Demo fixtures (logs today, repositories later). Read-only; only used by the demo profile seeder.
       - ./demo:/demo:ro

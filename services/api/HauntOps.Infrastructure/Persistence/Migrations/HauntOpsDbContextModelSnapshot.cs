@@ -961,6 +961,10 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(320)")
                         .HasColumnName("email");
 
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_admin");
+
                     b.Property<string>("Origin")
                         .IsRequired()
                         .HasMaxLength(20)

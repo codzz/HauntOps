@@ -8,7 +8,10 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
 }
 if (-not (Test-Path ".env")) {
     Copy-Item ".env.example" ".env"
-    (Get-Content ".env") -replace "CHANGE_ME_generate_a_long_random_password", ([guid]::NewGuid().ToString("N")) | Set-Content ".env"
+    (Get-Content ".env") `
+        -replace "CHANGE_ME_generate_a_long_random_password", ([guid]::NewGuid().ToString("N")) `
+        -replace "CHANGE_ME_generate_a_long_random_setup_token", ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")) |
+        Set-Content ".env"
 }
 
 docker compose up -d --build

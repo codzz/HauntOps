@@ -6,6 +6,8 @@ public class User
     public string Email { get; set; } = "";
     public string DisplayName { get; set; } = "";
     public string PasswordHash { get; set; } = "";
+    /// <summary>Administrators manage users and operations. The first one is created by first-run setup.</summary>
+    public bool IsAdmin { get; set; }
     public DataOrigin Origin { get; set; } = DataOrigin.Live;
     public DateTimeOffset CreatedAt { get; set; }
 }
