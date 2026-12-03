@@ -1,0 +1,32 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+
+# .NET
+bin/
+obj/
+*.user
+
+# Node
+node_modules/
+.next/
+out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local data
+pgdata/
+*.log
+
+# NOTE: .kiro/ is intentionally NOT ignored. It is part of the project and the hackathon submission.
