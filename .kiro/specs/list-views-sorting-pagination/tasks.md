@@ -8,7 +8,7 @@ Order of work: task 1 (dashboard-work decision), then the Part A test tasks 2 an
 
 The Part B exploration tests in task 3a are Playwright tests. After their failure is recorded they are committed with `test.fail(true, "Bug condition exploration: enabled by task Bn")`, so the suite stays green while they fail, and each B task removes the annotation from the cases it fixes (Playwright then reports an unexpected pass if the annotation is left on a fixed case).
 
-- [ ] 1. Decide what to do with the uncommitted dashboard-charts work (user decision, before any list-view change)
+- [x] 1. Decide what to do with the uncommitted dashboard-charts work (user decision, before any list-view change)
   - The working tree holds in-progress home page charts and `/dashboard` `trends` work that this spec does not use or change: modified `apps/web/package.json`, `apps/web/package-lock.json`, `apps/web/src/app/(app)/page.tsx`, `apps/web/src/components/home-widgets.tsx`, `apps/web/src/lib/types.ts`, `docs/versions.md`, `services/api/HauntOps.Api/Incidents/IncidentEndpoints.cs`, `services/api/HauntOps.Tests/AuthAndIsolationTests.cs`; untracked `apps/web/src/components/home-charts.tsx`, `apps/web/src/components/ui/chart.tsx`, `apps/web/src/lib/use-reduced-motion.ts`
   - Run `git status --short` and show the user the list above with any differences
   - **Ask the user** which option to take, and do nothing until they answer:
