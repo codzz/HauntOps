@@ -46,7 +46,7 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
   - Mark task complete when tests are written, run, failures are documented and the skipped tests are committed
   - _Requirements: 1.1, 1.2, 1.7, 1.9, 1.10, 1.12, 1.14, 1.15, 1.18, 1.19, 2.1, 2.2, 2.7, 2.9, 2.10, 2.12, 2.14, 2.15, 2.18, 2.19_
 
-- [ ] 3. Write preservation property tests (BEFORE implementing fix)
+- [x] 3. Write preservation property tests (BEFORE implementing fix)
   - **Property 2: Preservation** - Default requests, scoping and labels are unchanged
   - **IMPORTANT**: Follow observation-first methodology
   - Non-bug condition: requests that use none of the new parameters (`sort`, `dir`, `decided`, `kind`, new `skip`/`take` on approvals, jobs, users and search, job status `All`), on datasets no larger than the default page with distinct timestamps

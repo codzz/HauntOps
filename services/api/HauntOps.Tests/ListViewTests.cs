@@ -373,6 +373,403 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.True(problems.Count == 0, $"/search?q=timeout&{query}: " + string.Join("; ", problems));
     }
 
+    // ---------------------------------------------------------------- preservation (design Property 2 and 3, task 3)
+    // Requests without the new parameters, on datasets no larger than the default page with distinct timestamps.
+    // Expected values were observed on the unfixed API and must hold after the fix.
+
+    public static TheoryData<int> PreservationSeeds() => [11, 23, 47, 61, 89];
+
+    private static readonly string[] IncidentFields =
+        ["id", "projectId", "projectName", "title", "description", "severity", "status", "source", "origin", "occurredAt", "createdAt",
+         "serviceId", "serviceName", "resolvedAt", "resolutionNote"];
+    private static readonly string[] ApprovalFields =
+        ["id", "projectId", "incidentId", "incidentTitle", "investigationId", "actionType", "destination", "reason", "risk", "payload", "status",
+         "requestedBy", "requestedAt", "decidedBy", "decidedAt", "decisionNote", "executionResult", "externalUrl", "executedAt", "origin"];
+    private static readonly string[] AdminJobFields =
+        ["jobId", "investigationId", "incidentId", "incidentTitle", "projectId", "projectName", "status", "investigationStatus", "attempts",
+         "maxAttempts", "lastError", "createdAt", "updatedAt"];
+    private static readonly string[] AdminUserFields = ["id", "email", "displayName", "isAdmin", "origin", "createdAt"];
+    private static readonly string[] IncidentHitFields =
+        ["id", "projectId", "projectName", "title", "status", "severity", "origin", "occurredAt", "createdAt", "rank", "snippet"];
+    private static readonly string[] EvidenceHitFields =
+        ["id", "projectId", "incidentId", "investigationId", "incidentTitle", "type", "title", "origin", "collectedAt", "rank", "snippet"];
+    private static readonly string[] AuditFields = ["id", "actorId", "actorEmail", "action", "targetType", "targetId", "details", "createdAt"];
+
+    [Theory]
+    [MemberData(nameof(PreservationSeeds))]
+    public async Task Default_incident_requests_keep_their_shape_filters_and_created_time_order(int seed)
+    {
+        var rng = new Random(seed);
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var (_, foreignUserId) = await fixture.CreateSignedInClientAsync();
+        var projects = new[] { await ProjectAsync(userId, Word(rng)), await ProjectAsync(userId, Word(rng)) };
+        var foreignProject = await ProjectAsync(foreignUserId, Word(rng));
+        var titles = Enumerable.Range(0, 6).Select(_ => Word(rng)).ToArray();
+        var count = rng.Next(0, 51);
+        // Distinct created times in shuffled insert order.
+        var start = Now().AddDays(-1);
+        var mine = Enumerable.Range(0, count).OrderBy(_ => rng.Next()).Select(n => Incident(projects[rng.Next(2)], titles[rng.Next(titles.Length)],
+            Pick<IncidentSeverity>(rng), Pick<IncidentStatus>(rng), start.AddSeconds(n), Pick<DataOrigin>(rng))).ToList();
+        var foreign = Enumerable.Range(0, 5).Select(n => Incident(foreignProject, titles[0], IncidentSeverity.High, IncidentStatus.Open, start.AddSeconds(100 + n))).ToList();
+        await AddAsync([.. mine, .. foreign]);
+
+        // Reference: the original handler, OrderByDescending(CreatedAt).Skip(Math.Max(0, skip)).Take(Math.Clamp(take ?? 50, 1, 100)).
+        List<Guid> Reference(IEnumerable<Incident> matching, int skip, int take) =>
+            matching.OrderByDescending(i => i.CreatedAt).Skip(skip).Take(take).Select(i => i.Id).ToList();
+
+        var problems = new List<string>();
+        async Task CheckAsync(string query, IEnumerable<Incident> matching, int skip, int take)
+        {
+            var label = $"seed {seed}: GET /incidents{query}";
+            var response = await client.GetAsync("/api/v1/incidents" + query);
+            Check(problems, response.StatusCode == HttpStatusCode.OK, $"{label}: HTTP {(int)response.StatusCode}");
+            if (response.StatusCode != HttpStatusCode.OK) return;
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Check(problems, Names(body).SequenceEqual(["total", "items"]), $"{label}: body fields {string.Join(",", Names(body))}");
+            var list = matching.ToList();
+            Check(problems, body.GetProperty("total").GetInt32() == list.Count, $"{label}: total {body.GetProperty("total").GetInt32()}, expected {list.Count}");
+            var items = body.GetProperty("items");
+            Check(problems, Ids(items, "id").SequenceEqual(Reference(list, skip, take)), $"{label}: ids differ from the created-time-descending reference");
+            foreach (var item in items.EnumerateArray())
+                Check(problems, Names(item).SequenceEqual(IncidentFields), $"{label}: item fields {string.Join(",", Names(item))}");
+        }
+
+        await CheckAsync("", mine, 0, 50);
+        await CheckAsync("?take=10", mine, 0, 10);
+        await CheckAsync("?take=100", mine, 0, 100);
+
+        // Random filters, skip and take accepted today.
+        for (var round = 0; round < 4; round++)
+        {
+            var query = new List<string>();
+            IEnumerable<Incident> matching = mine;
+            if (rng.Next(2) == 0) { var s = Pick<IncidentStatus>(rng); query.Add($"status={s}"); matching = matching.Where(i => i.Status == s); }
+            if (rng.Next(2) == 0) { var s = Pick<IncidentSeverity>(rng); query.Add($"severity={s}"); matching = matching.Where(i => i.Severity == s); }
+            if (rng.Next(2) == 0) { var p = projects[rng.Next(2)]; query.Add($"projectId={p}"); matching = matching.Where(i => i.ProjectId == p); }
+            if (rng.Next(2) == 0)
+            {
+                var q = titles[rng.Next(titles.Length)];
+                query.Add($"q={q}");
+                matching = matching.Where(i => i.Title.Contains(q, StringComparison.OrdinalIgnoreCase) || i.Description.Contains(q, StringComparison.OrdinalIgnoreCase));
+            }
+            var skip = rng.Next(0, count + 2);
+            var take = rng.Next(1, 101);
+            query.Add($"skip={skip}");
+            query.Add($"take={take}");
+            await CheckAsync("?" + string.Join('&', query), matching, skip, take);
+        }
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory]
+    [MemberData(nameof(PreservationSeeds))]
+    public async Task Default_approval_lists_keep_their_array_body_and_requested_time_order(int seed)
+    {
+        var rng = new Random(seed);
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, Word(rng));
+        var incidents = new[]
+        {
+            Incident(projectId, Word(rng), IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-2)),
+            Incident(projectId, Word(rng), IncidentSeverity.Low, IncidentStatus.Open, Now().AddDays(-2).AddSeconds(1))
+        };
+        await AddAsync(incidents);
+        var start = Now().AddDays(-1);
+        var rows = Enumerable.Range(0, rng.Next(0, 101)).OrderBy(_ => rng.Next()).Select(n =>
+        {
+            var status = Pick<ApprovalStatus>(rng);
+            var requested = start.AddSeconds(n);
+            return Approval(projectId, incidents[rng.Next(2)].Id, userId, status, requested,
+                status == ApprovalStatus.Pending ? null : requested.AddMinutes(1), Pick<DataOrigin>(rng));
+        }).ToList();
+        await AddAsync([.. rows]);
+
+        var problems = new List<string>();
+        async Task CheckAsync(string url, IEnumerable<Approval> matching, int take)
+        {
+            var label = $"seed {seed}: GET {url}";
+            var body = await client.GetFromJsonAsync<JsonElement>(url, Json);
+            Check(problems, body.ValueKind == JsonValueKind.Array, $"{label}: body is {body.ValueKind}, expected an array");
+            if (body.ValueKind != JsonValueKind.Array) return;
+            var expected = matching.OrderByDescending(a => a.RequestedAt).Take(take).Select(a => a.Id).ToList();
+            Check(problems, Ids(body, "id").SequenceEqual(expected), $"{label}: ids differ from the requested-time-descending reference");
+            foreach (var item in body.EnumerateArray())
+                Check(problems, Names(item).SequenceEqual(ApprovalFields), $"{label}: item fields {string.Join(",", Names(item))}");
+        }
+
+        await CheckAsync("/api/v1/approvals", rows, 100);
+        await CheckAsync("/api/v1/approvals?status=Pending", rows.Where(a => a.Status == ApprovalStatus.Pending), 100);
+        var status = Pick<ApprovalStatus>(rng);
+        await CheckAsync($"/api/v1/approvals?status={status}", rows.Where(a => a.Status == status), 100);
+        foreach (var incident in incidents)
+            await CheckAsync($"/api/v1/incidents/{incident.Id}/approvals", rows.Where(a => a.IncidentId == incident.Id), 50);
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory]
+    [MemberData(nameof(PreservationSeeds))]
+    public async Task Default_admin_jobs_view_keeps_counts_dead_lettered_default_and_updated_time_order(int seed)
+    {
+        var rng = new Random(seed);
+        var (_, ownerId) = await fixture.CreateSignedInClientAsync();
+        var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
+        var projectId = await ProjectAsync(ownerId, Word(rng));
+        var incident = Incident(projectId, Word(rng), IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-90));
+        await AddAsync(incident);
+        // Distinct updated times in the past, so jobs that other tests create stay first in the default view.
+        var start = Now().AddDays(-20).AddMinutes(-seed * 100);
+        await AddJobsAsync(Enumerable.Range(0, rng.Next(0, 31)).Select(n =>
+            (projectId, incident.Id, Pick<JobStatus>(rng), rng.Next(0, 4), start.AddMinutes(-n), start.AddMinutes(-n))));
+
+        // Installation-wide: the reference is the original query over the whole table.
+        await using var db = fixture.CreateDbContext();
+        var counts = await db.InvestigationJobs.GroupBy(j => j.Status).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
+
+        var problems = new List<string>();
+        async Task CheckAsync(string query, JobStatus wanted)
+        {
+            var label = $"seed {seed}: GET /admin/jobs{query}";
+            var expected = await db.InvestigationJobs.Where(j => j.Status == wanted).OrderByDescending(j => j.UpdatedAt).Take(100).Select(j => j.Id).ToListAsync();
+            var body = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/jobs" + query, Json);
+            // The fix may add fields (a total); these must stay.
+            Check(problems, new[] { "counts", "items" }.All(Names(body).Contains), $"{label}: body fields {string.Join(",", Names(body))}");
+            var countsBody = body.GetProperty("counts");
+            Check(problems, Names(countsBody).SequenceEqual(Enum.GetNames<JobStatus>()), $"{label}: counts keys {string.Join(",", Names(countsBody))}");
+            foreach (var s in Enum.GetValues<JobStatus>())
+                Check(problems, countsBody.GetProperty(s.ToString()).GetInt32() == counts.GetValueOrDefault(s), $"{label}: counts.{s} differs");
+            var items = body.GetProperty("items");
+            Check(problems, Ids(items, "jobId").SequenceEqual(expected), $"{label}: ids differ from the updated-time-descending {wanted} reference");
+            foreach (var item in items.EnumerateArray())
+                Check(problems, Names(item).SequenceEqual(AdminJobFields), $"{label}: item fields {string.Join(",", Names(item))}");
+        }
+
+        await CheckAsync("", JobStatus.DeadLettered);
+        await CheckAsync("?status=DeadLettered", JobStatus.DeadLettered);
+        var other = Pick<JobStatus>(rng);
+        await CheckAsync($"?status={other}", other);
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory]
+    [InlineData(11)]
+    [InlineData(23)]
+    public async Task Default_user_list_is_every_user_ordered_by_email(int seed)
+    {
+        var rng = new Random(seed);
+        var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
+        await using (var insert = fixture.CreateDbContext())
+        {
+            for (var n = rng.Next(0, 6); n > 0; n--)
+                insert.Users.Add(new User
+                {
+                    Id = Guid.NewGuid(), Email = $"{Word(rng)}-{Guid.NewGuid():N}@example.test", DisplayName = Word(rng),
+                    PasswordHash = "not-a-usable-hash", IsAdmin = rng.Next(3) == 0, Origin = Pick<DataOrigin>(rng), CreatedAt = Now().AddMinutes(-n)
+                });
+            await insert.SaveChangesAsync();
+        }
+        await using var db = fixture.CreateDbContext();
+        var expected = await db.Users.OrderBy(u => u.Email).Select(u => u.Id).ToListAsync();
+
+        var body = await admin.GetFromJsonAsync<JsonElement>("/api/v1/users", Json);
+        Assert.Equal(JsonValueKind.Array, body.ValueKind);
+        Assert.Equal(expected, Ids(body, "id"));
+        Assert.All(body.EnumerateArray(), item => Assert.Equal(AdminUserFields, Names(item)));
+    }
+
+    [Theory]
+    [MemberData(nameof(PreservationSeeds))]
+    public async Task Default_search_keeps_its_shape_and_returns_up_to_20_hits_per_kind(int seed)
+    {
+        var rng = new Random(seed);
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, Word(rng));
+        var marker = $"zq{Guid.NewGuid():N}"[..12];
+        var start = Now().AddHours(-6);
+        // Identical text, so every hit has the same rank and the original order falls back to the time column.
+        var incidents = Enumerable.Range(0, rng.Next(0, 21)).OrderBy(_ => rng.Next()).Select(n =>
+            Incident(projectId, $"Gateway outage {marker}", IncidentSeverity.High, IncidentStatus.Open, start.AddSeconds(n), Pick<DataOrigin>(rng))).ToList();
+        await AddAsync([.. incidents]);
+        var evidence = new List<Evidence>();
+        if (incidents.Count > 0)
+        {
+            var investigation = new Investigation
+            {
+                Id = Guid.NewGuid(), ProjectId = projectId, IncidentId = incidents[0].Id, Status = InvestigationStatus.Completed,
+                ModelOrigin = DataOrigin.Recorded, CreatedAt = start, CompletedAt = start
+            };
+            await AddAsync(investigation);
+            evidence = Enumerable.Range(0, rng.Next(0, 6)).Select(n => new Evidence
+            {
+                Id = Guid.NewGuid(), ProjectId = projectId, IncidentId = investigation.IncidentId, InvestigationId = investigation.Id,
+                Type = EvidenceType.Log, Provider = "test", Title = "Error group (test data)", Summary = "test", Excerpt = $"ERROR {marker} upstream refused",
+                Metadata = "{}", Reliability = 0.5m, Origin = Pick<DataOrigin>(rng), CollectedAt = start.AddSeconds(n)
+            }).ToList();
+            await AddAsync([.. evidence]);
+        }
+
+        var body = await client.GetFromJsonAsync<JsonElement>($"/api/v1/search?q={marker}", Json);
+        // The fix may add total fields; these must stay.
+        Assert.True(new[] { "query", "incidents", "evidence" }.All(Names(body).Contains), $"seed {seed}: body fields {string.Join(",", Names(body))}");
+        Assert.Equal(marker, body.GetProperty("query").GetString());
+        Assert.Equal(incidents.OrderByDescending(i => i.CreatedAt).Take(20).Select(i => i.Id), Ids(body.GetProperty("incidents"), "id"));
+        Assert.Equal(evidence.OrderByDescending(e => e.CollectedAt).Take(20).Select(e => e.Id), Ids(body.GetProperty("evidence"), "id"));
+        Assert.All(body.GetProperty("incidents").EnumerateArray(), hit => Assert.Equal(IncidentHitFields, Names(hit)));
+        Assert.All(body.GetProperty("evidence").EnumerateArray(), hit => Assert.Equal(EvidenceHitFields, Names(hit)));
+        Assert.All(body.GetProperty("incidents").EnumerateArray(), hit =>
+            Assert.Equal(incidents.Single(i => i.Id == hit.GetProperty("id").GetGuid()).Origin.ToString(), hit.GetProperty("origin").GetString()));
+    }
+
+    [Theory]
+    [MemberData(nameof(PreservationSeeds))]
+    public async Task Audit_trail_pages_newest_first_by_before_id_in_pages_of_100(int seed)
+    {
+        var rng = new Random(seed);
+        var (owner, ownerId) = await fixture.CreateSignedInClientAsync();
+        var (member, memberId) = await fixture.CreateSignedInClientAsync();
+        var (stranger, _) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(ownerId, Word(rng));
+        var otherProject = await ProjectAsync(ownerId, Word(rng));
+        await AddAsync(new ProjectMember { ProjectId = projectId, UserId = memberId, Role = ProjectRole.Member });
+        var count = rng.Next(0, 251);
+        await using (var insert = fixture.CreateDbContext())
+        {
+            for (var n = 0; n < count; n++)
+            {
+                // Interleave another project's entries, which must never appear.
+                var target = rng.Next(4) == 0 ? otherProject : projectId;
+                insert.AuditEvents.Add(new AuditEvent
+                {
+                    ProjectId = target, ActorId = ownerId, ActorEmail = "owner@example.test", Action = "list.test", TargetType = "test",
+                    TargetId = n.ToString(), Details = "{}", CreatedAt = Now()
+                });
+            }
+            await insert.SaveChangesAsync();
+        }
+        await using var db = fixture.CreateDbContext();
+        var expected = await db.AuditEvents.Where(a => a.ProjectId == projectId).OrderByDescending(a => a.Id).Select(a => a.Id).ToListAsync();
+
+        var seen = new List<long>();
+        long? beforeId = null;
+        while (true)
+        {
+            var page = await owner.GetFromJsonAsync<JsonElement>($"/api/v1/projects/{projectId}/audit" + (beforeId is null ? "" : $"?beforeId={beforeId}"), Json);
+            Assert.Equal(JsonValueKind.Array, page.ValueKind);
+            var ids = page.EnumerateArray().Select(e => e.GetProperty("id").GetInt64()).ToList();
+            Assert.Equal(expected.Where(id => beforeId is null || id < beforeId).Take(100), ids);
+            Assert.All(page.EnumerateArray(), e => Assert.Equal(AuditFields, Names(e)));
+            seen.AddRange(ids);
+            if (ids.Count < 100) break;
+            beforeId = ids[^1];
+        }
+        Assert.Equal(expected, seen);
+
+        foreach (var query in new[] { "", $"?beforeId={long.MaxValue}" })
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, (await member.GetAsync($"/api/v1/projects/{projectId}/audit{query}")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/api/v1/projects/{projectId}/audit{query}")).StatusCode);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(PreservationSeeds))]
+    public async Task Lists_never_return_or_count_another_users_records_and_keep_origin(int seed)
+    {
+        var rng = new Random(seed);
+        var (alice, aliceId) = await fixture.CreateSignedInClientAsync();
+        var (_, bobId) = await fixture.CreateSignedInClientAsync();
+        var aliceProjects = new[] { await ProjectAsync(aliceId, Word(rng)), await ProjectAsync(aliceId, Word(rng)) };
+        var bobProject = await ProjectAsync(bobId, Word(rng));
+        var marker = $"zq{Guid.NewGuid():N}"[..12];
+        var start = Now().AddHours(-12);
+        Incident Random(Guid project, int n) => Incident(project, $"{marker} {Word(rng)}", Pick<IncidentSeverity>(rng), Pick<IncidentStatus>(rng),
+            start.AddSeconds(n), Pick<DataOrigin>(rng));
+        var mine = Enumerable.Range(0, rng.Next(1, 41)).Select(n => Random(aliceProjects[rng.Next(2)], n)).ToList();
+        var bobs = Enumerable.Range(0, rng.Next(1, 21)).Select(n => Random(bobProject, 1000 + n)).ToList();
+        await AddAsync([.. mine, .. bobs]);
+        var approvals = mine.Concat(bobs).Where(_ => rng.Next(2) == 0).Select((i, n) =>
+            Approval(i.ProjectId, i.Id, i.ProjectId == bobProject ? bobId : aliceId, Pick<ApprovalStatus>(rng), start.AddSeconds(n), null, Pick<DataOrigin>(rng))).ToList();
+        await AddAsync([.. approvals]);
+        var bobIds = bobs.Select(i => i.Id).Concat(approvals.Where(a => a.ProjectId == bobProject).Select(a => a.Id)).ToHashSet();
+        var origins = mine.ToDictionary(i => i.Id, i => i.Origin.ToString());
+        foreach (var a in approvals) origins[a.Id] = a.Origin.ToString();
+
+        var problems = new List<string>();
+        void CheckItems(string label, JsonElement items)
+        {
+            foreach (var item in items.EnumerateArray())
+            {
+                var id = item.GetProperty("id").GetGuid();
+                Check(problems, !bobIds.Contains(id), $"{label}: returned another user's record {id}");
+                Check(problems, origins.TryGetValue(id, out var origin) && item.GetProperty("origin").GetString() == origin, $"{label}: origin of {id} not kept");
+            }
+        }
+
+        for (var round = 0; round < 6; round++)
+        {
+            var query = new List<string>();
+            IEnumerable<Incident> matching = mine;
+            if (rng.Next(2) == 0) { var s = Pick<IncidentStatus>(rng); query.Add($"status={s}"); matching = matching.Where(i => i.Status == s); }
+            if (rng.Next(2) == 0) { var s = Pick<IncidentSeverity>(rng); query.Add($"severity={s}"); matching = matching.Where(i => i.Severity == s); }
+            switch (rng.Next(3))
+            {
+                case 0: var p = aliceProjects[rng.Next(2)]; query.Add($"projectId={p}"); matching = matching.Where(i => i.ProjectId == p); break;
+                case 1: query.Add($"projectId={bobProject}"); matching = []; break;
+            }
+            if (rng.Next(2) == 0) query.Add($"q={marker}");
+            query.Add($"skip={rng.Next(0, 10)}");
+            query.Add($"take={rng.Next(1, 101)}");
+            var label = $"seed {seed}: GET /incidents?{string.Join('&', query)}";
+            var body = await alice.GetFromJsonAsync<JsonElement>("/api/v1/incidents?" + string.Join('&', query), Json);
+            Check(problems, body.GetProperty("total").GetInt32() == matching.Count(), $"{label}: total {body.GetProperty("total").GetInt32()}, expected {matching.Count()}");
+            CheckItems(label, body.GetProperty("items"));
+        }
+
+        foreach (var url in new[] { "/api/v1/approvals", $"/api/v1/approvals?status={Pick<ApprovalStatus>(rng)}" })
+            CheckItems($"seed {seed}: GET {url}", await alice.GetFromJsonAsync<JsonElement>(url, Json));
+        foreach (var incident in mine.Take(3))
+            CheckItems($"seed {seed}: GET incident approvals", await alice.GetFromJsonAsync<JsonElement>($"/api/v1/incidents/{incident.Id}/approvals", Json));
+        Check(problems, (await alice.GetAsync($"/api/v1/incidents/{bobs[0].Id}/approvals")).StatusCode == HttpStatusCode.NotFound,
+            $"seed {seed}: another user's incident approvals did not answer 404");
+
+        var search = await alice.GetFromJsonAsync<JsonElement>($"/api/v1/search?q={marker}&take={rng.Next(1, 51)}", Json);
+        CheckItems($"seed {seed}: GET /search", search.GetProperty("incidents"));
+        Check(problems, (await alice.GetAsync($"/api/v1/search?q={marker}&projectId={bobProject}")).StatusCode == HttpStatusCode.NotFound,
+            $"seed {seed}: search in another user's project did not answer 404");
+        foreach (var query in new[] { "", "?beforeId=1000000" })
+            Check(problems, (await alice.GetAsync($"/api/v1/projects/{bobProject}/audit{query}")).StatusCode == HttpStatusCode.NotFound,
+                $"seed {seed}: another user's audit{query} did not answer 404");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Fact]
+    public async Task Admin_lists_answer_403_to_non_admins_for_any_parameters()
+    {
+        var (member, _) = await fixture.CreateSignedInClientAsync();
+        string[] urls =
+        [
+            "/api/v1/admin/jobs", "/api/v1/admin/jobs?status=DeadLettered", "/api/v1/admin/jobs?status=Failed&sort=attempts&dir=asc&skip=100&take=25",
+            "/api/v1/admin/jobs?sort=bogus&skip=-1&take=500",
+            "/api/v1/users", "/api/v1/users?sort=name&dir=desc&skip=0&take=2", "/api/v1/users?sort=passwordHash&skip=-1&take=0"
+        ];
+        foreach (var url in urls)
+            Assert.True((await member.GetAsync(url)).StatusCode == HttpStatusCode.Forbidden, $"{url} did not answer 403 to a non-admin");
+    }
+
+    /// <summary>
+    /// Found while writing the preservation tests: the admin check is an endpoint filter, which runs after parameter
+    /// binding, so a job status that is not a JobStatus name fails binding before a non-admin is refused (HTTP 500 in the
+    /// Development test host, 400 elsewhere). Task 4.6 binds status as a string, after which this answers 403.
+    /// </summary>
+    [Theory(Skip = Task46)]
+    [InlineData("All")]
+    [InlineData("Bogus")]
+    public async Task Admin_jobs_answer_403_to_non_admins_for_any_status_value(string status)
+    {
+        var (member, _) = await fixture.CreateSignedInClientAsync();
+        var response = await member.GetAsync($"/api/v1/admin/jobs?status={status}");
+        Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"/admin/jobs?status={status}: HTTP {(int)response.StatusCode} to a non-admin, expected 403");
+    }
+
     // ---------------------------------------------------------------- expected orders (design "expectedBehavior")
 
     private static int SeverityRank(IncidentSeverity s) => s switch
@@ -594,6 +991,8 @@ public class ListViewTests(PostgresFixture fixture)
 
     private static int? TotalHeader(HttpResponseMessage r) =>
         r.Headers.TryGetValues("X-Total-Count", out var values) && int.TryParse(values.FirstOrDefault(), out var total) ? total : null;
+
+    private static List<string> Names(JsonElement obj) => obj.EnumerateObject().Select(p => p.Name).ToList();
 
     private static List<Guid> Ids(JsonElement array, string field) =>
         array.ValueKind == JsonValueKind.Array ? array.EnumerateArray().Select(e => e.GetProperty(field).GetGuid()).ToList() : [];
