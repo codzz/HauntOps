@@ -18,7 +18,8 @@ from typing import Any
 import psycopg
 
 from hauntops_worker.contracts.generated.discovery_result_schema import AnalysisSupportItem, DiscoveryResult
-from hauntops_worker.languages import ANALYZER_SUPPORT, DETECTORS, Findings, RepoView, count_languages
+from hauntops_worker.analyzers import ANALYZERS
+from hauntops_worker.languages import DETECTORS, Findings, RepoView, count_languages
 from hauntops_worker.repos import RepositoryAdapter, RepositoryUnavailable, open_repository
 from hauntops_worker.safety import redact, truncate
 
@@ -89,10 +90,13 @@ def discover(repo: RepositoryAdapter, branch: str) -> DiscoveryResult:
             getattr(merged, name).extend(getattr(found, name))
 
     languages = count_languages(tree.files)
+    analyzers = {a.language: a for a in ANALYZERS}
     support = [
-        AnalysisSupportItem(language=lang.name, supported=lang.name in ANALYZER_SUPPORT,
-                            note=ANALYZER_SUPPORT.get(lang.name)
-                            or "No code analyzer for this language yet. Investigations use commit history and diffs only.")
+        AnalysisSupportItem(
+            language=lang.name, supported=lang.name in analyzers,
+            note=(f"{analyzers[lang.name].name} {analyzers[lang.name].version}: symbol index and stack-frame mapping."
+                  if lang.name in analyzers else
+                  "No code analyzer for this language yet. Investigations use commit history and diffs only."))
         for lang in languages
     ]
     limitations = list(merged.limitations)

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/code-analysis.schema.json",
+  "title": "CodeAnalysis",
+  "description": "Output of the code analyzers for one investigation: the stack frames found in evidence, and the repository symbol each frame maps to. Analyzers read the repository only; they never run its code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "commit", "analyzers", "filesIndexed", "symbolsIndexed", "frames", "matches", "limitations"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "commit": { "type": "string", "maxLength": 64 },
+    "analyzers": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["language", "name", "version"],
+        "properties": {
+          "language": { "type": "string" },
+          "name": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    "filesIndexed": { "type": "integer", "minimum": 0 },
+    "symbolsIndexed": { "type": "integer", "minimum": 0 },
+    "frames": { "type": "array", "items": { "$ref": "#/definitions/StackFrame" } },
+    "matches": { "type": "array", "items": { "$ref": "#/definitions/FrameMatch" } },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  },
+  "definitions": {
+    "Symbol": {
+      "title": "CodeSymbol",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "qualifiedName", "kind", "language", "path", "startLine", "endLine", "container"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 500 },
+        "qualifiedName": { "type": "string", "maxLength": 2000 },
+        "kind": {
+          "type": "string",
+          "enum": ["class", "struct", "record", "interface", "enum", "type", "function", "method", "constructor", "property"]
+        },
+        "language": { "type": "string" },
+        "path": { "type": "string" },
+        "startLine": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 },
+        "container": { "type": ["string", "null"] }
+      }
+    },
+    "StackFrame": {
+      "title": "StackFrame",
+      "description": "One frame as written in a log or error. Fields the frame does not contain are null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "raw", "path", "line", "symbol"],
+      "properties": {
+        "language": { "type": "string" },
+        "raw": { "type": "string", "maxLength": 1000 },
+        "path": { "type": ["string", "null"] },
+        "line": { "type": ["integer", "null"], "minimum": 1 },
+        "symbol": { "type": ["string", "null"] }
+      }
+    },
+    "FrameMatch": {
+      "title": "FrameMatch",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frame", "symbol", "matchedBy", "candidates", "note"],
+      "properties": {
+        "frame": { "$ref": "#/definitions/StackFrame" },
+        "symbol": { "anyOf": [{ "$ref": "#/definitions/Symbol" }, { "type": "null" }] },
+        "matchedBy": { "type": "string", "enum": ["file_and_line", "qualified_name", "name_only", "none"] },
+        "candidates": { "type": "integer", "minimum": 0, "description": "How many symbols matched equally well. Above 1 means the match is ambiguous." },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

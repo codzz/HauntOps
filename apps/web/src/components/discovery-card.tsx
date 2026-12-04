@@ -149,6 +149,18 @@ export function DiscoveryCard({ project, onServicesChanged }: { project: Project
                 </ul>
               )}
             </div>
+            {r.analysisSupport.length > 0 && (
+              <div>
+                <p className="font-medium">Code analysis</p>
+                <ul aria-label="Code analysis support" className="space-y-0.5 text-muted-foreground">
+                  {r.analysisSupport.map((a) => (
+                    <li key={a.language}>
+                      <span className="text-foreground">{a.language}</span>: {a.supported ? "supported" : "not supported"} · {a.note}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <dl className="grid gap-3 md:grid-cols-2">
               <DetectionList label="Frameworks" items={r.frameworks} />
               <DetectionList label="Build tools" items={r.buildTools} />

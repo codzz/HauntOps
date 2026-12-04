@@ -58,6 +58,10 @@ class RepositoryAdapter(Protocol):
         """UTF-8 text of a file at a commit, or None if missing, binary or larger than max_bytes."""
         ...
 
+    def read_files(self, commit: str, paths: list[str], max_bytes: int) -> dict[str, str | None]:
+        """Like read_file for many paths at once. Every requested path is a key."""
+        ...
+
     def commits(self, ref: str, since: datetime | None, until: datetime | None, limit: int) -> list[CommitInfo]:
         """Commits reachable from ref, newest first, filtered by committer date."""
         ...

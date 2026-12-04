@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
-import sys
 import uuid
 from pathlib import Path
 from typing import Any
@@ -17,24 +15,7 @@ import pytest
 from hauntops_worker.discovery import claim_next_discovery, discover, process_discovery
 from hauntops_worker.repos import LocalGitRepository, RepositoryUnavailable, open_repository
 
-from .conftest import CONTRACTS, REPO, one
-
-# Head commits of the fixture builds. Fixed author, dates and LF endings make them identical on every machine.
-FIXTURE_HEADS = {
-    "inventory-service": "e9663d933bbc4d46f727de279a2276c2bd1f428d",
-    "sample-ecommerce": "e1bc4c6a2ab8d42214b17f00f42cf2653380180a",
-}
-
-
-@pytest.fixture(scope="session")
-def repos_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    root = tmp_path_factory.mktemp("repos")
-    out = subprocess.run([sys.executable, str(REPO / "demo" / "build_fixture_repos.py"), str(root)],
-                         capture_output=True, text=True, check=True).stdout
-    built = dict(line.split() for line in out.splitlines())
-    assert built == FIXTURE_HEADS, "fixture repositories are not deterministic"
-    return root
-
+from .conftest import CONTRACTS, FIXTURE_HEADS, REPO, one
 
 def names(items: list[Any]) -> set[str]:
     return {i.name for i in items}
@@ -66,11 +47,11 @@ def test_discovers_a_python_package(repos_root: Path) -> None:
     assert [m.path for m in result.modules] == [""]
 
 
-def test_languages_without_an_analyzer_are_reported_as_limitations(repos_root: Path) -> None:
-    result = discover(LocalGitRepository(repos_root, "inventory-service"), "main")
+def test_analyzer_support_is_reported_per_language(repos_root: Path) -> None:
+    result = discover(LocalGitRepository(repos_root, "sample-ecommerce"), "main")
     support = {s.language: s for s in result.analysisSupport}
-    assert support["Python"].supported is False
-    assert any(limit.startswith("Python:") and "commit history and diffs only" in limit for limit in result.limitations)
+    assert support["C#"].supported is True and "tree-sitter-c-sharp" in support["C#"].note
+    assert not any(limit.startswith("C#:") for limit in result.limitations)
 
 
 def test_adapter_reads_history_files_and_diffs(repos_root: Path) -> None:

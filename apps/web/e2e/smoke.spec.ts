@@ -142,7 +142,7 @@ test("discovery scans a demo repository and reports languages, tools and limitat
   await expect(languages).toContainText("Python", { timeout: 30_000 });
   await expect(page.getByText(/pytest/).first()).toBeVisible();
   await expect(page.getByText(/from pyproject\.toml/).first()).toBeVisible();
-  await expect(page.getByText(/Python: No code analyzer for this language yet/)).toBeVisible();
+  await expect(page.getByRole("list", { name: "Code analysis support" })).toContainText(/Python: supported · python-ast/);
   await expect(page.getByRole("list", { name: "Discovered modules" })).toContainText("(repository root)");
 
   // The project list shows the discovered languages.

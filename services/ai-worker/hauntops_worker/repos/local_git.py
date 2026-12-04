@@ -104,6 +104,44 @@ class LocalGitRepository:
         except UnicodeDecodeError:
             return None
 
+    def read_files(self, commit: str, paths: list[str], max_bytes: int) -> dict[str, str | None]:
+        sha = self.resolve(commit)
+        rels = [check_path(p) for p in paths]
+        result: dict[str, str | None] = dict.fromkeys(paths)
+        if not rels:
+            return result
+        request = "".join(f"{sha}:{r}\n" for r in rels).encode("utf-8")
+        cmd = ["git", "--no-pager", "-c", f"safe.directory={self._path.as_posix()}", "-C", str(self._path), "cat-file", "--batch"]
+        env = {"PATH": os.environ.get("PATH", ""), "HOME": str(self._path), "GIT_CONFIG_NOSYSTEM": "1",
+               "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"}
+        if os.name == "nt":
+            env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", "")
+        try:
+            proc = subprocess.run(cmd, input=request, capture_output=True, timeout=_TIMEOUT_SECONDS * 3, env=env)
+        except subprocess.TimeoutExpired as ex:
+            raise RepositoryUnavailable("git cat-file timed out while reading files.") from ex
+        if proc.returncode != 0:
+            raise RepositoryUnavailable("git cat-file failed while reading files.")
+        out, pos = proc.stdout, 0
+        for original in paths:
+            end = out.find(b"\n", pos)
+            if end < 0:
+                break
+            header = out[pos:end].split()
+            pos = end + 1
+            if len(header) != 3 or header[1] != b"blob":
+                continue  # "<name> missing", or a tree
+            size = int(header[2])
+            body = out[pos:pos + size]
+            pos += size + 1  # content is followed by a newline
+            if size > max_bytes or b"\0" in body[:8000]:
+                continue
+            try:
+                result[original] = body.decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+        return result
+
     def commits(self, ref: str, since: datetime | None, until: datetime | None, limit: int) -> list[CommitInfo]:
         sha = self.resolve(ref)
         args = ["log", f"--max-count={max(1, min(limit, 500))}", "--name-only", "--no-renames",

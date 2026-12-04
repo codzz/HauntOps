@@ -25,4 +25,4 @@ C#: NJsonSchema.CodeGeneration.CSharp 11.3.2 (`tools/contract-codegen`). Python:
 
 ## Worker packages
 
-Python 3.12 (`services/ai-worker/.python-version`, image `python:3.12-slim`), managed with uv (`uv.lock`). LangGraph 1.2.25, Pydantic 2.14.4, psycopg 3.3.9, httpx 0.29.0. Tests: pytest 9.2.0, testcontainers 4.15.0, jsonschema 4.26.0.
+Python 3.12 (`services/ai-worker/.python-version`, image `python:3.12-slim`), managed with uv (`uv.lock`). LangGraph 1.2.25, Pydantic 2.14.4, psycopg 3.3.9, httpx 0.29.0. Code analyzers: tree-sitter 0.27.0, tree-sitter-c-sharp 0.24.0, tree-sitter-typescript 0.23.2 (prebuilt wheels; no compiler needed). The worker image installs git for repository reads. Tests: pytest 9.2.0, testcontainers 4.15.0, jsonschema 4.26.0.

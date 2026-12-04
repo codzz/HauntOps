@@ -27,7 +27,19 @@ A repository that cannot be read fails at once with the reason. Other errors are
 - Branch, tag and commit names are checked before use and can never become git options. File paths must be repository-relative.
 - git runs read-only commands only, with a 20-second timeout, no hooks, no pager, no system or global config and no terminal prompts.
 - At most 20,000 files are listed and manifests over 512 KB are skipped. Both cases are reported as limitations.
-- Languages without a code analyzer are listed under limitations: investigations of those languages use commit history and diffs only.
+- Languages without a code analyzer are listed under limitations: investigations of those languages use commit history and diffs only. Discovery reports per language whether an analyzer exists.
+
+## Code analyzers
+
+Analyzers parse source files into symbols (types, functions, methods, constructors, properties with their line ranges) and recognise stack frames in log text. They only parse; repository code is never imported, compiled or run. The contract is `contracts/code-analysis.schema.json`.
+
+| Language | Analyzer | Frames recognised |
+|---|---|---|
+| C# | Tree-sitter (`tree-sitter-c-sharp`) | `at Namespace.Type.Method(args)`, optionally `in path:line N` |
+| TypeScript | Tree-sitter (`tree-sitter-typescript`, also `.tsx`) | `at fn (path.ts:line:col)` and `at path.ts:line:col` |
+| Python | standard library `ast` | `File "path", line N, in fn` |
+
+A frame maps to a symbol in this order: file and line (the deployed path may carry a prefix, so files are ranked by shared trailing path segments), then qualified name, then name only (marked as a weak match). Ambiguous paths, frames from libraries or the runtime, files over 256 KB, files that fail to parse, and languages without an analyzer are all reported as limitations instead of guessed. Analyzer modules live in `services/ai-worker/hauntops_worker/analyzers/`; the index and matcher there never name a language.
 
 ## Demo fixture repositories (DEMO DATA)
 

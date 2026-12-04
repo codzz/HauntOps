@@ -6,6 +6,8 @@ generated from the API's EF Core migrations (scripts/export-schema.ps1). Require
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import uuid
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -22,6 +24,24 @@ from hauntops_worker.config import Settings
 REPO = Path(__file__).resolve().parents[3]
 SCHEMA = REPO / "database" / "schema.sql"
 CONTRACTS = REPO / "contracts"
+
+# Head commits of the demo fixture repositories (DEMO DATA). Fixed author, dates and LF endings make them
+# identical on every machine.
+FIXTURE_HEADS = {
+    "inventory-service": "e9663d933bbc4d46f727de279a2276c2bd1f428d",
+    "sample-ecommerce": "e1bc4c6a2ab8d42214b17f00f42cf2653380180a",
+}
+
+
+@pytest.fixture(scope="session")
+def repos_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Builds the demo fixture repositories once per test session."""
+    root = tmp_path_factory.mktemp("repos")
+    out = subprocess.run([sys.executable, str(REPO / "demo" / "build_fixture_repos.py"), str(root)],
+                         capture_output=True, text=True, check=True).stdout
+    built = dict(line.split() for line in out.splitlines())
+    assert built == FIXTURE_HEADS, "fixture repositories are not deterministic"
+    return root
 
 
 @pytest.fixture(scope="session")
