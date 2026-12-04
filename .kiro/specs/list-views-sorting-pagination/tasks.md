@@ -62,7 +62,7 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
   - Mark task complete when tests are written, run, and passing on unfixed code
   - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.6, 3.7, 3.10, 3.11_
 
-- [ ] 3a. Write Part B bug condition exploration tests (controls and icons)
+- [x] 3a. Write Part B bug condition exploration tests (controls and icons)
   - **Property 6: Bug Condition** - No browser-default controls remain (Part B); also covers **Property 7** - Buttons carry icons by one rule
   - **CRITICAL**: These tests MUST FAIL on unfixed code - failure confirms the bug exists
   - **DO NOT attempt to fix the test or the code when it fails**
