@@ -134,12 +134,6 @@ The demo is a starting point. To investigate a real service:
 
 Code analysis currently covers **C#, TypeScript and Python**. For other languages, the report lists the missing analysis as a limitation and does not guess.
 
-## Honest about its limits
-
-- **Model use.** The default `replay` mode sends nothing off your machine. No model runs have been recorded yet, so triage says it could not use a model and lists the facts it can derive. The other stages are deterministic and do not need a model. `live` mode works with any OpenAI-compatible endpoint. [docs/security.md](docs/security.md#what-leaves-the-host) lists exactly what leaves the host.
-- **Integrations.** GitHub, Jira and Slack are tested against fake HTTP servers. They have not yet been called with real accounts.
-- **Languages.** Java and Go analyzers and a GitLab adapter are out of scope for this release.
-
 ## Running the tests
 
 The API has 93 tests, the worker 104 and the sandbox 11. There are also 13 browser tests that run on a fresh clone with a throwaway stack. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
