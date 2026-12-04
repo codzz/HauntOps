@@ -47,7 +47,7 @@ public static class DiscoveryEndpoints
                 return Results.Ok(ToDto(winner));
             }
             return Results.Accepted($"/api/v1/projects/{id}/discovery", ToDto(record));
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("actions");
 
         app.MapGet("/api/v1/projects/{id:guid}/discovery", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
         {

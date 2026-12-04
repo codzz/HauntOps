@@ -11,6 +11,7 @@ using HauntOps.Api.Logs;
 using HauntOps.Api.Projects;
 using HauntOps.Api.Realtime;
 using HauntOps.Api.Search;
+using HauntOps.Api.Security;
 using HauntOps.Api.Seed;
 using HauntOps.Domain;
 using HauntOps.Infrastructure;
@@ -50,34 +51,57 @@ builder.Services.AddHttpClient(ConnectionTester.HttpClientName, c =>
     })
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
+// Endpoints that accept larger bodies (log ingestion, OTLP) raise this with their own RequestSizeLimit metadata.
+builder.WebHost.ConfigureKestrel(o =>
+{
+    o.AddServerHeader = false;
+    o.Limits.MaxRequestBodySize = MaxDefaultBodyBytes;
+});
+
+// Failed sign-ins per account, whatever address they come from.
+builder.Services.AddSingleton(new LoginThrottle(
+    builder.Configuration.GetValue("RateLimit:LoginFailuresPerAccount", 10), TimeSpan.FromMinutes(15), TimeProvider.System));
+
+// The API sees plain HTTP from the web proxy, so it cannot tell whether the browser used HTTPS.
+// Set HAUNTOPS_SECURE_COOKIES=true whenever HauntOps is served over HTTPS.
+var secureCookies = builder.Configuration.GetValue("HAUNTOPS_SECURE_COOKIES", false);
+
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {
-        o.Cookie.Name = "hauntops.auth";
+        o.Cookie.Name = HttpHardening.SessionCookie;
         o.Cookie.HttpOnly = true;
         o.Cookie.SameSite = SameSiteMode.Lax;
-        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // Secure when served over HTTPS
+        o.Cookie.SecurePolicy = secureCookies ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
+        // Ends sessions of deleted users and every other session after a password change.
+        o.Events.OnValidatePrincipal = AuthEndpoints.ValidateSessionAsync;
         // This is an API: answer 401/403 instead of redirecting to a login page.
         o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
         o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
     });
 builder.Services.AddAuthorization();
 
-var authLimit = builder.Configuration.GetValue("RateLimit:AuthPerMinute", 10);
+var authLimit = builder.Configuration.GetValue("RateLimit:AuthPerMinute", 30);
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.AddPolicy("auth", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = authLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
-    // Log ingestion is a webhook-style endpoint: limit per signed-in user (falling back to client address).
+    // Log ingestion: callers use project tokens, which are checked inside the handler, so limit per project and client address.
     var ingestLimit = builder.Configuration.GetValue("RateLimit:IngestPerMinute", 60);
     o.AddPolicy("ingest", http => RateLimitPartition.GetFixedWindowLimiter(
-        http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        $"{http.Request.RouteValues["id"]}|{http.Connection.RemoteIpAddress}",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = ingestLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // Signed-in actions with side effects (jobs, credentials, outbound calls, approvals, users): limit per user.
+    // Runs after authentication, so the user id is known.
+    var actionsLimit = builder.Configuration.GetValue("RateLimit:ActionsPerMinute", 60);
+    o.AddPolicy("actions", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? $"ip:{http.Connection.RemoteIpAddress}",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = actionsLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     // Alert webhook: anonymous until the signature is checked, so limit per project and per client address.
     var webhookLimit = builder.Configuration.GetValue("RateLimit:WebhookPerMinute", 30);
     o.AddPolicy("webhook", http => RateLimitPartition.GetFixedWindowLimiter(
@@ -104,9 +128,10 @@ if (profile == "demo")
     app.Logger.LogInformation("Demo profile: demo data seeded (labelled DEMO DATA).");
 }
 
+app.UseHttpHardening();
 app.UseExceptionHandler();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapGet("/health", async (HauntOpsDbContext db, CancellationToken ct) =>
@@ -162,4 +187,8 @@ static async Task ApplyMigrationsAsync(WebApplication app)
 }
 
 // Exposed so integration tests can host the API.
-public partial class Program;
+public partial class Program
+{
+    /// <summary>Request body limit for endpoints without their own (1 MiB).</summary>
+    public const long MaxDefaultBodyBytes = 1024 * 1024;
+}

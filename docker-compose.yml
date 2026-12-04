@@ -4,6 +4,9 @@ services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    # The entrypoint starts as root and drops to the postgres user, so capabilities stay; no privilege gain after that.
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-hauntops}
       POSTGRES_USER: ${POSTGRES_USER:-hauntops}
@@ -22,6 +25,10 @@ services:
     build:
       context: ./services/api
     restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       postgres:
         condition: service_healthy
@@ -32,7 +39,11 @@ services:
       HAUNTOPS_DEMO_DIR: /demo
       HAUNTOPS_SETUP_TOKEN: ${HAUNTOPS_SETUP_TOKEN:-}
       HAUNTOPS_ENCRYPTION_KEY: ${HAUNTOPS_ENCRYPTION_KEY:-}
-      RateLimit__AuthPerMinute: ${HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE:-10}
+      RateLimit__AuthPerMinute: ${HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE:-30}
+      RateLimit__LoginFailuresPerAccount: ${HAUNTOPS_LOGIN_FAILURES_PER_ACCOUNT:-10}
+      RateLimit__ActionsPerMinute: ${HAUNTOPS_ACTIONS_RATE_LIMIT_PER_MINUTE:-60}
+      # Set to true when HauntOps is served over HTTPS (the API cannot see the browser's scheme behind the web proxy).
+      HAUNTOPS_SECURE_COOKIES: ${HAUNTOPS_SECURE_COOKIES:-false}
     volumes:
       # Demo fixtures (DEMO DATA). Read-only; only used by the demo profile seeder.
       - ./demo:/demo:ro
@@ -49,6 +60,10 @@ services:
     build:
       context: ./services/ai-worker
     restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       api:
         condition: service_healthy # the API applies migrations; the worker never touches the schema
@@ -111,6 +126,10 @@ services:
       args:
         API_BASE_URL: http://api:8080
     restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       api:
         condition: service_healthy

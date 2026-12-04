@@ -339,3 +339,35 @@ test("the project setup wizard creates a project, offers an ingestion token, and
   await expect(page.getByLabel("Project")).toHaveValue(/^[0-9a-f-]{36}$/);
   await expect(page.getByLabel("Project").locator("option:checked")).toHaveText(name);
 });
+
+test("pages and API answers carry security headers, and oversized bodies are refused", async ({ page, request }) => {
+  const response = await page.goto("/login");
+  const headers = response!.headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["content-security-policy"]).toContain("object-src 'none'");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["referrer-policy"]).toBe("same-origin");
+  expect(headers["x-powered-by"]).toBeUndefined();
+  // The page still works under the policy: client code ran and the demo sign-in is offered.
+  await expect(page.getByRole("button", { name: "Explore the demo" })).toBeVisible();
+
+  const config = await request.get("/api/v1/config");
+  expect(config.headers()["content-security-policy"]).toBe("default-src 'none'; frame-ancestors 'none'");
+  expect(config.headers()["cache-control"]).toBe("no-store");
+  expect(config.headers()["server"] ?? "").not.toContain("Kestrel");
+
+  // A signed-in request with a body over the API's 1 MiB default limit is refused without being processed. The API
+  // answers 413 from the Content-Length and closes the connection, so a client still sending may see a reset instead.
+  const api = process.env.E2E_API_URL ?? "http://127.0.0.1:8080";
+  expect((await request.post(`${api}/api/v1/auth/demo-login`)).ok()).toBeTruthy();
+  const title = `too big ${Date.now()} (test data)`;
+  const outcome = await request.post(`${api}/api/v1/incidents`, {
+    headers: { "Content-Type": "application/json" },
+    data: JSON.stringify({ title, description: "x".repeat(2 * 1024 * 1024), severity: "Low" }),
+  }).then((r) => r.status(), (e: Error) => e.message);
+  expect(String(outcome)).toMatch(/^413$|ECONNRESET|EPIPE/);
+  const stored = await request.get(`${api}/api/v1/incidents?q=${encodeURIComponent(title)}`);
+  expect((await stored.json()).items).toHaveLength(0);
+  expect((await request.get(`${api}/health`)).headers()["server"]).toBeUndefined();
+});

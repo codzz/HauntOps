@@ -10,6 +10,8 @@ public class User
     public bool IsAdmin { get; set; }
     public DataOrigin Origin { get; set; } = DataOrigin.Live;
     public DateTimeOffset CreatedAt { get; set; }
+    /// <summary>Copied into the session cookie at sign-in. Changing it (for example on a password change) ends every other session.</summary>
+    public string SessionStamp { get; set; } = Guid.NewGuid().ToString("N");
 }
 
 public class Project

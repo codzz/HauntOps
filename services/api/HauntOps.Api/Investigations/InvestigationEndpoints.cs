@@ -85,7 +85,7 @@ public static class InvestigationEndpoints
             }
 
             return Results.Accepted($"/api/v1/investigations/{investigation.Id}", ToDto(investigation, job));
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("actions");
 
         app.MapGet("/api/v1/incidents/{id:guid}/investigations", async (
             Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>

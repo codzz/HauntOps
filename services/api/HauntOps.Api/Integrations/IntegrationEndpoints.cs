@@ -73,7 +73,7 @@ public static partial class IntegrationEndpoints
                 new { credentialChanged = !string.IsNullOrWhiteSpace(request.Secret) });
             await db.SaveChangesAsync(ct);
             return Results.Ok(ToDto(integration));
-        });
+        }).RequireRateLimiting("actions");
 
         group.MapPost("/{kind}/test", async (Guid id, string kind, ClaimsPrincipal principal, HauntOpsDbContext db,
             SecretProtector protector, ConnectionTester tester, CancellationToken ct) =>
@@ -104,7 +104,7 @@ public static partial class IntegrationEndpoints
             Audit.Record(db, principal, id, "integration.tested", "integration", k, new { status = integration.Status.ToString(), result = result.Message });
             await db.SaveChangesAsync(ct);
             return Results.Ok(ToDto(integration));
-        });
+        }).RequireRateLimiting("actions");
 
         group.MapDelete("/{kind}", async (Guid id, string kind, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
         {

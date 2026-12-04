@@ -95,6 +95,6 @@ public static class OperationsEndpoints
                     statusCode: StatusCodes.Status409Conflict);
             }
             return Results.Ok(new { jobId = job.Id, investigationId = investigation.Id, status = job.Status });
-        });
+        }).RequireRateLimiting("actions");
     }
 }

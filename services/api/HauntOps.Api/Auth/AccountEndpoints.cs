@@ -86,10 +86,10 @@ public static class AccountEndpoints
             await db.SaveChangesAsync(ct);
             return Results.Created($"/api/v1/users/{user.Id}",
                 new AdminUserDto(user.Id, user.Email, user.DisplayName, user.IsAdmin, user.Origin, user.CreatedAt));
-        });
+        }).RequireRateLimiting("actions");
 
         app.MapPost("/api/v1/auth/password", async (
-            ChangePasswordRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct) =>
+            ChangePasswordRequest request, ClaimsPrincipal principal, HttpContext http, HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct) =>
         {
             var user = await db.Users.FirstOrDefaultAsync(u => u.Id == principal.GetUserId(), ct);
             if (user is null) return Results.Unauthorized();
@@ -103,7 +103,10 @@ public static class AccountEndpoints
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["newPassword"] = [error] });
 
             user.PasswordHash = hasher.HashPassword(user, request.NewPassword!);
+            // A new stamp ends every other session of this user; this one gets a fresh cookie.
+            user.SessionStamp = Guid.NewGuid().ToString("N");
             await db.SaveChangesAsync(ct);
+            await AuthEndpoints.SignInAsync(http, user);
             return Results.NoContent();
         }).RequireAuthorization().RequireRateLimiting("auth");
     }

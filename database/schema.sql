@@ -1110,5 +1110,20 @@ BEGIN
     VALUES ('20261204060453_ApprovalsAndAudit', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204075617_UserSessionStamp') THEN
+    ALTER TABLE users ADD session_stamp character varying(64) NOT NULL DEFAULT (md5(random()::text));
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204075617_UserSessionStamp') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261204075617_UserSessionStamp', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

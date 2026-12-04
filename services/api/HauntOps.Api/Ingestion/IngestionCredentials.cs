@@ -84,7 +84,7 @@ public static class IngestionCredentials
             Audit.Record(db, principal, id, "token.created", "api_token", token.Id, new { token.Name, token.Prefix });
             await db.SaveChangesAsync(ct);
             return Results.Created($"/api/v1/projects/{id}/tokens/{token.Id}", new CreatedTokenDto(ToDto(token), value));
-        });
+        }).RequireRateLimiting("actions");
 
         group.MapDelete("/tokens/{tokenId:guid}", async (Guid id, Guid tokenId, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
         {
@@ -128,7 +128,7 @@ public static class IngestionCredentials
             Audit.Record(db, principal, id, "webhook_secret.rotated", "webhook_secret", id, new { secret.Hint });
             await db.SaveChangesAsync(ct);
             return Results.Ok(new CreatedWebhookSecretDto(ToDto(secret, id), value));
-        });
+        }).RequireRateLimiting("actions");
 
         group.MapDelete("/webhook-secret", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
         {

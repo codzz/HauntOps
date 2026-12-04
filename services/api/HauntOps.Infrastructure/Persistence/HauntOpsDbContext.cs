@@ -39,6 +39,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasIndex(x => x.Email).IsUnique();
             e.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
             e.Property(x => x.PasswordHash).IsRequired();
+            // Existing rows get a random stamp, which signs out sessions created before the column existed.
+            e.Property(x => x.SessionStamp).HasMaxLength(64).IsRequired().HasDefaultValueSql("md5(random()::text)");
             e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
         });
 

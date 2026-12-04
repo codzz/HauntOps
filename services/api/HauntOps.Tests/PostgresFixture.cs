@@ -30,7 +30,8 @@ public sealed class PostgresFixture : WebApplicationFactory<Program>, IAsyncLife
     {
         // Program reads this during startup, so it must be set before the host is built.
         builder.UseSetting("ConnectionStrings:Default", _postgres.GetConnectionString());
-        builder.UseSetting("RateLimit:AuthPerMinute", "1000"); // the rate limit itself is tested separately
+        builder.UseSetting("RateLimit:AuthPerMinute", "1000"); // the rate limits themselves are tested separately
+        builder.UseSetting("RateLimit:ActionsPerMinute", "1000");
         builder.UseSetting("HAUNTOPS_ENCRYPTION_KEY", EncryptionKey);
         // Outbound integration calls go to a fake handler; tests never contact real providers.
         builder.ConfigureTestServices(s => s.AddHttpClient(HauntOps.Api.Integrations.ConnectionTester.HttpClientName)

@@ -1434,6 +1434,14 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
 
+                    b.Property<string>("SessionStamp")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("session_stamp")
+                        .HasDefaultValueSql("md5(random()::text)");
+
                     b.HasKey("Id")
                         .HasName("pk_users");
 

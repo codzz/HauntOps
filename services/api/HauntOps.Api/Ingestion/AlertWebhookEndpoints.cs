@@ -19,6 +19,7 @@ namespace HauntOps.Api.Ingestion;
 public static class AlertWebhookEndpoints
 {
     public const long MaxBodyBytes = 256 * 1024;
+    private const int MaxStoredDescription = 20000;
     public static readonly TimeSpan MaxClockSkew = TimeSpan.FromMinutes(5);
     private static readonly HashSet<string> Allowed = ["title", "description", "severity", "service", "occurredAt", "source", "idempotencyKey", "labels"];
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -80,6 +81,12 @@ public static class AlertWebhookEndpoints
                 if (serviceName is { Length: > 0 } && service is null) description += $"\n\nReported service (not registered in the project): {serviceName}";
                 if (request.Labels is { Count: > 0 })
                     description += "\n\nLabels:\n" + string.Join("\n", request.Labels.OrderBy(l => l.Key, StringComparer.Ordinal).Select(l => $"- {l.Key}: {l.Value}"));
+                // The stored description holds the alert text plus service and labels; it must fit the incident column.
+                if (description.Trim().Length > MaxStoredDescription)
+                    return Results.ValidationProblem(new Dictionary<string, string[]>
+                    {
+                        ["description"] = [$"Description, service and labels together must be {MaxStoredDescription} characters or fewer."]
+                    });
 
                 var now = DateTimeOffset.UtcNow;
                 stored.LastUsedAt = now;

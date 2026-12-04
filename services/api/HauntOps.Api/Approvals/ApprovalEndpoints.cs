@@ -75,7 +75,7 @@ public static partial class ApprovalEndpoints
                 new { approval.ActionType, approval.IncidentId, destination });
             await db.SaveChangesAsync(ct);
             return Results.Created($"/api/v1/approvals/{approval.Id}", await DtoAsync(db, approval, ct));
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("actions");
 
         app.MapGet("/api/v1/incidents/{id:guid}/approvals", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
         {
@@ -129,7 +129,7 @@ public static partial class ApprovalEndpoints
                 new { approval.ActionType, approval.Destination, result = outcome.Result, externalUrl = outcome.ExternalUrl });
             await db.SaveChangesAsync(CancellationToken.None); // record the outcome even if the client went away
             return Results.Ok(await DtoAsync(db, approval, ct));
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("actions");
 
         app.MapPost("/api/v1/approvals/{id:guid}/reject", async (Guid id, DecideRequest? request, ClaimsPrincipal principal,
             HauntOpsDbContext db, CancellationToken ct) =>
@@ -149,7 +149,7 @@ public static partial class ApprovalEndpoints
             Audit.Record(db, principal, approval.ProjectId, "approval.rejected", "approval", approval.Id, new { note });
             await db.SaveChangesAsync(ct);
             return Results.Ok(await DtoAsync(db, approval, ct));
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("actions");
     }
 
     private static async Task<(Approval? Approval, IResult? Denied)> ForOwnerAsync(HauntOpsDbContext db, ClaimsPrincipal principal, Guid id, CancellationToken ct)

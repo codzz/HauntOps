@@ -33,12 +33,13 @@ try {
     $env:E2E_FRESH_INSTALL = "1"
     $env:E2E_ENV_FILE = $envFile
     $env:E2E_BASE_URL = "http://127.0.0.1:13000"
+    $env:E2E_API_URL = "http://127.0.0.1:18080"
     npx playwright test
     $exit = $LASTEXITCODE
     Pop-Location
 } finally {
     & docker @compose down -v --remove-orphans
     Remove-Item $envFile -ErrorAction SilentlyContinue
-    Remove-Item Env:E2E_FRESH_INSTALL, Env:E2E_ENV_FILE, Env:E2E_BASE_URL -ErrorAction SilentlyContinue
+    Remove-Item Env:E2E_FRESH_INSTALL, Env:E2E_ENV_FILE, Env:E2E_BASE_URL, Env:E2E_API_URL -ErrorAction SilentlyContinue
 }
 exit $exit

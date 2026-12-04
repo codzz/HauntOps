@@ -216,4 +216,19 @@ public class IngestionTests(PostgresFixture fixture)
         Assert.Equal(HttpStatusCode.Unauthorized, (await SendAlert(projectId, secret, body)).StatusCode);
         Assert.Equal(HttpStatusCode.Created, (await SendAlert(projectId, rotated, body)).StatusCode);
     }
+
+    [Fact]
+    public async Task An_alert_whose_description_and_labels_do_not_fit_is_a_validation_error_not_a_server_error()
+    {
+        var (projectId, secret, _) = await WebhookProjectAsync();
+        var labels = string.Join(",", Enumerable.Range(0, 30).Select(i => $"\"label-{i:00}\":\"{new string('v', 500)}\""));
+        var body = "{\"title\":\"oversized alert (test data)\",\"severity\":\"Low\",\"description\":\""
+            + new string('d', 19_000) + "\",\"labels\":{" + labels + "}}";
+
+        var response = await SendAlert(projectId, secret, body);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("labels together", await response.Content.ReadAsStringAsync());
+        await using var db = fixture.CreateDbContext();
+        Assert.Equal(0, await db.Incidents.CountAsync(i => i.ProjectId == projectId));
+    }
 }
