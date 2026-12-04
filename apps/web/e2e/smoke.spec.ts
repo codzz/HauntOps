@@ -154,7 +154,7 @@ test("an incident can be resolved with a note, appears under recently resolved, 
   await page.getByLabel("What happened?").fill("Created by the end-to-end lifecycle test.");
   await page.getByRole("button", { name: "Create incident" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  await expect(page.getByText("Service: order-service")).toBeVisible();
+  await expect(page.locator("dl").getByText("order-service", { exact: true })).toBeVisible();
 
   // A note is required.
   await page.getByRole("button", { name: "Resolve incident" }).click();

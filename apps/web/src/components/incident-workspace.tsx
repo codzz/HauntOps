@@ -9,8 +9,9 @@ import { StatusNote, Timeline } from "@/components/investigation-panel";
 import { ReportView } from "@/components/report-view";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { TabPanel, Tabs } from "@/components/tabs";
+import { CircleAlert, CircleCheck, CircleDashed, LoaderCircle } from "lucide-react";
+import { Facts } from "@/components/page";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
@@ -47,6 +48,13 @@ function setHash(id: string) {
   window.dispatchEvent(new Event(HASH_EVENT));
 }
 
+function InvestigationIcon({ status }: { status: string | null }) {
+  if (status === "Completed") return <CircleCheck aria-hidden className="size-4 text-success" />;
+  if (status === "Failed") return <CircleAlert aria-hidden className="size-4 text-destructive" />;
+  if (status === "Running") return <LoaderCircle aria-hidden className="size-4 text-warning motion-safe:animate-spin" />;
+  return <CircleDashed aria-hidden className="size-4 text-muted-foreground" />;
+}
+
 /** Everything about one incident and its latest investigation. Keyed by the investigation id by the caller. */
 function Workspace({ incident, investigation, canDecide, onIncidentChanged, onStarted }: {
   incident: Incident; investigation: Investigation | null; canDecide: boolean; onIncidentChanged: () => void; onStarted: () => void;
@@ -79,44 +87,53 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
   }
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
-          <div className="flex flex-wrap items-center gap-2">
-            {investigation ? (
-              <>
-                <span>Latest investigation:</span>
-                <Badge variant="outline">{status}</Badge>
-                {/* The configured mode, not a claim about the output: "recorded run" labels appear only on events that replayed one. */}
-                <Badge variant="outline" title="Model mode the investigation was queued with">
-                  {investigation.modelOrigin === "Recorded" ? "Replay mode" : "Live model mode"}
-                </Badge>
-              </>
-            ) : (
-              <span className="text-muted-foreground">No investigation has run for this incident.</span>
-            )}
-          </div>
-          <Button onClick={() => void start()} disabled={busy || active}>
-            {busy ? "Starting…" : active ? "Investigation in progress" : investigation ? "Investigate again" : "Investigate"}
-          </Button>
-        </CardContent>
-      </Card>
+    <div className="space-y-5">
+      {/* One line: what the latest investigation is doing, and the single action that starts the next one. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 py-2 pr-2 pl-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {investigation ? (
+            <>
+              <span className="flex items-center gap-2 font-medium">
+                <InvestigationIcon status={status} />
+                Latest investigation: {status}
+              </span>
+              {/* The configured mode, not a claim about the output: "recorded run" labels appear only on events that replayed one. */}
+              <span className="text-muted-foreground" title="Model mode the investigation was queued with">
+                {investigation.modelOrigin === "Recorded" ? "Replay mode" : "Live model mode"}
+                {investigation.completedAt && <> · finished {new Date(investigation.completedAt).toLocaleString()}</>}
+              </span>
+            </>
+          ) : (
+            <span className="text-muted-foreground">No investigation has run for this incident.</span>
+          )}
+        </div>
+        <Button onClick={() => void start()} disabled={busy || active} className="px-3">
+          {busy ? "Starting…" : active ? "Investigation in progress" : investigation ? "Investigate again" : "Investigate"}
+        </Button>
+      </div>
       {startError && <Alert variant="destructive" role="alert"><AlertDescription>{startError}</AlertDescription></Alert>}
 
       <Tabs label="Incident sections" tabs={[...TABS]} selected={tab} onSelect={select} />
 
       {tab === "summary" && (
         <TabPanel id="summary">
-          <div className="space-y-4">
-            <Card>
-              <CardContent className="space-y-3 py-4 text-sm">
-                <p className="whitespace-pre-wrap">{incident.description}</p>
-                <dl className="grid gap-1 text-muted-foreground sm:grid-cols-2">
-                  <div>Source: {incident.source}</div>
-                  <div>Received: {new Date(incident.createdAt).toLocaleString()}</div>
-                  <div>Occurred: {incident.occurredAt ? new Date(incident.occurredAt).toLocaleString() : "not provided"}</div>
-                  <div>Service: {incident.serviceName ?? "not set"}</div>
-                </dl>
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <Card className="gap-4">
+              <CardContent className="space-y-5">
+                <div className="space-y-1.5">
+                  <h2 className="text-sm font-semibold">What happened</h2>
+                  <p className="leading-6 whitespace-pre-wrap">{incident.description}</p>
+                </div>
+                <div className="border-t pt-4">
+                  <Facts
+                    items={[
+                      { label: "Service", value: incident.serviceName ?? "Not set" },
+                      { label: "Started", value: incident.occurredAt ? new Date(incident.occurredAt).toLocaleString() : "Not provided" },
+                      { label: "Received", value: new Date(incident.createdAt).toLocaleString() },
+                      { label: "Source", value: incident.source },
+                    ]}
+                  />
+                </div>
               </CardContent>
             </Card>
             <IncidentControls incident={incident} onChanged={onIncidentChanged} />

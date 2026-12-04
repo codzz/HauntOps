@@ -5,15 +5,20 @@ import { OriginBadge } from "@/components/badges";
 import { NativeSelect } from "@/components/native-select";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { ApiError, api, fieldError } from "@/lib/api";
 import type { Member, ProjectRole } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
+}
+
+/** Project members as a compact list for the properties rail, with an owner-only add form underneath. */
 export function MembersCard({ projectId, myRole, myUserId }: { projectId: string; myRole: ProjectRole | null; myUserId: string | null }) {
   const members = useApi<Member[]>(`/projects/${projectId}/members`);
   const [email, setEmail] = useState("");
@@ -48,55 +53,66 @@ export function MembersCard({ projectId, myRole, myUserId }: { projectId: string
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Members</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4 text-sm">
-        {members.loading && !members.data && <LoadingBlock rows={1} />}
-        {members.error && <ErrorBlock message={members.error} onRetry={members.reload} />}
-        {members.data && (
-          <ul aria-label="Project members" className="divide-y rounded-lg border">
-            {members.data.map((m) => (
-              <li key={m.userId} className="flex flex-wrap items-center justify-between gap-2 p-3">
-                <span>
-                  <span className="font-medium">{m.displayName}</span>
-                  <span className="text-muted-foreground"> · {m.email}</span>
+    <section aria-labelledby="members-heading" className="space-y-3 rounded-lg border bg-card p-4">
+      <h2 id="members-heading" className="flex items-center justify-between text-sm font-semibold">
+        Members
+        {members.data && <span className="text-xs font-normal tabular-nums text-muted-foreground">{members.data.length}</span>}
+      </h2>
+      {members.loading && !members.data && <LoadingBlock rows={1} />}
+      {members.error && <ErrorBlock message={members.error} onRetry={members.reload} />}
+      {members.data && members.data.length === 0 && <p className="text-muted-foreground">No members yet.</p>}
+      {members.data && members.data.length > 0 && (
+        <ul aria-label="Project members" className="-mx-1 space-y-0.5">
+          {members.data.map((m) => (
+            <li key={m.userId} className="flex items-start gap-2.5 rounded-md px-1 py-1.5 hover:bg-muted/60">
+              <span aria-hidden className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-[11px] font-semibold text-secondary-foreground">
+                {initials(m.displayName)}
+              </span>
+              <span className="min-w-0 flex-1 space-y-0.5">
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate font-medium">{m.displayName}</span>
+                  {m.userId === myUserId && <span className="shrink-0 text-xs text-muted-foreground">(you)</span>}
                 </span>
-                <span className="flex items-center gap-2">
+                <span className="block truncate text-xs text-muted-foreground" title={m.email}>{m.email}</span>
+                <span className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="rounded border px-1.5 text-xs leading-5">{m.role}</span>
                   <OriginBadge origin={m.origin} />
-                  <Badge variant="outline">{m.role}</Badge>
-                  {(isOwner || m.userId === myUserId) && (
-                    <Button variant="outline" size="sm" onClick={() => void remove(m.userId)}>
-                      {m.userId === myUserId ? "Leave" : "Remove"}
-                    </Button>
-                  )}
                 </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {isOwner && (
-          <form className="flex flex-wrap items-end gap-3" onSubmit={add} noValidate>
-            <div className="min-w-56 flex-1 space-y-2">
+              </span>
+              {(isOwner || m.userId === myUserId) && (
+                <Button variant="ghost" size="xs" className="shrink-0" onClick={() => void remove(m.userId)}>
+                  {m.userId === myUserId ? "Leave" : "Remove"}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {isOwner && (
+        <>
+          <Separator />
+          <form className="space-y-2.5" onSubmit={add} noValidate>
+            <div className="space-y-1.5">
               <Label htmlFor="member-email">Add a member by email</Label>
-              <Input id="member-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fieldError(error, "email")} />
+              <Input id="member-email" type="email" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fieldError(error, "email")} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="member-role">Role</Label>
-              <NativeSelect id="member-role" value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
-                <option>Member</option>
-                <option>Owner</option>
-              </NativeSelect>
+            <div className="flex items-end gap-2">
+              <div className="flex-1 space-y-1.5">
+                <Label htmlFor="member-role">Role</Label>
+                <NativeSelect id="member-role" className="w-full" value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
+                  <option>Member</option>
+                  <option>Owner</option>
+                </NativeSelect>
+              </div>
+              <Button type="submit" disabled={busy || !email}>{busy ? "Adding…" : "Add"}</Button>
             </div>
-            <Button type="submit" disabled={busy || !email}>{busy ? "Adding…" : "Add"}</Button>
+            <p className="text-xs text-muted-foreground">Accounts are created by an administrator in Settings.</p>
           </form>
-        )}
-        {isOwner && <p className="text-xs text-muted-foreground">Accounts are created by an administrator in Settings. Owners can add and remove members.</p>}
-        {error && (
-          <Alert variant="destructive" role="alert"><AlertDescription>{fieldError(error, "email") ?? error.message}</AlertDescription></Alert>
-        )}
-      </CardContent>
-    </Card>
+        </>
+      )}
+      {error && (
+        <Alert variant="destructive" role="alert"><AlertDescription>{fieldError(error, "email") ?? error.message}</AlertDescription></Alert>
+      )}
+    </section>
   );
 }

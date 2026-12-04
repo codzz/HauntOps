@@ -1,46 +1,70 @@
 "use client";
 
+import { Bug, FileCode2, FlaskConical, GitCommitHorizontal, ScrollText, Search } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
 import type { Evidence } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
+const typeIcon: Record<Evidence["type"], typeof Bug> = {
+  Log: ScrollText,
+  Commit: GitCommitHorizontal,
+  SourceFile: FileCode2,
+  Analyzer: Search,
+  Reproduction: FlaskConical,
+  Other: Bug,
+};
+
+const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+
 function EvidenceCard({ item }: { item: Evidence }) {
   const recordCount = typeof item.metadata.recordCount === "number" ? item.metadata.recordCount : null;
+  const Icon = typeIcon[item.type] ?? Bug;
   return (
-    <li className="space-y-2 rounded-lg border p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{item.title}</span>
-        <Badge variant="outline">{item.type}</Badge>
-        <OriginBadge origin={item.origin} />
+    <li className="overflow-hidden rounded-lg border bg-card">
+      <div className="flex gap-3 p-4">
+        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-md border bg-secondary">
+          <Icon className="size-4 text-muted-foreground" strokeWidth={1.75} />
+        </span>
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+            <p className="min-w-0 flex-1 font-semibold break-words">{item.title}</p>
+            <span className="flex shrink-0 items-center gap-1.5">
+              <Badge variant="outline" className="h-6 rounded-md">{item.type}</Badge>
+              <OriginBadge origin={item.origin} />
+            </span>
+          </div>
+          <p className="leading-6 text-muted-foreground">{item.summary}</p>
+          {item.excerpt && (
+            // Rendered as text. Excerpts come from logs and other untrusted sources and are already redacted.
+            <pre className="max-h-48 overflow-auto rounded-md border bg-muted/50 p-3 font-mono text-xs leading-5 whitespace-pre-wrap break-words">{item.excerpt}</pre>
+          )}
+        </div>
       </div>
-      <p className="text-sm">{item.summary}</p>
-      {item.excerpt && (
-        // Rendered as text. Excerpts come from logs and other untrusted sources and are already redacted.
-        <pre className="max-h-48 overflow-auto rounded bg-muted p-3 font-mono text-xs whitespace-pre-wrap break-words">{item.excerpt}</pre>
-      )}
-      <dl className="grid gap-x-6 gap-y-1 text-xs text-muted-foreground sm:grid-cols-2">
-        <div>
-          <dt className="inline font-medium">Source reliability: </dt>
-          <dd className="inline" title="A weight used when ranking hypotheses. Not a probability.">{item.reliability.toFixed(2)}</dd>
+      <dl className="flex flex-wrap gap-x-6 gap-y-1 border-t bg-muted/30 px-4 py-2.5 text-xs">
+        <div className="flex gap-1.5">
+          <dt className="text-muted-foreground">Reliability</dt>
+          <dd className="font-medium tabular-nums" title="A weight used when ranking hypotheses. Not a probability.">{item.reliability.toFixed(2)}</dd>
         </div>
-        <div>
-          <dt className="inline font-medium">Collected by: </dt>
-          <dd className="inline">{item.provider}</dd>
+        <div className="flex gap-1.5">
+          <dt className="text-muted-foreground">Collected by</dt>
+          <dd className="font-medium">{item.provider}</dd>
         </div>
-        <div>
-          <dt className="inline font-medium">Original time: </dt>
-          <dd className="inline">{item.occurredAt ? new Date(item.occurredAt).toLocaleString() : "unknown"}</dd>
+        <div className="flex gap-1.5">
+          <dt className="text-muted-foreground">Original time</dt>
+          <dd className="font-medium">{item.occurredAt ? date.format(new Date(item.occurredAt)) : "Unknown"}</dd>
         </div>
-        <div>
-          <dt className="inline font-medium">Source: </dt>
-          <dd className="inline font-mono">{item.sourceRef ?? "none recorded"}{recordCount !== null && ` (${recordCount} records)`}</dd>
+        <div className="flex min-w-0 gap-1.5">
+          <dt className="text-muted-foreground">Source</dt>
+          <dd className="min-w-0 truncate font-mono" title={item.sourceRef ?? undefined}>
+            {item.sourceRef ?? "None recorded"}{recordCount !== null && ` (${recordCount} records)`}
+          </dd>
         </div>
         {item.reliabilityNotes && (
-          <div className="sm:col-span-2">
-            <dt className="inline font-medium">Notes: </dt>
-            <dd className="inline">{item.reliabilityNotes}</dd>
+          <div className="flex w-full gap-1.5">
+            <dt className="shrink-0 text-muted-foreground">Notes</dt>
+            <dd>{item.reliabilityNotes}</dd>
           </div>
         )}
       </dl>
@@ -53,11 +77,14 @@ export function EvidenceList({ incidentId, investigationId, refreshKey }: { inci
     `/incidents/${incidentId}/evidence?investigationId=${investigationId}`, refreshKey);
   return (
     <section aria-label="Evidence" className="space-y-3">
-      <h3 className="text-base font-medium">Evidence</h3>
-      {loading && !data && <LoadingBlock rows={2} />}
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-sm font-semibold">Evidence{data ? ` (${data.length})` : ""}</h2>
+        <p className="text-xs text-muted-foreground">Every finding below points to its source. Excerpts are redacted.</p>
+      </div>
+      {loading && !data && <LoadingBlock rows={3} />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && data.length === 0 && (
-        <p className="text-sm text-muted-foreground">No evidence has been collected for this investigation yet.</p>
+        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground">No evidence has been collected for this investigation yet.</p>
       )}
       {data && data.length > 0 && <ul className="space-y-3">{data.map((e) => <EvidenceCard key={e.id} item={e} />)}</ul>}
     </section>
