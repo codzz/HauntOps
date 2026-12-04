@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/hauntops-illustration.jpg" alt="HauntOps" width="160"></p>
+
 # HauntOps
 
 **When production breaks, AI hunts down the ghost.**

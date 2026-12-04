@@ -16,6 +16,7 @@ import {
   SquarePen,
   TextSearch,
 } from "lucide-react";
+import { BrandMark, BrandName } from "@/components/brand";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -113,10 +114,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Top bar on the frame: product, search, account. */}
       <div className="grid h-11 shrink-0 grid-cols-[1fr_auto] items-center gap-3 px-3 md:grid-cols-[1fr_minmax(0,360px)_1fr]">
         <Link href="/" className="flex w-fit items-center gap-2 rounded-md pr-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
-          <span aria-hidden className="grid size-6 place-items-center rounded-md bg-primary text-[11px] font-semibold text-primary-foreground">
-            HO
-          </span>
-          <span className="text-sm font-semibold">HauntOps</span>
+          <BrandMark className="size-6" />
+          <BrandName className="text-sm" />
         </Link>
 
         <form role="search" onSubmit={search} className="hidden md:block">

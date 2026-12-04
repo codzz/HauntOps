@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 // Inter, self-hosted from the package (no font CDN, so the content security policy stays same-origin).
 import "@fontsource-variable/inter";
 import "./globals.css";
@@ -6,6 +6,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "HauntOps",
   description: "When production breaks, AI hunts down the ghost.",
+};
+
+// Browser chrome matches the frame colour of each theme.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f2f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0F15" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
