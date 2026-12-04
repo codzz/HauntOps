@@ -387,9 +387,11 @@ test("the home page greets the user, shows real counts, and remembers which widg
   await expect(recent.getByText("DEMO DATA").first()).toBeVisible();
 
   // The status filter narrows the list without a request.
-  await recent.getByLabel("Filter recent incidents by status").selectOption("Resolved");
+  const filter = recent.getByRole("group", { name: "Filter recent incidents by status" });
+  await filter.getByRole("button", { name: "Resolved" }).click();
+  await expect(filter.getByRole("button", { name: "Resolved" })).toHaveAttribute("aria-pressed", "true");
   await expect(recent.getByRole("link").filter({ hasText: /Open|Investigating/ })).toHaveCount(0);
-  await recent.getByLabel("Filter recent incidents by status").selectOption("All");
+  await filter.getByRole("button", { name: "All" }).click();
 
   // Hiding a widget is remembered in this browser.
   await page.getByRole("button", { name: "Manage widgets" }).click();
