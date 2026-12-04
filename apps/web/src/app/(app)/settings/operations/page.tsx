@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Settings } from "lucide-react";
 import { NativeSelect } from "@/components/native-select";
+import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -55,25 +57,25 @@ export default function OperationsPage() {
     }
   }
 
-  if (me.loading) return <LoadingBlock />;
+  const crumbs = [{ label: "Settings", href: "/settings", icon: Settings }, { label: "Operations" }];
+  if (me.loading) return <Page crumbs={crumbs}><LoadingBlock /></Page>;
   if (me.data && !me.data.isAdmin) {
-    return <EmptyBlock title="Administrators only" description="The operations view is available to administrators." />;
+    return <Page crumbs={crumbs}><EmptyBlock title="Administrators only" description="The operations view is available to administrators." /></Page>;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground"><Link href="/settings" className="hover:underline">Settings</Link> / Operations</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Operations</h1>
-        </div>
+    <Page
+      crumbs={crumbs}
+      actions={
         <NativeSelect aria-label="Job status" className="w-48" value={status} onChange={(e) => setStatus(e.target.value as JobStatus)}>
           {statuses.map((s) => (
             <option key={s} value={s}>{s}{jobs.data ? ` (${jobs.data.counts[s] ?? 0})` : ""}</option>
           ))}
         </NativeSelect>
-      </div>
-      <p className="max-w-3xl text-sm text-muted-foreground">
+      }
+    >
+    <div className="space-y-6">
+      <p className="max-w-[70ch] text-muted-foreground">
         Investigation jobs across all projects. A dead-lettered job used all its attempts. Retrying requeues the same job:
         stages that already finished are reused, and the retry is recorded on the incident timeline.
       </p>
@@ -89,9 +91,9 @@ export default function OperationsPage() {
         <EmptyBlock title={`No ${status} jobs`} description="Nothing needs attention in this state." />
       )}
       {jobs.data && jobs.data.items.length > 0 && (
-        <ul aria-label="Jobs" className="space-y-3">
+        <ul aria-label="Jobs" className="divide-y overflow-hidden rounded-lg border bg-card">
           {jobs.data.items.map((j) => (
-            <li key={j.jobId} className="space-y-2 rounded-lg border p-4 text-sm">
+            <li key={j.jobId} className="space-y-2 px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link href={`/incidents/${j.incidentId}`} className="font-medium hover:underline">{j.incidentTitle}</Link>
                 <span className="flex items-center gap-2">
@@ -111,5 +113,6 @@ export default function OperationsPage() {
         </ul>
       )}
     </div>
+    </Page>
   );
 }

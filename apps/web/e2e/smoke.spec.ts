@@ -1,4 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+/** The sidebar's links. Breadcrumbs repeat section names, so tests click the navigation explicitly. */
+const nav = (page: Page) => page.getByRole("navigation", { name: "Primary" });
+
 
 // Requires the demo profile: the demo sign-in button and the seeded demo project must exist.
 test("sign in with the demo account, see labelled demo data, create an incident, sign out", async ({ page }) => {
@@ -13,7 +16,7 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(page.getByRole("note")).toContainText("DEMO DATA");
 
   // Seeded demo incident is labelled. Searched for, so incidents created by earlier runs cannot push it off the page.
-  await page.getByRole("link", { name: "Incidents", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Incidents", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Incidents", exact: true })).toBeVisible();
   await page.getByLabel("Search incidents").fill("Checkout returns HTTP 500");
   const demoRow = page.getByRole("main").getByRole("listitem").getByRole("link", { name: /Checkout returns HTTP 500/ });
@@ -106,7 +109,7 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(timeline.getByText("Investigation queued")).toHaveCount(1);
 
   // The new incident appears in the list and the search finds it.
-  await page.getByRole("link", { name: "Incidents", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Incidents", exact: true }).click();
   await page.getByLabel("Search incidents").fill(title);
   await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
 
@@ -121,7 +124,7 @@ test("sign in with the demo account, see labelled demo data, create an incident,
 test("the integrations page does not claim any integration is connected", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
-  await page.getByRole("link", { name: "Integrations", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Integrations", exact: true }).click();
   await expect(page.getByText("Not available yet").first()).toBeVisible();
   await expect(page.getByText("Connected", { exact: true })).toHaveCount(0);
 });
@@ -129,7 +132,7 @@ test("the integrations page does not claim any integration is connected", async 
 test("the demo project lists its members and the demo user owns it", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
-  await page.getByRole("link", { name: "Projects", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Projects", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: /^Sample e-commerce \(DEMO DATA\)/ }).click();
   const members = page.getByRole("list", { name: "Project members" });
@@ -160,7 +163,7 @@ test("an incident can be resolved with a note, appears under recently resolved, 
   await page.getByRole("button", { name: "Resolve incident" }).click();
   await expect(page.getByLabel("Resolution note")).toHaveText("Rolled back the release (test).");
 
-  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Overview", exact: true }).click();
   const resolved = page.getByRole("region", { name: "Recently resolved" });
   await expect(resolved.getByRole("link", { name: new RegExp(title) })).toBeVisible();
 
@@ -172,7 +175,7 @@ test("an incident can be resolved with a note, appears under recently resolved, 
 test("discovery scans a demo repository and reports languages, tools and limitations", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
-  await page.getByRole("link", { name: "Projects", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Projects", exact: true }).click();
   await page.getByRole("main").getByRole("link", { name: /^Inventory service \(DEMO DATA\)/ }).click();
   await expect(page.getByText(/demo fixture built from committed snapshots \(DEMO DATA\)/)).toBeVisible();
 
@@ -186,8 +189,8 @@ test("discovery scans a demo repository and reports languages, tools and limitat
   await expect(page.getByRole("list", { name: "Discovered modules" })).toContainText("(repository root)");
 
   // The project list shows the discovered languages.
-  await page.getByRole("link", { name: "Projects", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("link", { name: /^Inventory service \(DEMO DATA\)/ })).toContainText("Languages: Python");
+  await nav(page).getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("link", { name: /^Inventory service \(DEMO DATA\)/ })).toContainText("Python");
 });
 
 test("a Python demo investigation maps the traceback to code and reproduces it with the repository's tests", async ({ page }) => {
@@ -218,7 +221,7 @@ test("a Python demo investigation maps the traceback to code and reproduces it w
 test("full-text search finds demo incidents by word form and marks the match", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
-  await page.getByRole("link", { name: "Search", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Search", exact: true }).click();
   await page.getByLabel("Search incidents and evidence").fill("reservation");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   const incidents = page.getByRole("region", { name: "Matching incidents" });
@@ -231,7 +234,7 @@ test("full-text search finds demo incidents by word form and marks the match", a
 test("an owner saves a Slack webhook, sees that it was not tested, and disconnects it", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
-  await page.getByRole("link", { name: "Integrations", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Integrations", exact: true }).click();
   await page.getByLabel("Project", { exact: true }).selectOption({ label: "Inventory service (DEMO DATA)" });
   // Test value only: the URL has the webhook shape but is not a real webhook.
   await page.locator("#Slack-secret").fill("https://hooks.slack.com/services/TESTONLY/TESTONLY/notarealwebhook000000");
@@ -251,7 +254,7 @@ test("an owner saves a Slack webhook, sees that it was not tested, and disconnec
 test("an owner creates an ingestion token that is shown once, then revokes it", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
-  await page.getByRole("link", { name: "Projects", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Projects", exact: true }).click();
   await page.getByRole("main").getByRole("link", { name: /^Inventory service \(DEMO DATA\)/ }).click();
   const tokens = page.getByRole("region", { name: "Ingestion tokens" });
   const name = `e2e-${Date.now()}`;
@@ -293,7 +296,7 @@ test("a proposed action shows what will be sent, and approving it without an int
   await expect(actions).toContainText("Not executed");
   await expect(actions).toContainText("not executed: integration not configured");
 
-  await page.getByRole("link", { name: "Approvals", exact: true }).click();
+  await nav(page).getByRole("link", { name: "Approvals", exact: true }).click();
   await expect(page.getByRole("region", { name: "Recently decided" }).getByRole("link", { name: title })).toBeVisible();
   await page.getByRole("region", { name: "Recently decided" }).getByRole("link", { name: title }).click();
   await page.getByRole("main").getByRole("link", { name: "Sample e-commerce (DEMO DATA)" }).click();

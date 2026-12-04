@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AuthLayout } from "@/components/auth-layout";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, api, fieldError } from "@/lib/api";
@@ -45,12 +46,12 @@ export default function SetupPage() {
   const field = (key: string) => fieldError(error, key);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 p-6">
-      <div className="w-full max-w-md space-y-6 rounded-xl bg-background p-8 shadow-xl">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">👻 Set up HauntOps</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Create the first administrator account for this installation.</p>
-        </div>
+    <AuthLayout
+      title="Set up HauntOps."
+      subtitle="Create the first administrator."
+      aside={<>Have an account? <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">Sign in</Link></>}
+    >
+      <div className="space-y-6">
 
         {status.loading && <LoadingBlock rows={2} />}
         {status.error && <ErrorBlock message={status.error} onRetry={status.reload} />}
@@ -58,7 +59,7 @@ export default function SetupPage() {
         {status.data?.status === "complete" && (
           <div className="space-y-3 text-sm">
             <p>Setup is complete. An administrator already exists.</p>
-            <Link href="/login"><Button>Go to sign in</Button></Link>
+            <Link href="/login" className={buttonVariants()}>Go to sign in</Link>
           </div>
         )}
 
@@ -101,10 +102,10 @@ export default function SetupPage() {
             {error && Object.keys(error.fieldErrors).length === 0 && (
               <Alert variant="destructive" role="alert"><AlertDescription>{error.message}</AlertDescription></Alert>
             )}
-            <Button type="submit" className="w-full" disabled={busy}>{busy ? "Creating…" : "Create administrator"}</Button>
+            <Button type="submit" size="lg" className="h-9 w-full" disabled={busy}>{busy ? "Creating…" : "Create administrator"}</Button>
           </form>
         )}
       </div>
-    </div>
+    </AuthLayout>
   );
 }

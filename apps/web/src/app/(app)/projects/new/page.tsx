@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { FolderKanban } from "lucide-react";
 import { DiscoveryCard } from "@/components/discovery-card";
+import { Page } from "@/components/page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,12 +18,13 @@ const STEPS = ["Project details", "Repository", "Discovery", "Logs (optional)", 
 
 function Steps({ current }: { current: number }) {
   return (
-    <ol aria-label="Setup steps" className="flex flex-wrap gap-2 text-sm">
+    <ol aria-label="Setup steps" className="grid grid-cols-5 gap-2">
       {STEPS.map((s, i) => (
-        <li key={s} aria-current={i === current ? "step" : undefined}
-            className={i === current ? "rounded-full bg-foreground px-3 py-1 text-background" :
-              i < current ? "rounded-full bg-muted px-3 py-1" : "rounded-full border px-3 py-1 text-muted-foreground"}>
-          {i + 1}. {s}
+        <li key={s} aria-current={i === current ? "step" : undefined} className="space-y-1.5">
+          <span aria-hidden className={i <= current ? "block h-1 rounded-full bg-primary" : "block h-1 rounded-full bg-border"} />
+          <span className={i === current ? "block truncate text-xs font-medium" : "block truncate text-xs text-muted-foreground"}>
+            {i + 1}. {s}
+          </span>
         </li>
       ))}
     </ol>
@@ -97,8 +100,8 @@ export default function NewProjectPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Set up a project</h1>
+    <Page crumbs={[{ label: "Projects", href: "/projects", icon: FolderKanban }, { label: "Set up a project" }]} width="narrow">
+    <div className="space-y-6">
       <Steps current={step} />
 
       {step === 0 && (
@@ -223,5 +226,6 @@ export default function NewProjectPage() {
         </Card>
       )}
     </div>
+    </Page>
   );
 }

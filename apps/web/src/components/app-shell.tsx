@@ -46,7 +46,6 @@ const workspace: Item[] = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
-const all = [...primary, ...workspace];
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
 function NavLink({ item, pathname }: { item: Item; pathname: string }) {
@@ -95,7 +94,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const me = useApi<User>("/auth/me");
   const config = useApi<AppConfig>("/config");
   const projects = useApi<Project[]>("/projects");
-  const current = all.find((i) => isActive(pathname, i.href));
 
   async function signOut() {
     await api("/auth/logout", { method: "POST" });
@@ -187,7 +185,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="hidden md:block">
                 <Group label="Projects">
                   <ul>
-                    {projects.data.slice(0, 8).map((p) => {
+                    {projects.data.slice(0, 6).map((p) => {
                       const href = `/projects/${p.id}`;
                       const active = pathname === href;
                       return (
@@ -224,16 +222,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          {/* Content header: the current section, like a breadcrumb root. */}
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b px-5 text-sm font-medium">
-            {current && <current.icon aria-hidden className="size-4 text-muted-foreground" strokeWidth={1.75} />}
-            <span>{current?.label ?? "HauntOps"}</span>
-          </div>
-          <main className="min-h-0 flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-6xl px-5 py-6 md:px-8">{children}</div>
-          </main>
-        </div>
+        {/* Each page renders its own header (breadcrumb and actions) and body through <Page>. */}
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">{children}</main>
       </div>
     </div>
   );

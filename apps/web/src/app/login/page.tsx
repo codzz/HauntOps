@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AuthLayout, OrRule } from "@/components/auth-layout";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,12 +36,30 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 p-6">
-      <div className="w-full max-w-sm space-y-6 rounded-xl bg-background p-8 shadow-xl">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">👻 HauntOps</h1>
-          <p className="mt-1 text-sm text-muted-foreground">When production breaks, AI hunts down the ghost.</p>
-        </div>
+    <AuthLayout
+      title="Incidents, with evidence."
+      subtitle="Sign in to HauntOps."
+      aside={
+        setup.data?.status === "open" && (
+          <>
+            First run?{" "}
+            <Link href="/setup" className="font-medium text-foreground underline-offset-4 hover:underline">Create the administrator account</Link>
+          </>
+        )
+      }
+    >
+      <div className="space-y-6">
+        {config.data?.demoMode && (
+          <div className="space-y-2">
+            <Button variant="outline" size="lg" className="h-9 w-full" disabled={busy} onClick={() => void submit("/auth/demo-login")}>
+              Explore the demo
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              The demo account holds <strong className="font-semibold text-foreground">DEMO DATA</strong> only and needs no password.
+            </p>
+          </div>
+        )}
+        {config.data?.demoMode && <OrRule />}
 
         <form
           className="space-y-4"
@@ -51,40 +70,27 @@ export default function LoginPage() {
         >
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input id="email" type="email" autoComplete="username" placeholder="name@company.com" required className="h-9" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input id="password" type="password" autoComplete="current-password" required className="h-9" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           {error && (
             <Alert variant="destructive" role="alert">
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
-          <Button type="submit" className="w-full" disabled={busy}>
+          <Button type="submit" size="lg" className="h-9 w-full" disabled={busy || !email || !password}>
             {busy ? "Signing in…" : "Sign in"}
           </Button>
         </form>
 
-        {setup.data?.status === "open" && (
-          <p className="border-t pt-4 text-sm">
-            First run? <Link href="/setup" className="font-medium underline underline-offset-2">Create the administrator account</Link>
-          </p>
-        )}
-
-        {config.data?.demoMode && (
-          <div className="space-y-2 border-t pt-4">
-            <p className="text-sm text-muted-foreground">
-              This is the demo profile. The demo account holds <strong>DEMO DATA</strong> only.
-            </p>
-            <Button variant="outline" className="w-full" disabled={busy} onClick={() => void submit("/auth/demo-login")}>
-              Explore the demo
-            </Button>
-          </div>
-        )}
         {config.error && <p className="text-xs text-destructive">Could not reach the API: {config.error}</p>}
+        <p className="text-xs leading-5 text-muted-foreground">
+          Self-hosted. Accounts are local to this installation; administrators create them in Settings.
+        </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

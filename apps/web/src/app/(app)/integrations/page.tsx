@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Blocks } from "lucide-react";
 import { IntegrationCard } from "@/components/integration-card";
+import { Page, Section } from "@/components/page";
 import { NativeSelect } from "@/components/native-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -48,12 +50,11 @@ export default function IntegrationsPage() {
   const project = projects.data?.find((p) => p.id === selected) ?? projects.data?.[0] ?? null;
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Integrations</h1>
-      <p className="max-w-3xl text-sm text-muted-foreground">
+    <Page crumbs={[{ label: "Integrations", icon: Blocks }]}>
+    <div className="space-y-10">
+      <p className="max-w-[70ch] text-muted-foreground">
         Integrations are optional: a repository and a manually submitted incident are enough to investigate. Credentials are
-        encrypted before they are stored and are never shown again. Logs arrive through the log ingestion API
-        (docs/log-ingestion.md).
+        encrypted before they are stored and never shown again. Logs arrive through the log ingestion API (docs/log-ingestion.md).
       </p>
 
       <Card>
@@ -77,27 +78,32 @@ export default function IntegrationsPage() {
         <EmptyBlock title="No projects yet" description="Integrations belong to a project. Create one first." actionHref="/projects/new" actionLabel="Create a project" />
       )}
       {project && (
-        <div className="space-y-4">
-          <div className="max-w-sm space-y-2">
-            <Label htmlFor="integration-project">Project</Label>
-            <NativeSelect id="integration-project" value={project.id} onChange={(e) => setSelected(e.target.value)}>
-              {projects.data!.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </NativeSelect>
-          </div>
+        <Section
+          title="Project connections"
+          description="GitHub, Jira and Slack are configured per project. Only project owners can change them."
+          action={
+            <div className="flex items-center gap-2">
+              <Label htmlFor="integration-project" className="text-muted-foreground">Project</Label>
+              <NativeSelect id="integration-project" className="w-64" value={project.id} onChange={(e) => setSelected(e.target.value)}>
+                {projects.data!.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </NativeSelect>
+            </div>
+          }
+        >
           <ProjectIntegrations key={project.id} project={project} />
-        </div>
+        </Section>
       )}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Planned</h2>
+        <h2 className="text-sm font-semibold">Planned</h2>
         <div className="grid gap-4 md:grid-cols-3">
           {notYet.map((c) => (
             <Card key={c.name}>
-              <CardHeader><CardTitle className="text-base">{c.name}</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{c.name}</CardTitle></CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm">
                   {c.providers.map((p) => (
-                    <li key={p} className="flex items-center justify-between gap-2"><span>{p}</span><Badge variant="outline">Not available yet</Badge></li>
+                    <li key={p} className="flex items-center justify-between gap-2"><span>{p}</span><Badge variant="outline" className="rounded-md text-muted-foreground">Not available yet</Badge></li>
                   ))}
                 </ul>
               </CardContent>
@@ -106,5 +112,6 @@ export default function IntegrationsPage() {
         </div>
       </section>
     </div>
+    </Page>
   );
 }

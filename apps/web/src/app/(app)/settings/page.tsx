@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Settings } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
+import { Page } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, api, fieldError } from "@/lib/api";
@@ -111,7 +114,7 @@ function UsersCard() {
         {users.loading && !users.data && <LoadingBlock rows={1} />}
         {users.error && <ErrorBlock message={users.error} onRetry={users.reload} />}
         {users.data && (
-          <ul aria-label="Users" className="divide-y rounded-lg border">
+          <ul aria-label="Users" className="divide-y overflow-hidden rounded-md border">
             {users.data.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                 <span><span className="font-medium">{u.displayName}</span><span className="text-muted-foreground"> · {u.email}</span></span>
@@ -140,7 +143,7 @@ function UsersCard() {
             {field("password") && <p className="text-destructive">{field("password")}</p>}
           </div>
           <label className="flex items-center gap-2 self-end pb-2">
-            <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} />
+            <Checkbox checked={isAdmin} onCheckedChange={(v) => setIsAdmin(v)} />
             Administrator
           </label>
           {error && Object.keys(error.fieldErrors).length === 0 && (
@@ -161,8 +164,8 @@ export default function SettingsPage() {
   const config = useApi<AppConfig>("/config");
 
   return (
+    <Page crumbs={[{ label: "Settings", icon: Settings }]} width="default">
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
 
       <Card>
         <CardHeader><CardTitle>Account</CardTitle></CardHeader>
@@ -188,7 +191,7 @@ export default function SettingsPage() {
           <CardHeader><CardTitle>Operations</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm">
             <p className="text-muted-foreground">Inspect investigation jobs that failed or used all their attempts, and retry them.</p>
-            <Link href="/settings/operations"><Button variant="outline">Open operations</Button></Link>
+            <Link href="/settings/operations" className={buttonVariants({ variant: "outline" })}>Open operations</Link>
           </CardContent>
         </Card>
       )}
@@ -209,5 +212,6 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
     </div>
+    </Page>
   );
 }

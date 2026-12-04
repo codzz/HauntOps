@@ -2,10 +2,14 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import Link from "next/link";
+import { Siren } from "lucide-react";
 import { NativeSelect } from "@/components/native-select";
+import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -64,8 +68,15 @@ function NewIncidentForm() {
   const field = (key: string) => fieldError(error, key);
 
   return (
-    <form className="max-w-xl space-y-4" onSubmit={submit} noValidate>
-      <div className="space-y-2">
+    <form onSubmit={submit} noValidate>
+      <Card className="gap-0 py-0">
+      <CardHeader className="border-b py-4">
+        <CardTitle>Describe what happened</CardTitle>
+        <CardDescription>Plain words are enough. The investigation reads logs, code and tests in the selected project and says what it could not find.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5 py-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="space-y-2 sm:col-span-2">
         <Label htmlFor="project">Project</Label>
         <NativeSelect id="project" value={projectId} onChange={(e) => { setProjectId(e.target.value); setServiceId(""); }} aria-invalid={!!field("projectId")}>
           <option value="">Select a project…</option>
@@ -76,7 +87,7 @@ function NewIncidentForm() {
         {field("projectId") && <p className="text-sm text-destructive">{field("projectId")}</p>}
       </div>
       {services.data && services.data.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="service">Affected service (optional)</Label>
           <NativeSelect id="service" value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
             <option value="">Not sure</option>
@@ -87,20 +98,20 @@ function NewIncidentForm() {
           {field("serviceId") && <p className="text-sm text-destructive">{field("serviceId")}</p>}
         </div>
       )}
-      <div className="space-y-2">
+      <div className="space-y-2 sm:col-span-2">
         <Label htmlFor="title">Title</Label>
-        <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={!!field("title")} />
+        <Input id="title" placeholder="For example: checkout returns HTTP 500 after the release" value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={!!field("title")} />
         {field("title") && <p className="text-sm text-destructive">{field("title")}</p>}
       </div>
-      <div className="space-y-2">
+      <div className="space-y-2 sm:col-span-2">
         <Label htmlFor="description">What happened?</Label>
-        <Textarea id="description" rows={6} value={description} onChange={(e) => setDescription(e.target.value)} aria-invalid={!!field("description")} />
+        <Textarea id="description" rows={6} className="min-h-32" placeholder="Symptoms, error messages, who noticed it and what changed recently." value={description} onChange={(e) => setDescription(e.target.value)} aria-invalid={!!field("description")} />
         {field("description") && <p className="text-sm text-destructive">{field("description")}</p>}
       </div>
       <div className="space-y-2">
         <Label htmlFor="occurredAt">When did it start? (optional, your local time)</Label>
         <Input id="occurredAt" type="datetime-local" value={occurredAt} onChange={(e) => setOccurredAt(e.target.value)} aria-invalid={!!field("occurredAt")} />
-        <p className="text-xs text-muted-foreground">Used to choose which logs and changes are investigated. Without it, the 6 hours before the incident was created are used.</p>
+        <p className="text-xs leading-4 text-muted-foreground">Chooses which logs and changes are investigated. Without it, the 6 hours before now are used.</p>
         {field("occurredAt") && <p className="text-sm text-destructive">{field("occurredAt")}</p>}
       </div>
       <div className="space-y-2">
@@ -112,25 +123,30 @@ function NewIncidentForm() {
           <option>Low</option>
         </NativeSelect>
       </div>
+      </div>
       {error && Object.keys(error.fieldErrors).length === 0 && (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{error.message}</AlertDescription>
         </Alert>
       )}
-      <Button type="submit" disabled={busy}>
-        {busy ? "Creating…" : "Create incident"}
-      </Button>
+      </CardContent>
+      <CardFooter className="justify-end">
+        <Link href="/incidents" className={buttonVariants({ variant: "ghost" })}>Cancel</Link>
+        <Button type="submit" disabled={busy} className="px-3">
+          {busy ? "Creating…" : "Create incident"}
+        </Button>
+      </CardFooter>
+      </Card>
     </form>
   );
 }
 
 export default function NewIncidentPage() {
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Create incident</h1>
+    <Page crumbs={[{ label: "Incidents", href: "/incidents", icon: Siren }, { label: "Create incident" }]} width="narrow">
       <Suspense fallback={<LoadingBlock rows={2} />}>
         <NewIncidentForm />
       </Suspense>
-    </div>
+    </Page>
   );
 }

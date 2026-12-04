@@ -1,38 +1,46 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
+import { Siren } from "lucide-react";
 import { OriginBadge, SeverityBadge, StatusBadge } from "@/components/badges";
 import { IncidentWorkspace } from "@/components/incident-workspace";
+import { Page } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import type { Incident, Project } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+
+const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 export default function IncidentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data: incident, error, loading, reload } = useApi<Incident>(`/incidents/${id}`);
   const project = useApi<Project>(incident ? `/projects/${incident.projectId}` : null);
 
-  if (loading && !incident) return <LoadingBlock />;
-  if (error) return <ErrorBlock message={error} onRetry={reload} />;
-  if (!incident) return null;
+  const crumbs = [
+    { label: "Incidents", href: "/incidents", icon: Siren },
+    ...(incident ? [{ label: incident.projectName, href: `/projects/${incident.projectId}` }, { label: incident.title }] : []),
+  ];
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">
-          <Link href={`/projects/${incident.projectId}`} className="underline-offset-2 hover:underline">
-            {incident.projectName}
-          </Link>
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">{incident.title}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <OriginBadge origin={incident.origin} />
-          <SeverityBadge severity={incident.severity} />
-          <StatusBadge status={incident.status} />
+    <Page crumbs={crumbs} titleInBody>
+      {loading && !incident && <LoadingBlock />}
+      {error && <ErrorBlock message={error} onRetry={reload} />}
+      {incident && (
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <h1 className="text-2xl leading-8 font-semibold tracking-tight text-balance">{incident.title}</h1>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StatusBadge status={incident.status} />
+              <SeverityBadge severity={incident.severity} />
+              <OriginBadge origin={incident.origin} />
+              <span className="ml-1 text-xs text-muted-foreground">
+                Reported {date.format(new Date(incident.createdAt))} via {incident.source}
+              </span>
+            </div>
+          </div>
+          <IncidentWorkspace incident={incident} canDecide={project.data?.myRole === "Owner"} onIncidentChanged={reload} />
         </div>
-      </div>
-      <IncidentWorkspace incident={incident} canDecide={project.data?.myRole === "Owner"} onIncidentChanged={reload} />
-    </div>
+      )}
+    </Page>
   );
 }

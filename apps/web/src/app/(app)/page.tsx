@@ -1,5 +1,7 @@
 "use client";
 
+import { House } from "lucide-react";
+import { Page } from "@/components/page";
 import {
   AgentActivity,
   Greeting,
@@ -33,14 +35,12 @@ export default function OverviewPage() {
   const hasProjects = !!data && data.projects > 0;
 
   return (
-    <div className="mx-auto max-w-[760px] space-y-10 pb-12">
-      {/* The greeting is not a heading, so the page keeps one named h1 for navigation. */}
-      <h1 className="sr-only">Overview</h1>
-
-      <div className="flex h-7 justify-end md:-mb-4">
-        {hasProjects && <ManageWidgets hidden={hidden} onToggle={setVisible} onShowAll={showAll} />}
-      </div>
-
+    <Page
+      crumbs={[{ label: "Overview", icon: House }]}
+      actions={hasProjects && <ManageWidgets hidden={hidden} onToggle={setVisible} onShowAll={showAll} />}
+      width="narrow"
+    >
+    <div className="mx-auto max-w-[760px] space-y-10 pb-6">
       <Greeting name={firstName} />
 
       {dashboard.loading && !data && <HomeSkeleton />}
@@ -96,5 +96,6 @@ export default function OverviewPage() {
         </>
       )}
     </div>
+    </Page>
   );
 }

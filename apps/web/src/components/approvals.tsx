@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { OriginBadge } from "@/components/badges";
+import { Facts } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -53,48 +54,62 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
     }
   }
 
+  const facts = [
+    ...(showIncident
+      ? [{ label: "Incident", value: <Link href={`/incidents/${approval.incidentId}`} className="font-medium underline-offset-2 hover:underline">{approval.incidentTitle}</Link> }]
+      : []),
+    { label: "Destination", value: approval.destination },
+    { label: "Reason", value: approval.reason },
+    { label: "Risk", value: <span className="text-muted-foreground">{approval.risk}</span> },
+    ...(approval.decidedAt
+      ? [{
+          label: approval.status === "Rejected" ? "Rejected" : "Approved",
+          value: <>{new Date(approval.decidedAt).toLocaleString()}{approval.decisionNote && <span className="text-muted-foreground">: {approval.decisionNote}</span>}</>,
+        }]
+      : []),
+    ...(approval.executionResult
+      ? [{
+          label: "Result",
+          value: (
+            <span className={approval.status === "Executed" ? "" : "text-destructive"}>
+              {approval.executionResult}
+              {approval.externalUrl && <> <a href={approval.externalUrl} target="_blank" rel="noreferrer noopener" className="font-medium underline">Open</a></>}
+            </span>
+          ),
+        }]
+      : []),
+  ];
+
   return (
-    <li className="space-y-2 rounded-lg border p-4 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{actionLabels[approval.actionType] ?? approval.actionType}</span>
-        <Badge variant="outline" className={status.style}>{status.label}</Badge>
+    <li className="overflow-hidden rounded-lg border bg-card">
+      <div className="flex flex-wrap items-center gap-2 border-b bg-muted/50 px-4 py-2.5">
+        <span className="font-semibold">{actionLabels[approval.actionType] ?? approval.actionType}</span>
+        <Badge variant="outline" className={`h-6 rounded-md ${status.style}`}>{status.label}</Badge>
         <OriginBadge origin={approval.origin} />
       </div>
-      {showIncident && (
-        <p>Incident: <Link href={`/incidents/${approval.incidentId}`} className="underline-offset-2 hover:underline">{approval.incidentTitle}</Link></p>
-      )}
-      <p>Destination: {approval.destination}</p>
-      <p>Reason: {approval.reason}</p>
-      <p className="text-muted-foreground">Risk: {approval.risk}</p>
-      <details>
-        <summary className="cursor-pointer text-muted-foreground">Exactly what will be sent</summary>
-        {/* Rendered as text: it is built from incident and report content, which may contain untrusted log text. */}
-        <pre className="mt-2 max-h-64 overflow-auto rounded bg-muted p-3 font-mono text-xs whitespace-pre-wrap break-words">{preview}</pre>
-      </details>
-      {approval.decidedAt && (
-        <p className="text-muted-foreground">
-          {approval.status === "Rejected" ? "Rejected" : "Approved"} {new Date(approval.decidedAt).toLocaleString()}
-          {approval.decisionNote && <>: {approval.decisionNote}</>}
-        </p>
-      )}
-      {approval.executionResult && (
-        <p className={approval.status === "Executed" ? "" : "text-destructive"}>
-          Result: {approval.executionResult}
-          {approval.externalUrl && <> <a href={approval.externalUrl} target="_blank" rel="noreferrer noopener" className="underline">Open</a></>}
-        </p>
-      )}
-      {approval.status === "Pending" && canDecide && (
-        <div className="space-y-2">
-          <Label htmlFor={`note-${approval.id}`}>Decision note (required to reject)</Label>
-          <Textarea id={`note-${approval.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
-          <div className="flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={() => void decide("approve")}>{busy ? "Working…" : "Approve and send"}</Button>
-            <Button variant="outline" disabled={busy} onClick={() => void decide("reject")}>Reject</Button>
+      <div className="space-y-4 p-4">
+        <Facts items={facts} />
+        <details className="group rounded-md border">
+          <summary className="cursor-pointer list-none px-3 py-2 font-medium text-muted-foreground select-none hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="mr-1.5 inline-block transition-transform group-open:rotate-90">›</span>
+            Exactly what will be sent
+          </summary>
+          {/* Rendered as text: it is built from incident and report content, which may contain untrusted log text. */}
+          <pre className="max-h-64 overflow-auto border-t bg-muted/50 p-3 font-mono text-xs whitespace-pre-wrap break-words">{preview}</pre>
+        </details>
+        {approval.status === "Pending" && canDecide && (
+          <div className="space-y-2">
+            <Label htmlFor={`note-${approval.id}`}>Decision note (required to reject)</Label>
+            <Textarea id={`note-${approval.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
+            <div className="flex flex-wrap gap-2">
+              <Button disabled={busy} className="px-3" onClick={() => void decide("approve")}>{busy ? "Working…" : "Approve and send"}</Button>
+              <Button variant="outline" disabled={busy} onClick={() => void decide("reject")}>Reject</Button>
+            </div>
           </div>
-        </div>
-      )}
-      {approval.status === "Pending" && !canDecide && <p className="text-muted-foreground">A project owner must approve this action.</p>}
-      {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
+        )}
+        {approval.status === "Pending" && !canDecide && <p className="text-muted-foreground">A project owner must approve this action.</p>}
+        {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
+      </div>
     </li>
   );
 }
