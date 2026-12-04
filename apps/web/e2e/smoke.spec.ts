@@ -371,3 +371,36 @@ test("pages and API answers carry security headers, and oversized bodies are ref
   expect((await stored.json()).items).toHaveLength(0);
   expect((await request.get(`${api}/health`)).headers()["server"]).toBeUndefined();
 });
+
+test("the home page greets the user, shows real counts, and remembers which widgets are hidden", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeAttached();
+  await expect(page.getByText(/^Good (morning|afternoon|evening), \S+/)).toBeVisible();
+  await expect(page.locator("main time").first()).toBeVisible();
+
+  const attention = page.getByRole("region", { name: "Needs attention" });
+  await expect(attention.getByRole("link", { name: /Open incidents/ })).toBeVisible();
+  await expect(attention.getByRole("link", { name: /Actions waiting for approval/ })).toBeVisible();
+  // Demo incidents carry their label in the list.
+  const recent = page.getByRole("region", { name: "Recent incidents" });
+  await expect(recent.getByText("DEMO DATA").first()).toBeVisible();
+
+  // The status filter narrows the list without a request.
+  await recent.getByLabel("Filter recent incidents by status").selectOption("Resolved");
+  await expect(recent.getByRole("link").filter({ hasText: /Open|Investigating/ })).toHaveCount(0);
+  await recent.getByLabel("Filter recent incidents by status").selectOption("All");
+
+  // Hiding a widget is remembered in this browser.
+  await page.getByRole("button", { name: "Manage widgets" }).click();
+  await page.getByRole("checkbox", { name: "Recent incidents" }).uncheck();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("region", { name: "Recent incidents" })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Needs attention" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent incidents" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Manage widgets" }).click();
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(page.getByRole("region", { name: "Recent incidents" })).toBeVisible();
+});
