@@ -20,7 +20,7 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
   - Tell the user that Part B touches five of these files: B2 changes `apps/web/package.json`, `package-lock.json` and `docs/versions.md`; B4 changes `components/home-widgets.tsx` and `app/(app)/page.tsx` (design "Working-tree dependency")
   - _Requirements: 3.5, 3.7 (working-tree constraints in design)_
 
-- [ ] 2. Write bug condition exploration tests
+- [x] 2. Write bug condition exploration tests
   - **Property 1: Bug Condition** - Every matching record is reachable in a validated, total order
   - **CRITICAL**: These tests MUST FAIL on unfixed code - failure confirms the bug exists
   - **DO NOT attempt to fix the test or the code when it fails**

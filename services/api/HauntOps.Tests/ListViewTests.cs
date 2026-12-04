@@ -1,0 +1,654 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using HauntOps.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace HauntOps.Tests;
+
+/// <summary>
+/// List views: sorting, pagination and totals (.kiro/specs/list-views-sorting-pagination).
+/// Bug condition exploration (design Property 1 and 4): these tests encode the expected behaviour and fail on the
+/// unfixed API. Each is skipped until the task 4 sub-task that fixes it removes its Skip.
+/// Random data is seeded (new Random(seed)); every failure message names its seed.
+/// </summary>
+[Collection("postgres")]
+public class ListViewTests(PostgresFixture fixture)
+{
+    private const string Task42 = "Bug condition exploration: enabled by task 4.2";
+    private const string Task44 = "Bug condition exploration: enabled by task 4.4";
+    private const string Task46 = "Bug condition exploration: enabled by task 4.6";
+    private const string Task47 = "Bug condition exploration: enabled by task 4.7";
+    private const string Task410 = "Bug condition exploration: enabled by task 4.10";
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+    private static readonly int[] PageSizes = [1, 7, 25];
+    private static readonly string[] Directions = ["asc", "desc"];
+
+    public static TheoryData<int, string> IncidentSortCases() => Cases([11, 23, 47], ["createdAt", "title", "severity", "status", "project"]);
+    public static TheoryData<int, string> ApprovalSortCases() => Cases([11, 23, 47], ["requestedAt", "decidedAt", "status"]);
+    // Jobs and users are installation-wide, so every walk covers every row in the shared test database; two seeds keep it short.
+    public static TheoryData<int, string> JobSortCases() => Cases([11, 23], ["updatedAt", "createdAt", "status", "attempts"]);
+    public static TheoryData<int, string> UserSortCases() => Cases([11, 23], ["email", "name", "role", "createdAt"]);
+
+    // ---------------------------------------------------------------- incidents (fixed by task 4.2)
+
+    [Fact(Skip = Task42)]
+    public async Task Incidents_sort_by_severity_uses_severity_rank()
+    {
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, "severity");
+        var t = Now().AddHours(-1);
+        var low = Incident(projectId, "low", IncidentSeverity.Low, IncidentStatus.Open, t);
+        var critical = Incident(projectId, "critical", IncidentSeverity.Critical, IncidentStatus.Open, t.AddMinutes(1));
+        var medium = Incident(projectId, "medium", IncidentSeverity.Medium, IncidentStatus.Open, t.AddMinutes(2));
+        var high = Incident(projectId, "high", IncidentSeverity.High, IncidentStatus.Open, t.AddMinutes(3));
+        await AddAsync(low, critical, medium, high);
+
+        var page = await client.GetFromJsonAsync<JsonElement>("/api/v1/incidents?sort=severity&dir=desc", Json);
+        var severities = page.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("severity").GetString()!).ToArray();
+        Assert.Equal(["Critical", "High", "Medium", "Low"], severities);
+    }
+
+    [Theory(Skip = Task42)]
+    [MemberData(nameof(IncidentSortCases))]
+    public async Task Incidents_paging_walk_is_a_partition_in_total_order(int seed, string sort)
+    {
+        var rng = new Random(seed);
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var (_, foreignUserId) = await fixture.CreateSignedInClientAsync();
+
+        // Two caller projects whose names may tie, and a foreign project that must never appear or be counted.
+        var namePool = new[] { Word(rng), Word(rng) };
+        var names = new Dictionary<Guid, string>();
+        for (var p = 0; p < 2; p++)
+        {
+            var name = namePool[rng.Next(namePool.Length)];
+            names[await ProjectAsync(userId, name)] = name;
+        }
+        var foreignProject = await ProjectAsync(foreignUserId, Word(rng));
+
+        var count = rng.Next(20, 61);
+        var titles = Enumerable.Range(0, 8).Select(_ => Word(rng)).ToArray();
+        var start = Now().AddDays(-2);
+        var times = Enumerable.Range(0, Math.Max(3, count / 3)).Select(m => start.AddMinutes(m)).ToArray(); // fewer times than rows: ties
+        var mine = Enumerable.Range(0, count).Select(_ => Incident(
+            names.Keys.ElementAt(rng.Next(names.Count)), titles[rng.Next(titles.Length)],
+            Pick<IncidentSeverity>(rng), Pick<IncidentStatus>(rng), times[rng.Next(times.Length)], Pick<DataOrigin>(rng))).ToList();
+        var foreign = Enumerable.Range(0, 5).Select(_ => Incident(
+            foreignProject, titles[rng.Next(titles.Length)], Pick<IncidentSeverity>(rng), Pick<IncidentStatus>(rng), times[rng.Next(times.Length)])).ToList();
+        await AddAsync([.. mine, .. foreign]);
+
+        var problems = new List<string>();
+        foreach (var dir in Directions)
+        {
+            var expected = Sorted(mine, IncidentOrder(sort, dir == "desc", names)).Select(i => i.Id).ToList();
+            foreach (var take in PageSizes)
+                problems.AddRange(await WalkAsync(client, $"/api/v1/incidents?sort={sort}&dir={dir}", take, expected, ReadIncidentPage,
+                    $"seed {seed}, sort={sort}, dir={dir}, take={take}"));
+        }
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory(Skip = Task42)]
+    [InlineData("")]
+    [InlineData("&sort=severity&dir=desc")]
+    public async Task Incidents_with_equal_sort_values_page_without_overlap_or_gap(string sortQuery)
+    {
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, "ties");
+        var at = Now().AddHours(-3);
+        var rows = Enumerable.Range(0, 30).Select(n => Incident(projectId, $"tie{n:00}", IncidentSeverity.High, IncidentStatus.Open, at)).ToList();
+        // Every row has the same created time and severity, so only the id tiebreak orders them.
+        var expected = rows.Select(r => r.Id).OrderBy(id => id.ToString(), StringComparer.Ordinal).ToList();
+        // One insert per row, highest id first. EF Core sorts a batch of inserts by key, which would store the rows in id
+        // order and hide a missing tiebreak; rows that arrive over time are not stored in id order.
+        foreach (var row in rows.OrderByDescending(r => r.Id.ToString(), StringComparer.Ordinal)) await AddAsync(row);
+        var problems = await WalkAsync(client, $"/api/v1/incidents?x=1{sortQuery}", 25, expected, ReadIncidentPage, $"ties{sortQuery}");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory(Skip = Task42)]
+    [InlineData("sort=bogus", "sort")]
+    [InlineData("dir=up", "dir")]
+    [InlineData("skip=-1", "skip")]
+    [InlineData("take=0", "take")]
+    [InlineData("take=500", "take")]
+    public async Task Invalid_incident_list_input_is_rejected_with_problem_details(string query, string parameter)
+    {
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, "validation");
+        await AddAsync([.. Enumerable.Range(0, 3).Select(n => Incident(projectId, $"v{n}", IncidentSeverity.Low, IncidentStatus.Open, Now().AddMinutes(-n)))]);
+        var problems = await ValidationProblemsAsync(await client.GetAsync($"/api/v1/incidents?{query}"), parameter);
+        Assert.True(problems.Count == 0, $"/incidents?{query}: " + string.Join("; ", problems));
+    }
+
+    // ---------------------------------------------------------------- approvals (fixed by task 4.4)
+
+    [Fact(Skip = Task44)]
+    public async Task Approvals_report_their_total_and_page_past_the_first_100()
+    {
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, "approvals");
+        var incident = Incident(projectId, "approvals", IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-1));
+        await AddAsync(incident);
+        var start = Now().AddHours(-5);
+        var rows = Enumerable.Range(0, 105).Select(n => Approval(projectId, incident.Id, userId, ApprovalStatus.Pending, start.AddSeconds(n))).ToList();
+        await AddAsync([.. rows]);
+        var expected = rows.OrderByDescending(a => a.RequestedAt).Select(a => a.Id).ToList();
+
+        var problems = new List<string>();
+        var first = await client.GetAsync("/api/v1/approvals");
+        Check(problems, TotalHeader(first) == 105, $"GET /approvals: X-Total-Count is {TotalHeader(first)?.ToString() ?? "missing"}, expected 105");
+        var firstIds = Ids(await first.Content.ReadFromJsonAsync<JsonElement>(), "id");
+        Check(problems, firstIds.SequenceEqual(expected.Take(100)), $"GET /approvals: {firstIds.Count} items, expected the newest 100");
+        var second = await client.GetAsync("/api/v1/approvals?skip=100");
+        var secondIds = second.IsSuccessStatusCode ? Ids(await second.Content.ReadFromJsonAsync<JsonElement>(), "id") : [];
+        Check(problems, secondIds.SequenceEqual(expected.Skip(100)),
+            $"GET /approvals?skip=100: HTTP {(int)second.StatusCode}, {secondIds.Count} items, {secondIds.Intersect(firstIds).Count()} already on the first page; expected the other 5");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Fact(Skip = Task44)]
+    public async Task Incident_approvals_report_their_total_and_page_past_the_first_50()
+    {
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, "incident approvals");
+        var incident = Incident(projectId, "incident approvals", IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-1));
+        await AddAsync(incident);
+        var start = Now().AddHours(-5);
+        var rows = Enumerable.Range(0, 60).Select(n => Approval(projectId, incident.Id, userId, ApprovalStatus.Rejected, start.AddSeconds(n))).ToList();
+        await AddAsync([.. rows]);
+        var expected = rows.OrderByDescending(a => a.RequestedAt).Select(a => a.Id).ToList();
+
+        var problems = new List<string>();
+        var url = $"/api/v1/incidents/{incident.Id}/approvals";
+        var first = await client.GetAsync(url);
+        Check(problems, TotalHeader(first) == 60, $"GET {url}: X-Total-Count is {TotalHeader(first)?.ToString() ?? "missing"}, expected 60");
+        var firstIds = Ids(await first.Content.ReadFromJsonAsync<JsonElement>(), "id");
+        Check(problems, firstIds.SequenceEqual(expected.Take(50)), $"GET {url}: {firstIds.Count} items, expected the newest 50");
+        var second = await client.GetAsync(url + "?skip=50");
+        var secondIds = second.IsSuccessStatusCode ? Ids(await second.Content.ReadFromJsonAsync<JsonElement>(), "id") : [];
+        Check(problems, secondIds.SequenceEqual(expected.Skip(50)),
+            $"GET {url}?skip=50: HTTP {(int)second.StatusCode}, {secondIds.Count} items, {secondIds.Intersect(firstIds).Count()} already on the first page; expected the other 10");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory(Skip = Task44)]
+    [MemberData(nameof(ApprovalSortCases))]
+    public async Task Approvals_paging_walk_is_a_partition_in_total_order(int seed, string sort)
+    {
+        var rng = new Random(seed);
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var (_, foreignUserId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, Word(rng));
+        var foreignProject = await ProjectAsync(foreignUserId, Word(rng));
+        var incident = Incident(projectId, Word(rng), IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-3));
+        var foreignIncident = Incident(foreignProject, Word(rng), IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-3));
+        await AddAsync(incident, foreignIncident);
+
+        var count = rng.Next(20, 61);
+        var start = Now().AddDays(-2);
+        var times = Enumerable.Range(0, Math.Max(3, count / 3)).Select(m => start.AddMinutes(m)).ToArray();
+        Approval Random(Guid project, Guid incidentId, Guid requester)
+        {
+            var status = Pick<ApprovalStatus>(rng);
+            var requested = times[rng.Next(times.Length)];
+            // Pending approvals are undecided; decided times tie on purpose.
+            DateTimeOffset? decided = status == ApprovalStatus.Pending ? null : requested.AddMinutes(rng.Next(0, 3));
+            return Approval(project, incidentId, requester, status, requested, decided, Pick<DataOrigin>(rng));
+        }
+        var mine = Enumerable.Range(0, count).Select(_ => Random(projectId, incident.Id, userId)).ToList();
+        var foreign = Enumerable.Range(0, 5).Select(_ => Random(foreignProject, foreignIncident.Id, foreignUserId)).ToList();
+        await AddAsync([.. mine, .. foreign]);
+
+        var problems = new List<string>();
+        foreach (var dir in Directions)
+        {
+            var expected = Sorted(mine, ApprovalOrder(sort, dir == "desc")).Select(a => a.Id).ToList();
+            foreach (var take in PageSizes)
+                problems.AddRange(await WalkAsync(client, $"/api/v1/approvals?sort={sort}&dir={dir}", take, expected, ReadHeaderArray("id"),
+                    $"seed {seed}, sort={sort}, dir={dir}, take={take}"));
+        }
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    // ---------------------------------------------------------------- admin jobs (fixed by task 4.6)
+
+    [Fact(Skip = Task46)]
+    public async Task Admin_jobs_report_their_total_and_page_past_the_first_100()
+    {
+        var (owner, ownerId) = await fixture.CreateSignedInClientAsync();
+        var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
+        _ = owner;
+        var projectId = await ProjectAsync(ownerId, "dead letters");
+        var incident = Incident(projectId, "dead letters", IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-90));
+        await AddAsync(incident);
+        // Updated well in the past, so jobs other tests create stay on the first page of the default view.
+        var start = Now().AddDays(-60);
+        await AddJobsAsync(Enumerable.Range(0, 120).Select(n => (projectId, incident.Id, JobStatus.DeadLettered, 3, start.AddMinutes(-n), start.AddMinutes(-n))));
+
+        await using var db = fixture.CreateDbContext();
+        var expected = await db.InvestigationJobs.Where(j => j.Status == JobStatus.DeadLettered)
+            .OrderByDescending(j => j.UpdatedAt).ThenBy(j => j.Id).Select(j => j.Id).ToListAsync();
+
+        var problems = new List<string>();
+        var first = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/jobs", Json);
+        var total = first.TryGetProperty("total", out var t) ? t.GetInt32() : (int?)null;
+        Check(problems, total == expected.Count, $"GET /admin/jobs: total is {total?.ToString() ?? "missing"}, expected {expected.Count}");
+        var firstIds = Ids(first.GetProperty("items"), "jobId");
+        Check(problems, firstIds.SequenceEqual(expected.Take(100)), $"GET /admin/jobs: {firstIds.Count} items, expected the first 100 of {expected.Count}");
+        var second = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/jobs?skip=100", Json);
+        var secondIds = Ids(second.GetProperty("items"), "jobId");
+        Check(problems, secondIds.SequenceEqual(expected.Skip(100).Take(100)),
+            $"GET /admin/jobs?skip=100: {secondIds.Count} items, {secondIds.Intersect(firstIds).Count()} already on the first page; expected {expected.Skip(100).Take(100).Count()}");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory(Skip = Task46)]
+    [InlineData("3")]
+    [InlineData("Bogus")]
+    public async Task Admin_jobs_status_is_validated(string status)
+    {
+        var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
+        var problems = await ValidationProblemsAsync(await admin.GetAsync($"/api/v1/admin/jobs?status={status}"), "status");
+        Assert.True(problems.Count == 0, $"/admin/jobs?status={status}: " + string.Join("; ", problems));
+    }
+
+    [Theory(Skip = Task46)]
+    [MemberData(nameof(JobSortCases))]
+    public async Task Admin_jobs_paging_walk_is_a_partition_in_total_order(int seed, string sort)
+    {
+        var rng = new Random(seed);
+        var (_, ownerId) = await fixture.CreateSignedInClientAsync();
+        var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
+        var projectId = await ProjectAsync(ownerId, Word(rng));
+        var incident = Incident(projectId, Word(rng), IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-90));
+        await AddAsync(incident);
+        var start = Now().AddDays(-45);
+        var times = Enumerable.Range(0, 6).Select(m => start.AddMinutes(m)).ToArray(); // ties
+        // Not DeadLettered: the default view (and the tests that read it) keep their own rows on the first page.
+        JobStatus[] statuses = [JobStatus.Queued, JobStatus.Running, JobStatus.Succeeded, JobStatus.Failed];
+        await AddJobsAsync(Enumerable.Range(0, rng.Next(15, 31)).Select(_ => (projectId, incident.Id, statuses[rng.Next(statuses.Length)],
+            rng.Next(0, 4), times[rng.Next(times.Length)], times[rng.Next(times.Length)])));
+
+        // Installation-wide: the expected set is every job in the database.
+        await using var db = fixture.CreateDbContext();
+        var all = await db.InvestigationJobs.AsNoTracking().ToListAsync();
+        var problems = new List<string>();
+        foreach (var dir in Directions)
+        {
+            var expected = Sorted(all, JobOrder(sort, dir == "desc")).Select(j => j.Id).ToList();
+            foreach (var take in PageSizes)
+                problems.AddRange(await WalkAsync(admin, $"/api/v1/admin/jobs?status=All&sort={sort}&dir={dir}", take, expected, ReadJobsPage,
+                    $"seed {seed}, sort={sort}, dir={dir}, take={take}"));
+        }
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    // ---------------------------------------------------------------- users (fixed by task 4.7)
+
+    [Fact(Skip = Task47)]
+    public async Task Users_can_be_paged_and_sorted_by_name_with_a_total()
+    {
+        var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
+        await using var db = fixture.CreateDbContext();
+        var total = await db.Users.CountAsync();
+        var expected = await db.Users.OrderBy(u => u.DisplayName.ToLower()).ThenBy(u => u.Email).ThenBy(u => u.Id).Select(u => u.Id).Take(2).ToListAsync();
+
+        var problems = new List<string>();
+        var response = await admin.GetAsync("/api/v1/users?take=2&sort=name");
+        var ids = Ids(await response.Content.ReadFromJsonAsync<JsonElement>(), "id");
+        Check(problems, ids.Count == 2, $"GET /users?take=2&sort=name: {ids.Count} users, expected 2");
+        Check(problems, ids.SequenceEqual(expected), "GET /users?take=2&sort=name: not the first two users by name");
+        Check(problems, TotalHeader(response) == total, $"GET /users?take=2&sort=name: X-Total-Count is {TotalHeader(response)?.ToString() ?? "missing"}, expected {total}");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory(Skip = Task47)]
+    [MemberData(nameof(UserSortCases))]
+    public async Task Users_paging_walk_is_a_partition_in_total_order(int seed, string sort)
+    {
+        var rng = new Random(seed);
+        var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
+        var names = Enumerable.Range(0, 3).Select(_ => Word(rng)).ToArray();
+        var at = Now().AddDays(-30);
+        await using (var insert = fixture.CreateDbContext())
+        {
+            for (var n = rng.Next(5, 16); n > 0; n--)
+                insert.Users.Add(new User
+                {
+                    Id = Guid.NewGuid(), Email = $"list-{Guid.NewGuid():N}@example.test", DisplayName = names[rng.Next(names.Length)],
+                    PasswordHash = "not-a-usable-hash", IsAdmin = rng.Next(4) == 0, Origin = DataOrigin.Live, CreatedAt = at.AddMinutes(rng.Next(3))
+                });
+            await insert.SaveChangesAsync();
+        }
+
+        // Installation-wide and ordered by text, so the reference order comes from PostgreSQL (same collation as the API).
+        var problems = new List<string>();
+        foreach (var dir in Directions)
+        {
+            var expected = await UserReferenceOrderAsync(sort, dir == "desc");
+            foreach (var take in PageSizes)
+                problems.AddRange(await WalkAsync(admin, $"/api/v1/users?sort={sort}&dir={dir}", take, expected, ReadHeaderArray("id"),
+                    $"seed {seed}, sort={sort}, dir={dir}, take={take}"));
+        }
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    // ---------------------------------------------------------------- search (fixed by task 4.10)
+
+    [Fact(Skip = Task410)]
+    public async Task Search_reports_totals_and_pages_past_the_first_20()
+    {
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, "search paging");
+        var marker = $"zq{Guid.NewGuid():N}"[..12];
+        var start = Now().AddHours(-2);
+        var rows = Enumerable.Range(0, 25).Select(n => Incident(projectId, $"Gateway outage {marker}", IncidentSeverity.High, IncidentStatus.Open, start.AddSeconds(n))).ToList();
+        await AddAsync([.. rows]);
+
+        var problems = new List<string>();
+        var first = await client.GetFromJsonAsync<JsonElement>($"/api/v1/search?q={marker}", Json);
+        var total = first.TryGetProperty("incidentTotal", out var t) ? t.GetInt32() : (int?)null;
+        Check(problems, total == 25, $"GET /search?q=: incidentTotal is {total?.ToString() ?? "missing"}, expected 25");
+        var firstIds = Ids(first.GetProperty("incidents"), "id");
+        Check(problems, firstIds.Count == 20, $"GET /search?q=: {firstIds.Count} incident hits, expected 20");
+        var second = await client.GetFromJsonAsync<JsonElement>($"/api/v1/search?q={marker}&skip=20&kind=incidents", Json);
+        var secondIds = Ids(second.GetProperty("incidents"), "id");
+        var all = rows.Select(r => r.Id).ToHashSet();
+        Check(problems, secondIds.Count == 5 && !secondIds.Intersect(firstIds).Any() && all.SetEquals(firstIds.Concat(secondIds)),
+            $"GET /search?q=&skip=20&kind=incidents: {secondIds.Count} hits, {secondIds.Intersect(firstIds).Count()} already on the first page; expected the other 5");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory(Skip = Task410)]
+    [InlineData("kind=bogus", "kind")]
+    [InlineData("skip=-1", "skip")]
+    public async Task Search_kind_and_skip_are_validated(string query, string parameter)
+    {
+        var (client, _) = await fixture.CreateSignedInClientAsync();
+        var problems = await ValidationProblemsAsync(await client.GetAsync($"/api/v1/search?q=timeout&{query}"), parameter);
+        Assert.True(problems.Count == 0, $"/search?q=timeout&{query}: " + string.Join("; ", problems));
+    }
+
+    // ---------------------------------------------------------------- expected orders (design "expectedBehavior")
+
+    private static int SeverityRank(IncidentSeverity s) => s switch
+    {
+        IncidentSeverity.Critical => 3, IncidentSeverity.High => 2, IncidentSeverity.Medium => 1, _ => 0
+    };
+
+    private static int StatusRank(IncidentStatus s) => s switch
+    {
+        IncidentStatus.Open => 0, IncidentStatus.Investigating => 1, _ => 2
+    };
+
+    /// <summary>PostgreSQL orders uuid values by their bytes, which is the ordinal order of the lower-case text form.</summary>
+    private static int CompareIds(Guid a, Guid b) => string.CompareOrdinal(a.ToString(), b.ToString());
+
+    private static List<T> Sorted<T>(IEnumerable<T> rows, Comparison<T> order)
+    {
+        var list = rows.ToList();
+        list.Sort(order);
+        return list;
+    }
+
+    /// <summary>Primary key in the requested direction, then created time descending, then id ascending.</summary>
+    private static Comparison<Incident> IncidentOrder(string sort, bool descending, IReadOnlyDictionary<Guid, string> projectNames) => (a, b) =>
+    {
+        var c = sort switch
+        {
+            "createdAt" => a.CreatedAt.CompareTo(b.CreatedAt),
+            // Titles and project names are lower-case letters and digits, so ordinal order matches PostgreSQL collation.
+            "title" => string.CompareOrdinal(a.Title.ToLowerInvariant(), b.Title.ToLowerInvariant()),
+            "severity" => SeverityRank(a.Severity).CompareTo(SeverityRank(b.Severity)),
+            "status" => StatusRank(a.Status).CompareTo(StatusRank(b.Status)),
+            "project" => string.CompareOrdinal(projectNames[a.ProjectId].ToLowerInvariant(), projectNames[b.ProjectId].ToLowerInvariant()),
+            _ => throw new ArgumentOutOfRangeException(nameof(sort))
+        };
+        if (descending) c = -c;
+        if (c == 0 && sort != "createdAt") c = b.CreatedAt.CompareTo(a.CreatedAt);
+        return c != 0 ? c : CompareIds(a.Id, b.Id);
+    };
+
+    /// <summary>Design "API: approvals": decided time keeps undecided approvals last; tiebreak requested time descending, then id.</summary>
+    private static Comparison<Approval> ApprovalOrder(string sort, bool descending) => (a, b) =>
+    {
+        var c = 0;
+        if (sort == "decidedAt") c = (a.DecidedAt is null).CompareTo(b.DecidedAt is null);
+        if (c != 0) return c;
+        c = sort switch
+        {
+            "requestedAt" => a.RequestedAt.CompareTo(b.RequestedAt),
+            "decidedAt" => Nullable.Compare(a.DecidedAt, b.DecidedAt),
+            "status" => ((int)a.Status).CompareTo((int)b.Status),
+            _ => throw new ArgumentOutOfRangeException(nameof(sort))
+        };
+        if (descending) c = -c;
+        if (c == 0 && sort != "requestedAt") c = b.RequestedAt.CompareTo(a.RequestedAt);
+        return c != 0 ? c : CompareIds(a.Id, b.Id);
+    };
+
+    /// <summary>Design "API: admin jobs": tiebreak updated time descending, then id.</summary>
+    private static Comparison<InvestigationJob> JobOrder(string sort, bool descending) => (a, b) =>
+    {
+        var c = sort switch
+        {
+            "updatedAt" => a.UpdatedAt.CompareTo(b.UpdatedAt),
+            "createdAt" => a.CreatedAt.CompareTo(b.CreatedAt),
+            "status" => ((int)a.Status).CompareTo((int)b.Status),
+            "attempts" => a.Attempts.CompareTo(b.Attempts),
+            _ => throw new ArgumentOutOfRangeException(nameof(sort))
+        };
+        if (descending) c = -c;
+        if (c == 0 && sort != "updatedAt") c = b.UpdatedAt.CompareTo(a.UpdatedAt);
+        return c != 0 ? c : CompareIds(a.Id, b.Id);
+    };
+
+    /// <summary>Design "API: users": tiebreak email, then id.</summary>
+    private async Task<List<Guid>> UserReferenceOrderAsync(string sort, bool descending)
+    {
+        await using var db = fixture.CreateDbContext();
+        var users = db.Users.AsNoTracking();
+        var ordered = (sort, descending) switch
+        {
+            ("email", false) => users.OrderBy(u => u.Email),
+            ("email", true) => users.OrderByDescending(u => u.Email),
+            ("name", false) => users.OrderBy(u => u.DisplayName.ToLower()).ThenBy(u => u.Email),
+            ("name", true) => users.OrderByDescending(u => u.DisplayName.ToLower()).ThenBy(u => u.Email),
+            ("role", false) => users.OrderBy(u => u.IsAdmin).ThenBy(u => u.Email),
+            ("role", true) => users.OrderByDescending(u => u.IsAdmin).ThenBy(u => u.Email),
+            ("createdAt", false) => users.OrderBy(u => u.CreatedAt).ThenBy(u => u.Email),
+            ("createdAt", true) => users.OrderByDescending(u => u.CreatedAt).ThenBy(u => u.Email),
+            _ => throw new ArgumentOutOfRangeException(nameof(sort))
+        };
+        return await ordered.ThenBy(u => u.Id).Select(u => u.Id).ToListAsync();
+    }
+
+    // ---------------------------------------------------------------- page walking
+
+    private sealed record Page(int? Total, List<Guid> Ids);
+
+    private static async Task<Page> ReadIncidentPage(HttpResponseMessage r)
+    {
+        var body = await r.Content.ReadFromJsonAsync<JsonElement>();
+        return new Page(body.GetProperty("total").GetInt32(), Ids(body.GetProperty("items"), "id"));
+    }
+
+    private static async Task<Page> ReadJobsPage(HttpResponseMessage r)
+    {
+        var body = await r.Content.ReadFromJsonAsync<JsonElement>();
+        return new Page(body.TryGetProperty("total", out var t) ? t.GetInt32() : null, Ids(body.GetProperty("items"), "jobId"));
+    }
+
+    private static Func<HttpResponseMessage, Task<Page>> ReadHeaderArray(string idField) => async r =>
+        new Page(TotalHeader(r), Ids(await r.Content.ReadFromJsonAsync<JsonElement>(), idField));
+
+    /// <summary>
+    /// Walks skip = 0, take, 2*take, ... and compares what it saw with the expected total order.
+    /// Returns one line per problem; empty when every record was seen once, in order, with a constant total.
+    /// </summary>
+    private static async Task<List<string>> WalkAsync(HttpClient client, string path, int take, IReadOnlyList<Guid> expected,
+        Func<HttpResponseMessage, Task<Page>> read, string label)
+    {
+        var problems = new List<string>();
+        var seen = new List<Guid>();
+        var totals = new HashSet<int?>();
+        for (var skip = 0; skip < Math.Max(expected.Count, 1); skip += take)
+        {
+            var response = await client.GetAsync($"{path}&skip={skip}&take={take}");
+            if (response.StatusCode != HttpStatusCode.OK)
+            {
+                problems.Add($"{label}: skip={skip} answered HTTP {(int)response.StatusCode}");
+                return problems;
+            }
+            var page = await read(response);
+            totals.Add(page.Total);
+            if (page.Ids.Count > take)
+            {
+                problems.Add($"{label}: skip={skip} returned {page.Ids.Count} items for take={take}");
+                break;
+            }
+            if (page.Ids.Count == 0) break;
+            seen.AddRange(page.Ids);
+        }
+
+        foreach (var total in totals.Where(t => t != expected.Count))
+            problems.Add($"{label}: total {total?.ToString() ?? "missing"}, expected {expected.Count}");
+        var duplicates = seen.Count - seen.Distinct().Count();
+        if (duplicates > 0) problems.Add($"{label}: {duplicates} records appeared on more than one page");
+        var missing = expected.Except(seen).Count();
+        if (missing > 0) problems.Add($"{label}: {missing} of {expected.Count} records were never returned");
+        var extra = seen.Except(expected).Count();
+        if (extra > 0) problems.Add($"{label}: {extra} returned records are not in the expected set");
+        if (duplicates == 0 && missing == 0 && extra == 0)
+        {
+            var at = Enumerable.Range(0, expected.Count).FirstOrDefault(i => seen[i] != expected[i], -1);
+            if (at >= 0) problems.Add($"{label}: order differs from position {at} of {expected.Count}");
+        }
+        return problems;
+    }
+
+    private static async Task<List<string>> ValidationProblemsAsync(HttpResponseMessage response, string parameter)
+    {
+        var problems = new List<string>();
+        var text = await response.Content.ReadAsStringAsync();
+        if (response.StatusCode != HttpStatusCode.BadRequest)
+        {
+            var summary = "";
+            if (response.IsSuccessStatusCode && text.Length > 0)
+            {
+                var body = JsonDocument.Parse(text).RootElement;
+                if (body.ValueKind == JsonValueKind.Array) summary = $" with {body.GetArrayLength()} items";
+                else if (body.TryGetProperty("items", out var items)) summary = $" with {items.GetArrayLength()} items";
+                else if (body.TryGetProperty("incidents", out var hits)) summary = $" with {hits.GetArrayLength()} incident hits";
+            }
+            problems.Add($"HTTP {(int)response.StatusCode}{summary}, expected 400");
+            return problems;
+        }
+        var mediaType = response.Content.Headers.ContentType?.MediaType;
+        if (mediaType != "application/problem+json") problems.Add($"content type {mediaType ?? "none"}, expected application/problem+json");
+        if (text.Length == 0) problems.Add("empty body");
+        else if (!JsonDocument.Parse(text).RootElement.TryGetProperty("errors", out var errors) || !errors.TryGetProperty(parameter, out _))
+            problems.Add($"no errors.{parameter}");
+        return problems;
+    }
+
+    // ---------------------------------------------------------------- data
+
+    private static TheoryData<int, string> Cases(int[] seeds, string[] keys)
+    {
+        var data = new TheoryData<int, string>();
+        foreach (var seed in seeds)
+            foreach (var key in keys)
+                data.Add(seed, key);
+        return data;
+    }
+
+    /// <summary>UTC, truncated to milliseconds so values survive the PostgreSQL round trip unchanged.</summary>
+    private static DateTimeOffset Now()
+    {
+        var now = DateTimeOffset.UtcNow;
+        return new DateTimeOffset(now.Ticks - now.Ticks % TimeSpan.TicksPerMillisecond, TimeSpan.Zero);
+    }
+
+    /// <summary>Lower-case letters and digits only, so ordinal and PostgreSQL collation order agree.</summary>
+    private static string Word(Random rng)
+    {
+        const string alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+        return new string(Enumerable.Range(0, rng.Next(3, 9)).Select(_ => alphabet[rng.Next(alphabet.Length)]).ToArray());
+    }
+
+    private static T Pick<T>(Random rng) where T : struct, Enum
+    {
+        var values = Enum.GetValues<T>();
+        return values[rng.Next(values.Length)];
+    }
+
+    private static void Check(List<string> problems, bool ok, string problem)
+    {
+        if (!ok) problems.Add(problem);
+    }
+
+    private static int? TotalHeader(HttpResponseMessage r) =>
+        r.Headers.TryGetValues("X-Total-Count", out var values) && int.TryParse(values.FirstOrDefault(), out var total) ? total : null;
+
+    private static List<Guid> Ids(JsonElement array, string field) =>
+        array.ValueKind == JsonValueKind.Array ? array.EnumerateArray().Select(e => e.GetProperty(field).GetGuid()).ToList() : [];
+
+    private async Task<Guid> ProjectAsync(Guid ownerId, string name, DataOrigin origin = DataOrigin.Live)
+    {
+        await using var db = fixture.CreateDbContext();
+        var project = new Project { Id = Guid.NewGuid(), Name = name, Origin = origin, CreatedAt = DateTimeOffset.UtcNow };
+        db.Projects.Add(project);
+        db.ProjectMembers.Add(new ProjectMember { ProjectId = project.Id, UserId = ownerId, Role = ProjectRole.Owner });
+        await db.SaveChangesAsync();
+        return project.Id;
+    }
+
+    private static Incident Incident(Guid projectId, string title, IncidentSeverity severity, IncidentStatus status, DateTimeOffset createdAt,
+        DataOrigin origin = DataOrigin.Live) => new()
+    {
+        Id = Guid.NewGuid(), ProjectId = projectId, Title = title, Description = "list view test data", Severity = severity, Status = status,
+        Source = "manual", Origin = origin, CreatedAt = createdAt
+    };
+
+    private static Approval Approval(Guid projectId, Guid incidentId, Guid requestedBy, ApprovalStatus status, DateTimeOffset requestedAt,
+        DateTimeOffset? decidedAt = null, DataOrigin origin = DataOrigin.Live) => new()
+    {
+        Id = Guid.NewGuid(), ProjectId = projectId, IncidentId = incidentId, ActionType = "slack.notify", Destination = "Slack (not configured)",
+        Reason = "list view test data", Risk = "test", Payload = "{}", Status = status, RequestedBy = requestedBy, RequestedAt = requestedAt,
+        DecidedBy = decidedAt is null ? null : requestedBy, DecidedAt = decidedAt, Origin = origin
+    };
+
+    private async Task AddAsync(params object[] rows)
+    {
+        await using var db = fixture.CreateDbContext();
+        db.AddRange(rows);
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>One finished investigation per job, so the "one active investigation per incident" index is not hit.</summary>
+    private async Task AddJobsAsync(IEnumerable<(Guid ProjectId, Guid IncidentId, JobStatus Status, int Attempts, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)> jobs)
+    {
+        await using var db = fixture.CreateDbContext();
+        foreach (var j in jobs)
+        {
+            var investigation = new Investigation
+            {
+                Id = Guid.NewGuid(), ProjectId = j.ProjectId, IncidentId = j.IncidentId, Status = InvestigationStatus.Failed,
+                ModelOrigin = DataOrigin.Recorded, CreatedAt = j.CreatedAt, CompletedAt = j.UpdatedAt
+            };
+            db.Investigations.Add(investigation);
+            db.InvestigationJobs.Add(new InvestigationJob
+            {
+                Id = Guid.NewGuid(), ProjectId = j.ProjectId, InvestigationId = investigation.Id, Status = j.Status, Attempts = j.Attempts,
+                MaxAttempts = 3, AvailableAt = j.CreatedAt, IdempotencyKey = $"list-view-test:{Guid.NewGuid():N}", Payload = "{}",
+                LastError = j.Status == JobStatus.DeadLettered ? "TimeoutError: list view test data" : null, CreatedAt = j.CreatedAt, UpdatedAt = j.UpdatedAt
+            });
+        }
+        await db.SaveChangesAsync();
+    }
+}
