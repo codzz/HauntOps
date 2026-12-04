@@ -21,6 +21,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<Approval> Approvals => Set<Approval>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<LogRecord> LogRecords => Set<LogRecord>();
+    public DbSet<ProjectDiscoveryRecord> ProjectDiscoveryRecords => Set<ProjectDiscoveryRecord>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -44,6 +45,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.Description).HasMaxLength(4000);
             e.Property(x => x.RepositoryUrl).HasMaxLength(2000);
             e.Property(x => x.DefaultBranch).HasMaxLength(200).IsRequired();
+            e.Property(x => x.RepositoryKind).HasConversion<string>().HasMaxLength(20).HasDefaultValue(RepositoryKind.None);
             e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.CreatedAt);
         });
@@ -217,6 +219,24 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.DecidedBy).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.ProjectId, x.Status });
+        });
+
+        b.Entity<ProjectDiscoveryRecord>(e =>
+        {
+            e.ToTable("project_discovery_records");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.LockedBy).HasMaxLength(200);
+            e.Property(x => x.CommitSha).HasMaxLength(64);
+            e.Property(x => x.Result).HasColumnType("jsonb");
+            e.Property(x => x.Error).HasMaxLength(2000);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.RequestedBy).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.ProjectId, x.CreatedAt });
+            e.HasIndex(x => new { x.Status, x.CreatedAt });
+            // At most one queued or running discovery per project.
+            e.HasIndex(x => x.ProjectId).IsUnique().HasFilter("status IN ('Queued', 'Running')")
+                .HasDatabaseName("ux_discovery_one_active_per_project");
         });
 
         b.Entity<LogRecord>(e =>

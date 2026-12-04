@@ -22,7 +22,7 @@ Four ecosystems share one database and one set of JSON Schema contracts. Postgre
 
 ## Status
 
-Work in progress. Tasks 1-3 are in place: repository skeleton, Kiro steering and specs, a PostgreSQL Compose stack, an ASP.NET Core API (local accounts, project-scoped projects and incidents, demo seed), a Next.js web UI, and the job queue with a transactional outbox and live SignalR timeline. A Python LangGraph worker claims jobs and runs triage and log investigation, and every step appears live in the incident timeline. Structured logs are ingested through `POST /api/v1/projects/{id}/logs` ([docs/log-ingestion.md](docs/log-ingestion.md)); the log investigator turns them into evidence with source references, redacted excerpts and reliability notes. In the default replay mode the worker uses only recorded model runs; until runs are recorded (see `services/ai-worker/recordings/README.md`), triage reports that no recording exists and lists the facts it can derive. Code analysis and root cause analysis are later tasks. The demo project ships with about 1,600 simulated log records (DEMO DATA, see `demo/sample-ecommerce/README.md`); create an incident with a start time of 2026-01-15 10:05 UTC to investigate them. See `.kiro/specs/` for the plan.
+Work in progress. Tasks 1-3 are in place: repository skeleton, Kiro steering and specs, a PostgreSQL Compose stack, an ASP.NET Core API (local accounts, project-scoped projects and incidents, demo seed), a Next.js web UI, and the job queue with a transactional outbox and live SignalR timeline. A Python LangGraph worker claims jobs and runs triage and log investigation, and every step appears live in the incident timeline. Structured logs are ingested through `POST /api/v1/projects/{id}/logs` ([docs/log-ingestion.md](docs/log-ingestion.md)); the log investigator turns them into evidence with source references, redacted excerpts and reliability notes. In the default replay mode the worker uses only recorded model runs; until runs are recorded (see `services/ai-worker/recordings/README.md`), triage reports that no recording exists and lists the facts it can derive. Code analysis and root cause analysis are later tasks. The demo project ships with about 1,600 simulated log records (DEMO DATA, see `demo/sample-ecommerce/README.md`); create an incident with a start time of 2026-01-15 10:05 UTC to investigate them. A second demo project, "Inventory service (DEMO DATA)", has a Python fixture repository and its own simulated logs. Project discovery reads a repository and reports languages, frameworks, build and test tools with the file behind each finding ([docs/repositories.md](docs/repositories.md)). See `.kiro/specs/` for the plan.
 
 Verified: `scripts/smoke-compose.ps1` starts the Compose stack and PostgreSQL reports healthy.
 
@@ -74,7 +74,7 @@ Replay mode (the default) sends nothing to any model provider. In live mode the 
 .kiro/        steering, specs, hooks (part of the project)
 apps/web/     Next.js UI (Task 3)
 services/     ASP.NET Core API (Task 2) and Python worker (Task 5)
-demo/         sample e-commerce fixtures (Tasks 6-7)
+demo/         demo fixtures (DEMO DATA): logs and git history snapshots
 contracts/    JSON Schema source of truth (see docs/contracts.md)
 docs/         versions, contracts, troubleshooting, operations
 scripts/      helper scripts

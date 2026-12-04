@@ -97,6 +97,7 @@ app.MapMemberEndpoints();
 app.MapServiceEndpoints();
 app.MapOperationsEndpoints();
 app.MapProjectEndpoints();
+app.MapDiscoveryEndpoints();
 app.MapIncidentEndpoints();
 app.MapInvestigationEndpoints();
 app.MapEvidenceEndpoints();

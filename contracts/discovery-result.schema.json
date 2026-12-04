@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/discovery-result.schema.json",
+  "title": "DiscoveryResult",
+  "description": "What project discovery found in a repository at one commit. Every detection names the file and rule that produced it. Stored in project_discovery_records.result.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "commit", "defaultBranch", "filesScanned", "truncated", "languages", "frameworks", "buildTools",
+    "testFrameworks", "dependencyManifests", "entryPoints", "modules", "analysisSupport", "limitations"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "commit": { "type": "string", "maxLength": 64 },
+    "defaultBranch": { "type": "string", "maxLength": 200 },
+    "filesScanned": { "type": "integer", "minimum": 0 },
+    "truncated": { "type": "boolean" },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "files", "percent"],
+        "properties": {
+          "name": { "type": "string" },
+          "files": { "type": "integer", "minimum": 0 },
+          "percent": { "type": "number", "minimum": 0, "maximum": 100 }
+        }
+      }
+    },
+    "frameworks": { "type": "array", "items": { "$ref": "#/$defs/Detection" } },
+    "buildTools": { "type": "array", "items": { "$ref": "#/$defs/Detection" } },
+    "testFrameworks": { "type": "array", "items": { "$ref": "#/$defs/Detection" } },
+    "dependencyManifests": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["path", "kind"],
+        "properties": { "path": { "type": "string" }, "kind": { "type": "string" } }
+      }
+    },
+    "entryPoints": { "type": "array", "items": { "$ref": "#/$defs/Detection" } },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "path", "language", "buildTool"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "language": { "type": "string" },
+          "buildTool": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "analysisSupport": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["language", "supported", "note"],
+        "properties": {
+          "language": { "type": "string" },
+          "supported": { "type": "boolean" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "Detection": {
+      "title": "Detection",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "language", "detectedBy"],
+      "properties": {
+        "name": { "type": "string" },
+        "language": { "type": ["string", "null"] },
+        "detectedBy": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["path", "rule"],
+            "properties": { "path": { "type": "string" }, "rule": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

@@ -17,7 +17,9 @@ public class Project
     public Guid Id { get; set; }
     public string Name { get; set; } = "";
     public string? Description { get; set; }
+    /// <summary>For GitHub, an https URL. For Local, "local:&lt;name&gt;" under the worker's configured repository root.</summary>
     public string? RepositoryUrl { get; set; }
+    public RepositoryKind RepositoryKind { get; set; } = RepositoryKind.None;
     public string DefaultBranch { get; set; } = "main";
     public DataOrigin Origin { get; set; } = DataOrigin.Live;
     public DateTimeOffset? LastDiscoveryAt { get; set; }
@@ -190,6 +192,25 @@ public class Approval
     public DateTimeOffset? DecidedAt { get; set; }
     /// <summary>For example "not executed: integration not configured". Never a simulated success.</summary>
     public string? ExecutionResult { get; set; }
+}
+
+/// <summary>One run of project discovery (languages, frameworks, build and test tools). Processed by the worker.</summary>
+public class ProjectDiscoveryRecord
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public DiscoveryStatus Status { get; set; } = DiscoveryStatus.Queued;
+    public Guid? RequestedBy { get; set; }
+    public int Attempts { get; set; }
+    public string? LockedBy { get; set; }
+    public DateTimeOffset? LeaseExpiresAt { get; set; }
+    public string? CommitSha { get; set; }
+    /// <summary>JSON matching contracts/discovery-result.schema.json once completed.</summary>
+    public string? Result { get; set; }
+    public string? Error { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? StartedAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
 }
 
 /// <summary>A structured log record received through the log ingestion API (contracts/log-ingest-request.schema.json).</summary>

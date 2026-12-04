@@ -1,0 +1,9 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "OrderService", "src\OrderService\OrderService.csproj", "{3B1E9C4E-0A1D-4C8B-9E3A-1F2B3C4D5E61}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PaymentService", "src\PaymentService\PaymentService.csproj", "{3B1E9C4E-0A1D-4C8B-9E3A-1F2B3C4D5E62}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CustomerService", "src\CustomerService\CustomerService.csproj", "{3B1E9C4E-0A1D-4C8B-9E3A-1F2B3C4D5E63}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "OrderService.Tests", "tests\OrderService.Tests\OrderService.Tests.csproj", "{3B1E9C4E-0A1D-4C8B-9E3A-1F2B3C4D5E64}"
+EndProject

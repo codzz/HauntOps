@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import signal
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -11,6 +13,7 @@ from typing import Any
 
 from hauntops_worker.config import Settings
 from hauntops_worker.db import connect
+from hauntops_worker.discovery import claim_next_discovery, fail_exhausted_discoveries, process_discovery
 from hauntops_worker.jobs import ClaimedJob, claim_next, dead_letter_exhausted, renew_lease
 from hauntops_worker.models import LiveProvider, ModelProvider, ModelRequest, ModelResult, ModelUnavailable, RecordingProvider, ReplayProvider
 from hauntops_worker.processor import process_job
@@ -81,8 +84,27 @@ def touch(path: Path | None) -> None:
         path.write_text(str(time.time()), encoding="utf-8")
 
 
+def build_demo_repositories(settings: Settings) -> None:
+    """Build the demo fixture repositories (DEMO DATA) from their committed snapshots. Deterministic, so rebuilding is safe."""
+    if settings.demo_dir is None or settings.repos_root is None:
+        return
+    script = settings.demo_dir / "build_fixture_repos.py"
+    if not script.is_file():
+        log.warning("Demo fixture builder not found at %s; demo projects will report that their repository is unavailable.", script)
+        return
+    try:
+        proc = subprocess.run([sys.executable, str(script), str(settings.repos_root), "--source", str(settings.demo_dir)],
+                              capture_output=True, text=True, timeout=120, check=True)
+    except (subprocess.SubprocessError, OSError) as ex:
+        log.error("Building demo fixture repositories failed: %s", ex)
+        return
+    for line in proc.stdout.splitlines():
+        log.info("Demo fixture repository (DEMO DATA) built: %s", line)
+
+
 def run(settings: Settings, stop: threading.Event) -> None:
     provider = build_provider(settings)
+    build_demo_repositories(settings)
     log.info("Worker %s started.", settings.worker_id)
     while not stop.is_set():
         try:
@@ -91,9 +113,16 @@ def run(settings: Settings, stop: threading.Event) -> None:
                     touch(settings.health_file)
                     if (n := dead_letter_exhausted(conn)) > 0:
                         log.warning("Dead-lettered %d job(s) whose final attempt timed out.", n)
+                    fail_exhausted_discoveries(conn)
                     job = claim_next(conn, settings.worker_id, settings.lease_seconds)
                     if job is None:
-                        stop.wait(settings.poll_interval_seconds)
+                        discovery = claim_next_discovery(conn, settings.worker_id, settings.lease_seconds)
+                        if discovery is None:
+                            stop.wait(settings.poll_interval_seconds)
+                            continue
+                        log.info("Claimed discovery %s (attempt %d).", discovery.id, discovery.attempts)
+                        log.info("Discovery %s finished: %s.", discovery.id,
+                                 process_discovery(conn, discovery, settings.worker_id, settings.repos_root))
                         continue
                     log.info("Claimed job %s (attempt %d of %d).", job.id, job.attempts, job.max_attempts)
                     with Heartbeat(settings, job):

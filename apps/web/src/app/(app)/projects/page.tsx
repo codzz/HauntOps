@@ -45,6 +45,7 @@ export default function ProjectsPage() {
                     {p.description && <p>{p.description}</p>}
                     <p>Branch: {p.defaultBranch}</p>
                     <p>{p.repositoryUrl ? "Repository: " + p.repositoryUrl : "Repository: not connected"}</p>
+                    <p>Languages: {p.languages.length > 0 ? p.languages.join(", ") : "not discovered yet"}</p>
                     <p>Open incidents: {p.openIncidents}</p>
                   </CardContent>
                 </Card>

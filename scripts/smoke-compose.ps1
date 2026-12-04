@@ -14,7 +14,12 @@ if (-not (Test-Path ".env")) {
         Set-Content ".env"
 }
 
+# Docker writes build progress to stderr. Windows PowerShell 5.1 turns redirected stderr into errors, so judge
+# the build by its exit code instead.
+$ErrorActionPreference = "Continue"
 docker compose up -d --build
+if ($LASTEXITCODE -ne 0) { Write-Error "docker compose up failed (exit $LASTEXITCODE)."; exit 1 }
+$ErrorActionPreference = "Stop"
 $services = docker compose config --services
 $deadline = (Get-Date).AddSeconds(180)
 $pending = @($services)

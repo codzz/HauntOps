@@ -33,7 +33,7 @@ services:
       HAUNTOPS_SETUP_TOKEN: ${HAUNTOPS_SETUP_TOKEN:-}
       RateLimit__AuthPerMinute: ${HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE:-10}
     volumes:
-      # Demo fixtures (logs today, repositories later). Read-only; only used by the demo profile seeder.
+      # Demo fixtures (DEMO DATA). Read-only; only used by the demo profile seeder.
       - ./demo:/demo:ro
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
@@ -59,9 +59,12 @@ services:
       HAUNTOPS_MODEL_NAME: ${HAUNTOPS_MODEL_NAME:-}
       HAUNTOPS_MODEL_ENDPOINT: ${HAUNTOPS_MODEL_ENDPOINT:-}
       HAUNTOPS_MODEL_API_KEY: ${HAUNTOPS_MODEL_API_KEY:-}
+      # Demo fixture repositories (DEMO DATA) are rebuilt from ./demo/*/history into /app/repos at start.
+      HAUNTOPS_DEMO_DIR: /demo
     volumes:
       # Recordings live in the repository so recorded runs can be reviewed and committed.
       - ./services/ai-worker/recordings:/app/recordings
+      - ./demo:/demo:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import os,sys,time; p='/tmp/hauntops-worker-health'; sys.exit(0 if os.path.exists(p) and time.time() - os.path.getmtime(p) < 60 else 1)"]
       interval: 10s

@@ -174,6 +174,16 @@ public class LogsAndEvidenceTests(PostgresFixture fixture)
         Assert.Equal(3, await db.ProjectServices.CountAsync(s => s.ProjectId == project.Id));
         var incident = await db.Incidents.SingleAsync(i => i.ProjectId == project.Id);
         Assert.Equal(new DateTimeOffset(2026, 1, 15, 10, 0, 0, TimeSpan.Zero), incident.OccurredAt);
+        Assert.Equal(RepositoryKind.Local, project.RepositoryKind);
+        Assert.Equal("local:sample-ecommerce", project.RepositoryUrl);
+
+        var inventory = await db.Projects.SingleAsync(p => p.Origin == DataOrigin.Demo && p.Name == "Inventory service (DEMO DATA)");
+        var inventoryLines = File.ReadLines(Path.Combine(Path.GetDirectoryName(demoDir)!, "inventory-service", "logs", "app.jsonl"))
+            .Count(l => l.Trim().Length > 0);
+        Assert.Equal(inventoryLines, await db.LogRecords.CountAsync(l => l.ProjectId == inventory.Id && l.Origin == DataOrigin.Demo));
+        Assert.Equal("local:inventory-service", inventory.RepositoryUrl);
+        Assert.Equal(new DateTimeOffset(2026, 2, 6, 14, 30, 0, TimeSpan.Zero),
+            (await db.Incidents.SingleAsync(i => i.ProjectId == inventory.Id)).OccurredAt);
     }
 
     private static async Task<Guid> CreateProjectAsync(HttpClient client)

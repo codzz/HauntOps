@@ -43,12 +43,55 @@ export interface Project {
   name: string;
   description: string | null;
   repositoryUrl: string | null;
+  repositoryKind: RepositoryKind;
   defaultBranch: string;
   origin: DataOrigin;
   lastDiscoveryAt: string | null;
   createdAt: string;
   openIncidents: number;
   myRole: ProjectRole | null;
+  /** Language names from the latest completed discovery, most files first. */
+  languages: string[];
+}
+
+export type RepositoryKind = "None" | "Local" | "GitHub" | "Unsupported";
+export type DiscoveryStatus = "Queued" | "Running" | "Completed" | "Failed";
+
+export interface Detection {
+  name: string;
+  language: string | null;
+  detectedBy: { path: string; rule: string }[];
+}
+
+/** Mirrors contracts/discovery-result.schema.json. */
+export interface DiscoveryResult {
+  schemaVersion: 1;
+  commit: string;
+  defaultBranch: string;
+  filesScanned: number;
+  truncated: boolean;
+  languages: { name: string; files: number; percent: number }[];
+  frameworks: Detection[];
+  buildTools: Detection[];
+  testFrameworks: Detection[];
+  dependencyManifests: { path: string; kind: string }[];
+  entryPoints: Detection[];
+  modules: { name: string; path: string; language: string; buildTool: string | null }[];
+  analysisSupport: { language: string; supported: boolean; note: string }[];
+  limitations: string[];
+}
+
+export interface Discovery {
+  id: string;
+  projectId: string;
+  status: DiscoveryStatus;
+  attempts: number;
+  commitSha: string | null;
+  result: DiscoveryResult | null;
+  error: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
 }
 
 export interface Incident {

@@ -36,6 +36,10 @@ class Settings(BaseModel):
     retry_backoff_base_seconds: int = Field(default=10, ge=0)
     retry_backoff_max_seconds: int = Field(default=300, ge=0)
     health_file: Path | None = None
+    # Root folder for "local:<name>" repositories. Only the demo profile sets local repositories up.
+    repos_root: Path | None = None
+    # Demo fixtures (DEMO DATA). When set, fixture repositories are built from <demo_dir>/*/history into repos_root.
+    demo_dir: Path | None = None
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -56,4 +60,8 @@ class Settings(BaseModel):
             values["recordings_dir"] = Path(env["HAUNTOPS_RECORDINGS_DIR"])
         if env.get("HAUNTOPS_WORKER_HEALTH_FILE"):
             values["health_file"] = Path(env["HAUNTOPS_WORKER_HEALTH_FILE"])
+        if env.get("HAUNTOPS_REPOS_ROOT"):
+            values["repos_root"] = Path(env["HAUNTOPS_REPOS_ROOT"])
+        if env.get("HAUNTOPS_DEMO_DIR"):
+            values["demo_dir"] = Path(env["HAUNTOPS_DEMO_DIR"])
         return cls.model_validate(values)

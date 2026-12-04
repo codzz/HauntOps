@@ -11,8 +11,8 @@ import { ApiError, api, fieldError } from "@/lib/api";
 import type { ProjectRole, Service } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
-export function ServicesCard({ projectId, myRole }: { projectId: string; myRole: ProjectRole | null }) {
-  const services = useApi<Service[]>(`/projects/${projectId}/services`);
+export function ServicesCard({ projectId, myRole, refreshKey = 0 }: { projectId: string; myRole: ProjectRole | null; refreshKey?: number }) {
+  const services = useApi<Service[]>(`/projects/${projectId}/services`, refreshKey);
   const [name, setName] = useState("");
   const [language, setLanguage] = useState("");
   const [error, setError] = useState<ApiError | null>(null);

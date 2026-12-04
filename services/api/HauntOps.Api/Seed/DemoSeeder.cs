@@ -14,14 +14,41 @@ namespace HauntOps.Api.Seed;
 /// and a "(DEMO DATA)" suffix in its name, so it can never be mistaken for live customer data.
 /// The demo user gets a random password nobody knows; it signs in through the demo-login endpoint only.
 /// Every step is idempotent, so an existing demo database picks up steps added later.
+/// Fixture names live only here (and in demo/); the investigation engine never names them.
 /// </summary>
 public static class DemoSeeder
 {
     public const string DemoEmail = "demo@hauntops.local";
     public const string DemoProjectName = "Sample e-commerce (DEMO DATA)";
+    public const string InventoryProjectName = "Inventory service (DEMO DATA)";
     public static readonly DateTimeOffset DemoOccurredAt = new(2026, 1, 15, 10, 0, 0, TimeSpan.Zero);
-    // Services of the demo fixture in demo/sample-ecommerce. Demo-only; the investigation engine never names them.
-    private static readonly string[] DemoServices = ["order-service", "payment-service", "customer-service"];
+    public static readonly DateTimeOffset InventoryOccurredAt = new(2026, 2, 6, 14, 30, 0, TimeSpan.Zero);
+
+    private sealed record DemoProject(
+        string Name, string Description, string FixtureDirectory, string IncidentTitle, string IncidentDescription,
+        IncidentSeverity Severity, DateTimeOffset OccurredAt, string[] Services);
+
+    // Fixed incident start times: they are part of the model input, so recorded demo runs replay on every fresh
+    // install, and they line up with each fixture's log file.
+    private static readonly DemoProject[] Projects =
+    [
+        new(DemoProjectName,
+            "Demo project with simulated fixtures. Nothing here is live customer data.",
+            "sample-ecommerce",
+            "Checkout returns HTTP 500 after latest deploy (DEMO DATA)",
+            "Simulated incident for the demo project. Customers report failures when placing orders. " +
+            "Use Investigate to run the demo investigation.",
+            IncidentSeverity.High, DemoOccurredAt,
+            ["order-service", "payment-service", "customer-service"]),
+        new(InventoryProjectName,
+            "Second demo project with simulated fixtures, in a different language. Nothing here is live customer data.",
+            "inventory-service",
+            "Stock reservations fail with KeyError after release (DEMO DATA)",
+            "Simulated incident for the demo project. The storefront reports that adding items to the basket fails " +
+            "for some products since the afternoon release. Use Investigate to run the demo investigation.",
+            IncidentSeverity.High, InventoryOccurredAt,
+            ["inventory-service", "storefront"]),
+    ];
 
     private static readonly JsonSerializerOptions FixtureJson = new(JsonSerializerDefaults.Web)
     {
@@ -31,50 +58,50 @@ public static class DemoSeeder
     public static async Task SeedAsync(
         HauntOpsDbContext db, IPasswordHasher<User> hasher, string? demoDirectory, ILogger logger, CancellationToken ct)
     {
-        var project = await SeedUserProjectAndIncidentAsync(db, hasher, ct);
-        await SeedServicesAsync(db, project.Id, ct);
-        await SeedLogsAsync(db, project.Id, demoDirectory, logger, ct);
+        var user = await SeedUserAsync(db, hasher, ct);
+        foreach (var spec in Projects)
+        {
+            var project = await SeedProjectAndIncidentAsync(db, user, spec, ct);
+            await SeedRepositoryAsync(db, project, spec, ct);
+            await SeedServicesAsync(db, project.Id, spec, ct);
+            await SeedLogsAsync(db, project.Id, spec, demoDirectory, logger, ct);
+        }
     }
 
-    private static async Task<Project> SeedUserProjectAndIncidentAsync(HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct)
+    private static async Task<User> SeedUserAsync(HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == DemoEmail, ct);
+        if (user is not null) return user;
+        user = new User
+        {
+            Id = Guid.NewGuid(), Email = DemoEmail, DisplayName = "Demo User (DEMO DATA)",
+            Origin = DataOrigin.Demo, CreatedAt = DateTimeOffset.UtcNow
+        };
+        user.PasswordHash = hasher.HashPassword(user, Guid.NewGuid().ToString("N"));
+        db.Users.Add(user);
+        await db.SaveChangesAsync(ct);
+        return user;
+    }
+
+    private static async Task<Project> SeedProjectAndIncidentAsync(HauntOpsDbContext db, User user, DemoProject spec, CancellationToken ct)
     {
         var existing = await db.Projects
-            .Where(p => p.Origin == DataOrigin.Demo && p.Name == DemoProjectName &&
-                        db.ProjectMembers.Any(m => m.ProjectId == p.Id && db.Users.Any(u => u.Id == m.UserId && u.Email == DemoEmail)))
+            .Where(p => p.Origin == DataOrigin.Demo && p.Name == spec.Name &&
+                        db.ProjectMembers.Any(m => m.ProjectId == p.Id && m.UserId == user.Id))
             .FirstOrDefaultAsync(ct);
         if (existing is not null) return existing;
 
         var now = DateTimeOffset.UtcNow;
-        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == DemoEmail, ct);
-        if (user is null)
-        {
-            user = new User
-            {
-                Id = Guid.NewGuid(), Email = DemoEmail, DisplayName = "Demo User (DEMO DATA)",
-                Origin = DataOrigin.Demo, CreatedAt = now
-            };
-            user.PasswordHash = hasher.HashPassword(user, Guid.NewGuid().ToString("N"));
-            db.Users.Add(user);
-        }
-
         var project = new Project
         {
-            Id = Guid.NewGuid(), Name = DemoProjectName,
-            Description = "Demo project with simulated fixtures. Nothing here is live customer data.",
-            Origin = DataOrigin.Demo, CreatedAt = now
+            Id = Guid.NewGuid(), Name = spec.Name, Description = spec.Description, Origin = DataOrigin.Demo, CreatedAt = now
         };
         var incident = new Incident
         {
-            Id = Guid.NewGuid(), ProjectId = project.Id,
-            Title = "Checkout returns HTTP 500 after latest deploy (DEMO DATA)",
-            Description = "Simulated incident for the demo project. Customers report failures when placing orders. " +
-                          "Use Investigate to run the demo investigation.",
-            Severity = IncidentSeverity.High, Status = IncidentStatus.Open, Source = "demo",
-            // Fixed start time: it is part of the model input, so recorded demo runs replay on every fresh install,
-            // and it lines up with the demo log fixture.
-            Origin = DataOrigin.Demo, OccurredAt = DemoOccurredAt, CreatedAt = now
+            Id = Guid.NewGuid(), ProjectId = project.Id, Title = spec.IncidentTitle, Description = spec.IncidentDescription,
+            Severity = spec.Severity, Status = IncidentStatus.Open, Source = "demo",
+            Origin = DataOrigin.Demo, OccurredAt = spec.OccurredAt, CreatedAt = now
         };
-
         db.Projects.Add(project);
         db.ProjectMembers.Add(new ProjectMember { ProjectId = project.Id, UserId = user.Id, Role = ProjectRole.Owner });
         db.Incidents.Add(incident);
@@ -82,22 +109,34 @@ public static class DemoSeeder
         return project;
     }
 
-    private static async Task SeedServicesAsync(HauntOpsDbContext db, Guid projectId, CancellationToken ct)
+    /// <summary>Points the project at its fixture repository, built by the worker from demo/&lt;fixture&gt;/history.</summary>
+    private static async Task SeedRepositoryAsync(HauntOpsDbContext db, Project project, DemoProject spec, CancellationToken ct)
+    {
+        var url = $"local:{spec.FixtureDirectory}";
+        if (project.RepositoryKind == RepositoryKind.Local && project.RepositoryUrl == url) return;
+        project.RepositoryKind = RepositoryKind.Local;
+        project.RepositoryUrl = url;
+        project.DefaultBranch = "main";
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static async Task SeedServicesAsync(HauntOpsDbContext db, Guid projectId, DemoProject spec, CancellationToken ct)
     {
         var existing = await db.ProjectServices.Where(s => s.ProjectId == projectId).Select(s => s.Name).ToListAsync(ct);
-        foreach (var name in DemoServices.Except(existing))
+        foreach (var name in spec.Services.Except(existing))
             db.ProjectServices.Add(new ProjectService { Id = Guid.NewGuid(), ProjectId = projectId, Name = name });
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Ingests demo/sample-ecommerce/logs/*.jsonl through the normal ingestion checks. Records already stored are skipped.</summary>
-    private static async Task SeedLogsAsync(HauntOpsDbContext db, Guid projectId, string? demoDirectory, ILogger logger, CancellationToken ct)
+    /// <summary>Ingests demo/&lt;fixture&gt;/logs/*.jsonl through the normal ingestion checks. Records already stored are skipped.</summary>
+    private static async Task SeedLogsAsync(
+        HauntOpsDbContext db, Guid projectId, DemoProject spec, string? demoDirectory, ILogger logger, CancellationToken ct)
     {
-        var logsDir = demoDirectory is null ? null : Path.Combine(demoDirectory, "sample-ecommerce", "logs");
+        var logsDir = demoDirectory is null ? null : Path.Combine(demoDirectory, spec.FixtureDirectory, "logs");
         if (logsDir is null || !Directory.Exists(logsDir))
         {
-            logger.LogWarning("Demo log fixture not found (HAUNTOPS_DEMO_DIR={Dir}). The demo project has no logs, " +
-                              "so the log investigator will report that logs are unavailable.", demoDirectory ?? "(not set)");
+            logger.LogWarning("Demo log fixture not found for {Project} (HAUNTOPS_DEMO_DIR={Dir}). It has no logs, " +
+                              "so the log investigator will report that logs are unavailable.", spec.Name, demoDirectory ?? "(not set)");
             return;
         }
 
@@ -122,7 +161,8 @@ public static class DemoSeeder
                 accepted += (await LogIngestion.StoreAsync(db, projectId, request, DataOrigin.Demo, ct)).Accepted;
             }
             if (accepted > 0)
-                logger.LogInformation("Demo profile: ingested {Count} demo log records from {File} (labelled DEMO DATA).", accepted, Path.GetFileName(file));
+                logger.LogInformation("Demo profile: ingested {Count} demo log records from {File} into {Project} (labelled DEMO DATA).",
+                    accepted, Path.GetFileName(file), spec.Name);
         }
     }
 }

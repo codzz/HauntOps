@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import { OriginBadge } from "@/components/badges";
 import { IncidentRow } from "@/components/incident-row";
+import { DiscoveryCard } from "@/components/discovery-card";
 import { MembersCard } from "@/components/members-card";
 import { ServicesCard } from "@/components/services-card";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
@@ -17,6 +19,7 @@ export default function ProjectDetailPage() {
   const project = useApi<Project>(`/projects/${id}`);
   const incidents = useApi<IncidentList>(`/incidents?projectId=${id}&take=10`);
   const me = useApi<User>("/auth/me");
+  const [servicesVersion, setServicesVersion] = useState(0);
 
   if (project.loading) return <LoadingBlock />;
   if (project.error) return <ErrorBlock message={project.error} onRetry={project.reload} />;
@@ -41,15 +44,12 @@ export default function ProjectDetailPage() {
         <CardContent className="space-y-1 text-sm">
           {p.description && <p>{p.description}</p>}
           <p>Default branch: {p.defaultBranch}</p>
-          <p>Repository: {p.repositoryUrl ?? "not connected"}</p>
-          <p>Last discovery: {p.lastDiscoveryAt ? new Date(p.lastDiscoveryAt).toLocaleString() : "not run yet"}</p>
-          <p className="text-muted-foreground">
-            Languages and frameworks appear here after repository discovery. No discovery has run for this project.
-          </p>
         </CardContent>
       </Card>
 
-      <ServicesCard projectId={p.id} myRole={p.myRole} />
+      <DiscoveryCard project={p} onServicesChanged={() => setServicesVersion((v) => v + 1)} />
+
+      <ServicesCard projectId={p.id} myRole={p.myRole} refreshKey={servicesVersion} />
       <MembersCard projectId={p.id} myRole={p.myRole} myUserId={me.data?.id ?? null} />
 
       <section className="space-y-3">

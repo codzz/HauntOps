@@ -159,14 +159,21 @@ public class AuthAndIsolationTests(PostgresFixture fixture)
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
 
         var projects = await client.GetFromJsonAsync<List<ProjectView>>("/api/v1/projects", Json);
-        var demoProject = Assert.Single(projects!);
-        Assert.Equal(DataOrigin.Demo, demoProject.Origin);
-        Assert.Contains("DEMO DATA", demoProject.Name);
+        Assert.Equal(2, projects!.Count);
+        Assert.All(projects, p => Assert.Equal(DataOrigin.Demo, p.Origin));
+        Assert.All(projects, p => Assert.Contains("DEMO DATA", p.Name));
+        Assert.All(projects, p => Assert.Equal("Local", p.RepositoryKind));
 
         var incidents = await client.GetFromJsonAsync<IncidentList>("/api/v1/incidents", Json);
-        var incident = Assert.Single(incidents!.Items);
-        Assert.Equal(DataOrigin.Demo, incident.Origin);
-        Assert.Contains("DEMO DATA", incident.Title);
+        Assert.Equal(2, incidents!.Items.Count);
+        Assert.All(incidents.Items, i => Assert.Equal(DataOrigin.Demo, i.Origin));
+        Assert.All(incidents.Items, i => Assert.Contains("DEMO DATA", i.Title));
+
+        // Seeding again (a restart) adds nothing.
+        using var again = fixture.WithWebHostBuilder(b => b.UseSetting("HAUNTOPS_PROFILE", "demo"));
+        var second = again.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await second.PostAsync("/api/v1/auth/demo-login", null)).StatusCode);
+        Assert.Equal(2, (await second.GetFromJsonAsync<List<ProjectView>>("/api/v1/projects", Json))!.Count);
     }
 
     private static async Task<Guid> CreateProjectAsync(HttpClient client, string name)
@@ -184,7 +191,7 @@ public class AuthAndIsolationTests(PostgresFixture fixture)
         return (await response.Content.ReadFromJsonAsync<IncidentView>(Json))!.Id;
     }
 
-    private record ProjectView(Guid Id, string Name, DataOrigin Origin);
+    private record ProjectView(Guid Id, string Name, DataOrigin Origin, string? RepositoryKind = null);
     private record IncidentView(Guid Id, string Title, DataOrigin Origin);
     private record IncidentList(int Total, List<IncidentView> Items);
 }

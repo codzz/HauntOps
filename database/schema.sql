@@ -680,5 +680,72 @@ BEGIN
     VALUES ('20261203183342_IncidentResolution', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204015550_ProjectDiscovery') THEN
+    ALTER TABLE projects ADD repository_kind character varying(20) NOT NULL DEFAULT 'None';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204015550_ProjectDiscovery') THEN
+    CREATE TABLE project_discovery_records (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        status character varying(20) NOT NULL,
+        requested_by uuid,
+        attempts integer NOT NULL,
+        locked_by character varying(200),
+        lease_expires_at timestamp with time zone,
+        commit_sha character varying(64),
+        result jsonb,
+        error character varying(2000),
+        created_at timestamp with time zone NOT NULL,
+        started_at timestamp with time zone,
+        completed_at timestamp with time zone,
+        CONSTRAINT pk_project_discovery_records PRIMARY KEY (id),
+        CONSTRAINT fk_project_discovery_records_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_project_discovery_records_users_requested_by FOREIGN KEY (requested_by) REFERENCES users (id) ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204015550_ProjectDiscovery') THEN
+    CREATE INDEX ix_project_discovery_records_project_id_created_at ON project_discovery_records (project_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204015550_ProjectDiscovery') THEN
+    CREATE INDEX ix_project_discovery_records_requested_by ON project_discovery_records (requested_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204015550_ProjectDiscovery') THEN
+    CREATE INDEX ix_project_discovery_records_status_created_at ON project_discovery_records (status, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204015550_ProjectDiscovery') THEN
+    CREATE UNIQUE INDEX ux_discovery_one_active_per_project ON project_discovery_records (project_id) WHERE status IN ('Queued', 'Running');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204015550_ProjectDiscovery') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261204015550_ProjectDiscovery', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

@@ -24,7 +24,7 @@ test("sign in with the demo account, see labelled demo data, create an incident,
 
   // Create a real incident in the demo project.
   const title = `E2E incident ${Date.now()}`;
-  await page.getByLabel("Project").selectOption({ index: 1 });
+  await page.getByLabel("Project").selectOption({ label: "Sample e-commerce (DEMO DATA)" });
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("What happened?").fill("Created by the end-to-end smoke test.");
   await page.getByLabel("Severity").selectOption("Critical");
@@ -127,4 +127,25 @@ test("an incident can be resolved with a note, appears under recently resolved, 
   await resolved.getByRole("link", { name: new RegExp(title) }).click();
   await page.getByRole("button", { name: "Reopen" }).click();
   await expect(page.getByRole("button", { name: "Resolve incident" })).toBeVisible();
+});
+
+test("discovery scans a demo repository and reports languages, tools and limitations", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await page.getByRole("link", { name: "Projects", exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Inventory service \(DEMO DATA\)/ }).click();
+  await expect(page.getByText(/demo fixture built from committed snapshots \(DEMO DATA\)/)).toBeVisible();
+
+  await page.getByRole("button", { name: /^Run discovery/ }).click();
+  // The worker claims the stored record and writes the result; the card re-reads it, it does not animate.
+  const languages = page.getByRole("list", { name: "Detected languages" });
+  await expect(languages).toContainText("Python", { timeout: 30_000 });
+  await expect(page.getByText(/pytest/).first()).toBeVisible();
+  await expect(page.getByText(/from pyproject\.toml/).first()).toBeVisible();
+  await expect(page.getByText(/Python: No code analyzer for this language yet/)).toBeVisible();
+  await expect(page.getByRole("list", { name: "Discovered modules" })).toContainText("(repository root)");
+
+  // The project list shows the discovered languages.
+  await page.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("link", { name: /^Inventory service \(DEMO DATA\)/ })).toContainText("Languages: Python");
 });

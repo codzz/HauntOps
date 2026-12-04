@@ -22,6 +22,11 @@ public enum EvidenceRelation { Supporting, Contradicting }
 
 public enum ApprovalStatus { Pending, Approved, Rejected }
 
+/// <summary>Where a project's repository lives. Local repositories are only set up by the demo profile.</summary>
+public enum RepositoryKind { None, Local, GitHub, Unsupported }
+
+public enum DiscoveryStatus { Queued, Running, Completed, Failed }
+
 // Not named LogLevel, which would clash with Microsoft.Extensions.Logging.LogLevel.
 public enum LogSeverity { Trace, Debug, Info, Warn, Error, Fatal }
 
