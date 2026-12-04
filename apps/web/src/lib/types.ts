@@ -196,3 +196,22 @@ export interface Evidence {
   reliabilityNotes: string | null;
   origin: DataOrigin;
 }
+
+export interface Hypothesis {
+  id: string;
+  investigationId: string;
+  rank: number;
+  kind: string;
+  explanation: string;
+  /** Heuristic ranking value. Never a probability. */
+  investigativeScore: number;
+  scoreRationale: string;
+  status: "Proposed" | "Supported" | "Challenged" | "Rejected";
+  affectedServices: string[];
+  verificationPlan: string[];
+  critique: string[];
+  missingEvidence: string[];
+  supportingEvidenceIds: string[];
+  contradictingEvidenceIds: string[];
+  origin: DataOrigin;
+}

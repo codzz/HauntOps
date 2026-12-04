@@ -164,6 +164,9 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.AffectedServices).HasColumnType("jsonb");
             e.Property(x => x.VerificationPlan).HasColumnType("jsonb");
+            e.Property(x => x.Kind).HasMaxLength(30).HasDefaultValue("");
+            e.Property(x => x.Critique).HasColumnType("jsonb").HasDefaultValueSql("'[]'::jsonb");
+            e.Property(x => x.MissingEvidence).HasColumnType("jsonb").HasDefaultValueSql("'[]'::jsonb");
             e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.Cascade);

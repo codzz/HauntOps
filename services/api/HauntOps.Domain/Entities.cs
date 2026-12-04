@@ -140,6 +140,12 @@ public class Hypothesis
     public HypothesisStatus Status { get; set; } = HypothesisStatus.Proposed;
     public string AffectedServices { get; set; } = "[]";
     public string VerificationPlan { get; set; } = "[]";
+    /// <summary>code_change, other_change, deployment or outside_repository (contracts/analyst-critic-output.schema.json).</summary>
+    public string Kind { get; set; } = "";
+    /// <summary>JSON array of the critic's objections.</summary>
+    public string Critique { get; set; } = "[]";
+    /// <summary>JSON array of evidence that would confirm or refute the hypothesis but was not available.</summary>
+    public string MissingEvidence { get; set; } = "[]";
     public DataOrigin Origin { get; set; } = DataOrigin.Live;
 }
 

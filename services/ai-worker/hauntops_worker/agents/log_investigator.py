@@ -180,7 +180,7 @@ def investigate(
                      f"and {_ts(members[-1].logged_at)}. Message pattern: {truncate(redact(fp), 300)}"),
             reliability=RELIABILITY_GROUP, reliability_notes=_notes(NOTES_STRUCTURED, origin), origin=origin,
             source_ref=f"log_records/{members[0].id}", occurred_at=members[0].logged_at, excerpt=_excerpt(members),
-            metadata={**_record_metadata(members), "service": service, "pattern": redact(fp),
+            metadata={**_record_metadata(members), "kind": "error_group", "service": service, "pattern": redact(fp),
                       "firstSeen": _ts(members[0].logged_at), "lastSeen": _ts(members[-1].logged_at),
                       "requestIds": sorted({m.request_id for m in members if m.request_id})[:10]},
         )
@@ -244,7 +244,7 @@ def investigate(
             summary=truncate(f"Records sharing request id {rid}, in order: {path}.", 1000),
             reliability=RELIABILITY_CHAIN, reliability_notes=_notes(NOTES_CHAIN, origin), origin=origin,
             source_ref=f"log_records/{chain[0].id}", occurred_at=chain[0].logged_at, excerpt=_excerpt(chain),
-            metadata={**_record_metadata(chain), "requestId": rid},
+            metadata={**_record_metadata(chain), "kind": "request_chain", "requestId": rid},
         ))
         findings.append(truncate(f"Request {rid} passes through {path}.", 1000))
     if errors and not any(r.request_id for r in errors):
@@ -260,7 +260,7 @@ def investigate(
             summary=f"{len(markers)} records match deployment keywords. The first is from {markers[0].service} at {_ts(markers[0].logged_at)}.",
             reliability=RELIABILITY_KEYWORD, reliability_notes=_notes(NOTES_KEYWORD, origin), origin=origin,
             source_ref=f"log_records/{markers[0].id}", occurred_at=markers[0].logged_at, excerpt=_excerpt(markers),
-            metadata=_record_metadata(markers),
+            metadata={**_record_metadata(markers), "kind": "deploy_keywords"},
         ))
         if spike_at is not None:
             lead = [m for m in markers if timedelta(0) <= spike_at - m.logged_at <= timedelta(hours=1)]

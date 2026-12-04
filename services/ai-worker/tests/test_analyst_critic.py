@@ -1,0 +1,139 @@
+"""
+Analyst and critic: hypotheses come only from stored evidence, the score is the documented arithmetic, and the
+critic challenges what the evidence contradicts. Synthetic rows are test data; fixture runs are DEMO DATA.
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+import psycopg
+
+from hauntops_worker.agents.analyst_critic import EvidenceRow, PriorErrors, analyse
+from hauntops_worker.config import Settings
+
+from .conftest import CONTRACTS, FIXTURE_HEADS, one
+from .test_code_investigator import investigate_fixture
+from .test_test_runner import fake_sandbox, with_sandbox
+
+SCHEMA = json.loads((CONTRACTS / "analyst-critic-output.schema.json").read_text(encoding="utf-8"))
+COMMIT_AT = datetime(2026, 3, 1, 9, 40, tzinfo=UTC)
+
+
+def row(type_: str, reliability: float, metadata: dict[str, Any], provider: str = "test", occurred_at: datetime | None = None,
+        title: str = "test evidence") -> EvidenceRow:
+    return EvidenceRow(str(uuid.uuid4()), type_, provider, title, reliability, "Live", occurred_at, metadata)
+
+
+def scenario(first_seen: str = "2026-03-01T10:00:00+00:00", outcome: str | None = "reproduced") -> dict[str, Any]:
+    group = row("Log", 0.9, {"kind": "error_group", "service": "billing", "pattern": "boom <n>", "firstSeen": first_seen},
+                provider="log_investigator", title="40 records from billing")
+    mapping = row("Analyzer", 0.85, {"frameMatch": {"symbol": {"qualifiedName": "billing.invoice.build"}}, "logEvidenceIds": [group.id]})
+    suspect = row("Commit", 0.9, {"commit": "a" * 40, "touchesSuspects": ["billing.invoice.build"]}, occurred_at=COMMIT_AT,
+                  title="Commit aaaaaaaaaa: change invoices")
+    other = row("Commit", 0.9, {"commit": "b" * 40, "touchesSuspects": []}, occurred_at=COMMIT_AT, title="Commit bbbbbbbbbb: docs")
+    rows = [group, mapping, suspect, other]
+    repro = None
+    if outcome:
+        repro = row("Reproduction", {"reproduced": 0.95, "both_fail": 0.8, "both_pass": 0.7}[outcome],
+                    {"outcome": outcome, "suspectCommit": "a" * 40})
+        rows.append(repro)
+    return {"rows": rows, "group": group, "mapping": mapping, "suspect": suspect, "other": other, "repro": repro}
+
+
+def run(rows: list[EvidenceRow], prior: PriorErrors | None = None) -> tuple[dict[str, Any], list[Any]]:
+    output, evidence, _ = analyse(rows, code_output={"status": "completed"}, tests_output={"status": "completed"},
+                                  errors_before=(lambda *_: prior) if prior else None)
+    data = output.model_dump(mode="json")
+    jsonschema.validate(data, SCHEMA)
+    return data, evidence
+
+
+def test_a_reproduced_code_change_leads_and_the_score_is_the_documented_sum() -> None:
+    s = scenario()
+    data, _ = run(s["rows"])
+    top = data["hypotheses"][0]
+    assert top["kind"] == "code_change" and top["status"] == "Supported" and top["rank"] == 1
+    assert set(top["supportingEvidenceIds"]) == {s["suspect"].id, s["mapping"].id, s["group"].id, s["repro"].id}
+    assert top["investigativeScore"] == round(0.9 + 0.85 + 0.9 + 0.95, 3)
+    assert "Score = 3.60" in top["scoreRationale"]
+    assert top["affectedServices"] == ["billing"]
+    # Competing hypotheses are kept and challenged, not dropped.
+    kinds = {h["kind"]: h for h in data["hypotheses"]}
+    assert kinds["other_change"]["contradictingEvidenceIds"] == [s["mapping"].id]
+    assert kinds["outside_repository"]["status"] == "Rejected"
+    assert "not a probability" in data["scoring"]
+
+
+def test_errors_that_predate_the_commit_challenge_the_code_change() -> None:
+    s = scenario(first_seen="2026-03-01T08:00:00+00:00")
+    data, _ = run(s["rows"])
+    code = next(h for h in data["hypotheses"] if h["kind"] == "code_change")
+    assert code["status"] == "Challenged" and s["group"].id in code["contradictingEvidenceIds"]
+    assert any("already logged before this commit" in c for c in code["critique"])
+
+
+def test_tests_failing_before_the_commit_contradict_it() -> None:
+    s = scenario(outcome="both_fail")
+    data, _ = run(s["rows"])
+    code = next(h for h in data["hypotheses"] if h["kind"] == "code_change")
+    assert s["repro"].id in code["contradictingEvidenceIds"] and code["status"] == "Challenged"
+
+
+def test_without_a_test_run_the_gap_is_named() -> None:
+    data, _ = run(scenario(outcome=None)["rows"])
+    code = next(h for h in data["hypotheses"] if h["kind"] == "code_change")
+    assert code["status"] == "Proposed"
+    assert any("test run that shows the failure" in m for m in code["missingEvidence"])
+    assert "A test result that reproduces the failure." in data["missingInformation"]
+
+
+def test_the_targeted_query_adds_evidence_and_respects_log_coverage() -> None:
+    s = scenario()
+    data, evidence = run(s["rows"], PriorErrors(records_in_window=120, matching=[]))
+    assert len(evidence) == 1 and evidence[0].reliability == 0.6 and data["evidenceIds"] == [str(evidence[0].id)]
+    assert str(evidence[0].id) in data["hypotheses"][0]["supportingEvidenceIds"]
+    assert "supports the hypothesis" in data["targetedSteps"][0]["outcome"]
+
+    data, evidence = run(s["rows"], PriorErrors(records_in_window=120, matching=[{"id": str(uuid.uuid4()), "loggedAt": "x"}]))
+    code = next(h for h in data["hypotheses"] if h["kind"] == "code_change")
+    assert str(evidence[0].id) in code["contradictingEvidenceIds"] and code["status"] == "Challenged"
+
+    data, evidence = run(s["rows"], PriorErrors(records_in_window=0, matching=[]))
+    assert evidence == [] and "nothing can be concluded" in data["targetedSteps"][0]["outcome"]
+
+
+def test_no_evidence_means_no_hypotheses() -> None:
+    data, evidence = run([])
+    assert data["status"] == "unavailable" and data["hypotheses"] == [] and evidence == []
+
+
+def test_the_python_fixture_investigation_stores_ranked_hypotheses_with_evidence_links(
+    conn: psycopg.Connection[Any], settings: Settings, repos_root: Path, monkeypatch: Any,
+) -> None:
+    requests: list[dict[str, Any]] = []
+    configured = with_sandbox(settings, monkeypatch, fake_sandbox(requests, fail_marker='item["warehouse"]'))
+    result = investigate_fixture(conn, configured, repos_root, "inventory-service", datetime(2026, 2, 6, 14, 30, tzinfo=UTC),
+                                 "2026-02-06T14:00:00", "2026-02-06T15:00:00")
+    investigation = result["ids"]["investigation"]
+    run_row = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = 'analyst_critic'", investigation)
+    jsonschema.validate(run_row["output"], SCHEMA)
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("SELECT * FROM hypotheses WHERE investigation_id = %s ORDER BY rank", (investigation,))
+        hypotheses = cur.fetchall()
+        cur.execute("""SELECT he.relation, e.type, e.investigation_id FROM hypothesis_evidence he JOIN evidence e ON e.id = he.evidence_id
+                       WHERE he.hypothesis_id = %s""", (hypotheses[0]["id"],))
+        links = cur.fetchall()
+    top = hypotheses[0]
+    assert top["status"] == "Supported" and FIXTURE_HEADS["inventory-service"][:10] in top["explanation"]
+    assert top["origin"] == "Demo"
+    assert {link["type"] for link in links if link["relation"] == "Supporting"} >= {"Commit", "Analyzer", "Log", "Reproduction"}
+    assert all(link["investigation_id"] == investigation for link in links)  # only this investigation's evidence is cited
+    assert float(top["investigative_score"]) > float(hypotheses[1]["investigative_score"])
+    # The targeted step searched the logs before the commit and found no earlier occurrence.
+    assert "supports the hypothesis" in run_row["output"]["targetedSteps"][0]["outcome"]

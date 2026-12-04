@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { OriginBadge } from "@/components/badges";
 import { EvidenceList } from "@/components/evidence-list";
+import { HypothesisList } from "@/components/hypothesis-list";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -135,6 +136,7 @@ function ActiveInvestigation({ investigation, onRestart, busy }: { investigation
         {busy ? "Starting…" : active ? "Investigation in progress" : "Investigate again"}
       </Button>
       <Timeline events={events} live={live} error={error} />
+      <HypothesisList investigationId={investigation.id} refreshKey={finishedStages} />
       <EvidenceList incidentId={investigation.incidentId} investigationId={investigation.id} refreshKey={finishedStages} />
     </div>
   );

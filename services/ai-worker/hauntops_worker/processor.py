@@ -21,11 +21,13 @@ from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ValidationError
 
+from hauntops_worker.agents.analyst_critic import AGENT_NAME as ANALYST, Draft, EvidenceRow, PriorErrors
+from hauntops_worker.agents.analyst_critic import analyse
 from hauntops_worker.agents.code_investigator import AGENT_NAME as CODE, LogSource
 from hauntops_worker.agents.code_investigator import investigate as investigate_code
 from hauntops_worker.agents.test_runner import AGENT_NAME as TESTS, RunRecord
 from hauntops_worker.agents.test_runner import investigate as run_tests
-from hauntops_worker.agents.log_investigator import AGENT_NAME as LOGS, MAX_RECORDS as MAX_LOG_RECORDS, LogRow
+from hauntops_worker.agents.log_investigator import AGENT_NAME as LOGS, MAX_RECORDS as MAX_LOG_RECORDS, LogRow, fingerprint
 from hauntops_worker.agents.log_investigator import investigate as investigate_logs
 from hauntops_worker.agents.triage import AGENT_NAME as TRIAGE, TriageInput, run_triage
 from hauntops_worker.config import Settings
@@ -39,7 +41,7 @@ from hauntops_worker.sandbox_client import SandboxClient
 from hauntops_worker.safety import redact, truncate
 
 # Stages from the investigation plan that this worker version does not run yet. Reported, not hidden.
-NOT_YET_AVAILABLE = ["analyst_critic", "report"]
+NOT_YET_AVAILABLE = ["report"]
 _RUN_STATUS = {"completed": "Completed", "unavailable": "Unavailable", "failed": "Failed"}
 
 
@@ -66,6 +68,7 @@ class GraphState(TypedDict, total=False):
     stages_run: list[str]
     time_window: dict[str, str]
     code_output: dict[str, Any]
+    tests_output: dict[str, Any]
 
 
 def load_context(conn: psycopg.Connection[Any], job: ClaimedJob, settings: Settings) -> Context:
@@ -135,6 +138,8 @@ class StageResult:
     evidence: list[EvidenceDraft] = field(default_factory=list)
     # Labels the agent's terminal event: Recorded for replayed model output, Demo when it summarises demo data.
     origin: Origin = "Live"
+    # Extra rows written in the same transaction as the evidence (for example hypotheses that cite it).
+    write_extra: Callable[[psycopg.Cursor[Any]], None] | None = None
 
 
 def run_stage(conn: psycopg.Connection[Any], ctx: Context, agent: str, compute: Callable[[], StageResult]) -> dict[str, Any]:
@@ -176,6 +181,8 @@ def run_stage(conn: psycopg.Connection[Any], ctx: Context, agent: str, compute: 
         _assert_lease(cur, ctx)
         insert_evidence(cur, project_id=ctx.project_id, incident_id=ctx.incident_id,
                         investigation_id=ctx.investigation_id, drafts=result.evidence)
+        if result.write_extra is not None:
+            result.write_extra(cur)
         cur.execute(
             "UPDATE agent_runs SET status = %s, output = %s::jsonb, error = %s, completed_at = now() WHERE id = %s",
             (_RUN_STATUS[status], json.dumps(data), error, run_id),
@@ -263,6 +270,50 @@ def store_test_run(conn: psycopg.Connection[Any], ctx: Context, record: RunRecor
         )
 
 
+def load_evidence_rows(conn: psycopg.Connection[Any], ctx: Context) -> list[EvidenceRow]:
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute(
+            """SELECT id, type, provider, title, reliability, origin, occurred_at, metadata FROM evidence
+               WHERE investigation_id = %s AND project_id = %s ORDER BY collected_at, id""",
+            (ctx.investigation_id, ctx.project_id),
+        )
+        return [EvidenceRow(str(r["id"]), r["type"], r["provider"], r["title"], float(r["reliability"]), r["origin"],
+                            r["occurred_at"], dict(r["metadata"] or {})) for r in cur.fetchall()]
+
+
+def errors_before(conn: psycopg.Connection[Any], ctx: Context, service: str, pattern: str, start: datetime, end: datetime) -> PriorErrors:
+    """Targeted, bounded log query for the analyst: this project and service only, at most 5000 records."""
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("SELECT count(*) AS n FROM log_records WHERE project_id = %s AND service = %s AND logged_at >= %s AND logged_at < %s",
+                    (ctx.project_id, service, start, end))
+        total = int(cur.fetchone()["n"])  # type: ignore[index]
+        cur.execute(
+            """SELECT id, message, logged_at FROM log_records
+               WHERE project_id = %s AND service = %s AND level IN ('Error', 'Fatal') AND logged_at >= %s AND logged_at < %s
+               ORDER BY logged_at LIMIT 5000""",
+            (ctx.project_id, service, start, end),
+        )
+        rows = cur.fetchall()
+    matching = [{"id": str(r["id"]), "loggedAt": r["logged_at"].isoformat()} for r in rows if redact(fingerprint(r["message"])) == pattern]
+    return PriorErrors(records_in_window=total, matching=matching)
+
+
+def write_hypotheses(cur: psycopg.Cursor[Any], ctx: Context, drafts: list[Draft], origin: Origin) -> None:
+    for rank, d in enumerate(drafts, start=1):
+        cur.execute(
+            """INSERT INTO hypotheses (id, project_id, investigation_id, rank, kind, explanation, investigative_score, score_rationale,
+                                       status, affected_services, verification_plan, critique, missing_evidence, origin)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s)""",
+            (d.id, ctx.project_id, ctx.investigation_id, rank, d.kind, d.explanation, d.score, d.rationale(), d.status,
+             json.dumps(d.services), json.dumps(d.plan), json.dumps(d.critique[:10]), json.dumps(list(dict.fromkeys(d.missing))[:10]),
+             origin),
+        )
+        links = {e.id: "Supporting" for e in d.supporting} | {e.id: "Contradicting" for e in d.contradicting}
+        for evidence_id, relation in links.items():
+            cur.execute("INSERT INTO hypothesis_evidence (hypothesis_id, evidence_id, relation) VALUES (%s, %s, %s)",
+                        (d.id, evidence_id, relation))
+
+
 def load_repository(conn: psycopg.Connection[Any], ctx: Context) -> dict[str, Any]:
     with conn.transaction(), conn.cursor() as cur:
         cur.execute("SELECT repository_kind, repository_url, default_branch, origin FROM projects WHERE id = %s", (ctx.project_id,))
@@ -324,19 +375,35 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
             demo = any(e.origin == "Demo" for e in evidence)
             return StageResult(output, evidence, origin="Demo" if demo else "Live")
 
-        run_stage(conn, ctx, TESTS, compute)
-        return {"stages_run": [*state["stages_run"], TESTS]}
+        data = run_stage(conn, ctx, TESTS, compute)
+        return {"stages_run": [*state["stages_run"], TESTS], "tests_output": data}
+
+    def analyst_node(state: GraphState) -> dict[str, Any]:
+        def compute() -> StageResult:
+            rows = load_evidence_rows(conn, ctx)
+            output, evidence, drafts = analyse(
+                rows, code_output=state.get("code_output") or {}, tests_output=state.get("tests_output") or {},
+                errors_before=lambda service, pattern, start, end: errors_before(conn, ctx, service, pattern, start, end))
+            demo = any(r.origin == "Demo" for r in rows)
+            origin: Origin = "Demo" if demo else "Live"
+            return StageResult(output, evidence, origin=origin,
+                               write_extra=lambda cur: write_hypotheses(cur, ctx, drafts, origin))
+
+        run_stage(conn, ctx, ANALYST, compute)
+        return {"stages_run": [*state["stages_run"], ANALYST]}
 
     graph = StateGraph(GraphState)
     graph.add_node(TRIAGE, triage_node)
     graph.add_node(LOGS, log_node)
     graph.add_node(CODE, code_node)
     graph.add_node(TESTS, test_node)
+    graph.add_node(ANALYST, analyst_node)
     graph.add_edge(START, TRIAGE)
     graph.add_edge(TRIAGE, LOGS)
     graph.add_edge(LOGS, CODE)
     graph.add_edge(CODE, TESTS)
-    graph.add_edge(TESTS, END)
+    graph.add_edge(TESTS, ANALYST)
+    graph.add_edge(ANALYST, END)
     return graph.compile()
 
 
@@ -351,7 +418,7 @@ def finish(conn: psycopg.Connection[Any], ctx: Context, stages_run: list[str]) -
         _event(cur, ctx, "investigation.completed", {
             "stagesRun": stages_run,
             "stagesNotYetAvailable": NOT_YET_AVAILABLE,
-            "note": "This worker version runs triage, log investigation, code investigation and the test runner. Root cause analysis and the report are not available yet.",
+            "note": "This worker version runs triage, log investigation, code investigation, the test runner and the analyst and critic. The report is not available yet.",
         })
 
 def process_job(conn: psycopg.Connection[Any], job: ClaimedJob, provider: ModelProvider, settings: Settings) -> str:

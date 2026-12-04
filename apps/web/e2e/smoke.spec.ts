@@ -52,7 +52,7 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(timeline.getByText(/No recorded model run matches this triage input/)).toBeVisible();
   // The test runner builds and runs the demo repository's tests in the sandbox twice, so allow a few minutes.
   await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 300_000 });
-  await expect(timeline.getByText(/Not available yet: analyst_critic/)).toBeVisible();
+  await expect(timeline.getByText(/Not available yet: report/)).toBeVisible();
 
   // The log investigator turned the demo logs into evidence, labelled as demo data, with secrets redacted.
   await expect(timeline.getByText("Log investigator completed", { exact: true })).toBeVisible();
@@ -75,6 +75,12 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(timeline.getByText("Test runner completed", { exact: true })).toBeVisible();
   await expect(evidence.getByText(/^Tests fail at [0-9a-f]{10} and pass at its parent/)).toBeVisible();
   await expect(evidence.getByText(/1 passed, 1 failed, 0 skipped/)).toBeVisible();
+  // The analyst ranks competing hypotheses; the reproduced code change leads and the score is not called a probability.
+  const hypotheses = page.getByRole("region", { name: "Hypotheses" });
+  await expect(hypotheses.getByRole("listitem").first()).toContainText("#1 Code change");
+  await expect(hypotheses.getByRole("listitem").first()).toContainText("Supported");
+  await expect(hypotheses.getByText(/#\d Outside the repository/)).toBeVisible();
+  await expect(hypotheses.getByText(/probability/i).first()).toContainText("not a probability");
   await expect(page.getByRole("button", { name: "Investigate again" })).toBeEnabled();
 
   // After a reload the timeline is rebuilt from persisted history, without duplicates.

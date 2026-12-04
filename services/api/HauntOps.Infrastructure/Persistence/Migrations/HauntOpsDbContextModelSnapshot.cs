@@ -265,6 +265,13 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("affected_services");
 
+                    b.Property<string>("Critique")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("critique")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<string>("Explanation")
                         .IsRequired()
                         .HasColumnType("text")
@@ -278,6 +285,21 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasPrecision(8, 3)
                         .HasColumnType("numeric(8,3)")
                         .HasColumnName("investigative_score");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasDefaultValue("")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("MissingEvidence")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("missing_evidence")
+                        .HasDefaultValueSql("'[]'::jsonb");
 
                     b.Property<string>("Origin")
                         .IsRequired()

@@ -5,6 +5,7 @@ const agentNames: Record<string, string> = {
   log_investigator: "Log investigator",
   code_investigator: "Code investigator",
   test_runner: "Test runner",
+  analyst_critic: "Analyst and critic",
 };
 
 // Agents that call a model. For the others, "unavailable" means their data source is missing.

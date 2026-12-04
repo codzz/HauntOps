@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/analyst-critic-output.schema.json",
+  "title": "AnalystCriticOutput",
+  "description": "Output of the root-cause analyst and critic stage, stored in agent_runs.output. Rule-based (no model call): hypotheses are built only from this investigation's stored evidence, then challenged. The investigative score is a heuristic ranking value, never a probability.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "agent", "status", "summary", "findings", "evidenceIds", "missingInformation", "limitations", "errors",
+    "scoring", "hypotheses", "targetedSteps"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "agent": { "type": "string", "const": "analyst_critic" },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "unavailable", "failed"],
+      "description": "unavailable: the investigation has no evidence to reason about."
+    },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "findings": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "evidenceIds": {
+      "type": "array", "maxItems": 5, "items": { "type": "string", "format": "uuid" },
+      "description": "Evidence this stage collected itself (targeted retrieval). Hypotheses cite evidence from every stage."
+    },
+    "missingInformation": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } },
+    "limitations": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "errors": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "scoring": { "type": "string", "maxLength": 1000, "description": "How the investigative score is computed, in plain words." },
+    "hypotheses": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "rank", "kind", "explanation", "investigativeScore", "scoreRationale", "supportingEvidenceIds",
+          "contradictingEvidenceIds", "affectedServices", "verificationPlan", "status", "critique", "missingEvidence"
+        ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rank": { "type": "integer", "minimum": 1 },
+          "kind": { "type": "string", "enum": ["code_change", "other_change", "deployment", "outside_repository"] },
+          "explanation": { "type": "string", "maxLength": 2000 },
+          "investigativeScore": { "type": "number" },
+          "scoreRationale": { "type": "string", "maxLength": 2000 },
+          "supportingEvidenceIds": { "type": "array", "maxItems": 30, "items": { "type": "string", "format": "uuid" } },
+          "contradictingEvidenceIds": { "type": "array", "maxItems": 30, "items": { "type": "string", "format": "uuid" } },
+          "affectedServices": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 200 } },
+          "verificationPlan": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 500 } },
+          "status": { "type": "string", "enum": ["Proposed", "Supported", "Challenged", "Rejected"] },
+          "critique": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 500 } },
+          "missingEvidence": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 500 } }
+        }
+      }
+    },
+    "targetedSteps": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "action", "evidenceIds", "outcome"],
+        "properties": {
+          "reason": { "type": "string", "maxLength": 500 },
+          "action": { "type": "string", "maxLength": 500 },
+          "evidenceIds": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+          "outcome": { "type": "string", "maxLength": 500 }
+        }
+      }
+    }
+  }
+}

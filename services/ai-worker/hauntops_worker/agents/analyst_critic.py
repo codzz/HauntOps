@@ -1,0 +1,307 @@
+"""
+Root-cause analyst and critic.
+
+Rule-based, no model call. The analyst builds competing hypotheses only from evidence already stored for this
+investigation; the critic then challenges each one. Nothing here can introduce a fact: every hypothesis cites
+evidence ids, and anything not backed by evidence is listed as missing.
+
+Investigative score = sum of the reliabilities of supporting evidence - sum of the reliabilities of contradicting
+evidence. It is a heuristic for ordering hypotheses, not a probability, and the rationale shows the arithmetic.
+
+One bounded targeted step: for the leading code-change hypothesis, look for records with the same error pattern
+in the 24 hours before the commit. Their presence contradicts the hypothesis; their absence (with log coverage)
+supports it. Absence without log coverage is reported as missing evidence, not as support.
+"""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any
+
+from hauntops_worker.contracts.generated.analyst_critic_output_schema import AnalystCriticOutput
+from hauntops_worker.db import Origin
+from hauntops_worker.evidence import EvidenceDraft
+from hauntops_worker.safety import truncate
+
+AGENT_NAME = "analyst_critic"
+MAX_OTHER_COMMITS = 3
+LOOKBACK_BEFORE_COMMIT = timedelta(hours=24)
+RELIABILITY_ABSENCE = 0.6
+RELIABILITY_PRESENCE = 0.85
+SUPPORTED_MIN_SCORE = 2.0
+SCORING = ("Investigative score = sum of the reliability values of supporting evidence minus the sum for contradicting "
+           "evidence. It orders hypotheses by how much stored evidence backs them; it is not a probability.")
+DEMO_NOTE = " Demo fixture data, not live evidence."
+
+
+@dataclass(frozen=True)
+class EvidenceRow:
+    id: str
+    type: str
+    provider: str
+    title: str
+    reliability: float
+    origin: str
+    occurred_at: datetime | None
+    metadata: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class PriorErrors:
+    """Result of the targeted query: records in the look-back window, and those matching the error pattern."""
+
+    records_in_window: int
+    matching: list[dict[str, Any]]
+
+
+ErrorsBefore = Callable[[str, str, datetime, datetime], PriorErrors]
+
+
+@dataclass
+class Draft:
+    kind: str
+    explanation: str
+    supporting: list[EvidenceRow] = field(default_factory=list)
+    contradicting: list[EvidenceRow] = field(default_factory=list)
+    services: list[str] = field(default_factory=list)
+    plan: list[str] = field(default_factory=list)
+    critique: list[str] = field(default_factory=list)
+    missing: list[str] = field(default_factory=list)
+    commit: str | None = None
+    status: str = "Proposed"
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+
+    @property
+    def score(self) -> float:
+        return round(sum(e.reliability for e in self.supporting) - sum(e.reliability for e in self.contradicting), 3)
+
+    def rationale(self) -> str:
+        plus = " + ".join(f"{e.reliability:.2f} ({e.type})" for e in self.supporting) or "0"
+        minus = " + ".join(f"{e.reliability:.2f} ({e.type})" for e in self.contradicting) or "0"
+        return truncate(f"Supporting: {plus}. Contradicting: {minus}. Score = {self.score:.2f}.", 2000)
+
+
+def _ts(dt: datetime) -> str:
+    return dt.isoformat(timespec="seconds")
+
+
+def _dedupe(rows: list[EvidenceRow]) -> list[EvidenceRow]:
+    seen: set[str] = set()
+    return [r for r in rows if not (r.id in seen or seen.add(r.id))]  # type: ignore[func-returns-value]
+
+
+def analyse(
+    evidence: list[EvidenceRow], *, code_output: dict[str, Any], tests_output: dict[str, Any], errors_before: ErrorsBefore | None,
+) -> tuple[AnalystCriticOutput, list[EvidenceDraft], list[Draft]]:
+    base = {"schemaVersion": 1, "agent": AGENT_NAME, "errors": [], "scoring": SCORING, "targetedSteps": []}
+    if not evidence:
+        return AnalystCriticOutput.model_validate({
+            **base, "status": "unavailable", "summary": "No evidence was collected, so no hypothesis can be formed.",
+            "findings": [], "evidenceIds": [], "hypotheses": [],
+            "missingInformation": ["Logs, repository access or test results for the affected services."],
+            "limitations": ["Every earlier stage reported that its data source was unavailable."],
+        }), [], []
+
+    by_id = {e.id: e for e in evidence}
+    logs = [e for e in evidence if e.type == "Log" and e.provider == "log_investigator"]
+    error_groups = [e for e in logs if e.metadata.get("kind") == "error_group"]
+    deploy_markers = [e for e in logs if e.metadata.get("kind") == "deploy_keywords"]
+    mappings = [e for e in evidence if e.type == "Analyzer"]
+    commits = [e for e in evidence if e.type == "Commit"]
+    reproductions = [e for e in evidence if e.type == "Reproduction"]
+    limitations: list[str] = []
+    missing: list[str] = []
+    findings: list[str] = []
+    if any(e.origin == "Demo" for e in evidence):
+        limitations.append("Some or all evidence is DEMO DATA from the demo fixtures, not live evidence.")
+
+    def mapping_symbol(m: EvidenceRow) -> str | None:
+        symbol = (m.metadata.get("frameMatch") or {}).get("symbol") or {}
+        return symbol.get("qualifiedName")
+
+    def logs_for(m: EvidenceRow) -> list[EvidenceRow]:
+        return [by_id[i] for i in m.metadata.get("logEvidenceIds", []) if i in by_id]
+
+    drafts: list[Draft] = []
+    cited_logs = {log.id for m in mappings for log in logs_for(m)}
+
+    # Analyst 1: commits that changed code named by the stack frames.
+    for c in commits:
+        touched = set(c.metadata.get("touchesSuspects") or [])
+        if not touched:
+            continue
+        maps = [m for m in mappings if mapping_symbol(m) in touched]
+        groups = _dedupe([log for m in maps for log in logs_for(m)])
+        d = Draft(kind="code_change", commit=c.metadata.get("commit"),
+                  explanation=truncate(f"Commit {str(c.metadata.get('commit'))[:10]} changed {', '.join(sorted(touched))}, "
+                                       "which the failing requests' stack frames pass through. The change may have introduced the error.", 2000),
+                  supporting=_dedupe([c, *maps, *groups]),
+                  services=sorted({str(g.metadata.get("service")) for g in groups if g.metadata.get("service")}))
+        committed_at = c.occurred_at
+        for g in groups:
+            first = g.metadata.get("firstSeen")
+            if committed_at and first and datetime.fromisoformat(first) < committed_at:
+                d.contradicting.append(g)
+                d.critique.append(f"The error pattern in \"{g.title[:80]}\" was already logged before this commit.")
+        for r in reproductions:
+            if r.metadata.get("suspectCommit") != d.commit:
+                continue
+            outcome = r.metadata.get("outcome")
+            if outcome == "reproduced":
+                d.supporting.append(r)
+            elif outcome == "both_fail":
+                d.contradicting.append(r)
+                d.critique.append("The same tests already fail at the parent commit, so the failure predates this change.")
+            elif outcome == "both_pass":
+                d.critique.append("The repository's tests pass before and after this commit; they do not exercise the failure.")
+        d.plan = [f"Review the diff of {str(d.commit)[:10]} for {', '.join(sorted(touched))}.",
+                  "Revert or patch the change in a staging environment and confirm the error stops.",
+                  "Add a test that reproduces the failing input if none exists."]
+        drafts.append(d)
+
+    # Analyst 2: other commits in the window (time correlation only).
+    others = [c for c in commits if not c.metadata.get("touchesSuspects")][:MAX_OTHER_COMMITS]
+    for c in others:
+        d = Draft(kind="other_change", commit=c.metadata.get("commit"),
+                  explanation=truncate(f"Commit {str(c.metadata.get('commit'))[:10]} (\"{c.title.split(': ', 1)[-1][:120]}\") "
+                                       "landed in the window before the incident and may have caused it.", 2000),
+                  supporting=[c], contradicting=list(mappings) if mappings else [],
+                  plan=[f"Check whether code changed by {str(c.metadata.get('commit'))[:10]} runs in the failing requests."])
+        if mappings:
+            d.critique.append("Stack frames from the failing requests point into other code than this commit changed.")
+        drafts.append(d)
+
+    # Analyst 3: the release itself (configuration, dependencies, infrastructure).
+    if deploy_markers:
+        d = Draft(kind="deployment", supporting=[*deploy_markers, *error_groups[:1]],
+                  explanation="A deployment or release shortly before the errors changed something besides application code "
+                              "(configuration, dependency versions or infrastructure).",
+                  services=sorted({str(g.metadata.get("service")) for g in error_groups[:1] if g.metadata.get("service")}),
+                  plan=["Compare configuration and dependency versions between the previous and the current release.",
+                        "Connect deployment records (CI/CD) so release contents can be checked."])
+        d.critique.append("Based on a keyword match in log messages, not on deployment records.")
+        d.missing.append("Deployment records listing what the release contained.")
+        if reproductions and any(r.metadata.get("outcome") == "reproduced" for r in reproductions):
+            d.contradicting += [r for r in reproductions if r.metadata.get("outcome") == "reproduced"]
+            d.critique.append("A code change alone reproduces the failure in tests, so no other release change is needed to explain it.")
+        drafts.append(d)
+
+    # Analyst 4: the failure starts outside this repository.
+    uncited = [g for g in error_groups if g.id not in cited_logs]
+    if error_groups:
+        d = Draft(kind="outside_repository", supporting=uncited[:3], contradicting=list(mappings),
+                  explanation="The errors originate outside this repository: in a dependency, the runtime, the database or "
+                              "another service.",
+                  services=sorted({str(g.metadata.get("service")) for g in uncited[:3] if g.metadata.get("service")}),
+                  plan=["Check the health and recent changes of the services and dependencies the failing requests call."])
+        if mappings:
+            d.critique.append("Stack frames map into this repository's own code.")
+        if not uncited:
+            d.critique.append("Every error group with stack frames is explained by repository code.")
+        drafts.append(d)
+
+    # Targeted step: errors with the same pattern before the leading code-change commit.
+    steps: list[dict[str, Any]] = []
+    stage_evidence: list[EvidenceDraft] = []
+    leader = max((d for d in drafts if d.kind == "code_change"), key=lambda d: d.score, default=None)
+    if leader and errors_before is not None:
+        commit_row = next((e for e in leader.supporting if e.type == "Commit"), None)
+        group = next((e for e in leader.supporting if e.type == "Log" and e.metadata.get("kind") == "error_group"), None)
+        if commit_row and commit_row.occurred_at and group:
+            start, end = commit_row.occurred_at - LOOKBACK_BEFORE_COMMIT, commit_row.occurred_at
+            service, pattern = str(group.metadata.get("service")), str(group.metadata.get("pattern"))
+            prior = errors_before(service, pattern, start, end)
+            origin: Origin = "Demo" if group.origin == "Demo" else "Live"
+            reason = "Check whether the error existed before the suspect commit."
+            action = f"Searched {service} error records from {_ts(start)} to {_ts(end)} for the pattern of the largest error group."
+            if prior.records_in_window == 0:
+                leader.missing.append(f"Logs from {service} before the commit, to check whether the error already occurred.")
+                steps.append({"reason": reason, "action": action, "evidenceIds": [],
+                              "outcome": "No log records from that service exist before the commit, so nothing can be concluded."})
+            else:
+                found = bool(prior.matching)
+                draft = EvidenceDraft(
+                    type="Log", provider=AGENT_NAME,
+                    title=truncate(f"{len(prior.matching)} matching error record(s) from {service} in the 24 hours before commit "
+                                   f"{str(leader.commit)[:10]}", 300),
+                    summary=truncate(f"{prior.records_in_window} records from {service} exist between {_ts(start)} and {_ts(end)}; "
+                                     f"{len(prior.matching)} match the error pattern \"{pattern[:200]}\".", 2000),
+                    reliability=RELIABILITY_PRESENCE if found else RELIABILITY_ABSENCE,
+                    reliability_notes=("Targeted log query by the analyst. " + ("Matching records were found." if found else
+                                       "Absence of matches is weaker evidence than a match.") + (DEMO_NOTE if origin == "Demo" else "")),
+                    origin=origin, occurred_at=end,
+                    metadata={"service": service, "pattern": pattern, "windowStart": _ts(start), "windowEnd": _ts(end),
+                              "recordsInWindow": prior.records_in_window, "matchingRecordIds": [m["id"] for m in prior.matching[:20]],
+                              "commit": leader.commit, "rank": 0},
+                )
+                stage_evidence.append(draft)
+                row = EvidenceRow(str(draft.id), "Log", AGENT_NAME, draft.title, draft.reliability, origin, end, draft.metadata)
+                (leader.contradicting if found else leader.supporting).append(row)
+                if found:
+                    leader.critique.append("Records with the same error pattern exist before the commit.")
+                steps.append({"reason": reason, "action": action, "evidenceIds": [draft.id],
+                              "outcome": (f"{len(prior.matching)} matching records found before the commit; this contradicts the hypothesis."
+                                          if found else "No matching records before the commit, although the service was logging; "
+                                          "this supports the hypothesis.")})
+
+    # Critic: challenge every hypothesis and set its status.
+    for d in drafts:
+        if len(d.supporting) <= 1:
+            d.critique.append("Supported by a single piece of evidence.")
+        if all(e.type == "Commit" for e in d.supporting):
+            d.critique.append("Only a time correlation: the commit is close to the incident.")
+        if d.kind == "code_change" and not any(e.type == "Reproduction" for e in d.supporting + d.contradicting):
+            d.missing.append("A test run that shows the failure at the commit and its absence before it.")
+        if not d.services:
+            d.missing.append("Which services are affected (no error group names one).")
+
+    for d in drafts:
+        reproduced = any(e.type == "Reproduction" for e in d.supporting)
+        if d.score <= 0:
+            d.status = "Rejected"
+        elif reproduced and not d.contradicting and d.score >= SUPPORTED_MIN_SCORE:
+            d.status = "Supported"
+        elif d.contradicting or len(d.supporting) <= 1:
+            d.status = "Challenged"
+        else:
+            d.status = "Proposed"
+
+    ranked = sorted(drafts, key=lambda d: (-d.score, ["code_change", "deployment", "other_change", "outside_repository"].index(d.kind)))
+    hypotheses = []
+    for rank, d in enumerate(ranked, start=1):
+        hypotheses.append({
+            "id": d.id, "rank": rank, "kind": d.kind, "explanation": d.explanation, "investigativeScore": d.score,
+            "scoreRationale": d.rationale(), "supportingEvidenceIds": [e.id for e in d.supporting][:30],
+            "contradictingEvidenceIds": [e.id for e in d.contradicting][:30], "affectedServices": d.services[:20],
+            "verificationPlan": d.plan[:10], "status": d.status, "critique": [truncate(c, 500) for c in d.critique][:10],
+            "missingEvidence": [truncate(m, 500) for m in dict.fromkeys(d.missing)][:10],
+        })
+    if ranked:
+        top = ranked[0]
+        findings.append(truncate(f"Leading hypothesis ({top.kind.replace('_', ' ')}, score {top.score:.2f}, {top.status.lower()}): "
+                                 f"{top.explanation}", 1000))
+        if len(ranked) > 1:
+            findings.append(truncate(f"Runner-up ({ranked[1].kind.replace('_', ' ')}, score {ranked[1].score:.2f}): "
+                                     f"{ranked[1].explanation}", 1000))
+    else:
+        missing.append("Error groups, stack frames or commits to build a hypothesis from.")
+    if not commits:
+        missing.append("Commit history for the incident window (no repository evidence).")
+    if not reproductions:
+        missing.append("A test result that reproduces the failure.")
+    if tests_output.get("status") == "unavailable":
+        limitations.append("Tests were not run: " + truncate(str(tests_output.get("summary", "")), 300))
+    if code_output.get("status") == "unavailable":
+        limitations.append("Code was not analysed: " + truncate("; ".join(code_output.get("limitations") or []), 300))
+
+    summary = (f"Formed {len(ranked)} competing hypothesis(es) from {len(evidence)} evidence item(s). "
+               + (f"The leading one scores {ranked[0].score:.2f} and is {ranked[0].status.lower()}." if ranked else ""))
+    output = AnalystCriticOutput.model_validate({
+        **base, "status": "completed", "summary": summary, "findings": findings, "evidenceIds": [e.id for e in stage_evidence],
+        "missingInformation": list(dict.fromkeys(missing))[:20], "limitations": limitations[:20], "hypotheses": hypotheses,
+        "targetedSteps": steps,
+    })
+    return output, stage_evidence, ranked
