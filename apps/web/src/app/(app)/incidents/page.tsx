@@ -84,7 +84,7 @@ export default function IncidentsPage() {
       {data && data.items.length > 0 && (
         <>
           <p className="text-sm text-muted-foreground">{data.total} incident{data.total === 1 ? "" : "s"}</p>
-          <ul className="space-y-2">{data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>
+          <ul className="divide-y overflow-hidden rounded-lg border">{data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>
         </>
       )}
     </div>

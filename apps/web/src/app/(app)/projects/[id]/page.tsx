@@ -64,7 +64,7 @@ export default function ProjectDetailPage() {
           <EmptyBlock title="No incidents in this project" description="Submit one to start an investigation." actionHref={`/incidents/new?projectId=${p.id}`} actionLabel="Create incident" />
         )}
         {incidents.data && incidents.data.items.length > 0 && (
-          <ul className="space-y-2">{incidents.data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>
+          <ul className="divide-y overflow-hidden rounded-lg border">{incidents.data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>
         )}
       </section>
     </div>

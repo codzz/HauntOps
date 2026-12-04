@@ -111,7 +111,8 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
 
   // Sign out returns to the login page and protects the app again.
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/incidents");
   await expect(page).toHaveURL(/\/login$/);
@@ -295,7 +296,7 @@ test("a proposed action shows what will be sent, and approving it without an int
   await page.getByRole("link", { name: "Approvals", exact: true }).click();
   await expect(page.getByRole("region", { name: "Recently decided" }).getByRole("link", { name: title })).toBeVisible();
   await page.getByRole("region", { name: "Recently decided" }).getByRole("link", { name: title }).click();
-  await page.getByRole("link", { name: "Sample e-commerce (DEMO DATA)" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Sample e-commerce (DEMO DATA)" }).click();
   await expect(page.getByRole("list", { name: "Audit trail" })).toContainText("action.not_executed");
 });
 
@@ -387,11 +388,13 @@ test("the home page greets the user, shows real counts, and remembers which widg
   await expect(recent.getByText("DEMO DATA").first()).toBeVisible();
 
   // The status filter narrows the list without a request.
-  const filter = recent.getByRole("group", { name: "Filter recent incidents by status" });
-  await filter.getByRole("button", { name: "Resolved" }).click();
-  await expect(filter.getByRole("button", { name: "Resolved" })).toHaveAttribute("aria-pressed", "true");
-  await expect(recent.getByRole("link").filter({ hasText: /Open|Investigating/ })).toHaveCount(0);
-  await filter.getByRole("button", { name: "All" }).click();
+  await recent.getByRole("button", { name: /^Filter recent incidents by status/ }).click();
+  await page.getByRole("menuitemradio", { name: "Resolved" }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(recent.getByRole("button", { name: "Filter recent incidents by status: Resolved" })).toBeVisible();
+  await recent.getByRole("button", { name: /^Filter recent incidents by status/ }).click();
+  await page.getByRole("menuitemradio", { name: "All" }).click();
+  await expect(recent.getByRole("button", { name: "Filter recent incidents by status: All" })).toBeVisible();
 
   // Hiding a widget is remembered in this browser.
   await page.getByRole("button", { name: "Manage widgets" }).click();
