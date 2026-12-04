@@ -2,12 +2,9 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { IncidentApprovals } from "@/components/approvals";
 import { OriginBadge, SeverityBadge, StatusBadge } from "@/components/badges";
-import { IncidentControls } from "@/components/incident-controls";
-import { InvestigationPanel } from "@/components/investigation-panel";
+import { IncidentWorkspace } from "@/components/incident-workspace";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Incident, Project } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -35,25 +32,7 @@ export default function IncidentDetailPage() {
           <StatusBadge status={incident.status} />
         </div>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Summary</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <p className="whitespace-pre-wrap">{incident.description}</p>
-          <dl className="grid gap-1 text-muted-foreground sm:grid-cols-2">
-            <div>Source: {incident.source}</div>
-            <div>Received: {new Date(incident.createdAt).toLocaleString()}</div>
-            <div>Occurred: {incident.occurredAt ? new Date(incident.occurredAt).toLocaleString() : "not provided"}</div>
-            <div>Service: {incident.serviceName ?? "not set"}</div>
-          </dl>
-        </CardContent>
-      </Card>
-
-      <IncidentControls incident={incident} onChanged={reload} />
-      <InvestigationPanel incidentId={incident.id} onStarted={reload} />
-      <IncidentApprovals incidentId={incident.id} canDecide={project.data?.myRole === "Owner"} />
+      <IncidentWorkspace incident={incident} canDecide={project.data?.myRole === "Owner"} onIncidentChanged={reload} />
     </div>
   );
 }

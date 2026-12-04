@@ -1,78 +1,227 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { DiscoveryCard } from "@/components/discovery-card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api, fieldError } from "@/lib/api";
-import type { Project } from "@/lib/types";
+import type { IntegrationItem, Project } from "@/lib/types";
 
+const STEPS = ["Project details", "Repository", "Discovery", "Logs (optional)", "Summary"] as const;
+
+function Steps({ current }: { current: number }) {
+  return (
+    <ol aria-label="Setup steps" className="flex flex-wrap gap-2 text-sm">
+      {STEPS.map((s, i) => (
+        <li key={s} aria-current={i === current ? "step" : undefined}
+            className={i === current ? "rounded-full bg-foreground px-3 py-1 text-background" :
+              i < current ? "rounded-full bg-muted px-3 py-1" : "rounded-full border px-3 py-1 text-muted-foreground"}>
+          {i + 1}. {s}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Problem({ error }: { error: ApiError | null }) {
+  if (!error) return null;
+  const first = Object.values(error.fieldErrors)[0]?.[0];
+  return <Alert variant="destructive" role="alert"><AlertDescription>{first ?? error.message}</AlertDescription></Alert>;
+}
+
+/**
+ * Guided project setup: details, repository, discovery, optional log ingestion, summary. Every step after the first
+ * works on the saved project, so leaving half way still leaves a usable project. Nothing here is required except a name.
+ */
 export default function NewProjectPage() {
-  const router = useRouter();
+  const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [repositoryUrl, setRepositoryUrl] = useState("");
   const [defaultBranch, setDefaultBranch] = useState("main");
+  const [token, setToken] = useState("");
+  const [project, setProject] = useState<Project | null>(null);
+  const [github, setGithub] = useState<IntegrationItem | null>(null);
+  const [ingestToken, setIngestToken] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function run(action: () => Promise<void>) {
     setBusy(true);
     setError(null);
     try {
-      const project = await api<Project>("/projects", {
-        method: "POST",
-        body: JSON.stringify({ name, description, repositoryUrl, defaultBranch }),
-      });
-      router.push(`/projects/${project.id}`);
-    } catch (err) {
-      setError(err instanceof ApiError ? err : new ApiError(0, "Could not create the project."));
+      await action();
+    } catch (e) {
+      setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong."));
     } finally {
       setBusy(false);
     }
   }
 
-  const field = (key: string) => fieldError(error, key);
+  const isGitHub = /^https:\/\/github\.com\//i.test(repositoryUrl.trim());
+  const readable = project !== null && (project.repositoryKind === "Local" || (project.repositoryKind === "GitHub" && github?.configured === true));
+
+  // Step 1 -> 2: validate locally only; the project is created with its repository in step 2.
+  function details(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) { setError(new ApiError(400, "Name is required.", { name: ["Name is required."] })); return; }
+    setError(null);
+    setStep(1);
+  }
+
+  // Step 2 -> 3: create the project, save the GitHub token if one was given, and start discovery when the repository is readable.
+  function repository(e: React.FormEvent) {
+    e.preventDefault();
+    void run(async () => {
+      const created = project ?? await api<Project>("/projects", {
+        method: "POST", body: JSON.stringify({ name, description, repositoryUrl, defaultBranch }),
+      });
+      setProject(created);
+      let integration: IntegrationItem | null = null;
+      if (created.repositoryKind === "GitHub" && token.trim()) {
+        await api(`/projects/${created.id}/integrations/github`, { method: "PUT", body: JSON.stringify({ secret: token.trim() }) });
+        integration = await api<IntegrationItem>(`/projects/${created.id}/integrations/github/test`, { method: "POST" });
+        setGithub(integration);
+        setToken("");
+      }
+      if (created.repositoryKind === "Local" || (created.repositoryKind === "GitHub" && integration)) {
+        await api(`/projects/${created.id}/discover`, { method: "POST" });
+      }
+      setStep(2);
+    });
+  }
 
   return (
-    <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Create project</h1>
-      <p className="text-sm text-muted-foreground">
-        Repository connection is optional for now. HauntOps will request read-only access only, and only when you connect one.
-      </p>
-      <form className="space-y-4" onSubmit={submit} noValidate>
-        <div className="space-y-2">
-          <Label htmlFor="name">Name</Label>
-          <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!field("name")} />
-          {field("name") && <p className="text-sm text-destructive">{field("name")}</p>}
+    <div className="max-w-3xl space-y-6">
+      <h1 className="text-2xl font-semibold tracking-tight">Set up a project</h1>
+      <Steps current={step} />
+
+      {step === 0 && (
+        <form className="space-y-4" onSubmit={details} noValidate>
+          <div className="space-y-2">
+            <Label htmlFor="name">Name</Label>
+            <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!fieldError(error, "name")} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="description">Description (optional)</Label>
+            <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} />
+          </div>
+          <Problem error={error} />
+          <Button type="submit">Next</Button>
+        </form>
+      )}
+
+      {step === 1 && (
+        <form className="space-y-4" onSubmit={repository} noValidate>
+          <p className="text-sm text-muted-foreground">
+            A repository lets HauntOps map errors to code, list recent changes and run your tests in an isolated sandbox.
+            It is optional: incidents and logs can be investigated without one. You can connect it later on the project page.
+          </p>
+          <div className="space-y-2">
+            <Label htmlFor="repositoryUrl">Repository URL (optional)</Label>
+            <Input id="repositoryUrl" value={repositoryUrl} disabled={project !== null} placeholder="https://github.com/owner/repo"
+                   onChange={(e) => setRepositoryUrl(e.target.value)} aria-invalid={!!fieldError(error, "repositoryUrl")} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="defaultBranch">Default branch</Label>
+            <Input id="defaultBranch" value={defaultBranch} disabled={project !== null} onChange={(e) => setDefaultBranch(e.target.value)} />
+          </div>
+          {isGitHub && (
+            <Card>
+              <CardHeader><CardTitle className="text-base">GitHub access</CardTitle></CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <p>
+                  HauntOps only reads the repository. Create a fine-grained personal access token for this repository with
+                  <strong> Contents: read-only</strong> and <strong>Metadata: read-only</strong>, and nothing else. It is encrypted
+                  before it is stored and never shown again. You can also add it later on the Integrations page.
+                </p>
+                <div className="space-y-2">
+                  <Label htmlFor="github-token">Token (optional now)</Label>
+                  <Input id="github-token" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          {repositoryUrl.trim() && !isGitHub && (
+            <p className="text-sm text-muted-foreground">Only GitHub repositories can be read today. The URL is saved, and discovery will say it is not supported.</p>
+          )}
+          <Problem error={error} />
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" disabled={busy || project !== null} onClick={() => setStep(0)}>Back</Button>
+            <Button type="submit" disabled={busy}>{busy ? "Saving…" : project ? "Next" : "Create project"}</Button>
+          </div>
+        </form>
+      )}
+
+      {step === 2 && project && (
+        <div className="space-y-4">
+          {project.repositoryKind === "None" && <p className="text-sm text-muted-foreground">No repository connected, so there is nothing to discover yet.</p>}
+          {project.repositoryKind === "GitHub" && github && (
+            <Alert role="status">
+              <AlertTitle>GitHub token: {github.status === "Connected" ? "connected" : github.status === "Failed" ? "check failed" : "saved"}</AlertTitle>
+              <AlertDescription>{github.lastCheckResult}</AlertDescription>
+            </Alert>
+          )}
+          {project.repositoryKind === "GitHub" && !github && (
+            <p className="text-sm text-muted-foreground">Add a GitHub token on the Integrations page, then run discovery from the project page.</p>
+          )}
+          {readable && <DiscoveryCard project={project} onServicesChanged={() => undefined} />}
+          <Button onClick={() => setStep(3)}>Next</Button>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="description">Description</Label>
-          <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} />
-          {field("description") && <p className="text-sm text-destructive">{field("description")}</p>}
+      )}
+
+      {step === 3 && project && (
+        <div className="space-y-4 text-sm">
+          <p>
+            Logs make investigations much stronger: HauntOps groups errors, follows request ids and maps stack traces to code.
+            Send them with a project token, either as structured JSON or from an OpenTelemetry exporter (OTLP/HTTP, JSON).
+            A token can only write logs to this project.
+          </p>
+          {ingestToken ? (
+            <Alert role="status">
+              <AlertTitle>New ingestion token</AlertTitle>
+              <AlertDescription className="space-y-2">
+                <p>Copy it now; it is not shown again.</p>
+                <code aria-label="New ingestion token" className="block break-all rounded bg-muted p-2 font-mono text-xs">{ingestToken}</code>
+                <p>OTLP endpoint: <code>/api/v1/projects/{project.id}/otlp/v1/logs</code> · JSON endpoint: <code>/api/v1/projects/{project.id}/logs</code></p>
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <Button variant="outline" disabled={busy} onClick={() => void run(async () => {
+              const r = await api<{ value: string }>(`/projects/${project.id}/tokens`, { method: "POST", body: JSON.stringify({ name: "first collector" }) });
+              setIngestToken(r.value);
+            })}>Create an ingestion token</Button>
+          )}
+          <Problem error={error} />
+          <div className="flex gap-2">
+            <Button onClick={() => setStep(4)}>{ingestToken ? "Next" : "Skip for now"}</Button>
+          </div>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="repositoryUrl">Repository URL (optional)</Label>
-          <Input id="repositoryUrl" value={repositoryUrl} onChange={(e) => setRepositoryUrl(e.target.value)} placeholder="https://" />
-          {field("repositoryUrl") && <p className="text-sm text-destructive">{field("repositoryUrl")}</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="defaultBranch">Default branch</Label>
-          <Input id="defaultBranch" value={defaultBranch} onChange={(e) => setDefaultBranch(e.target.value)} />
-        </div>
-        {error && Object.keys(error.fieldErrors).length === 0 && (
-          <Alert variant="destructive" role="alert">
-            <AlertDescription>{error.message}</AlertDescription>
-          </Alert>
-        )}
-        <Button type="submit" disabled={busy}>
-          {busy ? "Creating…" : "Create project"}
-        </Button>
-      </form>
+      )}
+
+      {step === 4 && project && (
+        <Card>
+          <CardHeader><CardTitle>{project.name} is ready</CardTitle></CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <ul aria-label="Setup summary" className="list-disc space-y-1 pl-5">
+              <li>Repository: {project.repositoryUrl ?? "not connected"}{project.repositoryKind === "GitHub" && !github ? " (token not added yet)" : ""}</li>
+              <li>Discovery: {readable ? "started; results are on the project page" : "not run"}</li>
+              <li>Log ingestion: {ingestToken ? "token created" : "not set up"}</li>
+            </ul>
+            <p className="text-muted-foreground">Next, submit an incident. An investigation uses whatever this project has: logs, the repository, or only the description.</p>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/incidents/new?projectId=${project.id}`} className={buttonVariants()}>Create an incident</Link>
+              <Link href={`/projects/${project.id}`} className={buttonVariants({ variant: "outline" })}>Open the project</Link>
+              <Link href="/integrations" className={buttonVariants({ variant: "outline" })}>Integrations</Link>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

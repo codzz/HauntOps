@@ -100,9 +100,9 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
 }
 
 /** Proposed external actions for one incident. Nothing leaves HauntOps until an owner approves it. */
-export function IncidentApprovals({ incidentId, canDecide }: { incidentId: string; canDecide: boolean }) {
+export function IncidentApprovals({ incidentId, canDecide, refreshKey = 0 }: { incidentId: string; canDecide: boolean; refreshKey?: number }) {
   const [version, setVersion] = useState(0);
-  const list = useApi<Approval[]>(`/incidents/${incidentId}/approvals`, version);
+  const list = useApi<Approval[]>(`/incidents/${incidentId}/approvals`, `${refreshKey}:${version}`);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 

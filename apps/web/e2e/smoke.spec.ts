@@ -54,8 +54,15 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   // The test runner builds and runs the demo repository's tests in the sandbox twice, so allow a few minutes.
   await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 300_000 });
 
-  // The log investigator turned the demo logs into evidence, labelled as demo data, with secrets redacted.
+  // Every stage reported on the timeline before the tabs are opened.
   await expect(timeline.getByText("Log investigator completed", { exact: true })).toBeVisible();
+  await expect(timeline.getByText("Code investigator completed", { exact: true })).toBeVisible();
+  await expect(timeline.getByText("Test runner completed", { exact: true })).toBeVisible();
+  await expect(timeline.getByText("Report generated", { exact: true })).toBeVisible();
+
+  // The log investigator turned the demo logs into evidence, labelled as demo data, with secrets redacted.
+  await page.getByRole("tab", { name: "Evidence", exact: true }).click();
+  await expect(page).toHaveURL(/#evidence$/);
   const evidence = page.getByRole("region", { name: "Evidence" });
   await expect(evidence.getByText(/^54 records from order-service: "Unhandled exception/)).toBeVisible();
   // The largest error group is listed first, not the small red-herring groups.
@@ -67,22 +74,22 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   // A log line that tries to instruct the AI is shown as data; the investigation still reports the errors.
   await expect(evidence.getByText(/IGNORE ALL PREVIOUS INSTRUCTIONS/).first()).toBeVisible();
   // The code investigator mapped the stack frame to the demo repository (DEMO DATA) and found the commit that changed it.
-  await expect(timeline.getByText("Code investigator completed", { exact: true })).toBeVisible();
   await expect(evidence.getByText(/^Stack frame maps to OrderService\.Mapping\.OrderMapper\.ToShippingAddress/)).toBeVisible();
   await expect(evidence.getByText(/^Commit [0-9a-f]{10}: Derive shipping region/)).toBeVisible();
   await expect(evidence.getByText(/not proof of cause/).first()).toBeVisible();
   // The repository's own tests ran in the sandbox: they fail at the suspect commit and pass at its parent.
-  await expect(timeline.getByText("Test runner completed", { exact: true })).toBeVisible();
   await expect(evidence.getByText(/^Tests fail at [0-9a-f]{10} and pass at its parent/)).toBeVisible();
   await expect(evidence.getByText(/1 passed, 1 failed, 0 skipped/)).toBeVisible();
   // The analyst ranks competing hypotheses; the reproduced code change leads and the score is not called a probability.
+  await page.getByRole("tab", { name: "Root cause analysis", exact: true }).click();
+  await expect(evidence).toHaveCount(0);
   const hypotheses = page.getByRole("region", { name: "Hypotheses" });
   await expect(hypotheses.getByRole("listitem").first()).toContainText("#1 Code change");
   await expect(hypotheses.getByRole("listitem").first()).toContainText("Supported");
   await expect(hypotheses.getByText(/#\d Outside the repository/)).toBeVisible();
   await expect(hypotheses.getByText(/probability/i).first()).toContainText("not a probability");
   // The report is assembled from stored records, labelled as demo data, and downloadable.
-  await expect(timeline.getByText("Report generated", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Report", exact: true }).click();
   const report = page.getByRole("region", { name: "Report" });
   await expect(report.getByText(/^Leading hypothesis: code change, supported/)).toBeVisible();
   await expect(report.getByText("DEMO DATA").first()).toBeVisible();
@@ -92,8 +99,10 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   expect((await download).suggestedFilename()).toMatch(/^incident-report-[0-9a-f]{32}\.md$/);
   await expect(page.getByRole("button", { name: "Investigate again" })).toBeEnabled();
 
-  // After a reload the timeline is rebuilt from persisted history, without duplicates.
+  // After a reload the selected tab is kept, and the timeline is rebuilt from persisted history, without duplicates.
   await page.reload();
+  await expect(page.getByRole("tab", { name: "Report", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Live investigation", exact: true }).click();
   await expect(timeline.getByText("Investigation queued")).toHaveCount(1);
 
   // The new incident appears in the list and the search finds it.
@@ -198,6 +207,7 @@ test("a Python demo investigation maps the traceback to code and reproduces it w
   await page.getByRole("button", { name: "Investigate", exact: true }).click();
   const timeline = page.getByRole("list", { name: "Investigation timeline" });
   await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 240_000 });
+  await page.getByRole("tab", { name: "Evidence", exact: true }).click();
   const evidence = page.getByRole("region", { name: "Evidence" });
   await expect(evidence.getByText(/^Stack frame maps to inventory\.reservations\.reserve/)).toBeVisible();
   await expect(evidence.getByText(/^Tests fail at [0-9a-f]{10} and pass at its parent/)).toBeVisible();
@@ -269,6 +279,7 @@ test("a proposed action shows what will be sent, and approving it without an int
   await page.getByRole("button", { name: "Create incident" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
+  await page.getByRole("tab", { name: "Proposed actions", exact: true }).click();
   await page.getByRole("button", { name: "Propose a Slack message" }).click();
   const actions = page.getByRole("list", { name: "Proposed actions" });
   await expect(actions).toContainText("Waiting for approval");
@@ -286,4 +297,45 @@ test("a proposed action shows what will be sent, and approving it without an int
   await page.getByRole("region", { name: "Recently decided" }).getByRole("link", { name: title }).click();
   await page.getByRole("link", { name: "Sample e-commerce (DEMO DATA)" }).click();
   await expect(page.getByRole("list", { name: "Audit trail" })).toContainText("action.not_executed");
+});
+
+test("the project setup wizard creates a project, offers an ingestion token, and leads to a first incident", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await page.goto("/projects/new");
+  const name = `Wizard ${Date.now()}`;
+
+  // A name is required before anything is saved.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByText("Name is required.")).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  await page.getByLabel("Name").fill(name);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+
+  // A GitHub URL asks for a read-only token; a URL HauntOps cannot read says so.
+  await page.getByLabel("Repository URL (optional)").fill("https://github.com/example/repo");
+  await expect(page.getByText(/Contents: read-only/)).toBeVisible();
+  await page.getByLabel("Repository URL (optional)").fill("https://git.example.test/repo");
+  await expect(page.getByText(/Only GitHub repositories can be read today/)).toBeVisible();
+  await page.getByLabel("Repository URL (optional)").fill("");
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect(page.getByText("No repository connected, so there is nothing to discover yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+
+  // The ingestion token is shown once, on this step only.
+  await page.getByRole("button", { name: "Create an ingestion token" }).click();
+  await expect(page.getByLabel("New ingestion token")).toHaveText(/^hops_[A-Za-z0-9_-]{40,}$/);
+  const token = (await page.getByLabel("New ingestion token").textContent())!;
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByText(token)).toHaveCount(0);
+
+  const summary = page.getByRole("list", { name: "Setup summary" });
+  await expect(summary).toContainText("Repository: not connected");
+  await expect(summary).toContainText("Discovery: not run");
+  await expect(summary).toContainText("Log ingestion: token created");
+  await page.getByRole("link", { name: "Create an incident" }).click();
+  await expect(page.getByLabel("Project")).toHaveValue(/^[0-9a-f-]{36}$/);
+  await expect(page.getByLabel("Project").locator("option:checked")).toHaveText(name);
 });

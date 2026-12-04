@@ -67,10 +67,18 @@ test("first-run setup, user management, password change and project sharing", as
   await expect(page.getByRole("heading", { name: "Operations" })).toBeVisible();
   await expect(page.getByLabel("Job status")).toHaveValue("DeadLettered");
 
-  // The admin creates a project and shares it with the teammate.
+  // The admin creates a project through the setup wizard, without a repository or logs, and shares it with the teammate.
   await page.goto("/projects/new");
   await page.getByLabel("Name").fill(`Shared ${run}`);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Create project" }).click();
+  await expect(page.getByText("No repository connected, so there is nothing to discover yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  const summary = page.getByRole("list", { name: "Setup summary" });
+  await expect(summary).toContainText("Repository: not connected");
+  await expect(summary).toContainText("Log ingestion: not set up");
+  await page.getByRole("link", { name: "Open the project" }).click();
   await expect(page.getByRole("heading", { name: `Shared ${run}` })).toBeVisible();
   await page.getByLabel("Add a member by email").fill(teammate.email);
   await page.getByRole("button", { name: "Add", exact: true }).click();
