@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/test-runner-output.schema.json",
+  "title": "TestRunnerOutput",
+  "description": "Output of the test runner stage, stored in agent_runs.output. It runs the repository's own tests in the sandbox at the suspect commit and at its parent. Every run is stored in test_runs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "agent", "status", "summary", "findings", "evidenceIds", "missingInformation", "limitations", "errors",
+    "suspectCommit", "parentCommit", "runs"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "agent": { "type": "string", "const": "test_runner" },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "unavailable", "failed"],
+      "description": "unavailable: nothing was executed (no sandbox, no suspect commit, or no supported test runner)."
+    },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "findings": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "evidenceIds": { "type": "array", "maxItems": 10, "items": { "type": "string", "format": "uuid" } },
+    "missingInformation": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } },
+    "limitations": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "errors": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "suspectCommit": { "type": ["string", "null"], "maxLength": 64 },
+    "parentCommit": { "type": ["string", "null"], "maxLength": 64 },
+    "runs": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["testRunId", "commit", "runner", "target", "status", "passed", "failed"],
+        "properties": {
+          "testRunId": { "type": "string", "format": "uuid" },
+          "commit": { "type": "string", "maxLength": 64 },
+          "runner": { "type": "string" },
+          "target": { "type": "string" },
+          "status": { "type": "string", "enum": ["passed", "failed", "error", "timed_out", "rejected", "unreachable"] },
+          "passed": { "type": ["integer", "null"] },
+          "failed": { "type": ["integer", "null"] }
+        }
+      }
+    }
+  }
+}

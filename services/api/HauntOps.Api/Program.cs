@@ -101,6 +101,7 @@ app.MapDiscoveryEndpoints();
 app.MapIncidentEndpoints();
 app.MapInvestigationEndpoints();
 app.MapEvidenceEndpoints();
+app.MapTestRunEndpoints();
 app.MapLogEndpoints();
 app.MapHub<InvestigationHub>(InvestigationHub.Path);
 

@@ -48,7 +48,8 @@ def investigate_fixture(conn: psycopg.Connection[Any], settings: Settings, repos
                                      "repos_root": repos_root})
     job = claim_next(conn, local.worker_id, local.lease_seconds)
     assert job is not None
-    assert process_job(conn, job, ReplayProvider(local.recordings_dir), local) == "succeeded"
+    outcome = process_job(conn, job, ReplayProvider(local.recordings_dir), local)
+    assert outcome == "succeeded", one(conn, "SELECT last_error FROM investigation_jobs WHERE id = %s", ids["job"])["last_error"]
     run = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = 'code_investigator'",
               ids["investigation"])
     return {"ids": ids, "run": run}

@@ -747,5 +747,57 @@ BEGIN
     VALUES ('20261204015550_ProjectDiscovery', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204034240_TestRuns') THEN
+    CREATE TABLE test_runs (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        investigation_id uuid NOT NULL,
+        commit_sha character varying(64) NOT NULL,
+        role character varying(20) NOT NULL,
+        runner character varying(50) NOT NULL,
+        target character varying(500) NOT NULL,
+        status character varying(20) NOT NULL,
+        exit_code integer,
+        duration_ms integer NOT NULL,
+        passed integer,
+        failed integer,
+        skipped integer,
+        total integer,
+        failed_tests jsonb NOT NULL,
+        output_tail character varying(20000) NOT NULL,
+        limitations jsonb NOT NULL,
+        origin character varying(20) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_test_runs PRIMARY KEY (id),
+        CONSTRAINT fk_test_runs_investigations_investigation_id FOREIGN KEY (investigation_id) REFERENCES investigations (id) ON DELETE CASCADE,
+        CONSTRAINT fk_test_runs_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204034240_TestRuns') THEN
+    CREATE INDEX ix_test_runs_investigation_id ON test_runs (investigation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204034240_TestRuns') THEN
+    CREATE INDEX ix_test_runs_project_id_investigation_id_created_at ON test_runs (project_id, investigation_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204034240_TestRuns') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261204034240_TestRuns', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

@@ -61,6 +61,11 @@ services:
       HAUNTOPS_MODEL_API_KEY: ${HAUNTOPS_MODEL_API_KEY:-}
       # Demo fixture repositories (DEMO DATA) are rebuilt from ./demo/*/history into /app/repos at start.
       HAUNTOPS_DEMO_DIR: /demo
+      # The test sandbox, reachable only on the internal "sandbox" network. Set to empty to never run tests.
+      HAUNTOPS_SANDBOX_URL: ${HAUNTOPS_SANDBOX_URL-http://sandbox:8090}
+    networks:
+      - default
+      - sandbox
     volumes:
       # Recordings live in the repository so recorded runs can be reviewed and committed.
       - ./services/ai-worker/recordings:/app/recordings
@@ -72,6 +77,31 @@ services:
       retries: 6
       start_period: 15s
 
+  sandbox:
+    # Runs repository tests for the worker. No published ports, no internet (internal network), no credentials,
+    # read-only image, all capabilities dropped, and limits on memory, CPU and processes. See docs/sandbox.md.
+    build:
+      context: ./services/sandbox
+    restart: unless-stopped
+    networks:
+      - sandbox
+    read_only: true
+    tmpfs:
+      - /work:exec,mode=1777,size=1g
+      - /tmp:exec,mode=1777,size=512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    mem_limit: 2g
+    cpus: 2
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
   web:
     build:
       context: ./apps/web
@@ -90,5 +120,9 @@ services:
       retries: 10
       start_period: 10s
 
+networks:
+  default: {}
+  sandbox:
+    internal: true # no route to the internet or the host
 volumes:
   hauntops_pgdata:

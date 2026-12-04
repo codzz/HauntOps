@@ -166,6 +166,13 @@ class LocalGitRepository:
             ))
         return result
 
+    def archive(self, commit: str, max_bytes: int) -> bytes:
+        sha = self.resolve(commit)
+        out, truncated = self._git("archive", "--format=tar.gz", sha, max_bytes=max_bytes)
+        if truncated:
+            raise RepositoryUnavailable(f"The repository at {sha[:10]} is larger than {max_bytes // (1024 * 1024)} MB compressed.")
+        return out
+
     def diff(self, commit: str, max_bytes: int) -> tuple[str, bool]:
         sha = self.resolve(commit)
         # --root shows the first commit as an addition of every file.

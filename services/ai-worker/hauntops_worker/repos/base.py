@@ -66,6 +66,10 @@ class RepositoryAdapter(Protocol):
         """Commits reachable from ref, newest first, filtered by committer date."""
         ...
 
+    def archive(self, commit: str, max_bytes: int) -> bytes:
+        """gzip tar of the files at a commit. Raises RepositoryUnavailable when larger than max_bytes."""
+        ...
+
     def diff(self, commit: str, max_bytes: int) -> tuple[str, bool]:
         """Unified diff of a commit against its first parent, and whether it was truncated."""
         ...

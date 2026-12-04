@@ -22,6 +22,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<LogRecord> LogRecords => Set<LogRecord>();
     public DbSet<ProjectDiscoveryRecord> ProjectDiscoveryRecords => Set<ProjectDiscoveryRecord>();
+    public DbSet<TestRun> TestRuns => Set<TestRun>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -237,6 +238,24 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             // At most one queued or running discovery per project.
             e.HasIndex(x => x.ProjectId).IsUnique().HasFilter("status IN ('Queued', 'Running')")
                 .HasDatabaseName("ux_discovery_one_active_per_project");
+        });
+
+        b.Entity<TestRun>(e =>
+        {
+            e.ToTable("test_runs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.CommitSha).HasMaxLength(64).IsRequired();
+            e.Property(x => x.Role).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Runner).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Target).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.FailedTests).HasColumnType("jsonb");
+            e.Property(x => x.OutputTail).HasMaxLength(20000);
+            e.Property(x => x.Limitations).HasColumnType("jsonb");
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ProjectId, x.InvestigationId, x.CreatedAt });
         });
 
         b.Entity<LogRecord>(e =>

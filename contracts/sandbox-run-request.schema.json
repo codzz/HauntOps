@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/sandbox-run-request.schema.json",
+  "title": "SandboxRunRequest",
+  "description": "Sent by the worker to the test sandbox (POST /v1/runs). The sandbox runs only allowlisted runners; the runner id selects a fixed command, never a command line.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "runner", "target", "archive"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "runId": { "type": "string", "format": "uuid" },
+    "runner": { "type": "string", "enum": ["dotnet-test", "pytest"] },
+    "target": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^(?!/)(?!.*\\.\\.)(?!-)[A-Za-z0-9_./ -]*$",
+      "description": "Repository-relative path: a test project file for dotnet-test, a directory or file for pytest. Empty means the repository root."
+    },
+    "archive": { "type": "string", "maxLength": 70000000, "description": "Base64 of a gzip-compressed tar of one commit (git archive)." }
+  }
+}

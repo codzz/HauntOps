@@ -27,6 +27,9 @@ public enum RepositoryKind { None, Local, GitHub, Unsupported }
 
 public enum DiscoveryStatus { Queued, Running, Completed, Failed }
 
+/// <summary>Outcome of one sandbox test run. Unreachable: the sandbox did not answer, so nothing ran.</summary>
+public enum TestRunStatus { Passed, Failed, Error, TimedOut, Rejected, Unreachable }
+
 // Not named LogLevel, which would clash with Microsoft.Extensions.Logging.LogLevel.
 public enum LogSeverity { Trace, Debug, Info, Warn, Error, Fatal }
 

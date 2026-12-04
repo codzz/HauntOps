@@ -213,6 +213,37 @@ public class ProjectDiscoveryRecord
     public DateTimeOffset? CompletedAt { get; set; }
 }
 
+/// <summary>
+/// One execution of a repository's own tests in the sandbox, written by the worker's test runner stage.
+/// Rows record real executions only; a run that could not start is stored with its status and reason.
+/// </summary>
+public class TestRun
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid InvestigationId { get; set; }
+    public string CommitSha { get; set; } = "";
+    /// <summary>"suspect" or "parent".</summary>
+    public string Role { get; set; } = "";
+    public string Runner { get; set; } = "";
+    public string Target { get; set; } = "";
+    public TestRunStatus Status { get; set; }
+    public int? ExitCode { get; set; }
+    public int DurationMs { get; set; }
+    public int? Passed { get; set; }
+    public int? Failed { get; set; }
+    public int? Skipped { get; set; }
+    public int? Total { get; set; }
+    /// <summary>JSON array of failed test names.</summary>
+    public string FailedTests { get; set; } = "[]";
+    /// <summary>Last part of the test output. Untrusted content, redacted by the worker.</summary>
+    public string OutputTail { get; set; } = "";
+    /// <summary>JSON array of limitation strings.</summary>
+    public string Limitations { get; set; } = "[]";
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
 /// <summary>A structured log record received through the log ingestion API (contracts/log-ingest-request.schema.json).</summary>
 public class LogRecord
 {

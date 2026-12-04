@@ -23,6 +23,8 @@ from pydantic import BaseModel, ValidationError
 
 from hauntops_worker.agents.code_investigator import AGENT_NAME as CODE, LogSource
 from hauntops_worker.agents.code_investigator import investigate as investigate_code
+from hauntops_worker.agents.test_runner import AGENT_NAME as TESTS, RunRecord
+from hauntops_worker.agents.test_runner import investigate as run_tests
 from hauntops_worker.agents.log_investigator import AGENT_NAME as LOGS, MAX_RECORDS as MAX_LOG_RECORDS, LogRow
 from hauntops_worker.agents.log_investigator import investigate as investigate_logs
 from hauntops_worker.agents.triage import AGENT_NAME as TRIAGE, TriageInput, run_triage
@@ -33,6 +35,7 @@ from hauntops_worker.evidence import EvidenceDraft, insert_evidence
 from hauntops_worker.jobs import ClaimedJob, mark_succeeded, record_failure
 from hauntops_worker.models import ModelProvider
 from hauntops_worker.repos import open_repository
+from hauntops_worker.sandbox_client import SandboxClient
 from hauntops_worker.safety import redact, truncate
 
 # Stages from the investigation plan that this worker version does not run yet. Reported, not hidden.
@@ -62,6 +65,7 @@ class Context:
 class GraphState(TypedDict, total=False):
     stages_run: list[str]
     time_window: dict[str, str]
+    code_output: dict[str, Any]
 
 
 def load_context(conn: psycopg.Connection[Any], job: ClaimedJob, settings: Settings) -> Context:
@@ -235,6 +239,30 @@ def load_log_sources(conn: psycopg.Connection[Any], ctx: Context) -> list[LogSou
     return sources
 
 
+_TEST_RUN_STATUS = {"passed": "Passed", "failed": "Failed", "error": "Error", "timed_out": "TimedOut",
+                    "rejected": "Rejected", "unreachable": "Unreachable"}
+
+
+def store_test_run(conn: psycopg.Connection[Any], ctx: Context, record: RunRecord, origin: Origin) -> None:
+    """Persist one sandbox execution as soon as it ends, so a later failure in the stage cannot hide that it ran."""
+    r = record.result
+    tests = r.tests if r else None
+    with conn.transaction(), conn.cursor() as cur:
+        _assert_lease(cur, ctx)
+        cur.execute(
+            """INSERT INTO test_runs (id, project_id, investigation_id, commit_sha, role, runner, target, status, exit_code,
+                                      duration_ms, passed, failed, skipped, total, failed_tests, output_tail, limitations,
+                                      origin, created_at)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s::jsonb, %s, now())""",
+            (record.id, ctx.project_id, ctx.investigation_id, record.commit, record.role, record.plan.runner, record.plan.target,
+             _TEST_RUN_STATUS[record.status], r.exit_code if r else None, r.duration_ms if r else 0,
+             tests.passed if tests else None, tests.failed if tests else None, tests.skipped if tests else None,
+             tests.total if tests else None, json.dumps(r.failed_tests if r else []),
+             truncate(redact(r.output_tail if r else (record.error or "")), 20000),
+             json.dumps([redact(x) for x in (r.limitations if r else [record.error or ""])]), origin),
+        )
+
+
 def load_repository(conn: psycopg.Connection[Any], ctx: Context) -> dict[str, Any]:
     with conn.transaction(), conn.cursor() as cur:
         cur.execute("SELECT repository_kind, repository_url, default_branch, origin FROM projects WHERE id = %s", (ctx.project_id,))
@@ -282,17 +310,33 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
             demo = any(e.origin == "Demo" for e in evidence)
             return StageResult(output, evidence, origin="Demo" if demo else "Live")
 
-        run_stage(conn, ctx, CODE, compute)
-        return {"stages_run": [*state["stages_run"], CODE]}
+        data = run_stage(conn, ctx, CODE, compute)
+        return {"stages_run": [*state["stages_run"], CODE], "code_output": data}
+
+    def test_node(state: GraphState) -> dict[str, Any]:
+        def compute() -> StageResult:
+            project = load_repository(conn, ctx)
+            sandbox = SandboxClient(settings.sandbox_url, settings.sandbox_timeout_seconds) if settings.sandbox_url else None
+            output, evidence = run_tests(
+                lambda: open_repository(project["repository_kind"], project["repository_url"], settings.repos_root),
+                code_output=state.get("code_output") or {}, run_sandbox=sandbox.run if sandbox else None,
+                store_run=lambda record, origin: store_test_run(conn, ctx, record, origin), project_origin=project["origin"])
+            demo = any(e.origin == "Demo" for e in evidence)
+            return StageResult(output, evidence, origin="Demo" if demo else "Live")
+
+        run_stage(conn, ctx, TESTS, compute)
+        return {"stages_run": [*state["stages_run"], TESTS]}
 
     graph = StateGraph(GraphState)
     graph.add_node(TRIAGE, triage_node)
     graph.add_node(LOGS, log_node)
     graph.add_node(CODE, code_node)
+    graph.add_node(TESTS, test_node)
     graph.add_edge(START, TRIAGE)
     graph.add_edge(TRIAGE, LOGS)
     graph.add_edge(LOGS, CODE)
-    graph.add_edge(CODE, END)
+    graph.add_edge(CODE, TESTS)
+    graph.add_edge(TESTS, END)
     return graph.compile()
 
 
@@ -307,7 +351,7 @@ def finish(conn: psycopg.Connection[Any], ctx: Context, stages_run: list[str]) -
         _event(cur, ctx, "investigation.completed", {
             "stagesRun": stages_run,
             "stagesNotYetAvailable": NOT_YET_AVAILABLE,
-            "note": "This worker version runs triage, log investigation and code investigation. Root cause analysis and the report are not available yet.",
+            "note": "This worker version runs triage, log investigation, code investigation and the test runner. Root cause analysis and the report are not available yet.",
         })
 
 def process_job(conn: psycopg.Connection[Any], job: ClaimedJob, provider: ModelProvider, settings: Settings) -> str:

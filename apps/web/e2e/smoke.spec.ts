@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // Requires the demo profile: the demo sign-in button and the seeded demo project must exist.
 test("sign in with the demo account, see labelled demo data, create an incident, sign out", async ({ page }) => {
+  // The investigation runs real tests in the sandbox (two dotnet builds), which takes minutes on a cold machine.
+  test.setTimeout(420_000);
   // Signed-out visitors are sent to the login page.
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
@@ -19,8 +21,11 @@ test("sign in with the demo account, see labelled demo data, create an incident,
 
   // Validation errors from the API are shown on the form.
   await page.getByRole("link", { name: "Create incident" }).click();
-  await page.getByRole("button", { name: "Create incident" }).click();
-  await expect(page.getByText("Title is required.")).toBeVisible();
+  // Retried: right after a container restart the first click can land before the page is hydrated.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Create incident" }).click();
+    await expect(page.getByText("Title is required.")).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
 
   // Create a real incident in the demo project.
   const title = `E2E incident ${Date.now()}`;
@@ -45,7 +50,8 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   // Replay mode with no recorded run: triage says so instead of inventing output.
   await expect(timeline.getByText("Triage could not use a model", { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(timeline.getByText(/No recorded model run matches this triage input/)).toBeVisible();
-  await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 20_000 });
+  // The test runner builds and runs the demo repository's tests in the sandbox twice, so allow a few minutes.
+  await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 300_000 });
   await expect(timeline.getByText(/Not available yet: analyst_critic/)).toBeVisible();
 
   // The log investigator turned the demo logs into evidence, labelled as demo data, with secrets redacted.
@@ -65,6 +71,10 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(evidence.getByText(/^Stack frame maps to OrderService\.Mapping\.OrderMapper\.ToShippingAddress/)).toBeVisible();
   await expect(evidence.getByText(/^Commit [0-9a-f]{10}: Derive shipping region/)).toBeVisible();
   await expect(evidence.getByText(/not proof of cause/).first()).toBeVisible();
+  // The repository's own tests ran in the sandbox: they fail at the suspect commit and pass at its parent.
+  await expect(timeline.getByText("Test runner completed", { exact: true })).toBeVisible();
+  await expect(evidence.getByText(/^Tests fail at [0-9a-f]{10} and pass at its parent/)).toBeVisible();
+  await expect(evidence.getByText(/1 passed, 1 failed, 0 skipped/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Investigate again" })).toBeEnabled();
 
   // After a reload the timeline is rebuilt from persisted history, without duplicates.
@@ -153,4 +163,28 @@ test("discovery scans a demo repository and reports languages, tools and limitat
   // The project list shows the discovered languages.
   await page.getByRole("link", { name: "Projects", exact: true }).click();
   await expect(page.getByRole("main").getByRole("link", { name: /^Inventory service \(DEMO DATA\)/ })).toContainText("Languages: Python");
+});
+
+test("a Python demo investigation maps the traceback to code and reproduces it with the repository's tests", async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await page.goto("/incidents/new");
+  const title = `Inventory E2E ${Date.now()}`;
+  await page.getByLabel("Project").selectOption({ label: "Inventory service (DEMO DATA)" });
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("What happened?").fill("Adding items to the basket fails since the release (end-to-end test).");
+  // Inside the inventory log fixture (DEMO DATA). The browser runs in UTC (playwright.config.ts).
+  await page.getByLabel(/When did it start/).fill("2026-02-06T14:30");
+  await page.getByRole("button", { name: "Create incident" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+  await page.getByRole("button", { name: "Investigate", exact: true }).click();
+  const timeline = page.getByRole("list", { name: "Investigation timeline" });
+  await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 240_000 });
+  const evidence = page.getByRole("region", { name: "Evidence" });
+  await expect(evidence.getByText(/^Stack frame maps to inventory\.reservations\.reserve/)).toBeVisible();
+  await expect(evidence.getByText(/^Tests fail at [0-9a-f]{10} and pass at its parent/)).toBeVisible();
+  await expect(evidence.getByText(/^pytest on the repository root/)).toBeVisible();
 });

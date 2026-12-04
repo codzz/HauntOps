@@ -40,6 +40,9 @@ class Settings(BaseModel):
     repos_root: Path | None = None
     # Demo fixtures (DEMO DATA). When set, fixture repositories are built from <demo_dir>/*/history into repos_root.
     demo_dir: Path | None = None
+    # Test sandbox base URL on the internal network. Unset means no tests are ever run.
+    sandbox_url: str | None = None
+    sandbox_timeout_seconds: float = Field(default=330.0, gt=0)
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -62,6 +65,8 @@ class Settings(BaseModel):
             values["health_file"] = Path(env["HAUNTOPS_WORKER_HEALTH_FILE"])
         if env.get("HAUNTOPS_REPOS_ROOT"):
             values["repos_root"] = Path(env["HAUNTOPS_REPOS_ROOT"])
+        if env.get("HAUNTOPS_SANDBOX_URL"):
+            values["sandbox_url"] = env["HAUNTOPS_SANDBOX_URL"].strip()
         if env.get("HAUNTOPS_DEMO_DIR"):
             values["demo_dir"] = Path(env["HAUNTOPS_DEMO_DIR"])
         return cls.model_validate(values)
