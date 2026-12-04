@@ -83,12 +83,17 @@ def test_replay_without_a_recording_reports_unavailable_and_completes_honestly(c
 
     evs = events(conn, ids["investigation"])
     assert [e["type"] for e in evs] == ["investigation.started", "agent.started", "agent.unavailable",
-                                        "agent.started", "agent.unavailable", "investigation.completed"]
+                                        "agent.started", "agent.unavailable", "agent.started", "agent.unavailable",
+                                        "investigation.completed"]
     # No logs were ingested for this project, and the log investigator says so.
     logs = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", ids["investigation"], "log_investigator")
     assert logs["status"] == "Unavailable" and "No log records exist for this project" in logs["output"]["limitations"][0]
     assert all(e["origin"] == "Live" for e in evs)  # nothing was replayed, so nothing is labelled recorded
-    assert evs[-1]["payload"]["stagesNotYetAvailable"] == ["code_investigator", "analyst_critic", "report"]
+    # No repository is connected, and the code investigator says so.
+    code = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", ids["investigation"], "code_investigator")
+    assert code["status"] == "Unavailable" and code["output"]["limitations"] == ["No repository is connected to this project."]
+    assert evs[-1]["payload"]["stagesRun"] == ["triage", "log_investigator", "code_investigator"]
+    assert evs[-1]["payload"]["stagesNotYetAvailable"] == ["analyst_critic", "report"]
     assert_events_have_outbox_rows_and_match_contract(conn, evs)
 
 
@@ -164,7 +169,7 @@ def test_a_retried_job_reuses_finished_stages(conn: psycopg.Connection[Any], set
         conn.execute("UPDATE investigations SET status = 'Running' WHERE id = %s", (ids["investigation"],))
     assert run_one(conn, settings, provider) == "succeeded"
     assert len(calls) == 1  # the model was not called again
-    assert one(conn, "SELECT count(*) AS n FROM agent_runs WHERE investigation_id = %s", ids["investigation"])["n"] == 2  # one per stage
+    assert one(conn, "SELECT count(*) AS n FROM agent_runs WHERE investigation_id = %s", ids["investigation"])["n"] == 3  # one per stage
 
 
 def test_an_invalid_job_payload_is_dead_lettered_without_retry(conn: psycopg.Connection[Any], settings: Settings) -> None:

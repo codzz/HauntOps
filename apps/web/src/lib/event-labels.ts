@@ -3,7 +3,11 @@ import type { IncidentEvent, InvestigationStatus } from "@/lib/types";
 const agentNames: Record<string, string> = {
   triage: "Triage",
   log_investigator: "Log investigator",
+  code_investigator: "Code investigator",
 };
+
+// Agents that call a model. For the others, "unavailable" means their data source is missing.
+const modelAgents = new Set(["triage"]);
 
 function agentName(e: IncidentEvent): string {
   const agent = typeof e.payload.agent === "string" ? e.payload.agent : "Agent";
@@ -31,7 +35,9 @@ export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
     case "agent.completed":
       return `${agentName(ev)} completed`;
     case "agent.unavailable":
-      return `${agentName(ev)} could not use a model`;
+      return modelAgents.has(String(e.payload.agent))
+        ? `${agentName(ev)} could not use a model`
+        : `${agentName(ev)} had no data to work with`;
     case "agent.failed":
       return `${agentName(ev)} failed`;
     default:

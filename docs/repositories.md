@@ -41,6 +41,17 @@ Analyzers parse source files into symbols (types, functions, methods, constructo
 
 A frame maps to a symbol in this order: file and line (the deployed path may carry a prefix, so files are ranked by shared trailing path segments), then qualified name, then name only (marked as a weak match). Ambiguous paths, frames from libraries or the runtime, files over 256 KB, files that fail to parse, and languages without an analyzer are all reported as limitations instead of guessed. Analyzer modules live in `services/ai-worker/hauntops_worker/analyzers/`; the index and matcher there never name a language.
 
+## Code investigator
+
+The code investigator is the investigation stage after the log investigator. It calls no model; its output follows `contracts/code-investigator-output.schema.json`.
+
+1. It reads the raw log records cited by this investigation's log evidence (project-scoped) and extracts stack frames from them.
+2. It indexes the head of the default branch and maps each frame to a symbol (see Code analyzers above).
+3. It lists commits from 7 days before the incident start to the end of the triage window (at most 20) and parses each diff. A commit whose changed lines fall inside a suspect symbol is marked as touching it. A commit that creates the file is recorded as introducing the symbol, not changing it.
+4. Evidence: per suspect symbol, an `Analyzer` item (frame to symbol, reliability 0.85 for file and line, 0.75 for qualified name, 0.4 for name only, minus 0.15 when ambiguous) and a `SourceFile` item (the declaration's source at head, reliability 0.95). Per commit, a `Commit` item (reliability 0.9) with the diff of the suspect files as the excerpt.
+
+Suspects changed most recently before the incident are listed first, then commits that touch suspects. Every finding about a commit says it is a correlation, not proof of cause. Without log evidence, or without frames in a supported format, the stage still lists commits and reports what is missing. Without a readable repository the stage is `unavailable` and says why.
+
 ## Demo fixture repositories (DEMO DATA)
 
 `demo/<fixture>/history/NN-*/` holds commit snapshots and a `commit.json` each. `demo/build_fixture_repos.py` turns them into real git repositories with fixed authors, dates and LF line endings, so every build produces the same commit ids. The worker runs it at start when `HAUNTOPS_DEMO_DIR` and `HAUNTOPS_REPOS_ROOT` are set (Compose sets both). The worker tests check the head commit ids, so a non-deterministic build fails CI.

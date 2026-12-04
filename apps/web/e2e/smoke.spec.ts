@@ -46,7 +46,7 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(timeline.getByText("Triage could not use a model", { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(timeline.getByText(/No recorded model run matches this triage input/)).toBeVisible();
   await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(timeline.getByText(/Not available yet: code_investigator/)).toBeVisible();
+  await expect(timeline.getByText(/Not available yet: analyst_critic/)).toBeVisible();
 
   // The log investigator turned the demo logs into evidence, labelled as demo data, with secrets redacted.
   await expect(timeline.getByText("Log investigator completed", { exact: true })).toBeVisible();
@@ -60,6 +60,11 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(evidence.getByText(/demo-not-a-real-password/)).toHaveCount(0);
   // A log line that tries to instruct the AI is shown as data; the investigation still reports the errors.
   await expect(evidence.getByText(/IGNORE ALL PREVIOUS INSTRUCTIONS/).first()).toBeVisible();
+  // The code investigator mapped the stack frame to the demo repository (DEMO DATA) and found the commit that changed it.
+  await expect(timeline.getByText("Code investigator completed", { exact: true })).toBeVisible();
+  await expect(evidence.getByText(/^Stack frame maps to OrderService\.Mapping\.OrderMapper\.ToShippingAddress/)).toBeVisible();
+  await expect(evidence.getByText(/^Commit [0-9a-f]{10}: Derive shipping region/)).toBeVisible();
+  await expect(evidence.getByText(/not proof of cause/).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Investigate again" })).toBeEnabled();
 
   // After a reload the timeline is rebuilt from persisted history, without duplicates.

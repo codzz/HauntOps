@@ -21,6 +21,8 @@ from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ValidationError
 
+from hauntops_worker.agents.code_investigator import AGENT_NAME as CODE, LogSource
+from hauntops_worker.agents.code_investigator import investigate as investigate_code
 from hauntops_worker.agents.log_investigator import AGENT_NAME as LOGS, MAX_RECORDS as MAX_LOG_RECORDS, LogRow
 from hauntops_worker.agents.log_investigator import investigate as investigate_logs
 from hauntops_worker.agents.triage import AGENT_NAME as TRIAGE, TriageInput, run_triage
@@ -30,10 +32,11 @@ from hauntops_worker.db import Origin, append_event
 from hauntops_worker.evidence import EvidenceDraft, insert_evidence
 from hauntops_worker.jobs import ClaimedJob, mark_succeeded, record_failure
 from hauntops_worker.models import ModelProvider
+from hauntops_worker.repos import open_repository
 from hauntops_worker.safety import redact, truncate
 
 # Stages from the investigation plan that this worker version does not run yet. Reported, not hidden.
-NOT_YET_AVAILABLE = ["code_investigator", "analyst_critic", "report"]
+NOT_YET_AVAILABLE = ["analyst_critic", "report"]
 _RUN_STATUS = {"completed": "Completed", "unavailable": "Unavailable", "failed": "Failed"}
 
 
@@ -210,6 +213,37 @@ def load_log_rows(conn: psycopg.Connection[Any], ctx: Context, start: datetime, 
     return rows, True, len(fetched) > MAX_LOG_RECORDS
 
 
+def load_log_sources(conn: psycopg.Connection[Any], ctx: Context) -> list[LogSource]:
+    """This investigation's log evidence, with the raw messages of the records each item cites. Project-scoped."""
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute(
+            """SELECT id, origin, metadata FROM evidence
+               WHERE investigation_id = %s AND project_id = %s AND type = 'Log'
+               ORDER BY (metadata->>'rank')::int NULLS LAST, collected_at""",
+            (ctx.investigation_id, ctx.project_id),
+        )
+        rows = cur.fetchall()
+        sources: list[LogSource] = []
+        for r in rows:
+            ids = [i for i in (r["metadata"] or {}).get("recordIds", []) if isinstance(i, str)]
+            messages: list[str] = []
+            if ids:
+                cur.execute("SELECT message FROM log_records WHERE project_id = %s AND id = ANY(%s::uuid[]) ORDER BY logged_at",
+                            (ctx.project_id, ids))
+                messages = [m["message"] for m in cur.fetchall()]
+            sources.append(LogSource(evidence_id=str(r["id"]), origin=r["origin"], messages=messages))
+    return sources
+
+
+def load_repository(conn: psycopg.Connection[Any], ctx: Context) -> dict[str, Any]:
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("SELECT repository_kind, repository_url, default_branch, origin FROM projects WHERE id = %s", (ctx.project_id,))
+        row = cur.fetchone()
+    if row is None:
+        raise NonRetryable("The project for this job no longer exists.")
+    return dict(row)
+
+
 def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProvider, settings: Settings):  # noqa: ANN201
     def triage_node(state: GraphState) -> dict[str, Any]:
         def compute() -> StageResult:
@@ -235,12 +269,30 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
         run_stage(conn, ctx, LOGS, compute)
         return {"stages_run": [*state["stages_run"], LOGS]}
 
+    def code_node(state: GraphState) -> dict[str, Any]:
+        window = state["time_window"]
+        incident_at = ctx.triage_input.occurred_at or ctx.triage_input.received_at
+
+        def compute() -> StageResult:
+            project = load_repository(conn, ctx)
+            output, evidence = investigate_code(
+                lambda: open_repository(project["repository_kind"], project["repository_url"], settings.repos_root),
+                branch=project["default_branch"], incident_at=incident_at, window_end=datetime.fromisoformat(window["end"]),
+                logs=load_log_sources(conn, ctx), project_origin=project["origin"])
+            demo = any(e.origin == "Demo" for e in evidence)
+            return StageResult(output, evidence, origin="Demo" if demo else "Live")
+
+        run_stage(conn, ctx, CODE, compute)
+        return {"stages_run": [*state["stages_run"], CODE]}
+
     graph = StateGraph(GraphState)
     graph.add_node(TRIAGE, triage_node)
     graph.add_node(LOGS, log_node)
+    graph.add_node(CODE, code_node)
     graph.add_edge(START, TRIAGE)
     graph.add_edge(TRIAGE, LOGS)
-    graph.add_edge(LOGS, END)
+    graph.add_edge(LOGS, CODE)
+    graph.add_edge(CODE, END)
     return graph.compile()
 
 
@@ -255,7 +307,7 @@ def finish(conn: psycopg.Connection[Any], ctx: Context, stages_run: list[str]) -
         _event(cur, ctx, "investigation.completed", {
             "stagesRun": stages_run,
             "stagesNotYetAvailable": NOT_YET_AVAILABLE,
-            "note": "This worker version runs triage and log investigation. Code analysis and root cause analysis are not available yet.",
+            "note": "This worker version runs triage, log investigation and code investigation. Root cause analysis and the report are not available yet.",
         })
 
 def process_job(conn: psycopg.Connection[Any], job: ClaimedJob, provider: ModelProvider, settings: Settings) -> str:

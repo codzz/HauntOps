@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/code-investigator-output.schema.json",
+  "title": "CodeInvestigatorOutput",
+  "description": "Output of the code investigator, stored in agent_runs.output. Deterministic (no model call): it lists commits before the incident, maps stack frames from log evidence to repository symbols, and marks commits whose diff touches those symbols. A commit that touches a suspect symbol is a correlation, not proof of cause.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "agent", "status", "summary", "findings", "evidenceIds", "missingInformation", "limitations", "errors",
+    "repository", "commitWindow", "commitsExamined", "framesFound", "framesMatched", "suspects"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "agent": { "type": "string", "const": "code_investigator" },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "unavailable", "failed"],
+      "description": "unavailable: the project has no readable repository."
+    },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "findings": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "evidenceIds": { "type": "array", "maxItems": 60, "items": { "type": "string", "format": "uuid" } },
+    "missingInformation": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } },
+    "limitations": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 1000 } },
+    "errors": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "repository": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["name", "branch", "headCommit"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 2000 },
+        "branch": { "type": "string", "maxLength": 200 },
+        "headCommit": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "commitWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" }
+      }
+    },
+    "commitsExamined": { "type": "integer", "minimum": 0 },
+    "framesFound": { "type": "integer", "minimum": 0 },
+    "framesMatched": { "type": "integer", "minimum": 0 },
+    "suspects": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Repository symbols named by stack frames in the log evidence, with the commits in the window that changed them.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["qualifiedName", "path", "startLine", "endLine", "language", "matchedBy", "changedBy", "evidenceId"],
+        "properties": {
+          "qualifiedName": { "type": "string", "maxLength": 2000 },
+          "path": { "type": "string", "maxLength": 2000 },
+          "startLine": { "type": "integer", "minimum": 1 },
+          "endLine": { "type": "integer", "minimum": 1 },
+          "language": { "type": "string" },
+          "matchedBy": { "type": "string", "enum": ["file_and_line", "qualified_name", "name_only"] },
+          "changedBy": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+          "evidenceId": { "type": "string", "format": "uuid" }
+        }
+      }
+    }
+  }
+}
