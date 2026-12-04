@@ -88,7 +88,7 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
   - Mark task complete when tests are written, run, failures are documented and the annotated tests are committed
   - _Requirements: 1.20, 1.21, 1.22, 1.23, 1.24, 1.25, 1.26, 2.20, 2.21, 2.22, 2.23, 2.24, 2.25, 2.26_
 
-- [ ] 3b. Write Part B preservation tests (BEFORE replacing any control)
+- [x] 3b. Write Part B preservation tests (BEFORE replacing any control)
   - **Property 8: Preservation** - Values, names and validation are unchanged by the new controls (Part B)
   - **IMPORTANT**: Follow observation-first methodology
   - Non-bug condition: the requests, names and validation messages the controls produce; these must stay the same when the control is replaced

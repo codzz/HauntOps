@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Request } from "@playwright/test";
 import { buttonIconViolations } from "./controls";
 
 // Part B (controls and icons) checks. Requires the demo profile: the demo sign-in and the seeded demo projects.
@@ -13,6 +13,11 @@ const FIXTURE_TITLE = "Controls spec fixture (test data)";
 async function pick(page: Page, trigger: Locator, option: string) {
   void page;
   await trigger.selectOption({ label: option });
+}
+
+/** Sets "When did it start?" to a local date ("YYYY-MM-DD") and a 24-hour time ("HH:MM"). */
+async function enterStartTime(page: Page, isoDate: string, time: string) {
+  await page.getByLabel(/When did it start/).fill(`${isoDate}T${time}`);
 }
 
 async function signIn(page: Page) {
@@ -33,6 +38,12 @@ async function idOf(page: Page, name: string): Promise<string> {
   const project = (await projectsByName(page)).find((p) => p.name === name);
   if (!project) throw new Error(`Demo project "${name}" not found`);
   return project.id;
+}
+
+async function servicesOf(page: Page, projectId: string): Promise<Named[]> {
+  const response = await page.request.get(`/api/v1/projects/${projectId}/services`);
+  expect(response.ok()).toBeTruthy();
+  return (await response.json()) as Named[];
 }
 
 /** Finds or creates the reusable fixture incident in the sample demo project, with exactly one proposed action. */
@@ -74,6 +85,11 @@ async function showAdminControls(page: Page) {
     await route.fulfill({ response, json: { ...me, isAdmin: true } });
   });
 }
+
+// A route handler can still be running when a test ends (for example a late /auth/me); drop it without failing.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
 
 const severities = ["Critical", "High", "Medium", "Low"] as const;
 const incidentStatuses = ["Open", "Investigating", "Resolved"] as const;
@@ -186,5 +202,365 @@ test.describe("Part B bug condition exploration", () => {
       await ready();
       expect.soft(await buttonIconViolations(page), label).toEqual([]);
     }
+  });
+});
+
+// Property 8 (preservation): the values, names and validation the controls produce today. The expected values below
+// were observed on the native controls before any replacement; only the `pick`/`enterStartTime` bodies may change.
+// Ids differ per installation, so expected values name records and the ids are looked up through the API.
+
+const isIncidentList = (r: Request) => r.method() === "GET" && new URL(r.url()).pathname === "/api/v1/incidents";
+const isIncidentCreate = (r: Request) => r.method() === "POST" && new URL(r.url()).pathname === "/api/v1/incidents";
+
+/** Records POST /api/v1/incidents and aborts it, so the form sends its real body but no incident is stored. */
+async function abortIncidentCreates(page: Page) {
+  await page.route("**/api/v1/incidents", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+}
+
+/** The query string of the incidents list request the action causes. */
+async function listQueryAfter(page: Page, action: () => Promise<void>): Promise<string> {
+  const request = page.waitForRequest(isIncidentList);
+  await action();
+  return new URL((await request).url()).searchParams.toString();
+}
+
+/** Clicks "Create incident" and returns the body it posted (the request is aborted by `abortIncidentCreates`). */
+async function submitNewIncident(page: Page): Promise<Record<string, unknown>> {
+  const request = page.waitForRequest(isIncidentCreate);
+  await page.getByRole("button", { name: "Create incident" }).click();
+  const body = (await request).postDataJSON() as Record<string, unknown>;
+  await expect(page.getByRole("button", { name: "Create incident" })).toBeEnabled();
+  return body;
+}
+
+const bodyFields = (body: Record<string, unknown>) =>
+  ({ projectId: body.projectId, serviceId: body.serviceId, severity: body.severity, occurredAt: body.occurredAt });
+
+const BODY_KEYS = ["description", "occurredAt", "projectId", "serviceId", "severity", "title"];
+
+async function startNewIncident(page: Page) {
+  await page.goto("/incidents/new");
+  await page.getByLabel("Title").fill("Controls preservation check (test data, never stored)");
+  await page.getByLabel("What happened?").fill("The request is aborted by e2e/controls.spec.ts.");
+}
+
+test.describe("Part B preservation", () => {
+  test("incident filters send the same query strings for every option", async ({ page }) => {
+    test.setTimeout(120_000);
+    await signIn(page);
+    const projects = await projectsByName(page);
+    const sample = await idOf(page, SAMPLE);
+    const inventory = await idOf(page, INVENTORY);
+    const services = await servicesOf(page, sample);
+    const observed: [string, string][] = [];
+    const expected: [string, string][] = [];
+    const step = async (label: string, want: string, action: () => Promise<void>) => {
+      expected.push([label, want]);
+      observed.push([label, await listQueryAfter(page, action)]);
+    };
+
+    await step("initial load", "", async () => { await page.goto("/incidents"); });
+    const project = page.getByLabel("Filter by project");
+    for (const p of projects) await step(`project ${p.name}`, `projectId=${p.id}`, () => pick(page, project, p.name));
+    await step("All projects", "", () => pick(page, project, "All projects"));
+
+    await step(`project ${SAMPLE}`, `projectId=${sample}`, () => pick(page, project, SAMPLE));
+    const service = page.getByLabel("Filter by service");
+    for (const s of services) {
+      await step(`service ${s.name}`, `projectId=${sample}&serviceId=${s.id}`, () => pick(page, service, s.name));
+    }
+    await step("All services", `projectId=${sample}`, () => pick(page, service, "All services"));
+    await step(`service ${services[0]!.name} again`, `projectId=${sample}&serviceId=${services[0]!.id}`, () => pick(page, service, services[0]!.name));
+    // Changing the project clears the service.
+    await step(`project ${INVENTORY} clears the service`, `projectId=${inventory}`, () => pick(page, project, INVENTORY));
+    await step("All projects again", "", () => pick(page, project, "All projects"));
+
+    const status = page.getByLabel("Filter by status");
+    for (const s of incidentStatuses) await step(`status ${s}`, `status=${s}`, () => pick(page, status, s));
+    await step("Any status", "", () => pick(page, status, "Any status"));
+
+    const severity = page.getByLabel("Filter by severity");
+    for (const s of severities) await step(`severity ${s}`, `severity=${s}`, () => pick(page, severity, s));
+    await step("Any severity", "", () => pick(page, severity, "Any severity"));
+
+    // Filters combine in a fixed parameter order.
+    await step("status Open", "status=Open", () => pick(page, status, "Open"));
+    await step("severity Critical with status Open", "status=Open&severity=Critical", () => pick(page, severity, "Critical"));
+    await step(`project ${SAMPLE} with both`, `status=Open&severity=Critical&projectId=${sample}`, () => pick(page, project, SAMPLE));
+
+    expect(observed).toEqual(expected);
+  });
+
+  test("the new incident form sends the same body for every project, service, severity and start time", async ({ page }) => {
+    test.setTimeout(180_000);
+    await signIn(page);
+    const projects = await projectsByName(page);
+    const sample = await idOf(page, SAMPLE);
+    const inventory = await idOf(page, INVENTORY);
+    const services = await servicesOf(page, sample);
+    await abortIncidentCreates(page);
+    await startNewIncident(page);
+    const observed: [string, unknown][] = [];
+    const expected: [string, unknown][] = [];
+    const submit = async (label: string, want: Record<string, unknown>) => {
+      const body = await submitNewIncident(page);
+      expect(Object.keys(body).sort(), `${label}: body keys`).toEqual(BODY_KEYS);
+      expected.push([label, want]);
+      observed.push([label, bodyFields(body)]);
+    };
+
+    // Every project, with the default severity (High), no service and no start time.
+    for (const p of projects) {
+      await pick(page, page.getByLabel("Project"), p.name);
+      await submit(`project ${p.name}`, { projectId: p.id, serviceId: null, severity: "High", occurredAt: null });
+    }
+
+    // Every service choice, including "Not sure", with every severity.
+    await pick(page, page.getByLabel("Project"), SAMPLE);
+    for (const s of [{ id: null, name: "Not sure" }, ...services]) {
+      for (const severity of severities) {
+        await pick(page, page.getByLabel("Affected service (optional)"), s.name);
+        await pick(page, page.getByLabel("Severity"), severity);
+        await submit(`${s.name}, ${severity}`, { projectId: sample, serviceId: s.id, severity, occurredAt: null });
+      }
+    }
+
+    // Changing the project clears the chosen service.
+    await pick(page, page.getByLabel("Affected service (optional)"), services[0]!.name);
+    await pick(page, page.getByLabel("Project"), INVENTORY);
+    await submit("project change clears the service", { projectId: inventory, serviceId: null, severity: "Low", occurredAt: null });
+
+    // With a start time (the browser runs in UTC, playwright.config.ts), for every severity.
+    await pick(page, page.getByLabel("Project"), SAMPLE);
+    await enterStartTime(page, "2026-01-15", "10:05");
+    for (const severity of severities) {
+      await pick(page, page.getByLabel("Severity"), severity);
+      await submit(`start time, ${severity}`, { projectId: sample, serviceId: null, severity, occurredAt: "2026-01-15T10:05:00.000Z" });
+    }
+
+    expect(observed).toEqual(expected);
+  });
+
+  test("the start time is the same instant in UTC, America/New_York and Asia/Kolkata", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const expected = {
+      UTC: "2026-01-15T10:05:00.000Z",
+      "America/New_York": "2026-01-15T15:05:00.000Z",
+      "Asia/Kolkata": "2026-01-15T04:35:00.000Z",
+    };
+    const offsets: Record<string, number> = { UTC: 0, "America/New_York": 300, "Asia/Kolkata": -330 };
+    const observed: Record<string, unknown> = {};
+    for (const timezoneId of Object.keys(expected)) {
+      const context = await browser.newContext({ timezoneId, baseURL: test.info().project.use.baseURL });
+      try {
+        const page = await context.newPage();
+        await signIn(page);
+        // The context really runs in that zone (Chromium names Asia/Kolkata by its alias Asia/Calcutta, so check the offset).
+        expect(await page.evaluate(() => new Date("2026-01-15T10:05").getTimezoneOffset())).toBe(offsets[timezoneId]);
+        await abortIncidentCreates(page);
+        await startNewIncident(page);
+        await pick(page, page.getByLabel("Project"), SAMPLE);
+        await enterStartTime(page, "2026-01-15", "10:05");
+        observed[timezoneId] = (await submitNewIncident(page)).occurredAt;
+      } finally {
+        await context.close();
+      }
+    }
+    expect(observed).toEqual(expected);
+  });
+
+  test("the Properties panel sends the same PATCH bodies for every severity and service", async ({ page }) => {
+    test.setTimeout(90_000);
+    await signIn(page);
+    const id = await fixtureIncident(page);
+    const services = await servicesOf(page, await idOf(page, SAMPLE));
+    // Start from a known state: the fixture is test data reused across runs.
+    expect((await page.request.patch(`/api/v1/incidents/${id}`, { data: { severity: "Low" } })).ok()).toBeTruthy();
+    expect((await page.request.patch(`/api/v1/incidents/${id}`, { data: { clearService: true } })).ok()).toBeTruthy();
+    await page.goto(`/incidents/${id}#summary`);
+    const severity = page.getByLabel("Severity");
+    const service = page.getByLabel("Affected service", { exact: true });
+    await expect(service).toBeEnabled();
+
+    const observed: unknown[] = [];
+    const expected: unknown[] = [];
+    const change = async (trigger: Locator, option: string, want: Record<string, unknown>) => {
+      const request = page.waitForRequest((r) => r.method() === "PATCH" && new URL(r.url()).pathname === `/api/v1/incidents/${id}`);
+      const response = page.waitForResponse((r) => r.request().method() === "PATCH" && new URL(r.url()).pathname === `/api/v1/incidents/${id}`);
+      await pick(page, trigger, option);
+      expected.push([option, want]);
+      observed.push([option, (await request).postDataJSON()]);
+      expect((await response).ok()).toBeTruthy();
+      await expect(trigger).toBeEnabled();
+      await expect(service).toBeEnabled();
+    };
+
+    for (const s of severities) await change(severity, s, { severity: s });
+    for (const s of services) await change(service, s.name, { serviceId: s.id });
+    await change(service, "Not set", { clearService: true });
+
+    expect(observed).toEqual(expected);
+  });
+
+  test("Role, integrations Project and Job status send the same requests", async ({ page }) => {
+    test.setTimeout(120_000);
+    await signIn(page);
+    const projects = await projectsByName(page);
+    const inventory = await idOf(page, INVENTORY);
+
+    // Members "Role": the add request carries the chosen role (aborted, so nobody is added).
+    await page.route("**/api/v1/projects/*/members", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+    await page.goto(`/projects/${inventory}`);
+    await page.getByLabel("Add a member by email").fill("nobody@example.test");
+    const add = async () => {
+      const request = page.waitForRequest((r) => r.method() === "POST" && new URL(r.url()).pathname === `/api/v1/projects/${inventory}/members`);
+      await page.getByRole("button", { name: "Add", exact: true }).click();
+      const body = (await request).postDataJSON() as unknown;
+      await expect(page.getByRole("button", { name: "Add", exact: true })).toBeEnabled();
+      return body;
+    };
+    const roles: unknown[] = [await add()];
+    await pick(page, page.getByLabel("Role"), "Owner");
+    roles.push(await add());
+    await pick(page, page.getByLabel("Role"), "Member");
+    roles.push(await add());
+    expect(roles).toEqual([
+      { email: "nobody@example.test", role: "Member" },
+      { email: "nobody@example.test", role: "Owner" },
+      { email: "nobody@example.test", role: "Member" },
+    ]);
+
+    // Integrations "Project": the first project is shown first; each choice loads that project's integrations.
+    const integrationsPath = (r: Request) => r.method() === "GET" && /^\/api\/v1\/projects\/[^/]+\/integrations$/.test(new URL(r.url()).pathname);
+    const loaded: string[] = [];
+    let request = page.waitForRequest(integrationsPath);
+    await page.goto("/integrations");
+    loaded.push(new URL((await request).url()).pathname);
+    const order = [...projects.slice(1), projects[0]!];
+    for (const p of order) {
+      request = page.waitForRequest(integrationsPath);
+      await pick(page, page.getByLabel("Project", { exact: true }), p.name);
+      loaded.push(new URL((await request).url()).pathname);
+    }
+    expect(loaded).toEqual([projects[0]!, ...order].map((p) => `/api/v1/projects/${p.id}/integrations`));
+
+    // Operations "Job status": DeadLettered by default, then each state.
+    await showAdminControls(page);
+    const isJobs = (r: Request) => r.method() === "GET" && new URL(r.url()).pathname === "/api/v1/admin/jobs";
+    const jobQueries: string[] = [];
+    request = page.waitForRequest(isJobs);
+    await page.goto("/settings/operations");
+    jobQueries.push(new URL((await request).url()).search);
+    for (const s of ["Failed", "Running", "Queued", "Succeeded", "DeadLettered"]) {
+      request = page.waitForRequest(isJobs);
+      await pick(page, page.getByLabel("Job status"), s);
+      jobQueries.push(new URL((await request).url()).search);
+    }
+    expect(jobQueries).toEqual(["?status=DeadLettered", "?status=Failed", "?status=Running", "?status=Queued", "?status=Succeeded", "?status=DeadLettered"]);
+  });
+
+  test("controls and buttons keep their accessible names", async ({ page }) => {
+    test.setTimeout(90_000);
+    const one = async (locator: Locator, what: string) => { await expect(locator, what).toHaveCount(1); };
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+
+    await page.goto("/login");
+    await one(button("Explore the demo"), "Explore the demo");
+    await one(button("Sign in"), "Sign in");
+    await signIn(page);
+    await button("Manage widgets").click();
+    await one(button("Show all"), "Show all");
+    await page.keyboard.press("Escape");
+
+    await page.goto("/incidents");
+    for (const name of ["Search incidents", "Filter by project", "Filter by status", "Filter by severity"]) {
+      await one(page.getByLabel(name, { exact: true }), name);
+    }
+    await pick(page, page.getByLabel("Filter by project"), SAMPLE);
+    await one(page.getByLabel("Filter by service", { exact: true }), "Filter by service");
+    await one(page.getByRole("link", { name: "Create incident" }), "Create incident link");
+
+    await page.goto("/incidents/new");
+    await pick(page, page.getByLabel("Project"), SAMPLE);
+    for (const name of ["Project", "Affected service (optional)", "Severity", "When did it start? (optional, your local time)"]) {
+      await one(page.getByLabel(name, { exact: true }), name);
+    }
+    await one(page.getByLabel(/When did it start/), "one control matches /When did it start/");
+    await one(button("Create incident"), "Create incident");
+
+    const id = await fixtureIncident(page);
+    await page.goto(`/incidents/${id}#summary`);
+    await one(page.getByLabel("Severity", { exact: true }), "Severity (Properties)");
+    await one(page.getByLabel("Affected service", { exact: true }), "Affected service");
+    await one(button("Resolve incident"), "Resolve incident");
+    await one(button("Investigate"), "Investigate");
+    await page.getByRole("tab", { name: "Proposed actions", exact: true }).click();
+    for (const name of ["Approve and send", "Reject", "Propose a Jira issue", "Propose a Slack message"]) await one(button(name), name);
+    await one(page.getByRole("list", { name: "Proposed actions" }), "Proposed actions list");
+
+    await page.goto(`/projects/${await idOf(page, INVENTORY)}`);
+    await one(page.getByLabel("Role", { exact: true }), "Role");
+    await one(button("Create token"), "Create token");
+    await one(button("Add"), "Add");
+
+    await page.goto("/integrations");
+    await one(page.getByLabel("Project", { exact: true }), "Project (integrations)");
+    await expect(button("Save").first()).toBeVisible();
+
+    await page.goto("/projects/new");
+    await one(button("Next"), "Next");
+    await page.goto("/search");
+    await one(button("Search"), "Search");
+
+    await showAdminControls(page);
+    await page.goto("/settings/operations");
+    await one(page.getByLabel("Job status", { exact: true }), "Job status");
+  });
+
+  test("field errors, busy text and disabled states are unchanged", async ({ page }) => {
+    // A start time later today is in the future for the API (it allows 5 minutes of clock skew). The date picker that
+    // replaces the native input disables days after today, so the same input stays reachable after B2.
+    const now = new Date();
+    test.skip(now.getUTCHours() === 23 && now.getUTCMinutes() >= 45, "Too close to midnight UTC for a later time today.");
+    await signIn(page);
+
+    await startNewIncident(page);
+    await pick(page, page.getByLabel("Project"), SAMPLE);
+    await enterStartTime(page, now.toISOString().slice(0, 10), "23:59");
+    await page.getByRole("button", { name: "Create incident" }).click();
+    await expect(page.getByText("Start time must not be in the future or more than 10 years ago.")).toBeVisible();
+    await expect(page.getByLabel(/When did it start/)).toHaveAttribute("aria-invalid", "true");
+    await expect(page).toHaveURL(/\/incidents\/new$/);
+
+    // Busy text while the request is in flight; the request is then aborted, so nothing is stored.
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/api/v1/incidents", async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      await held;
+      await route.abort();
+    });
+    await enterStartTime(page, "2026-01-15", "10:05");
+    await page.getByRole("button", { name: "Create incident" }).click();
+    await expect(page.getByRole("button", { name: "Creating…" })).toBeDisabled();
+    release();
+    await expect(page.getByRole("button", { name: "Create incident" })).toBeEnabled();
+
+    // "Add" stays disabled until an email is typed.
+    await page.goto(`/projects/${await idOf(page, INVENTORY)}`);
+    await expect(page.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
+  });
+
+  test("the payload preview is plain text in pre", async ({ page }) => {
+    await signIn(page);
+    const id = await fixtureIncident(page);
+    await page.goto(`/incidents/${id}#actions`);
+    const actions = page.getByRole("list", { name: "Proposed actions" });
+    await actions.getByText("Exactly what will be sent").click();
+    const pre = actions.locator("pre");
+    await expect(pre).toBeVisible();
+    await expect(pre).toContainText("[DEMO DATA]");
+    await expect(pre).toContainText(FIXTURE_TITLE);
+    expect(await pre.evaluate((el) => el.children.length)).toBe(0);
   });
 });
