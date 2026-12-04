@@ -12,9 +12,12 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
 
 $project = "hauntops-fresh"   # never your normal project name
 $envFile = Join-Path ([System.IO.Path]::GetTempPath()) "hauntops-fresh.env"
+$keyBytes = New-Object byte[] 32
+[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($keyBytes)
 (Get-Content ".env.example") `
     -replace "CHANGE_ME_generate_a_long_random_password", ([guid]::NewGuid().ToString("N")) `
     -replace "CHANGE_ME_generate_a_long_random_setup_token", ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")) `
+    -replace "CHANGE_ME_generate_with_openssl_rand_base64_32", [Convert]::ToBase64String($keyBytes) `
     -replace "^POSTGRES_PORT=.*", "POSTGRES_PORT=15432" `
     -replace "^API_PORT=.*", "API_PORT=18080" `
     -replace "^WEB_PORT=.*", "WEB_PORT=13000" `

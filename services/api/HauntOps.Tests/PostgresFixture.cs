@@ -2,6 +2,8 @@ using System.Net.Http.Json;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 
@@ -29,7 +31,16 @@ public sealed class PostgresFixture : WebApplicationFactory<Program>, IAsyncLife
         // Program reads this during startup, so it must be set before the host is built.
         builder.UseSetting("ConnectionStrings:Default", _postgres.GetConnectionString());
         builder.UseSetting("RateLimit:AuthPerMinute", "1000"); // the rate limit itself is tested separately
+        builder.UseSetting("HAUNTOPS_ENCRYPTION_KEY", EncryptionKey);
+        // Outbound integration calls go to a fake handler; tests never contact real providers.
+        builder.ConfigureTestServices(s => s.AddHttpClient(HauntOps.Api.Integrations.ConnectionTester.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => Http));
     }
+
+    /// <summary>Random per test run. Test value only.</summary>
+    public static readonly string EncryptionKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+
+    public FakeHttpHandler Http { get; } = new();
 
     /// <summary>Creates a user with a known password directly in the database and returns a client signed in as that user.</summary>
     /// <summary>Password of every user created by the fixture. Test value only.</summary>

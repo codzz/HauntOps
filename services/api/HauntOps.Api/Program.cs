@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using HauntOps.Api.Admin;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Incidents;
+using HauntOps.Api.Integrations;
 using HauntOps.Api.Investigations;
 using HauntOps.Api.Logs;
 using HauntOps.Api.Projects;
@@ -12,6 +13,7 @@ using HauntOps.Api.Seed;
 using HauntOps.Domain;
 using HauntOps.Infrastructure;
 using HauntOps.Infrastructure.Persistence;
+using HauntOps.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +34,18 @@ builder.Services.AddSignalR()
 builder.Services.AddSingleton<IEventBroadcaster, SignalREventBroadcaster>();
 builder.Services.AddSingleton<OutboxPublisher>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<OutboxPublisher>());
+
+// Integration credentials: AES-GCM with HAUNTOPS_ENCRYPTION_KEY. A malformed key stops startup here.
+var protector = SecretProtector.FromConfiguration(builder.Configuration[SecretProtector.KeyVariable]);
+builder.Services.AddSingleton(protector);
+builder.Services.AddScoped<ConnectionTester>();
+// Outbound calls to integrations: short timeout and no redirects, so a provider cannot bounce a request elsewhere.
+builder.Services.AddHttpClient(ConnectionTester.HttpClientName, c =>
+    {
+        c.Timeout = TimeSpan.FromSeconds(10);
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("HauntOps/0.1 (+self-hosted)");
+    })
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -64,6 +78,8 @@ builder.Services.AddRateLimiter(o =>
 });
 
 var app = builder.Build();
+
+if (!protector.IsConfigured) app.Logger.LogWarning("{Problem}", protector.Problem);
 
 // The API owns the schema. Apply migrations at startup, waiting for the database to accept connections.
 await ApplyMigrationsAsync(app);
@@ -107,6 +123,7 @@ app.MapHypothesisEndpoints();
 app.MapSearchEndpoints();
 app.MapReportEndpoints();
 app.MapLogEndpoints();
+app.MapIntegrationEndpoints();
 app.MapHub<InvestigationHub>(InvestigationHub.Path);
 
 app.Run();

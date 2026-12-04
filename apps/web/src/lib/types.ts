@@ -36,6 +36,26 @@ export interface SetupStatus {
 export interface AppConfig {
   profile: string;
   demoMode: boolean;
+  modelMode: "replay" | "live";
+}
+
+export type IntegrationKind = "GitHub" | "Jira" | "Slack";
+
+export interface IntegrationItem {
+  kind: IntegrationKind;
+  configured: boolean;
+  config: Record<string, string | null>;
+  secretHint: string | null;
+  status: "NotTested" | "Connected" | "Failed" | null;
+  lastCheckedAt: string | null;
+  lastCheckResult: string | null;
+  updatedAt: string | null;
+}
+
+export interface IntegrationList {
+  credentialStorageAvailable: boolean;
+  credentialStorageProblem: string | null;
+  items: IntegrationItem[];
 }
 
 export interface Project {

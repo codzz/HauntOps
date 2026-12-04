@@ -1,0 +1,145 @@
+"use client";
+
+import { useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ApiError, api, fieldError } from "@/lib/api";
+import type { IntegrationItem, IntegrationKind } from "@/lib/types";
+
+interface FieldSpec {
+  name: "siteUrl" | "email" | "projectKey" | "channelLabel";
+  label: string;
+  placeholder: string;
+}
+
+const specs: Record<IntegrationKind, { title: string; secretLabel: string; permission: string; fields: FieldSpec[] }> = {
+  GitHub: {
+    title: "GitHub (source control)",
+    secretLabel: "Fine-grained personal access token",
+    permission: "Read-only access to the project's repository: Contents and Metadata (read). The repository comes from the project's repository URL.",
+    fields: [],
+  },
+  Jira: {
+    title: "Jira (issue tracking)",
+    secretLabel: "API token",
+    permission: "An account that can create issues in the project. Issues are only created after someone approves them in HauntOps.",
+    fields: [
+      { name: "siteUrl", label: "Site URL", placeholder: "https://your-site.atlassian.net" },
+      { name: "email", label: "Account email", placeholder: "you@example.com" },
+      { name: "projectKey", label: "Project key", placeholder: "OPS" },
+    ],
+  },
+  Slack: {
+    title: "Slack (notifications)",
+    secretLabel: "Incoming webhook URL",
+    permission: "An incoming webhook for one channel. Messages are only sent after someone approves them in HauntOps.",
+    fields: [{ name: "channelLabel", label: "Channel label (optional, for display)", placeholder: "#incidents" }],
+  },
+};
+
+const statusStyles: Record<string, string> = {
+  Connected: "border-emerald-500 bg-emerald-50 text-emerald-900",
+  Failed: "border-red-500 bg-red-50 text-red-900",
+  NotTested: "border-slate-400 bg-slate-50 text-slate-800",
+};
+
+export function IntegrationCard({ projectId, item, canManage, storageAvailable, onChanged }: {
+  projectId: string; item: IntegrationItem; canManage: boolean; storageAvailable: boolean; onChanged: () => void;
+}) {
+  const spec = specs[item.kind];
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(spec.fields.map((f) => [f.name, item.config[f.name] ?? ""])));
+  const [secret, setSecret] = useState("");
+  const [error, setError] = useState<ApiError | null>(null);
+  const [busy, setBusy] = useState<"save" | "test" | "delete" | null>(null);
+  const path = `/projects/${projectId}/integrations/${item.kind.toLowerCase()}`;
+
+  async function run(kind: "save" | "test" | "delete", action: () => Promise<unknown>) {
+    setBusy(kind);
+    setError(null);
+    try {
+      await action();
+      if (kind === "save") setSecret("");
+      onChanged();
+    } catch (e) {
+      setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const id = (name: string) => `${item.kind}-${name}`;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex flex-wrap items-center gap-2">
+          {spec.title}
+          {!item.configured ? <Badge variant="outline">Not configured</Badge> : (
+            <Badge variant="outline" className={statusStyles[item.status ?? "NotTested"]}>
+              {item.status === "Connected" ? "Connected" : item.status === "Failed" ? "Connection failed" : "Saved, not tested"}
+            </Badge>
+          )}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        <p className="text-muted-foreground">{spec.permission}</p>
+        {item.configured && (
+          <div className="space-y-1">
+            {item.config.repository && <p>Repository: {item.config.repository}</p>}
+            {item.secretHint && <p>Credential: <code>{item.secretHint}</code> (stored encrypted; never shown again)</p>}
+            {item.lastCheckResult && (
+              <p className={item.status === "Failed" ? "text-destructive" : "text-muted-foreground"}>
+                Last check{item.lastCheckedAt ? ` (${new Date(item.lastCheckedAt).toLocaleString()})` : ""}: {item.lastCheckResult}
+              </p>
+            )}
+          </div>
+        )}
+        {canManage && storageAvailable && (
+          <form className="space-y-3" noValidate onSubmit={(e) => {
+            e.preventDefault();
+            void run("save", () => api(path, { method: "PUT", body: JSON.stringify({ ...values, secret: secret || null }) }));
+          }}>
+            {spec.fields.map((f) => (
+              <div key={f.name} className="space-y-1">
+                <Label htmlFor={id(f.name)}>{f.label}</Label>
+                <Input id={id(f.name)} value={values[f.name] ?? ""} placeholder={f.placeholder} aria-invalid={!!fieldError(error, f.name)}
+                       onChange={(e) => setValues({ ...values, [f.name]: e.target.value })} />
+              </div>
+            ))}
+            <div className="space-y-1">
+              <Label htmlFor={id("secret")}>{spec.secretLabel}{item.configured ? " (leave empty to keep the stored one)" : ""}</Label>
+              <Input id={id("secret")} type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)}
+                     aria-invalid={!!fieldError(error, "secret")} />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={busy !== null}>{busy === "save" ? "Saving…" : item.configured ? "Save changes" : "Save"}</Button>
+              {item.configured && (
+                <>
+                  <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void run("test", () => api(`${path}/test`, { method: "POST" }))}>
+                    {busy === "test" ? "Testing…" : "Test connection"}
+                  </Button>
+                  <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void run("delete", () => api(path, { method: "DELETE" }))}>
+                    {busy === "delete" ? "Disconnecting…" : "Disconnect"}
+                  </Button>
+                </>
+              )}
+            </div>
+          </form>
+        )}
+        {!canManage && <p className="text-muted-foreground">Only project owners can change this integration.</p>}
+        {error && (
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>
+              {fieldError(error, "secret") ?? fieldError(error, "repository") ?? fieldError(error, "siteUrl") ??
+               fieldError(error, "email") ?? fieldError(error, "projectKey") ?? fieldError(error, "channelLabel") ?? error.message}
+            </AlertDescription>
+          </Alert>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

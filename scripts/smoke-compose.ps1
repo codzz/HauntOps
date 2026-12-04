@@ -6,12 +6,22 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
     $dockerBin = "C:\Program Files\Docker\Docker\resources\bin"
     if (Test-Path $dockerBin) { $env:Path += ";$dockerBin" } else { Write-Error "docker is not installed or not on PATH."; exit 2 }
 }
+function New-EncryptionKey {
+    $bytes = New-Object byte[] 32
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    [Convert]::ToBase64String($bytes)
+}
 if (-not (Test-Path ".env")) {
     Copy-Item ".env.example" ".env"
     (Get-Content ".env") `
         -replace "CHANGE_ME_generate_a_long_random_password", ([guid]::NewGuid().ToString("N")) `
-        -replace "CHANGE_ME_generate_a_long_random_setup_token", ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")) |
+        -replace "CHANGE_ME_generate_a_long_random_setup_token", ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")) `
+        -replace "CHANGE_ME_generate_with_openssl_rand_base64_32", (New-EncryptionKey) |
         Set-Content ".env"
+} elseif (-not (Select-String -Path ".env" -Pattern "^HAUNTOPS_ENCRYPTION_KEY=" -Quiet)) {
+    # .env files created before credential encryption existed: add a random key once.
+    Add-Content ".env" "HAUNTOPS_ENCRYPTION_KEY=$(New-EncryptionKey)"
+    Write-Host "Added a random HAUNTOPS_ENCRYPTION_KEY to .env."
 }
 
 # Docker writes build progress to stderr. Windows PowerShell 5.1 turns redirected stderr into errors, so judge

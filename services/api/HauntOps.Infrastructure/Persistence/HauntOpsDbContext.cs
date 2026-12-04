@@ -23,6 +23,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<LogRecord> LogRecords => Set<LogRecord>();
     public DbSet<ProjectDiscoveryRecord> ProjectDiscoveryRecords => Set<ProjectDiscoveryRecord>();
     public DbSet<TestRun> TestRuns => Set<TestRun>();
+    public DbSet<Integration> Integrations => Set<Integration>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -241,6 +242,21 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             // At most one queued or running discovery per project.
             e.HasIndex(x => x.ProjectId).IsUnique().HasFilter("status IN ('Queued', 'Running')")
                 .HasDatabaseName("ux_discovery_one_active_per_project");
+        });
+
+        b.Entity<Integration>(e =>
+        {
+            e.ToTable("integrations");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Config).HasColumnType("jsonb");
+            e.Property(x => x.SecretCiphertext).HasMaxLength(4000);
+            e.Property(x => x.SecretHint).HasMaxLength(20);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.LastCheckResult).HasMaxLength(1000);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.ProjectId, x.Kind }).IsUnique();
         });
 
         b.Entity<TestRun>(e =>

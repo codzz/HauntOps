@@ -250,6 +250,28 @@ public class TestRun
     public DateTimeOffset CreatedAt { get; set; }
 }
 
+/// <summary>
+/// A project's connection to an external system. The credential is stored only as AES-GCM ciphertext
+/// (SecretProtector); APIs return its last four characters at most.
+/// </summary>
+public class Integration
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public IntegrationKind Kind { get; set; }
+    /// <summary>JSON with the non-secret settings of the kind (site URL, project key, channel label).</summary>
+    public string Config { get; set; } = "{}";
+    public string? SecretCiphertext { get; set; }
+    public string? SecretHint { get; set; }
+    public IntegrationStatus Status { get; set; } = IntegrationStatus.NotTested;
+    public DateTimeOffset? LastCheckedAt { get; set; }
+    /// <summary>What the last connection test found. Never contains the credential.</summary>
+    public string? LastCheckResult { get; set; }
+    public Guid? CreatedBy { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
 /// <summary>A structured log record received through the log ingestion API (contracts/log-ingest-request.schema.json).</summary>
 public class LogRecord
 {

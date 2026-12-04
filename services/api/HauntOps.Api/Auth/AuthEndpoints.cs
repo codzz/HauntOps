@@ -20,7 +20,9 @@ public static class AuthEndpoints
         var group = app.MapGroup("/api/v1");
 
         // Anonymous: lets the web app know whether to offer the demo sign-in. Exposes no secrets.
-        group.MapGet("/config", () => new { profile, demoMode = profile == "demo" });
+        // modelMode says how investigations call models (replay or live); it never reveals whether or which key is set.
+        var modelMode = (app.Configuration["HAUNTOPS_MODEL_MODE"] ?? "replay").Trim().ToLowerInvariant() == "live" ? "live" : "replay";
+        group.MapGet("/config", () => new { profile, demoMode = profile == "demo", modelMode });
 
         var auth = group.MapGroup("/auth").RequireRateLimiting("auth");
 

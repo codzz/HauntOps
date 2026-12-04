@@ -30,6 +30,11 @@ public enum DiscoveryStatus { Queued, Running, Completed, Failed }
 /// <summary>Outcome of one sandbox test run. Unreachable: the sandbox did not answer, so nothing ran.</summary>
 public enum TestRunStatus { Passed, Failed, Error, TimedOut, Rejected, Unreachable }
 
+public enum IntegrationKind { GitHub, Jira, Slack }
+
+/// <summary>Connected: the last test call succeeded. Failed: it did not. NotTested: saved but never checked.</summary>
+public enum IntegrationStatus { NotTested, Connected, Failed }
+
 // Not named LogLevel, which would clash with Microsoft.Extensions.Logging.LogLevel.
 public enum LogSeverity { Trace, Debug, Info, Warn, Error, Fatal }
 

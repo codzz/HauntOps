@@ -853,5 +853,50 @@ BEGIN
     VALUES ('20261204044103_FullTextSearch', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204050924_Integrations') THEN
+    CREATE TABLE integrations (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        kind character varying(20) NOT NULL,
+        config jsonb NOT NULL,
+        secret_ciphertext character varying(4000),
+        secret_hint character varying(20),
+        status character varying(20) NOT NULL,
+        last_checked_at timestamp with time zone,
+        last_check_result character varying(1000),
+        created_by uuid,
+        created_at timestamp with time zone NOT NULL,
+        updated_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_integrations PRIMARY KEY (id),
+        CONSTRAINT fk_integrations_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_integrations_users_created_by FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204050924_Integrations') THEN
+    CREATE INDEX ix_integrations_created_by ON integrations (created_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204050924_Integrations') THEN
+    CREATE UNIQUE INDEX ix_integrations_project_id_kind ON integrations (project_id, kind);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204050924_Integrations') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261204050924_Integrations', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

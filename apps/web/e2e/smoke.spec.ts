@@ -215,3 +215,23 @@ test("full-text search finds demo incidents by word form and marks the match", a
   await expect(incidents.locator("mark").first()).toHaveText(/reservations?/i);
   await expect(incidents.getByText("DEMO DATA").first()).toBeVisible();
 });
+
+test("an owner saves a Slack webhook, sees that it was not tested, and disconnects it", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await page.getByRole("link", { name: "Integrations", exact: true }).click();
+  await page.getByLabel("Project", { exact: true }).selectOption({ label: "Inventory service (DEMO DATA)" });
+  // Test value only: the URL has the webhook shape but is not a real webhook.
+  await page.locator("#Slack-secret").fill("https://hooks.slack.com/services/TESTONLY/TESTONLY/notarealwebhook000000");
+  await page.locator("#Slack-channelLabel").fill("#e2e-test");
+  const slack = page.locator("div[data-slot='card']").filter({ hasText: "Slack (notifications)" });
+  await slack.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(slack.getByText("Saved, not tested")).toBeVisible();
+  // The credential is never shown again, only its last four characters.
+  await expect(slack.getByText("••••0000")).toBeVisible();
+  await expect(page.getByText("notarealwebhook")).toHaveCount(0);
+  await slack.getByRole("button", { name: "Test connection" }).click();
+  await expect(slack.getByText(/Not tested: Slack incoming webhooks have no read-only check/)).toBeVisible();
+  await slack.getByRole("button", { name: "Disconnect" }).click();
+  await expect(slack.getByText("Not configured")).toBeVisible();
+});

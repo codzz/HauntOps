@@ -1,43 +1,110 @@
+"use client";
+
+import { useState } from "react";
+import { IntegrationCard } from "@/components/integration-card";
+import { NativeSelect } from "@/components/native-select";
+import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import type { AppConfig, IntegrationList, Project } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
 
-// Static on purpose: no integration is implemented yet, so every entry says so. Nothing is shown as connected.
-const categories = [
-  { name: "Source control", providers: ["GitHub", "GitLab", "Azure DevOps"] },
-  { name: "Logs and observability", providers: ["Generic webhook / structured logs", "Prometheus", "Grafana Loki", "Elastic", "Azure Monitor"] },
+// Providers without an implementation. Listed so users know they are planned; never shown as available.
+const notYet = [
+  { name: "Source control", providers: ["GitLab", "Azure DevOps"] },
+  { name: "Logs and observability", providers: ["Prometheus", "Grafana Loki", "Elastic", "Azure Monitor"] },
   { name: "CI/CD", providers: ["GitHub Actions", "GitLab CI", "Azure Pipelines", "Jenkins"] },
-  { name: "Issue tracking", providers: ["Jira"] },
-  { name: "Notifications", providers: ["Slack"] },
-  { name: "AI model providers", providers: ["Recorded replay (default)", "Live hosted model"] },
 ];
 
+function ProjectIntegrations({ project }: { project: Project }) {
+  const [version, setVersion] = useState(0);
+  const list = useApi<IntegrationList>(`/projects/${project.id}/integrations`, version);
+  if (list.loading && !list.data) return <LoadingBlock rows={2} />;
+  if (list.error) return <ErrorBlock message={list.error} onRetry={list.reload} />;
+  if (!list.data) return null;
+  return (
+    <div className="space-y-4">
+      {!list.data.credentialStorageAvailable && (
+        <Alert role="alert">
+          <AlertDescription>{list.data.credentialStorageProblem} Integrations can be viewed but not saved until it is set.</AlertDescription>
+        </Alert>
+      )}
+      <div className="grid gap-4 lg:grid-cols-3">
+        {list.data.items.map((item) => (
+          <IntegrationCard key={`${item.kind}-${version}`} projectId={project.id} item={item} canManage={project.myRole === "Owner"}
+                           storageAvailable={list.data!.credentialStorageAvailable} onChanged={() => setVersion((v) => v + 1)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function IntegrationsPage() {
+  const projects = useApi<Project[]>("/projects");
+  const config = useApi<AppConfig>("/config");
+  const [selected, setSelected] = useState<string>("");
+  const project = projects.data?.find((p) => p.id === selected) ?? projects.data?.[0] ?? null;
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Integrations</h1>
-      <p className="max-w-2xl text-sm text-muted-foreground">
-        HauntOps works with a repository and a manually submitted incident. Integrations are optional. None are implemented
-        yet, so none are listed as supported or connected.
+      <p className="max-w-3xl text-sm text-muted-foreground">
+        Integrations are optional: a repository and a manually submitted incident are enough to investigate. Credentials are
+        encrypted before they are stored and are never shown again. Logs arrive through the log ingestion API
+        (docs/log-ingestion.md).
       </p>
-      <div className="grid gap-4 md:grid-cols-2">
-        {categories.map((c) => (
-          <Card key={c.name}>
-            <CardHeader>
-              <CardTitle>{c.name}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2 text-sm">
-                {c.providers.map((p) => (
-                  <li key={p} className="flex items-center justify-between gap-2">
-                    <span>{p}</span>
-                    <Badge variant="outline">Not available yet</Badge>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+
+      <Card>
+        <CardHeader><CardTitle>AI model provider</CardTitle></CardHeader>
+        <CardContent className="space-y-1 text-sm">
+          {config.data ? (
+            <p>
+              Mode: <Badge variant="outline">{config.data.modelMode === "live" ? "Live hosted model" : "Recorded replay"}</Badge>
+            </p>
+          ) : config.error ? <ErrorBlock message={config.error} /> : <LoadingBlock rows={1} />}
+          <p className="text-muted-foreground">
+            Set in the server&apos;s .env file (HAUNTOPS_MODEL_MODE and the HAUNTOPS_MODEL_* settings), so the key never passes
+            through the browser. Replay mode uses recorded runs only and sends nothing to a provider.
+          </p>
+        </CardContent>
+      </Card>
+
+      {projects.loading && !projects.data && <LoadingBlock rows={2} />}
+      {projects.error && <ErrorBlock message={projects.error} onRetry={projects.reload} />}
+      {projects.data && projects.data.length === 0 && (
+        <EmptyBlock title="No projects yet" description="Integrations belong to a project. Create one first." actionHref="/projects/new" actionLabel="Create a project" />
+      )}
+      {project && (
+        <div className="space-y-4">
+          <div className="max-w-sm space-y-2">
+            <Label htmlFor="integration-project">Project</Label>
+            <NativeSelect id="integration-project" value={project.id} onChange={(e) => setSelected(e.target.value)}>
+              {projects.data!.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </NativeSelect>
+          </div>
+          <ProjectIntegrations key={project.id} project={project} />
+        </div>
+      )}
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-medium">Planned</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {notYet.map((c) => (
+            <Card key={c.name}>
+              <CardHeader><CardTitle className="text-base">{c.name}</CardTitle></CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm">
+                  {c.providers.map((p) => (
+                    <li key={p} className="flex items-center justify-between gap-2"><span>{p}</span><Badge variant="outline">Not available yet</Badge></li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
