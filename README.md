@@ -75,7 +75,7 @@ With the default settings (replay mode, no integrations) nothing leaves the host
 ## Repository layout
 
 ```text
-.kiro/        steering, specs, hooks (part of the project)
+.kiro/        steering, seven specs, development agents and hooks (part of the project)
 apps/web/     Next.js UI (Task 3)
 services/     ASP.NET Core API (Task 2) and Python worker (Task 5)
 demo/         demo fixtures (DEMO DATA): logs and git history snapshots

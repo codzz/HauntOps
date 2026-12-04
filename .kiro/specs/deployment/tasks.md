@@ -1,7 +1,10 @@
 # Self-hosted deployment: tasks
 
-- [x] 1. Compose with PostgreSQL, `.env.example`, smoke script (smoke test passed: postgres healthy)
-- [x] 2. Add API service with health check (smoke test: postgres and api healthy)
-- [x] 5. Add worker service (health check via heartbeat file)
-- [x] (done in Task 3) Web service added to Compose with health check
-- [ ] 11. Health checks review for all services, troubleshooting, backup and restore docs, clean-clone verification
+- [x] 1. Compose with PostgreSQL, `.env.example`, smoke script
+- [x] 2. API service with health check
+- [x] 3. Web service with health check
+- [x] 5. Worker service (health check via heartbeat file)
+- [x] 13. Sandbox service on an internal network, read-only, all capabilities dropped
+- [x] 22. Capabilities dropped and `no-new-privileges` for every service
+- [x] 23. Operations guide (install, configuration, backup and restore, upgrades, troubleshooting), persistent session keys, clean-clone check (R5)
+- [ ] Run the CI workflow on GitHub. Needs the maintainer's repository.

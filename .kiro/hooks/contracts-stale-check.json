@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Generated contracts are current after a schema edit",
+      "trigger": "PostFileSave",
+      "description": "When a JSON Schema under contracts/ is saved, check that the generated C# and Pydantic types match it. If they are stale, run scripts/generate-contracts.ps1 and commit the result.",
+      "matcher": "contracts[\\\\/].*\\.json$",
+      "action": {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/generate-contracts.ps1 -Check",
+        "timeout": 180
+      }
+    }
+  ]
+}

@@ -15,8 +15,8 @@ Authoritative source: `HauntOps_Final_Kiro_Project_Specification.md` in the repo
 8. Small increments: one task at a time, app runnable after each.
 
 ## Scope for the hackathon release
-In: Milestones 0-2 and a slice of Milestone 3 (C# and Python discovery and analyzers).
-Out: GitHub integration, real sandbox runner, Redis, Qdrant, Jira execution.
+In: Milestones 0-2, discovery and analyzers for C#, TypeScript and Python, the GitHub repository adapter, a restricted test runner, and approved Jira and Slack actions (scope extended by the maintainer during the build).
+Out: Java and Go analyzers, a GitLab adapter, Redis, Qdrant, graph databases.
 
 ## Terminology
 - "Investigative score": a heuristic ranking value. Never call it a probability or confidence percentage.
