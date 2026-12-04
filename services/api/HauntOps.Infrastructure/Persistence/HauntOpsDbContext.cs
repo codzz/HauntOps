@@ -24,6 +24,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<ProjectDiscoveryRecord> ProjectDiscoveryRecords => Set<ProjectDiscoveryRecord>();
     public DbSet<TestRun> TestRuns => Set<TestRun>();
     public DbSet<Integration> Integrations => Set<Integration>();
+    public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+    public DbSet<WebhookSecret> WebhookSecrets => Set<WebhookSecret>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -242,6 +244,29 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             // At most one queued or running discovery per project.
             e.HasIndex(x => x.ProjectId).IsUnique().HasFilter("status IN ('Queued', 'Running')")
                 .HasDatabaseName("ux_discovery_one_active_per_project");
+        });
+
+        b.Entity<ApiToken>(e =>
+        {
+            e.ToTable("api_tokens");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Name).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Prefix).HasMaxLength(20).IsRequired();
+            e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => x.ProjectId);
+        });
+
+        b.Entity<WebhookSecret>(e =>
+        {
+            e.ToTable("webhook_secrets");
+            e.HasKey(x => x.ProjectId);
+            e.Property(x => x.Ciphertext).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.Hint).HasMaxLength(20).IsRequired();
+            e.HasOne<Project>().WithOne().HasForeignKey<WebhookSecret>(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<Integration>(e =>

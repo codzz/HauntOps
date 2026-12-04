@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using HauntOps.Api.Admin;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Incidents;
+using HauntOps.Api.Ingestion;
 using HauntOps.Api.Integrations;
 using HauntOps.Api.Investigations;
 using HauntOps.Api.Logs;
@@ -75,6 +76,11 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("ingest", http => RateLimitPartition.GetFixedWindowLimiter(
         http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = ingestLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // Alert webhook: anonymous until the signature is checked, so limit per project and per client address.
+    var webhookLimit = builder.Configuration.GetValue("RateLimit:WebhookPerMinute", 30);
+    o.AddPolicy("webhook", http => RateLimitPartition.GetFixedWindowLimiter(
+        $"{http.Request.RouteValues["projectId"]}|{http.Connection.RemoteIpAddress}",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = webhookLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 
 var app = builder.Build();
@@ -124,6 +130,8 @@ app.MapSearchEndpoints();
 app.MapReportEndpoints();
 app.MapLogEndpoints();
 app.MapIntegrationEndpoints();
+app.MapIngestionCredentialEndpoints();
+app.MapAlertWebhookEndpoints();
 app.MapHub<InvestigationHub>(InvestigationHub.Path);
 
 app.Run();

@@ -272,6 +272,35 @@ public class Integration
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
+/// <summary>
+/// A project token for log ingestion (structured JSON and OTLP). Only a SHA-256 hash of the token is stored;
+/// the token itself is shown once, when it is created.
+/// </summary>
+public class ApiToken
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public string Name { get; set; } = "";
+    /// <summary>The first characters of the token, so people can tell tokens apart. Not enough to use it.</summary>
+    public string Prefix { get; set; } = "";
+    public string TokenHash { get; set; } = "";
+    public Guid? CreatedBy { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? LastUsedAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
+}
+
+/// <summary>The HMAC signing secret of a project's alert webhook, encrypted with SecretProtector.</summary>
+public class WebhookSecret
+{
+    public Guid ProjectId { get; set; }
+    public string Ciphertext { get; set; } = "";
+    public string Hint { get; set; } = "";
+    public Guid? CreatedBy { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? LastUsedAt { get; set; }
+}
+
 /// <summary>A structured log record received through the log ingestion API (contracts/log-ingest-request.schema.json).</summary>
 public class LogRecord
 {

@@ -235,3 +235,23 @@ test("an owner saves a Slack webhook, sees that it was not tested, and disconnec
   await slack.getByRole("button", { name: "Disconnect" }).click();
   await expect(slack.getByText("Not configured")).toBeVisible();
 });
+
+test("an owner creates an ingestion token that is shown once, then revokes it", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await page.getByRole("link", { name: "Projects", exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Inventory service \(DEMO DATA\)/ }).click();
+  const tokens = page.getByRole("region", { name: "Ingestion tokens" });
+  const name = `e2e-${Date.now()}`;
+  await tokens.getByLabel("Token name").fill(name);
+  await tokens.getByRole("button", { name: "Create token" }).click();
+  const value = page.getByLabel("New ingestion token");
+  await expect(value).toHaveText(/^hops_[A-Za-z0-9_-]{40,}$/);
+  const token = (await value.textContent())!;
+  await page.getByRole("button", { name: "I have copied it" }).click();
+  await expect(page.getByText(token)).toHaveCount(0);
+  const row = tokens.getByRole("listitem").filter({ hasText: name });
+  await expect(row).toContainText(token.slice(0, 11));
+  await row.getByRole("button", { name: "Revoke" }).click();
+  await expect(tokens.getByRole("listitem").filter({ hasText: name })).toHaveCount(0);
+});

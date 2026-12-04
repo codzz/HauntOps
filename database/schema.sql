@@ -898,5 +898,78 @@ BEGIN
     VALUES ('20261204050924_Integrations', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204053013_IngestionCredentials') THEN
+    CREATE TABLE api_tokens (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        name character varying(100) NOT NULL,
+        prefix character varying(20) NOT NULL,
+        token_hash character varying(64) NOT NULL,
+        created_by uuid,
+        created_at timestamp with time zone NOT NULL,
+        last_used_at timestamp with time zone,
+        revoked_at timestamp with time zone,
+        CONSTRAINT pk_api_tokens PRIMARY KEY (id),
+        CONSTRAINT fk_api_tokens_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_api_tokens_users_created_by FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204053013_IngestionCredentials') THEN
+    CREATE TABLE webhook_secrets (
+        project_id uuid NOT NULL,
+        ciphertext character varying(1000) NOT NULL,
+        hint character varying(20) NOT NULL,
+        created_by uuid,
+        created_at timestamp with time zone NOT NULL,
+        last_used_at timestamp with time zone,
+        CONSTRAINT pk_webhook_secrets PRIMARY KEY (project_id),
+        CONSTRAINT fk_webhook_secrets_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_webhook_secrets_users_created_by FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204053013_IngestionCredentials') THEN
+    CREATE INDEX ix_api_tokens_created_by ON api_tokens (created_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204053013_IngestionCredentials') THEN
+    CREATE INDEX ix_api_tokens_project_id ON api_tokens (project_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204053013_IngestionCredentials') THEN
+    CREATE UNIQUE INDEX ix_api_tokens_token_hash ON api_tokens (token_hash);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204053013_IngestionCredentials') THEN
+    CREATE INDEX ix_webhook_secrets_created_by ON webhook_secrets (created_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204053013_IngestionCredentials') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261204053013_IngestionCredentials', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

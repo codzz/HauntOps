@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import { OriginBadge } from "@/components/badges";
 import { IncidentRow } from "@/components/incident-row";
+import { IngestionCard } from "@/components/ingestion-card";
 import { DiscoveryCard } from "@/components/discovery-card";
 import { MembersCard } from "@/components/members-card";
 import { ServicesCard } from "@/components/services-card";
@@ -51,6 +52,7 @@ export default function ProjectDetailPage() {
 
       <ServicesCard projectId={p.id} myRole={p.myRole} refreshKey={servicesVersion} />
       <MembersCard projectId={p.id} myRole={p.myRole} myUserId={me.data?.id ?? null} />
+      {p.myRole === "Owner" && <IngestionCard projectId={p.id} />}
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Recent incidents</h2>

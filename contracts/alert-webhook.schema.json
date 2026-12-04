@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/alert-webhook.schema.json",
+  "title": "AlertWebhookRequest",
+  "description": "Body of POST /api/v1/webhooks/alerts/{projectId}. The request must be signed: X-HauntOps-Timestamp (Unix seconds) and X-HauntOps-Signature: sha256=<hex HMAC-SHA256 of '<timestamp>.<raw body>' with the project's webhook signing secret>. Each alert creates one incident; a repeated idempotencyKey returns the existing incident.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "severity"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "description": { "type": ["string", "null"], "maxLength": 20000 },
+    "severity": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+    "service": { "type": ["string", "null"], "maxLength": 200, "description": "Name of a registered project service. Unknown names are kept in the description, not added as services." },
+    "occurredAt": { "type": ["string", "null"], "format": "date-time" },
+    "source": { "type": ["string", "null"], "maxLength": 40, "description": "Name of the sending system, for example alertmanager." },
+    "idempotencyKey": { "type": ["string", "null"], "maxLength": 150 },
+    "labels": {
+      "type": ["object", "null"],
+      "maxProperties": 30,
+      "additionalProperties": { "type": "string", "maxLength": 500 }
+    }
+  }
+}
