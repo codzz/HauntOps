@@ -17,6 +17,7 @@ from hauntops_worker.discovery import claim_next_discovery, fail_exhausted_disco
 from hauntops_worker.jobs import ClaimedJob, claim_next, dead_letter_exhausted, renew_lease
 from hauntops_worker.models import LiveProvider, ModelProvider, ModelRequest, ModelResult, ModelUnavailable, RecordingProvider, ReplayProvider
 from hauntops_worker.processor import process_job
+from hauntops_worker.secrets import credentials_for, load_key
 
 log = logging.getLogger("hauntops.worker")
 
@@ -104,6 +105,9 @@ def build_demo_repositories(settings: Settings) -> None:
 
 def run(settings: Settings, stop: threading.Event) -> None:
     provider = build_provider(settings)
+    key = load_key(settings.encryption_key.get_secret_value() if settings.encryption_key else None)
+    if key is None:
+        log.warning("HAUNTOPS_ENCRYPTION_KEY is not set: integrations (for example GitHub repositories) cannot be used by this worker.")
     build_demo_repositories(settings)
     log.info("Worker %s started.", settings.worker_id)
     while not stop.is_set():
@@ -122,7 +126,8 @@ def run(settings: Settings, stop: threading.Event) -> None:
                             continue
                         log.info("Claimed discovery %s (attempt %d).", discovery.id, discovery.attempts)
                         log.info("Discovery %s finished: %s.", discovery.id,
-                                 process_discovery(conn, discovery, settings.worker_id, settings.repos_root))
+                                 process_discovery(conn, discovery, settings.worker_id, settings.repos_root,
+                                                   credentials_for(conn, discovery.project_id, key), settings.github_api_base))
                         continue
                     log.info("Claimed job %s (attempt %d of %d).", job.id, job.attempts, job.max_attempts)
                     with Heartbeat(settings, job):

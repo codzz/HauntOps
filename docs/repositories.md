@@ -6,12 +6,23 @@ A project can point at one repository. Discovery reads the head of the project's
 
 | Kind | Set by | Readable today |
 |---|---|---|
-| `GitHub` | a `https://github.com/...` URL on project creation | Not yet. Discovery fails with "the GitHub integration is not set up on this installation". |
+| `GitHub` | a `https://github.com/...` URL on project creation | Yes, once a project owner saves a GitHub token on the Integrations page (see below). Without one, discovery and investigations say the integration is not set up. |
 | `Unsupported` | any other http(s) URL | No. Discovery fails and says the host is not supported. |
 | `Local` | the demo profile seeder only (`local:<name>`) | Yes, from `HAUNTOPS_REPOS_ROOT` on the worker. |
 | `None` | no URL | Discovery is not offered. |
 
 Users cannot set a `local:` reference through the API, so a project cannot point the worker at arbitrary folders.
+
+## GitHub repositories
+
+The worker reads GitHub repositories through the REST API with the project's stored token (decrypted with `HAUNTOPS_ENCRYPTION_KEY`, which the worker and API must share). It needs read access only: Contents and Metadata.
+
+- Files of a commit come from one tarball download, kept in memory for at most two commits (50 MB compressed, 400 MB unpacked). GitHub redirects the download to `codeload.github.com`; the worker follows that host only, over HTTPS, and does not send the token there.
+- Commit history uses `GET /repos/{owner}/{repo}/commits` and one `GET /commits/{sha}` per commit (at most 20 per investigation). Diffs use the diff media type.
+- Symbolic links in the tarball are skipped. 401, 403 (including an exhausted rate limit) and 404 are reported as limitations with the reason; the token never appears in messages, outputs or events.
+- `HAUNTOPS_GITHUB_API_BASE` (worker) and `Integrations__GitHubApiBase` (API) can point at another API host; the defaults are `https://api.github.com`.
+
+The tests run the adapter against a fake GitHub API that serves a demo fixture repository, and check that it returns the same commits, files and diffs as git.
 
 ## How it runs
 

@@ -43,6 +43,9 @@ class Settings(BaseModel):
     # Test sandbox base URL on the internal network. Unset means no tests are ever run.
     sandbox_url: str | None = None
     sandbox_timeout_seconds: float = Field(default=330.0, gt=0)
+    # Same key as the API; decrypts integration credentials (GitHub). None means integrations cannot be used.
+    encryption_key: SecretStr | None = None
+    github_api_base: str = "https://api.github.com"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -65,6 +68,10 @@ class Settings(BaseModel):
             values["health_file"] = Path(env["HAUNTOPS_WORKER_HEALTH_FILE"])
         if env.get("HAUNTOPS_REPOS_ROOT"):
             values["repos_root"] = Path(env["HAUNTOPS_REPOS_ROOT"])
+        if env.get("HAUNTOPS_ENCRYPTION_KEY"):
+            values["encryption_key"] = env["HAUNTOPS_ENCRYPTION_KEY"]
+        if env.get("HAUNTOPS_GITHUB_API_BASE"):
+            values["github_api_base"] = env["HAUNTOPS_GITHUB_API_BASE"].rstrip("/")
         if env.get("HAUNTOPS_SANDBOX_URL"):
             values["sandbox_url"] = env["HAUNTOPS_SANDBOX_URL"].strip()
         if env.get("HAUNTOPS_DEMO_DIR"):

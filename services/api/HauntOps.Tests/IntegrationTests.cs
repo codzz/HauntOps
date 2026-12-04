@@ -39,6 +39,16 @@ public class IntegrationTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public void The_shared_test_vector_decrypts_so_the_api_and_worker_formats_match()
+    {
+        using var vector = JsonDocument.Parse(File.ReadAllText(LogsAndEvidenceTests.RepoFile("testdata", "secret-protector-v1.json")));
+        var root = vector.RootElement;
+        var protector = SecretProtector.FromConfiguration(root.GetProperty("key").GetString());
+        Assert.Equal(root.GetProperty("plaintext").GetString(),
+            protector.Unprotect(root.GetProperty("protected").GetString()!, root.GetProperty("associatedData").GetString()!));
+    }
+
+    [Fact]
     public async Task Saving_a_credential_stores_ciphertext_and_returns_only_a_hint()
     {
         var (client, _) = await fixture.CreateSignedInClientAsync();

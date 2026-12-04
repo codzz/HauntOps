@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "HauntOps investigation worker: claims jobs from PostgreSQL and runs the LangGraph investigation."
 requires-python = ">=3.12"
 dependencies = [
+    "cryptography>=44",
     "httpx>=0.28",
     "langgraph>=0.4",
     "psycopg[binary]>=3.2",

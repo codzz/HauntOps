@@ -8,7 +8,7 @@ Integrations are optional and belong to a project. Project members see their sta
 | Jira | account email + API token, site `https://<site>.atlassian.net`, project key | create issues in that project | `GET /rest/api/3/project/{key}` |
 | Slack | incoming webhook URL (`https://hooks.slack.com/services/...`) | one channel | none: a webhook has no read-only check and a test would post a message, so the result says "Not tested" |
 
-The repository for GitHub comes from the project's repository URL, so it must be a `github.com` URL.
+The repository for GitHub comes from the project's repository URL, so it must be a `github.com` URL. Once the token is saved, discovery and investigations read the repository through it ([repositories.md](repositories.md)). The worker needs the same `HAUNTOPS_ENCRYPTION_KEY` as the API; Compose passes it to both.
 
 ## API
 

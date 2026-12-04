@@ -20,7 +20,7 @@ import psycopg
 from hauntops_worker.contracts.generated.discovery_result_schema import AnalysisSupportItem, DiscoveryResult
 from hauntops_worker.analyzers import ANALYZERS
 from hauntops_worker.languages import DETECTORS, Findings, RepoView, count_languages
-from hauntops_worker.repos import RepositoryAdapter, RepositoryUnavailable, open_repository
+from hauntops_worker.repos import Credentials, RepositoryAdapter, RepositoryUnavailable, open_repository
 from hauntops_worker.safety import redact, truncate
 
 log = logging.getLogger("hauntops.discovery")
@@ -127,9 +127,10 @@ def _dedupe(items: list[Any]) -> list[Any]:
     return list(merged.values())
 
 
-def process_discovery(conn: psycopg.Connection[Any], record: ClaimedDiscovery, worker_id: str, repos_root: Path | None) -> str:
+def process_discovery(conn: psycopg.Connection[Any], record: ClaimedDiscovery, worker_id: str, repos_root: Path | None,
+                      credentials: Credentials | None = None, github_api_base: str = "https://api.github.com") -> str:
     try:
-        repo = open_repository(record.repository_kind, record.repository_url, repos_root)
+        repo = open_repository(record.repository_kind, record.repository_url, repos_root, credentials, github_api_base)
         result = discover(repo, record.default_branch)
     except RepositoryUnavailable as ex:
         return _fail(conn, record, worker_id, str(ex), retry=False)
