@@ -194,3 +194,16 @@ test("a Python demo investigation maps the traceback to code and reproduces it w
   await expect(evidence.getByText(/^Tests fail at [0-9a-f]{10} and pass at its parent/)).toBeVisible();
   await expect(evidence.getByText(/^pytest on the repository root/)).toBeVisible();
 });
+
+test("full-text search finds demo incidents by word form and marks the match", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await page.getByRole("link", { name: "Search", exact: true }).click();
+  await page.getByLabel("Search incidents and evidence").fill("reservation");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const incidents = page.getByRole("region", { name: "Matching incidents" });
+  // "reservation" matches the seeded title "Stock reservations fail ..." (DEMO DATA).
+  await expect(incidents.getByRole("link", { name: /Stock reservations fail/ }).first()).toBeVisible();
+  await expect(incidents.locator("mark").first()).toHaveText(/reservations?/i);
+  await expect(incidents.getByText("DEMO DATA").first()).toBeVisible();
+});

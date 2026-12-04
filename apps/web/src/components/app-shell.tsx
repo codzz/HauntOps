@@ -12,6 +12,7 @@ const nav = [
   { href: "/", label: "Overview" },
   { href: "/projects", label: "Projects" },
   { href: "/incidents", label: "Incidents" },
+  { href: "/search", label: "Search" },
   { href: "/integrations", label: "Integrations" },
   { href: "/settings", label: "Settings" },
 ];

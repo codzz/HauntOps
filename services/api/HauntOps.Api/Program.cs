@@ -7,6 +7,7 @@ using HauntOps.Api.Investigations;
 using HauntOps.Api.Logs;
 using HauntOps.Api.Projects;
 using HauntOps.Api.Realtime;
+using HauntOps.Api.Search;
 using HauntOps.Api.Seed;
 using HauntOps.Domain;
 using HauntOps.Infrastructure;
@@ -103,6 +104,7 @@ app.MapInvestigationEndpoints();
 app.MapEvidenceEndpoints();
 app.MapTestRunEndpoints();
 app.MapHypothesisEndpoints();
+app.MapSearchEndpoints();
 app.MapLogEndpoints();
 app.MapHub<InvestigationHub>(InvestigationHub.Path);
 

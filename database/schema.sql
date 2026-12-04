@@ -828,5 +828,30 @@ BEGIN
     VALUES ('20261204043102_HypothesisCritique', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204044103_FullTextSearch') THEN
+    ALTER TABLE incidents ADD COLUMN search_vector tsvector GENERATED ALWAYS AS (
+        setweight(to_tsvector('english', coalesce(title, '')), 'A') ||
+        setweight(to_tsvector('english', coalesce(description, '')), 'B') ||
+        setweight(to_tsvector('english', coalesce(resolution_note, '')), 'B')) STORED;
+    CREATE INDEX ix_incidents_search_vector ON incidents USING GIN (search_vector);
+
+    ALTER TABLE evidence ADD COLUMN search_vector tsvector GENERATED ALWAYS AS (
+        setweight(to_tsvector('english', coalesce(title, '')), 'A') ||
+        setweight(to_tsvector('english', coalesce(summary, '')), 'B') ||
+        setweight(to_tsvector('english', left(coalesce(excerpt, ''), 100000)), 'C')) STORED;
+    CREATE INDEX ix_evidence_search_vector ON evidence USING GIN (search_vector);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204044103_FullTextSearch') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261204044103_FullTextSearch', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 
