@@ -25,6 +25,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<TestRun> TestRuns => Set<TestRun>();
     public DbSet<Integration> Integrations => Set<Integration>();
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+    public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<WebhookSecret> WebhookSecrets => Set<WebhookSecret>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -222,10 +223,32 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.Destination).HasMaxLength(500).IsRequired();
             e.Property(x => x.Payload).HasColumnType("jsonb");
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Reason).HasMaxLength(1000);
+            e.Property(x => x.Risk).HasMaxLength(1000);
+            e.Property(x => x.DecisionNote).HasMaxLength(1000);
+            e.Property(x => x.ExecutionResult).HasMaxLength(1000);
+            e.Property(x => x.ExternalUrl).HasMaxLength(2000);
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20).HasDefaultValue(DataOrigin.Live);
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.DecidedBy).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.RequestedBy).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => new { x.ProjectId, x.Status });
+            e.HasIndex(x => x.IncidentId);
+        });
+
+        b.Entity<AuditEvent>(e =>
+        {
+            e.ToTable("audit_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).UseIdentityAlwaysColumn();
+            e.Property(x => x.ActorEmail).HasMaxLength(320);
+            e.Property(x => x.Action).HasMaxLength(100).IsRequired();
+            e.Property(x => x.TargetType).HasMaxLength(50).IsRequired();
+            e.Property(x => x.TargetId).HasMaxLength(100);
+            e.Property(x => x.Details).HasColumnType("jsonb");
+            e.HasIndex(x => new { x.ProjectId, x.CreatedAt });
         });
 
         b.Entity<ProjectDiscoveryRecord>(e =>

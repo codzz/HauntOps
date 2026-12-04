@@ -1,0 +1,222 @@
+using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using HauntOps.Api.Auth;
+using HauntOps.Api.Investigations;
+using HauntOps.Domain;
+using HauntOps.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace HauntOps.Api.Approvals;
+
+public record ProposeActionRequest(string? ActionType, string? Reason, string? IssueType);
+public record DecideRequest(string? Note);
+
+public record ApprovalDto(
+    Guid Id, Guid ProjectId, Guid IncidentId, string IncidentTitle, Guid? InvestigationId, string ActionType, string Destination,
+    string Reason, string Risk, JsonElement Payload, ApprovalStatus Status, Guid? RequestedBy, DateTimeOffset RequestedAt,
+    Guid? DecidedBy, DateTimeOffset? DecidedAt, string? DecisionNote, string? ExecutionResult, string? ExternalUrl,
+    DateTimeOffset? ExecutedAt, DataOrigin Origin);
+
+/// <summary>
+/// Human-approved external actions. A project member proposes an action; the payload is built here from stored records
+/// and frozen, so what an owner approves is exactly what is sent. Approving runs it once. Every step is audited.
+/// </summary>
+public static partial class ApprovalEndpoints
+{
+    public static void MapApprovalEndpoints(this WebApplication app)
+    {
+        app.MapPost("/api/v1/incidents/{id:guid}/approvals", async (Guid id, ProposeActionRequest request, ClaimsPrincipal principal,
+            HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var userId = principal.GetUserId();
+            var incident = await db.Incidents.FirstOrDefaultAsync(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId), ct);
+            if (incident is null) return Results.NotFound();
+            var errors = new Dictionary<string, string[]>();
+            if (request.ActionType is null || !ActionExecutor.ActionTypes.Contains(request.ActionType))
+                errors["actionType"] = [$"Action type must be one of: {string.Join(", ", ActionExecutor.ActionTypes)}."];
+            if (request.Reason is { Length: > 1000 }) errors["reason"] = ["Reason must be 1000 characters or fewer."];
+            var issueType = string.IsNullOrWhiteSpace(request.IssueType) ? "Task" : request.IssueType.Trim();
+            if (!IssueTypePattern().IsMatch(issueType)) errors["issueType"] = ["Issue type must be 1 to 50 letters, digits or spaces."];
+            if (errors.Count > 0) return Results.ValidationProblem(errors);
+            if (await db.Approvals.AnyAsync(a => a.IncidentId == id && a.ActionType == request.ActionType && a.Status == ApprovalStatus.Pending, ct))
+                return Results.Problem("This action is already waiting for approval for this incident.", statusCode: StatusCodes.Status409Conflict);
+
+            var investigation = await db.Investigations.Where(v => v.IncidentId == id).OrderByDescending(v => v.CreatedAt).FirstOrDefaultAsync(ct);
+            var report = investigation is null ? null
+                : await db.IncidentReports.Where(r => r.InvestigationId == investigation.Id).OrderByDescending(r => r.CreatedAt).FirstOrDefaultAsync(ct);
+            var integration = await db.Integrations.FirstOrDefaultAsync(i => i.ProjectId == incident.ProjectId && i.Kind == ActionExecutor.KindOf(request.ActionType!), ct);
+            // A demo project holds demo fixture logs and repositories, so anything sent from it is labelled as demo data,
+            // even for an incident a person typed in.
+            var demo = incident.Origin == DataOrigin.Demo ||
+                       await db.Projects.AnyAsync(p => p.Id == incident.ProjectId && p.Origin == DataOrigin.Demo, ct);
+            var summaryText = Summary(incident, report, demo);
+            var (destination, payload, risk) = request.ActionType == ActionExecutor.JiraIssue
+                ? (integration is null ? "Jira (not configured)" : $"Jira project {Config(integration, "projectKey")} at {Config(integration, "siteUrl")}",
+                   (object)new { issueType, summary = Truncate((demo ? "[DEMO DATA] " : "") + incident.Title, 250), description = summaryText },
+                   "Creates one issue in Jira that people on that project can see. HauntOps cannot delete it afterwards.")
+                : (integration is null ? "Slack (not configured)" : $"Slack {Config(integration, "channelLabel") ?? "channel of the stored webhook"}",
+                   new { text = Truncate(summaryText, 3000) },
+                   "Posts one message to the Slack channel. HauntOps cannot delete it afterwards.");
+
+            var now = DateTimeOffset.UtcNow;
+            var approval = new Approval
+            {
+                Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id, InvestigationId = investigation?.Id,
+                ActionType = request.ActionType!, Destination = destination,
+                Reason = string.IsNullOrWhiteSpace(request.Reason) ? "No reason given." : request.Reason.Trim(), Risk = risk,
+                Payload = JsonSerializer.Serialize(payload), Status = ApprovalStatus.Pending, RequestedBy = userId, RequestedAt = now,
+                Origin = demo ? DataOrigin.Demo : DataOrigin.Live
+            };
+            db.Approvals.Add(approval);
+            AddEvent(db, approval, "approval.requested", new { approvalId = approval.Id, actionType = approval.ActionType, destination }, now);
+            Audit.Record(db, principal, approval.ProjectId, "approval.requested", "approval", approval.Id,
+                new { approval.ActionType, approval.IncidentId, destination });
+            await db.SaveChangesAsync(ct);
+            return Results.Created($"/api/v1/approvals/{approval.Id}", await DtoAsync(db, approval, ct));
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/incidents/{id:guid}/approvals", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var userId = principal.GetUserId();
+            if (!await db.Incidents.AnyAsync(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId), ct)) return Results.NotFound();
+            var rows = await db.Approvals.Where(a => a.IncidentId == id).OrderByDescending(a => a.RequestedAt).Take(50).ToListAsync(ct);
+            return Results.Ok(await DtosAsync(db, rows, ct));
+        }).RequireAuthorization();
+
+        app.MapGet("/api/v1/approvals", async (ApprovalStatus? status, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var userId = principal.GetUserId();
+            var query = db.Approvals.Where(a => db.AccessibleProjects(userId).Any(p => p.Id == a.ProjectId));
+            if (status is not null) query = query.Where(a => a.Status == status);
+            var rows = await query.OrderByDescending(a => a.RequestedAt).Take(100).ToListAsync(ct);
+            return Results.Ok(await DtosAsync(db, rows, ct));
+        }).RequireAuthorization();
+
+        app.MapPost("/api/v1/approvals/{id:guid}/approve", async (Guid id, DecideRequest? request, ClaimsPrincipal principal,
+            HauntOpsDbContext db, ActionExecutor executor, CancellationToken ct) =>
+        {
+            var (approval, denied) = await ForOwnerAsync(db, principal, id, ct);
+            if (approval is null) return denied!;
+            if (request?.Note is { Length: > 1000 })
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["note"] = ["Note must be 1000 characters or fewer."] });
+            var userId = principal.GetUserId();
+            var now = DateTimeOffset.UtcNow;
+            // Atomic: only one request can move the approval out of Pending, so an action never runs twice.
+            var claimed = await db.Approvals.Where(a => a.Id == id && a.Status == ApprovalStatus.Pending).ExecuteUpdateAsync(s => s
+                .SetProperty(a => a.Status, ApprovalStatus.Approved).SetProperty(a => a.DecidedBy, userId)
+                .SetProperty(a => a.DecidedAt, now).SetProperty(a => a.DecisionNote, request == null ? null : request.Note), ct);
+            if (claimed == 0) return Results.Problem("This approval was already decided.", statusCode: StatusCodes.Status409Conflict);
+            await db.Entry(approval).ReloadAsync(ct);
+            AddEvent(db, approval, "approval.approved", new { approvalId = approval.Id, actionType = approval.ActionType }, now);
+            Audit.Record(db, principal, approval.ProjectId, "approval.approved", "approval", approval.Id, new { note = request?.Note });
+            await db.SaveChangesAsync(ct);
+
+            var outcome = await executor.ExecuteAsync(approval, ct);
+            approval.Status = outcome.Status;
+            approval.ExecutionResult = outcome.Result;
+            approval.ExternalUrl = outcome.ExternalUrl;
+            approval.ExecutedAt = DateTimeOffset.UtcNow;
+            var action = outcome.Status switch
+            {
+                ApprovalStatus.Executed => "action.executed",
+                ApprovalStatus.NotExecuted => "action.not_executed",
+                _ => "action.failed"
+            };
+            AddEvent(db, approval, action, new { approvalId = approval.Id, actionType = approval.ActionType, result = outcome.Result, externalUrl = outcome.ExternalUrl }, approval.ExecutedAt.Value);
+            Audit.Record(db, principal, approval.ProjectId, action, "approval", approval.Id,
+                new { approval.ActionType, approval.Destination, result = outcome.Result, externalUrl = outcome.ExternalUrl });
+            await db.SaveChangesAsync(CancellationToken.None); // record the outcome even if the client went away
+            return Results.Ok(await DtoAsync(db, approval, ct));
+        }).RequireAuthorization();
+
+        app.MapPost("/api/v1/approvals/{id:guid}/reject", async (Guid id, DecideRequest? request, ClaimsPrincipal principal,
+            HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var (approval, denied) = await ForOwnerAsync(db, principal, id, ct);
+            if (approval is null) return denied!;
+            var note = request?.Note?.Trim();
+            if (string.IsNullOrEmpty(note) || note.Length > 1000)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["note"] = ["A reason for rejecting is required (at most 1000 characters)."] });
+            var now = DateTimeOffset.UtcNow;
+            var claimed = await db.Approvals.Where(a => a.Id == id && a.Status == ApprovalStatus.Pending).ExecuteUpdateAsync(s => s
+                .SetProperty(a => a.Status, ApprovalStatus.Rejected).SetProperty(a => a.DecidedBy, principal.GetUserId())
+                .SetProperty(a => a.DecidedAt, now).SetProperty(a => a.DecisionNote, note), ct);
+            if (claimed == 0) return Results.Problem("This approval was already decided.", statusCode: StatusCodes.Status409Conflict);
+            await db.Entry(approval).ReloadAsync(ct);
+            AddEvent(db, approval, "approval.rejected", new { approvalId = approval.Id, actionType = approval.ActionType, note }, now);
+            Audit.Record(db, principal, approval.ProjectId, "approval.rejected", "approval", approval.Id, new { note });
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(await DtoAsync(db, approval, ct));
+        }).RequireAuthorization();
+    }
+
+    private static async Task<(Approval? Approval, IResult? Denied)> ForOwnerAsync(HauntOpsDbContext db, ClaimsPrincipal principal, Guid id, CancellationToken ct)
+    {
+        var userId = principal.GetUserId();
+        var approval = await db.Approvals.FirstOrDefaultAsync(a => a.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == a.ProjectId), ct);
+        if (approval is null) return (null, Results.NotFound());
+        var isOwner = await db.ProjectMembers.AnyAsync(m => m.ProjectId == approval.ProjectId && m.UserId == userId && m.Role == ProjectRole.Owner, ct);
+        return isOwner ? (approval, null) : (null, Results.Problem("Only project owners can approve or reject actions.", statusCode: StatusCodes.Status403Forbidden));
+    }
+
+    private static void AddEvent(HauntOpsDbContext db, Approval approval, string type, object payload, DateTimeOffset at)
+    {
+        var evt = new IncidentEvent
+        {
+            Id = Guid.NewGuid(), ProjectId = approval.ProjectId, IncidentId = approval.IncidentId, InvestigationId = approval.InvestigationId,
+            Type = type, Origin = approval.Origin, CreatedAt = at, Payload = JsonSerializer.Serialize(payload)
+        };
+        db.IncidentEvents.Add(evt);
+        db.OutboxMessages.Add(OutboxMessages.ForEvent(evt, at));
+    }
+
+    /// <summary>The text sent to Jira or Slack: the incident and, when there is one, the report's headline and gaps.</summary>
+    private static string Summary(Incident incident, IncidentReport? report, bool demo)
+    {
+        var text = new StringBuilder();
+        if (demo) text.Append("[DEMO DATA] This incident is from the HauntOps demo profile, not a live system.\n\n");
+        text.Append($"Incident: {incident.Title} (severity {incident.Severity}, status {incident.Status}).");
+        if (incident.OccurredAt is { } at) text.Append($" Started {at:u}.");
+        text.Append("\n\n");
+        if (report is null)
+        {
+            text.Append("No HauntOps report exists for this incident yet.");
+            return Truncate(text.ToString(), 8000);
+        }
+        using var content = JsonDocument.Parse(report.Content);
+        var root = content.RootElement;
+        if (root.TryGetProperty("headline", out var headline)) text.Append(headline.GetString()).Append("\n\n");
+        text.Append("The investigative score ranks hypotheses by evidence; it is not a probability.");
+        if (root.TryGetProperty("unknowns", out var unknowns) && unknowns.GetArrayLength() > 0)
+            text.Append("\n\nStill unknown: ").Append(string.Join("; ", unknowns.EnumerateArray().Take(3).Select(u => u.GetString())));
+        if (root.TryGetProperty("nextSteps", out var steps) && steps.GetArrayLength() > 0)
+            text.Append("\n\nNext steps: ").Append(string.Join("; ", steps.EnumerateArray().Take(3).Select(s => s.GetString())));
+        text.Append($"\n\nHauntOps incident id: {incident.Id}");
+        return Truncate(text.ToString(), 8000);
+    }
+
+    private static string? Config(Integration i, string name)
+    {
+        using var doc = JsonDocument.Parse(i.Config);
+        return doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+    }
+
+    private static string Truncate(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + "…";
+
+    private static async Task<ApprovalDto> DtoAsync(HauntOpsDbContext db, Approval a, CancellationToken ct) => (await DtosAsync(db, [a], ct))[0];
+
+    private static async Task<List<ApprovalDto>> DtosAsync(HauntOpsDbContext db, List<Approval> rows, CancellationToken ct)
+    {
+        var incidentIds = rows.Select(r => r.IncidentId).Distinct().ToList();
+        var titles = await db.Incidents.Where(i => incidentIds.Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.Title, ct);
+        return rows.Select(a => new ApprovalDto(
+            a.Id, a.ProjectId, a.IncidentId, titles.GetValueOrDefault(a.IncidentId, ""), a.InvestigationId, a.ActionType, a.Destination,
+            a.Reason, a.Risk, JsonDocument.Parse(a.Payload).RootElement.Clone(), a.Status, a.RequestedBy, a.RequestedAt, a.DecidedBy,
+            a.DecidedAt, a.DecisionNote, a.ExecutionResult, a.ExternalUrl, a.ExecutedAt, a.Origin)).ToList();
+    }
+
+    [GeneratedRegex("^[A-Za-z0-9 ]{1,50}$")]
+    private static partial Regex IssueTypePattern();
+}

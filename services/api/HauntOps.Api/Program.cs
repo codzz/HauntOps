@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using HauntOps.Api.Admin;
+using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Incidents;
 using HauntOps.Api.Ingestion;
@@ -40,6 +41,7 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<OutboxPublisher>()
 var protector = SecretProtector.FromConfiguration(builder.Configuration[SecretProtector.KeyVariable]);
 builder.Services.AddSingleton(protector);
 builder.Services.AddScoped<ConnectionTester>();
+builder.Services.AddScoped<ActionExecutor>();
 // Outbound calls to integrations: short timeout and no redirects, so a provider cannot bounce a request elsewhere.
 builder.Services.AddHttpClient(ConnectionTester.HttpClientName, c =>
     {
@@ -132,6 +134,8 @@ app.MapLogEndpoints();
 app.MapIntegrationEndpoints();
 app.MapIngestionCredentialEndpoints();
 app.MapAlertWebhookEndpoints();
+app.MapApprovalEndpoints();
+app.MapAuditEndpoints();
 app.MapHub<InvestigationHub>(InvestigationHub.Path);
 
 app.Run();

@@ -971,5 +971,144 @@ BEGIN
     VALUES ('20261204053013_IngestionCredentials', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ALTER COLUMN risk TYPE character varying(1000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ALTER COLUMN reason TYPE character varying(1000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ALTER COLUMN execution_result TYPE character varying(1000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ADD decision_note character varying(1000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ADD executed_at timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ADD external_url character varying(2000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ADD investigation_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ADD origin character varying(20) NOT NULL DEFAULT 'Live';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ADD requested_by uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    CREATE TABLE audit_events (
+        id bigint GENERATED ALWAYS AS IDENTITY,
+        project_id uuid,
+        actor_id uuid,
+        actor_email character varying(320),
+        action character varying(100) NOT NULL,
+        target_type character varying(50) NOT NULL,
+        target_id character varying(100),
+        details jsonb NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_audit_events PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    CREATE INDEX ix_approvals_investigation_id ON approvals (investigation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    CREATE INDEX ix_approvals_requested_by ON approvals (requested_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    CREATE INDEX ix_audit_events_project_id_created_at ON audit_events (project_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ADD CONSTRAINT fk_approvals_investigations_investigation_id FOREIGN KEY (investigation_id) REFERENCES investigations (id) ON DELETE SET NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    ALTER TABLE approvals ADD CONSTRAINT fk_approvals_users_requested_by FOREIGN KEY (requested_by) REFERENCES users (id) ON DELETE SET NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    CREATE FUNCTION audit_events_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+        RAISE EXCEPTION 'audit_events is append-only: % is not allowed', TG_OP;
+    END;
+    $$;
+    CREATE TRIGGER audit_events_no_update_delete BEFORE UPDATE OR DELETE ON audit_events
+        FOR EACH ROW EXECUTE FUNCTION audit_events_append_only();
+    CREATE TRIGGER audit_events_no_truncate BEFORE TRUNCATE ON audit_events
+        FOR EACH STATEMENT EXECUTE FUNCTION audit_events_append_only();
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261204060453_ApprovalsAndAudit') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261204060453_ApprovalsAndAudit', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

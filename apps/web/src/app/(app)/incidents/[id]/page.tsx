@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { IncidentApprovals } from "@/components/approvals";
 import { OriginBadge, SeverityBadge, StatusBadge } from "@/components/badges";
 import { IncidentControls } from "@/components/incident-controls";
 import { InvestigationPanel } from "@/components/investigation-panel";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Incident } from "@/lib/types";
+import type { Incident, Project } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 export default function IncidentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data: incident, error, loading, reload } = useApi<Incident>(`/incidents/${id}`);
+  const project = useApi<Project>(incident ? `/projects/${incident.projectId}` : null);
 
   if (loading && !incident) return <LoadingBlock />;
   if (error) return <ErrorBlock message={error} onRetry={reload} />;
@@ -51,6 +53,7 @@ export default function IncidentDetailPage() {
 
       <IncidentControls incident={incident} onChanged={reload} />
       <InvestigationPanel incidentId={incident.id} onStarted={reload} />
+      <IncidentApprovals incidentId={incident.id} canDecide={project.data?.myRole === "Owner"} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Projects;
 using HauntOps.Domain;
@@ -68,6 +69,8 @@ public static partial class IntegrationEndpoints
             integration.LastCheckResult = null;
             integration.UpdatedAt = now;
             if (existing is null) db.Integrations.Add(integration);
+            Audit.Record(db, principal, id, existing is null ? "integration.created" : "integration.updated", "integration", k,
+                new { credentialChanged = !string.IsNullOrWhiteSpace(request.Secret) });
             await db.SaveChangesAsync(ct);
             return Results.Ok(ToDto(integration));
         });
@@ -98,6 +101,7 @@ public static partial class IntegrationEndpoints
             integration.Status = result.Status ?? IntegrationStatus.NotTested;
             integration.LastCheckedAt = DateTimeOffset.UtcNow;
             integration.LastCheckResult = result.Message;
+            Audit.Record(db, principal, id, "integration.tested", "integration", k, new { status = integration.Status.ToString(), result = result.Message });
             await db.SaveChangesAsync(ct);
             return Results.Ok(ToDto(integration));
         });
@@ -109,7 +113,10 @@ public static partial class IntegrationEndpoints
             if (role is null) return Results.NotFound();
             if (role != ProjectRole.Owner) return Results.Problem("Only project owners can disconnect integrations.", statusCode: StatusCodes.Status403Forbidden);
             var deleted = await db.Integrations.Where(i => i.ProjectId == id && i.Kind == k).ExecuteDeleteAsync(ct);
-            return deleted == 0 ? Results.NotFound() : Results.NoContent();
+            if (deleted == 0) return Results.NotFound();
+            Audit.Record(db, principal, id, "integration.deleted", "integration", k);
+            await db.SaveChangesAsync(ct);
+            return Results.NoContent();
         });
     }
 

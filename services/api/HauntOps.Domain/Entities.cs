@@ -187,17 +187,44 @@ public class Approval
     public Guid Id { get; set; }
     public Guid ProjectId { get; set; }
     public Guid IncidentId { get; set; }
+    /// <summary>The investigation whose report the action carries, if any. Approval events appear in its timeline.</summary>
+    public Guid? InvestigationId { get; set; }
     public string ActionType { get; set; } = "";
     public string Destination { get; set; } = "";
     public string Reason { get; set; } = "";
     public string Risk { get; set; } = "";
     public string Payload { get; set; } = "{}";
     public ApprovalStatus Status { get; set; } = ApprovalStatus.Pending;
+    public Guid? RequestedBy { get; set; }
     public DateTimeOffset RequestedAt { get; set; }
     public Guid? DecidedBy { get; set; }
     public DateTimeOffset? DecidedAt { get; set; }
+    public string? DecisionNote { get; set; }
     /// <summary>For example "not executed: integration not configured". Never a simulated success.</summary>
     public string? ExecutionResult { get; set; }
+    /// <summary>Link to what the action created (for example the Jira issue), when the provider returned one.</summary>
+    public string? ExternalUrl { get; set; }
+    public DateTimeOffset? ExecutedAt { get; set; }
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+}
+
+/// <summary>
+/// Append-only audit record. A database trigger rejects UPDATE and DELETE on audit_events, so entries cannot be
+/// changed after they are written. No foreign keys, so deleting a user or project never rewrites history.
+/// </summary>
+public class AuditEvent
+{
+    public long Id { get; set; }
+    public Guid? ProjectId { get; set; }
+    public Guid? ActorId { get; set; }
+    /// <summary>Email at the time of the action, so the record stays readable if the account changes.</summary>
+    public string? ActorEmail { get; set; }
+    public string Action { get; set; } = "";
+    public string TargetType { get; set; } = "";
+    public string? TargetId { get; set; }
+    /// <summary>JSON details. Never contains credentials.</summary>
+    public string Details { get; set; } = "{}";
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 /// <summary>One run of project discovery (languages, frameworks, build and test tools). Processed by the worker.</summary>

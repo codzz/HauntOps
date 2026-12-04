@@ -10,21 +10,27 @@ public sealed class FakeHttpHandler : HttpMessageHandler
 
     public List<HttpRequestMessage> Requests { get; } = [];
 
+    /// <summary>Request bodies, read when they arrive (the sender disposes the content afterwards). Same order as Requests.</summary>
+    public List<string?> Bodies { get; } = [];
+
     public void Respond(Func<HttpRequestMessage, HttpResponseMessage> respond)
     {
         lock (_lock)
         {
             _respond = respond;
             Requests.Clear();
+            Bodies.Clear();
         }
     }
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         lock (_lock)
         {
             Requests.Add(request);
-            return Task.FromResult(_respond(request));
+            Bodies.Add(body);
+            return _respond(request);
         }
     }
 

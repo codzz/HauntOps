@@ -12,9 +12,10 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await expect(page.getByRole("note")).toContainText("DEMO DATA");
 
-  // Seeded demo incident is labelled.
+  // Seeded demo incident is labelled. Searched for, so incidents created by earlier runs cannot push it off the page.
   await page.getByRole("link", { name: "Incidents", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Incidents", exact: true })).toBeVisible();
+  await page.getByLabel("Search incidents").fill("Checkout returns HTTP 500");
   const demoRow = page.getByRole("main").getByRole("listitem").getByRole("link", { name: /Checkout returns HTTP 500/ });
   await expect(demoRow).toBeVisible();
   await expect(demoRow).toContainText("DEMO DATA");
@@ -254,4 +255,35 @@ test("an owner creates an ingestion token that is shown once, then revokes it", 
   await expect(row).toContainText(token.slice(0, 11));
   await row.getByRole("button", { name: "Revoke" }).click();
   await expect(tokens.getByRole("listitem").filter({ hasText: name })).toHaveCount(0);
+});
+
+test("a proposed action shows what will be sent, and approving it without an integration sends nothing", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await page.goto("/incidents/new");
+  const title = `Approval ${Date.now()}`;
+  await page.getByLabel("Project").selectOption({ label: "Sample e-commerce (DEMO DATA)" });
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("What happened?").fill("Created by the end-to-end approval test.");
+  await page.getByRole("button", { name: "Create incident" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+  await page.getByRole("button", { name: "Propose a Slack message" }).click();
+  const actions = page.getByRole("list", { name: "Proposed actions" });
+  await expect(actions).toContainText("Waiting for approval");
+  await expect(actions).toContainText("Slack (not configured)");
+  await actions.getByText("Exactly what will be sent").click();
+  await expect(actions.locator("pre")).toContainText("[DEMO DATA]");
+  await expect(actions.locator("pre")).toContainText(title);
+
+  await actions.getByRole("button", { name: "Approve and send" }).click();
+  await expect(actions).toContainText("Not executed");
+  await expect(actions).toContainText("not executed: integration not configured");
+
+  await page.getByRole("link", { name: "Approvals", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Recently decided" }).getByRole("link", { name: title })).toBeVisible();
+  await page.getByRole("region", { name: "Recently decided" }).getByRole("link", { name: title }).click();
+  await page.getByRole("link", { name: "Sample e-commerce (DEMO DATA)" }).click();
+  await expect(page.getByRole("list", { name: "Audit trail" })).toContainText("action.not_executed");
 });

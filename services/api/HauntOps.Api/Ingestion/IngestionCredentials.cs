@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
@@ -80,6 +81,7 @@ public static class IngestionCredentials
                 CreatedBy = userId, CreatedAt = DateTimeOffset.UtcNow
             };
             db.ApiTokens.Add(token);
+            Audit.Record(db, principal, id, "token.created", "api_token", token.Id, new { token.Name, token.Prefix });
             await db.SaveChangesAsync(ct);
             return Results.Created($"/api/v1/projects/{id}/tokens/{token.Id}", new CreatedTokenDto(ToDto(token), value));
         });
@@ -91,6 +93,7 @@ public static class IngestionCredentials
             var token = await db.ApiTokens.FirstOrDefaultAsync(t => t.Id == tokenId && t.ProjectId == id, ct);
             if (token is null) return Results.NotFound();
             token.RevokedAt ??= DateTimeOffset.UtcNow;
+            Audit.Record(db, principal, id, "token.revoked", "api_token", token.Id, new { token.Name, token.Prefix });
             await db.SaveChangesAsync(ct);
             return Results.NoContent();
         });
@@ -122,6 +125,7 @@ public static class IngestionCredentials
             secret.CreatedBy = userId;
             secret.CreatedAt = DateTimeOffset.UtcNow;
             secret.LastUsedAt = null;
+            Audit.Record(db, principal, id, "webhook_secret.rotated", "webhook_secret", id, new { secret.Hint });
             await db.SaveChangesAsync(ct);
             return Results.Ok(new CreatedWebhookSecretDto(ToDto(secret, id), value));
         });
@@ -130,7 +134,11 @@ public static class IngestionCredentials
         {
             if (await RoleOf(db, id, principal.GetUserId(), ct) is not ProjectRole.Owner and var role)
                 return role is null ? Results.NotFound() : Forbidden();
-            await db.WebhookSecrets.Where(w => w.ProjectId == id).ExecuteDeleteAsync(ct);
+            if (await db.WebhookSecrets.Where(w => w.ProjectId == id).ExecuteDeleteAsync(ct) > 0)
+            {
+                Audit.Record(db, principal, id, "webhook_secret.deleted", "webhook_secret", id);
+                await db.SaveChangesAsync(ct);
+            }
             return Results.NoContent();
         });
     }

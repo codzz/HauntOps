@@ -183,7 +183,8 @@ public static class IncidentEndpoints
                 i.Status != IncidentStatus.Resolved && (i.Severity == IncidentSeverity.High || i.Severity == IncidentSeverity.Critical), ct);
             var recent = await WithNames(db, incidents.OrderByDescending(i => i.CreatedAt).Take(5)).ToListAsync(ct);
             var recentlyResolved = await WithNames(db, incidents.Where(i => i.Status == IncidentStatus.Resolved)
-                .OrderByDescending(i => i.ResolvedAt).Take(5)).ToListAsync(ct);
+                // ResolvedAt is null for incidents resolved before it was recorded; PostgreSQL sorts NULLs first when descending.
+                .OrderByDescending(i => i.ResolvedAt ?? i.CreatedAt).Take(5)).ToListAsync(ct);
             var projects = await db.AccessibleProjects(userId).CountAsync(ct);
             // Real persisted investigation events only. Nothing is shown when nothing has happened.
             var recentEvents = await db.IncidentEvents

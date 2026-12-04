@@ -235,3 +235,25 @@ export interface Hypothesis {
   contradictingEvidenceIds: string[];
   origin: DataOrigin;
 }
+export interface Approval {
+  id: string;
+  projectId: string;
+  incidentId: string;
+  incidentTitle: string;
+  investigationId: string | null;
+  actionType: string;
+  destination: string;
+  reason: string;
+  risk: string;
+  payload: Record<string, unknown>;
+  status: "Pending" | "Approved" | "Rejected" | "Executed" | "ExecutionFailed" | "NotExecuted";
+  requestedBy: string | null;
+  requestedAt: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  executionResult: string | null;
+  externalUrl: string | null;
+  executedAt: string | null;
+  origin: DataOrigin;
+}

@@ -35,6 +35,18 @@ export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
       return "Retry requested by an administrator";
     case "report.generated":
       return "Report generated";
+    case "approval.requested":
+      return "Action proposed; waiting for approval";
+    case "approval.approved":
+      return "Action approved";
+    case "approval.rejected":
+      return "Action rejected";
+    case "action.executed":
+      return "Action completed";
+    case "action.failed":
+      return "Action failed";
+    case "action.not_executed":
+      return "Action not executed";
     case "agent.started":
       return `${agentName(ev)} started`;
     case "agent.completed":

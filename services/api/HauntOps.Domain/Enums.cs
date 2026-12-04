@@ -20,7 +20,12 @@ public enum HypothesisStatus { Proposed, Supported, Challenged, Rejected }
 
 public enum EvidenceRelation { Supporting, Contradicting }
 
-public enum ApprovalStatus { Pending, Approved, Rejected }
+/// <summary>
+/// Pending: waiting for an owner. Approved: approved and being executed. Rejected: never executed.
+/// Executed / ExecutionFailed: the external call was made and succeeded or failed. NotExecuted: approved, but the
+/// integration is not configured, so nothing was sent.
+/// </summary>
+public enum ApprovalStatus { Pending, Approved, Rejected, Executed, ExecutionFailed, NotExecuted }
 
 /// <summary>Where a project's repository lives. Local repositories are only set up by the demo profile.</summary>
 public enum RepositoryKind { None, Local, GitHub, Unsupported }
