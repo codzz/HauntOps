@@ -1,0 +1,360 @@
+# Implementation Plan
+
+Each top-level task and each sub-task of task 4 is one commit. After every commit the app builds and runs, and `dotnet test services/api/HauntOps.Tests`, `npx tsc --noEmit` and `npm run lint` (in `apps/web`) pass. Tasks that change a web view also rebuild the Compose `web` (and `api` when it changed) service and run the affected Playwright specs against `http://127.0.0.1:3000`.
+
+The exploration tests in task 2 fail on unfixed code by design. To keep each commit green, they are committed with `Skip = "Bug condition exploration: enabled by task 4.x"` after their failure is recorded, and each sub-task of task 4 removes the `Skip` from the cases it fixes.
+
+Order of work: task 1 (dashboard-work decision), then the Part A test tasks 2 and 3, then the Part B test tasks 3a and 3b, then the Part B commits B1 to B4 (controls and icons, design "Part B: Controls and icons"), then task 4. Part B lands before task 4.3 because the table pages use the new `Select` for filters, "Rows per page", "All states" and "Sort projects". Tasks 4.1 and 4.2 are API-only and do not depend on Part B, but they still run after B4 so the order stays linear.
+
+The Part B exploration tests in task 3a are Playwright tests. After their failure is recorded they are committed with `test.fail(true, "Bug condition exploration: enabled by task Bn")`, so the suite stays green while they fail, and each B task removes the annotation from the cases it fixes (Playwright then reports an unexpected pass if the annotation is left on a fixed case).
+
+- [ ] 1. Decide what to do with the uncommitted dashboard-charts work (user decision, before any list-view change)
+  - The working tree holds in-progress home page charts and `/dashboard` `trends` work that this spec does not use or change: modified `apps/web/package.json`, `apps/web/package-lock.json`, `apps/web/src/app/(app)/page.tsx`, `apps/web/src/components/home-widgets.tsx`, `apps/web/src/lib/types.ts`, `docs/versions.md`, `services/api/HauntOps.Api/Incidents/IncidentEndpoints.cs`, `services/api/HauntOps.Tests/AuthAndIsolationTests.cs`; untracked `apps/web/src/components/home-charts.tsx`, `apps/web/src/components/ui/chart.tsx`, `apps/web/src/lib/use-reduced-motion.ts`
+  - Run `git status --short` and show the user the list above with any differences
+  - **Ask the user** which option to take, and do nothing until they answer:
+    - Commit the dashboard work as its own commit (after its own tests pass), or
+    - Set it aside with `git stash push --include-untracked -- <the files above>` (the user restores it later), or
+    - Leave it uncommitted and stage list-view changes by file and by hunk (`IncidentEndpoints.cs` changes are in different handlers)
+  - Do not commit, stash, revert or discard these files without the user's explicit choice
+  - Record the choice in the task notes so later tasks stage only their own files
+  - Tell the user that Part B touches five of these files: B2 changes `apps/web/package.json`, `package-lock.json` and `docs/versions.md`; B4 changes `components/home-widgets.tsx` and `app/(app)/page.tsx` (design "Working-tree dependency")
+  - _Requirements: 3.5, 3.7 (working-tree constraints in design)_
+
+- [ ] 2. Write bug condition exploration tests
+  - **Property 1: Bug Condition** - Every matching record is reachable in a validated, total order
+  - **CRITICAL**: These tests MUST FAIL on unfixed code - failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: These tests encode the expected behavior - they will validate the fix when they pass after implementation
+  - **GOAL**: Surface counterexamples that demonstrate the bug exists
+  - **Scoped PBT Approach**: The bugs are deterministic, so scope each property to concrete failing datasets; use seeded random generation (`[Theory]` + `MemberData` over fixed seeds, `new Random(seed)`, seed printed on failure), no new dependency
+  - Create `services/api/HauntOps.Tests/ListViewTests.cs` using `PostgresFixture`, `CreateSignedInClientAsync` and `fixture.CreateDbContext()` for timestamped and tied data
+  - Bug condition from design: `isBugCondition(X)` holds when `|matching| > returned`, a sort is requested, incidents `sort`/`dir`/`skip`/`take` is invalid, or sorting by a column with equal values
+  - Assertions follow `expectedBehavior(X, result)`: `total = |matching|`, `items = matching[K .. K+T-1]` in order (primary key in direction, using severity/status rank, then `CreatedAt` desc, then `Id` asc), every record in exactly one page, invalid input gives 400 problem details naming the parameter
+  - Cases:
+    - Severity sort: Low, Critical, Medium, High incidents with `?sort=severity&dir=desc` expect Critical, High, Medium, Low
+    - Paging partition: walk `skip = 0, Z, 2Z, ...` for every incidents sort key, both directions, `Z` in {1, 7, 25}, over 20-60 seeded incidents with ties; assert partition, order and constant `total`
+    - Ties: 30 incidents with identical `CreatedAt`, `take=25`, pages 1 and 2 hold all 30 with no duplicate
+    - Validation (design Property 4): `/incidents?sort=bogus`, `?dir=up`, `?skip=-1`, `?take=0`, `?take=500` expect 400 `application/problem+json` with `errors.sort`, `errors.dir`, `errors.skip`, `errors.take`
+    - Approvals: 105 approvals, `GET /approvals` expects `X-Total-Count: 105`, and `?skip=100` returns the other 5; `GET /incidents/{id}/approvals` with 60 approvals expects `X-Total-Count: 60` and `?skip=50` returns 10
+    - Admin jobs: 120 dead-lettered jobs expect `total = 120`, `?skip=100` returns 20; `?status=3` and `?status=Bogus` expect 400 with `errors.status`
+    - Users: `?take=2&sort=name` expects 2 users and `X-Total-Count`
+    - Search: 25 matching incidents expect `incidentTotal = 25`, `?skip=20&kind=incidents` returns the other 5; `?kind=bogus`, `?skip=-1` expect 400
+  - Run on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests FAIL (this is correct - it proves the bug exists)
+  - Document counterexamples found (for example "`?sort=severity&dir=desc` returned newest first", "`/approvals` returned 100 items and no `X-Total-Count`", "`?take=500` returned 200") in the task notes and confirm or refute the root causes in the design (hard-coded `OrderByDescending`, fixed `Take(n)`, `Math.Clamp` instead of validation, no tiebreak)
+  - Then add `Skip = "Bug condition exploration: enabled by task 4.x"` to each case, naming the sub-task that fixes it, so the suite stays green for the commit
+  - Mark task complete when tests are written, run, failures are documented and the skipped tests are committed
+  - _Requirements: 1.1, 1.2, 1.7, 1.9, 1.10, 1.12, 1.14, 1.15, 1.18, 1.19, 2.1, 2.2, 2.7, 2.9, 2.10, 2.12, 2.14, 2.15, 2.18, 2.19_
+
+- [ ] 3. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Default requests, scoping and labels are unchanged
+  - **IMPORTANT**: Follow observation-first methodology
+  - Non-bug condition: requests that use none of the new parameters (`sort`, `dir`, `decided`, `kind`, new `skip`/`take` on approvals, jobs, users and search, job status `All`), on datasets no larger than the default page with distinct timestamps
+  - Observe on UNFIXED code and record as expected values in `ListViewTests.cs`:
+    - `/incidents`, `/incidents?take=10`, `/incidents?take=100` return `{ total, items }`, default take 50, created time descending, existing filters applied
+    - `/approvals` returns a JSON array (up to 100), `/incidents/{id}/approvals` an array (up to 50), `/admin/jobs` `{ counts, items }` with default `DeadLettered` (up to 100), `/users` all users ordered by email, `/search?q=` `{ query, incidents, evidence }` with up to 20 hits; record item field names
+    - `/projects/{id}/audit` with and without `beforeId` returns the same ids, newest first, pages of 100; non-members get 404/403 as today
+  - Write seeded property tests: for random datasets with distinct timestamps no larger than the default page, the default request returns the same ids in the same order as a reference query mirroring the original code (for example `OrderByDescending(CreatedAt).Take(50)`), with the same field names
+  - Scoping (design Property 3): two users with disjoint projects; for random filter, `skip` and `take` values accepted today, no returned id and no counted record belongs to the other user's project, every item keeps `origin`; non-admins get 403 from `/admin/jobs` and `/users`
+  - Confirm existing `ApprovalTests`, `OperationsTests`, `AccountTests`, `SearchTests` and `Incident_filters_and_search_work_and_escape_wildcards` pass unchanged
+  - Run tests on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.6, 3.7, 3.10, 3.11_
+
+- [ ] 3a. Write Part B bug condition exploration tests (controls and icons)
+  - **Property 6: Bug Condition** - No browser-default controls remain (Part B); also covers **Property 7** - Buttons carry icons by one rule
+  - **CRITICAL**: These tests MUST FAIL on unfixed code - failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: These tests encode the expected behavior - they will validate the fix when they pass after B1 to B4
+  - **GOAL**: Surface counterexamples that demonstrate the bug exists
+  - **Scoped PBT Approach**: The control bugs are deterministic and the domains are small and finite, so scope each property to the concrete pages and controls in the design inventory (design "Part B: Controls and icons bug condition") and enumerate them exhaustively; Playwright has no generator library and none is added
+  - Create `apps/web/e2e/controls.ts` with `noBrowserDefaults(page)` exactly as in design "Part B: Controls and icons testing" (no `select`; no `input[type=datetime-local]`, `input[type=date]`, `input[type=time]`; no `details, summary`) and an icon-check helper: every `[data-slot=button]` contains one `svg[aria-hidden=true]` with `stroke-width="1.75"` or has its accessible name in the text-only list ("Cancel" on the new incident form, the load-more family), and every such element with no visible text has an `aria-label`
+  - Create `apps/web/e2e/controls.spec.ts` (demo profile) for the Part B fix and preservation checks; the design names no file for them, so this spec holds them and `lists-visual.spec.ts` holds the screenshots and the regression check
+  - Bug condition from design: `isControlBugCondition(X)` holds when an element is a `<select>`, a severity or status option without the badge icon, an `input[type=datetime-local]`, a `<details>`/`<summary>`, a non-text-only `Button`/`buttonVariants` link without an `aria-hidden` lucide icon placed by the icon rule, or a quick search `type="search"` whose WebKit cancel button is drawn
+  - Assertions follow `expectedControlBehavior(X, result)`: no `<select>`, no `datetime-local`, no `<details>`; every dropdown is a `combobox` trigger, 32px high, with the old accessible name; severity and status options and trigger values show the badge icon; every non-text-only button has one `aria-hidden` lucide icon and an unchanged name
+  - Cases, one Playwright test per fixing task so each B task can enable its own:
+    - Selects (B1): `noBrowserDefaults`-style `select` count on `/incidents`, `/incidents/new` (with a project chosen so the service select renders), a demo incident's Properties panel and `/settings/operations`; expect 0, unfixed gives 4, 3, 2 and 1
+    - Badge icons in options (B1): each option of "Filter by severity", "Filter by status", "Severity" (new incident) and "Severity" (Properties) contains one `svg`
+    - Start time (B2): `/incidents/new` has no `input[type=datetime-local]`; unfixed gives 1
+    - Disclosure (B3): a demo incident's Proposed actions tab with one proposed action has no `details`; unfixed gives 1
+    - Quick search (B3): `getComputedStyle(el, "::-webkit-search-cancel-button")` `-webkit-appearance` is `none` on the "Quick search" searchbox
+    - Icons (B4): the icon-check helper on `/incidents`, an incident workspace (Proposed actions tab), `/integrations`, a demo project detail page and `/settings`
+  - Run on UNFIXED code against `http://127.0.0.1:3000`: `npx playwright test e2e/controls.spec.ts` in `apps/web`
+  - **EXPECTED OUTCOME**: Tests FAIL (this is correct - it proves the bug exists)
+  - Document counterexamples in the task notes, for example "`/incidents` has 4 `select` elements", "`/incidents/new` has 1 `input[type=datetime-local]`", "Reject, Disconnect, Revoke and Remove have no `svg`", "Filter by status options have no icon", and confirm or refute design root causes 7 to 10
+  - Then add `test.fail(true, "Bug condition exploration: enabled by task Bn")` to each case, naming the B task that fixes it, so the suite stays green for the commit
+  - Requirement 1.26 (no regression check) is fixed by adding `noBrowserDefaults` to `lists-visual.spec.ts` in B4; it has no separate failing test here
+  - Mark task complete when tests are written, run, failures are documented and the annotated tests are committed
+  - _Requirements: 1.20, 1.21, 1.22, 1.23, 1.24, 1.25, 1.26, 2.20, 2.21, 2.22, 2.23, 2.24, 2.25, 2.26_
+
+- [ ] 3b. Write Part B preservation tests (BEFORE replacing any control)
+  - **Property 8: Preservation** - Values, names and validation are unchanged by the new controls (Part B)
+  - **IMPORTANT**: Follow observation-first methodology
+  - Non-bug condition: the requests, names and validation messages the controls produce; these must stay the same when the control is replaced
+  - In `controls.spec.ts`, route every interaction through two local adapters, `pick(page, trigger, option)` and `enterStartTime(page, isoDate, time)`; on unfixed code they call `selectOption({ label })` and `fill("YYYY-MM-DDTHH:MM")`; B1 and B2 switch their bodies to `choose` and `setStartTime` from `e2e/controls.ts` without touching the expected values
+  - Capture requests with `page.waitForRequest`, or with `page.route` that records and aborts writes so test incidents do not pile up in the demo data
+  - Observe on UNFIXED code and record as expected values (request-body comparison):
+    - `/incidents` filters: for every option of "Filter by project", "Filter by service", "Filter by status" and "Filter by severity", including "All projects", "All services", "Any status" and "Any severity", the `/api/v1/incidents` query string; changing the project clears `serviceId`
+    - New incident: for every severity, with and without "Affected service (optional)" (including "Not sure"), with no start time and with a start time, the `POST /api/v1/incidents` body fields `projectId`, `serviceId`, `severity` and `occurredAt`
+    - Start time in three time zones: run the start-time case in `browser.newContext({ timezoneId })` for `UTC`, `America/New_York` and `Asia/Kolkata` with 2026-01-15 10:05 local; record `occurredAt` (expected to observe `2026-01-15T10:05:00.000Z`, `2026-01-15T15:05:00.000Z` and `2026-01-15T04:35:00.000Z`)
+    - Properties panel: each severity sends `PATCH { severity }`; "Not set" sends `{ clearService: true }`; a service sends `{ serviceId }`
+    - Members "Role", integrations "Project" and operations "Job status": the same request, or the same rendered state; "Job status" defaults to `DeadLettered`
+    - Names: every control in design "Part B, unchanged behaviours" resolves by its label ("Filter by project", "Project", "Affected service (optional)", "Severity", "Affected service", "Role", "Job status", "When did it start? (optional, your local time)"), and the e2e button names listed under design "Part B: e2e interaction updates" resolve
+    - Validation: a start time in the future still shows "Start time must not be in the future or more than 10 years ago." under the field, and the control labelled "When did it start?" has `aria-invalid="true"`; busy texts ("Creating…") and disabled states are unchanged
+    - Payload preview is plain text in `<pre>`, and project options show the stored name including "(DEMO DATA)"
+  - Write the tests so they enumerate every option of every replaced select (exhaustive over the small finite domains, which the design uses as its property-based check)
+  - Run `npx playwright test e2e/controls.spec.ts` on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.12, 3.13, 3.14, 3.15, 3.16, 3.17_
+
+- [ ] B1. Replace every `NativeSelect` with the shadcn `Select` (own commit)
+  - In `apps/web`: `npx shadcn@latest add select`; decline every prompt to overwrite `button.tsx`, `popover.tsx`, `input.tsx` or `card.tsx`; `git diff -- apps/web/src/components/ui/button.tsx apps/web/src/components/ui/popover.tsx apps/web/src/components/ui/input.tsx` must be empty
+  - Restyle `apps/web/src/components/ui/select.tsx` in this commit before any page uses it (design "B1: `Select`" items 1 to 5): `SelectTrigger` with the control rules, `w-full justify-between gap-1.5 pl-2.5 pr-2`, `data-placeholder:text-muted-foreground`, `ChevronDown` icon, no `size="sm"` variant; `SelectValue` `truncate`; `SelectContent` with the `DropdownMenuContent` popup classes, `min-w-(--anchor-width) max-h-(--available-height)`, `alignItemWithTrigger={false}` default, scroll arrows `ChevronUp`/`ChevronDown`; `SelectItem` with `DropdownMenuItem` classes plus `pr-8` and a `Check` indicator at `absolute right-2`; `SelectGroup`/`SelectLabel`/`SelectSeparator` restyled to the dropdown label and separator classes; lucide icons `aria-hidden`, `strokeWidth={1.75}`; `motion-reduce:` classes on animations; tokens only
+  - `apps/web/src/components/badges.tsx` (additive only): export `severityIcon` and `statusIcon`; add `SeverityLabel({ severity })` and `StatusLabel({ status })`; `SeverityBadge` and `StatusBadge` render exactly as today
+  - Replace all 13 `NativeSelect` uses with the integration pattern (string state kept, `value={x || null}`, `onValueChange={(v) => setX(v ?? "")}`, `items` always on the root, `aria-label` or `id` on `SelectTrigger`, `aria-invalid` on the trigger, `disabled` on the root, no `name` prop), per the design call-site table:
+    - `app/(app)/incidents/page.tsx`: "Filter by project" (clears service), "Filter by service", "Filter by status" (`StatusLabel`), "Filter by severity" (`SeverityLabel`)
+    - `app/(app)/incidents/new/page.tsx`: "Project" (`#project`, no null item, `placeholder="Select a project…"`, clears service), "Affected service (optional)" (`#service`, "Not sure"), "Severity" (`#severity`, default High, `SeverityLabel`)
+    - `components/incident-controls.tsx`: "Severity" (`#edit-severity`, `patch({ severity })`), "Affected service" (`#edit-service`, "Not set" sends `{ clearService: true }`)
+    - `components/members-card.tsx`: "Role" (`#member-role`, Member, Owner)
+    - `app/(app)/integrations/page.tsx`: "Project" (`#integration-project`)
+    - `app/(app)/settings/operations/page.tsx`: "Job status" with count labels such as "DeadLettered (3)" on options and trigger; plain text, no job-state icons
+  - Delete `apps/web/src/components/native-select.tsx`; `grep -r "native-select" apps/web/src` returns nothing
+  - Add `choose(page, trigger, option)` to `apps/web/e2e/controls.ts` as in the design
+  - E2E line updates (design "Part B: e2e interaction updates"): `smoke.spec.ts:36`, `:150`, `:280` `choose(page, page.getByLabel("Project"), "Sample e-commerce (DEMO DATA)")`; `:39` `choose(page, page.getByLabel("Severity"), "Critical")`; `:152` `choose(page, page.getByLabel(/Affected service/), "order-service")`; `:203` `choose(page, page.getByLabel("Project"), "Inventory service (DEMO DATA)")`; `:238` `choose(page, page.getByLabel("Project", { exact: true }), "Inventory service (DEMO DATA)")`; `:343` `expect(page).toHaveURL(/projectId=[0-9a-f-]{36}/)`; `:344` `expect(page.getByRole("combobox", { name: "Project" })).toHaveText(name)`; `setup.spec.ts:72` `expect(page.getByRole("combobox", { name: "Job status" })).toContainText("DeadLettered")`. Line numbers are today's; confirm each by its text before editing
+  - The first new test in `controls.spec.ts` asserts `await expect(page.getByLabel("Project")).toHaveRole("combobox")`; if Base UI overrides the `<label for>` association, switch those call sites to `aria-labelledby` pointing at the `Label` id, keeping the names
+  - Fix checks in `controls.spec.ts` (Property 6): for every replaced select, `choose` works, the trigger is a 32px `combobox` with the old name, the popup opens under the trigger (popup top ≥ trigger bottom), the selected option has `aria-selected="true"` and a visible check icon; severity and status options and the trigger after a choice contain the badge `svg`; keyboard: focus "Filter by status", Enter, ArrowDown to "Open", Enter closes the popup, the trigger reads "Open" and focus returns; Escape closes without a change
+  - Remove `test.fail` from the "Selects" and "Badge icons in options" exploration cases; switch the `pick` adapter in `controls.spec.ts` to `choose`, leaving the recorded expected values unchanged
+  - Create `apps/web/e2e/lists-visual.spec.ts` (demo profile) with the per-view screenshot helper later tasks reuse: light at 1280px, dark at 1280px (`dark` class on `<html>` via `page.addInitScript`) and light at 390px, saved to `test-results/` (not committed as golden images); cover `/incidents/new` with the Project select popup open and `/incidents` with "Filter by status" open
+  - Verify in `apps/web`: `npx tsc --noEmit`, `npm run lint`, `npm run build`; `docker compose up -d --build web`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists-visual.spec.ts`; `powershell -ExecutionPolicy Bypass -File scripts/e2e-fresh-install.ps1` for `setup.spec.ts`
+  - Visual check against design "Visual design rules" and the Part B control rules: review the light, dark and 390px screenshots by hand; the popup surface matches the account menu `DropdownMenu`, triggers are 32px with the hairline border and focus ring, no browser chrome is visible, nothing scrolls horizontally at 390px; fix any violation before marking the task complete
+  - _Bug_Condition: isControlBugCondition(X) where el is `<select>` (1.20) or a severity/status option without the badge icon (1.21)_
+  - _Expected_Behavior: expectedControlBehavior(X, result): every dropdown is a 32px `combobox` `Select` with the old name, the same value sent, badge icons on severity and status_
+  - _Preservation: Property 8; names (3.12), values (3.13), field errors and `aria-invalid` (3.14), keyboard and focus ring (3.15), project names with "(DEMO DATA)" (3.16), busy and disabled states (3.17)_
+  - _Requirements: 2.20, 2.21, 3.12, 3.13, 3.14, 3.15, 3.16, 3.17_
+
+- [ ] B2. Replace the `datetime-local` start time with a calendar popover and an HH:MM field (own commit)
+  - In `apps/web`: `npx shadcn@latest add calendar` (adds `react-day-picker`, which brings `date-fns`); decline every overwrite prompt; the same `git diff` on `button.tsx`, `popover.tsx` and `input.tsx` must be empty
+  - Restyle `apps/web/src/components/ui/calendar.tsx` (design "B2" item 1): `[--cell-size:--spacing(8)]`, 13px days, weekday header `text-xs font-normal text-muted-foreground`, caption `text-[13px] font-medium`, month buttons `buttonVariants({ variant: "ghost", size: "icon-sm" })` with `ChevronLeft`/`ChevronRight` (`strokeWidth={1.75}`), selected day the only filled cell, today `text-primary font-medium` without a fill; never `captionLayout="dropdown"` (it renders native `<select>`)
+  - Record the installed `react-day-picker` and resolved `date-fns` versions in `docs/versions.md` under "Web packages"
+  - Create `apps/web/src/components/date-time-field.tsx` (design "B2" items 4 to 8): `DateTimeField({ id, value, onChange, invalid })` with the same local `"YYYY-MM-DDTHH:MM"` string; date trigger `PopoverTrigger render={<Button variant="outline" id={id} aria-invalid={invalid} />}` with `CalendarDays`, `Intl.DateTimeFormat(undefined, { dateStyle: "medium" })` text or "Pick a date"; `PopoverContent className="w-auto p-2" align="start"` holding `Calendar mode="single"` disabled after today and before ten years ago; choosing a day closes the popover and focuses the time field; time `Input` `w-24 pl-8` with a `Clock` icon, `aria-label="Start time (24-hour, HH:MM)"`, `placeholder="HH:MM"`, `inputMode="text"`, `autoComplete="off"`; icon-only "Clear start time" ghost `icon-sm` button with `X`, `aria-label` and `title`, only when a part is set; local getters for the date, never `toISOString()`; parse `H:MM`, `HH:MM`, `HMM`, `HHMM` (0–23, 0–59), normalise on blur; errors "Enter the time as HH:MM, for example 14:30." and "Pick a date for this time."; export the parser and the local date formatter
+  - `app/(app)/incidents/new/page.tsx` (item 9): keep `occurredAt`, add `occurredAtError`, show `occurredAtError ?? field("occurredAt")` in the existing error slot, return early from `submit` while `occurredAtError` is set, pass `invalid={!!(occurredAtError || field("occurredAt"))}`; update the comment above the submit body to say the offset-free string parses as local time
+  - Add `setStartTime(page, isoDate, time)` to `apps/web/e2e/controls.ts`; first confirm react-day-picker's default English month-grid and day-button labels ("January 2026", "January 15th, 2026", "Go to the Previous Month"/"Go to the Next Month") against the installed version
+  - E2E line updates: `smoke.spec.ts:41` `setStartTime(page, "2026-01-15", "10:05")`; `smoke.spec.ts:207` `setStartTime(page, "2026-02-06", "14:30")`
+  - Fix checks in `controls.spec.ts`: `setStartTime` then "Clear start time" empties both parts; a date with no time shows "Enter the time as HH:MM, for example 14:30." and no `POST /api/v1/incidents` goes out; `1430` normalises to `14:30` on blur; `getByLabel(/When did it start/)` matches exactly one element; parser cases through `page.evaluate`: `"0:00"`, `"9:05"`, `"09:05"`, `"905"`, `"2359"` valid, `"24:00"`, `"12:60"`, `"ab"` invalid, all 1,440 valid `HH:MM` values in one loop, and a date at local midnight on a daylight-saving change day
+  - Remove `test.fail` from the "Start time" exploration case; switch the `enterStartTime` adapter to `setStartTime`; the three-time-zone bodies (UTC, America/New_York, Asia/Kolkata) must equal the values recorded in 3b
+  - Extend `lists-visual.spec.ts`: `/incidents/new` with the calendar popover open, in the three variants
+  - Stage only B2's changes to `package.json`, `package-lock.json` and `docs/versions.md`, following the choice recorded in task 1; if they cannot be separated from the dashboard hunks without an interactive tool, ask the user before committing
+  - Verify in `apps/web`: `npx tsc --noEmit`, `npm run lint`, `npm run build`; `docker compose up -d --build web`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists-visual.spec.ts`
+  - Visual check against design "Visual design rules" and the Part B control rules: review the light, dark and 390px screenshots of the start-time row and the open calendar; the row is one 32px line that wraps cleanly at 390px, the selected day is the only filled cell, the popover surface matches the dropdown popups, no browser date chrome is visible; fix any violation before marking the task complete
+  - _Bug_Condition: isControlBugCondition(X) where el is `input[type=datetime-local]` (1.22)_
+  - _Expected_Behavior: expectedControlBehavior(X, result): a date popover plus an HH:MM field that produce the same local "YYYY-MM-DDTHH:MM" string_
+  - _Preservation: Property 8; same `occurredAt` instant in UTC, America/New_York and Asia/Kolkata (3.13); API error under the field with `aria-invalid` (3.14); label "When did it start? (optional, your local time)" (3.12)_
+  - _Requirements: 2.22, 3.12, 3.13, 3.14, 3.15, 3.17_
+
+- [ ] B3. Replace `<details>` with `Collapsible` and hide the quick search clear button (own commit)
+  - In `apps/web`: `npx shadcn@latest add collapsible`; decline every overwrite prompt; the same `git diff` check must be empty; remove any default spacing from `components/ui/collapsible.tsx`
+  - `components/approvals.tsx` `ApprovalItem` (design "B3" items 1 to 3): `<Collapsible className="rounded-md border">`; `CollapsibleTrigger` with the design classes, `ChevronRight` (`aria-hidden`, `strokeWidth={1.75}`, `size-4`, `group-data-panel-open:rotate-90`, `motion-reduce:transition-none`) then "Exactly what will be sent"; `CollapsiblePanel` holds the unchanged `<pre>` and its untrusted-content comment
+  - `components/app-shell.tsx` quick search: add `[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none`; keep `type="search"`, the `searchbox` role and the "Quick search" name; no custom clear button
+  - E2E line update: in `smoke.spec.ts` after line 272 (`actions.getByText("Exactly what will be sent").click()`) add `await expect(actions.getByRole("button", { name: "Exactly what will be sent" })).toHaveAttribute("aria-expanded", "true")`; `actions.locator("pre")` stays
+  - Fix checks in `controls.spec.ts`: the trigger toggles `aria-expanded` and the chevron's computed transform changes when open; the quick search `::-webkit-search-cancel-button` computed `-webkit-appearance` is `none`
+  - Remove `test.fail` from the "Disclosure" and "Quick search" exploration cases
+  - Extend `lists-visual.spec.ts`: a demo incident's Proposed actions tab with the disclosure expanded, and the top bar with text in the quick search box, in the three variants
+  - Verify in `apps/web`: `npx tsc --noEmit`, `npm run lint`, `npm run build`; `docker compose up -d --build web`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists-visual.spec.ts`
+  - Visual check against design "Visual design rules" and the Part B control rules: review the light, dark and 390px screenshots; the disclosure has a hairline border, a rotating chevron and the focus ring, the preview stays plain text, no browser × appears in the quick search; fix any violation before marking the task complete
+  - _Bug_Condition: isControlBugCondition(X) where el is `<details>`/`<summary>` (1.23) or the WebKit cancel button is drawn (1.25)_
+  - _Expected_Behavior: collapsible with `aria-expanded` and a rotating chevron (2.23); no browser clear button (2.25)_
+  - _Preservation: Property 8; preview plain text in `<pre>` (3.16); "Quick search" name and role (3.12); keyboard operable (3.15)_
+  - _Requirements: 2.23, 2.25, 3.12, 3.15, 3.16_
+
+- [ ] B4. Apply the icon rule and add the no-browser-defaults regression check (own commit)
+  - Apply the icon rule from design "B4: Icon rule and button inventory": one lucide icon per button, `<Icon aria-hidden data-icon="inline-start" strokeWidth={1.75} />` (`inline-end` with `ArrowRight` for "Next" and "Skip for now"), size from the button's size variant, no `gap-*` at call sites, remove the ad-hoc `gap-1.5`/`gap-2` and `strokeWidth={2}`; icon unchanged while busy or disabled, no spinner; destructive actions keep their variant; `Trash`, not `Trash2`
+  - Files, per the design inventory table: `components/app-shell.tsx`, `app/(app)/page.tsx`, `components/home-widgets.tsx`, `app/(app)/incidents/page.tsx`, `app/(app)/incidents/new/page.tsx` ("Cancel" stays text-only), `components/incident-workspace.tsx`, `components/incident-controls.tsx`, `components/report-view.tsx`, `components/approvals.tsx`, `app/(app)/projects/page.tsx`, `app/(app)/projects/[id]/page.tsx`, `app/(app)/projects/new/page.tsx`, `components/discovery-card.tsx`, `components/services-card.tsx`, `components/members-card.tsx`, `components/ingestion-card.tsx`, `components/integration-card.tsx`, `app/(app)/search/page.tsx`, `app/(app)/settings/page.tsx`, `app/(app)/settings/operations/page.tsx`, `components/states.tsx` (`ErrorBlock` "Try again" `RotateCcw`; new optional `actionIcon?: LucideIcon` on `EmptyBlock`, callers pass `Plus` for "Create incident" and "Create a project"), `app/login/page.tsx`, `app/setup/page.tsx`, `components/date-time-field.tsx`
+  - Add `data-slot="button"` to every `buttonVariants` link so one selector finds links and buttons
+  - Working-tree dependency: if the dashboard work in `home-widgets.tsx` and `app/(app)/page.tsx` is still uncommitted (task 1 choice), leave those icon edits out of the B4 commit and list them as pending in the task notes
+  - Extend `lists-visual.spec.ts`: call `noBrowserDefaults(page)` and the icon-check helper on every page it visits, and add the non-list pages that hold replaced controls: `/incidents`, `/incidents/new` (Project chosen so the service select renders, date popover opened once), a demo incident workspace (Properties panel, and Proposed actions with the disclosure expanded), `/integrations`, a demo project detail page (members card), `/settings/operations` and `/login`
+  - Static check: `grep -rn "native-select\|datetime-local\|<details\|<select" apps/web/src` returns nothing
+  - Remove `test.fail` from the "Icons" exploration case; confirm no `test.fail(true, "Bug condition exploration` remains in `controls.spec.ts`
+  - **Property 6: Expected Behavior** and **Property 7: Expected Behavior** - re-run the SAME exploration tests from 3a (do not write new ones); they PASS
+  - **Property 8: Preservation** - re-run the SAME preservation tests from 3b; they PASS with the values recorded on unfixed code
+  - Verify in `apps/web`: `npx tsc --noEmit`, `npm run lint`, `npm run build`; `docker compose up -d --build web`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists-visual.spec.ts`; `powershell -ExecutionPolicy Bypass -File scripts/e2e-fresh-install.ps1` for `setup.spec.ts` (button names there must still match)
+  - Visual check against design "Visual design rules" and the icon rule: review the light, dark and 390px screenshots of every page `lists-visual.spec.ts` visits; icons sit before the label at the variant's size with stroke 1.75, labels do not crowd in `sm` and `xs` buttons, destructive buttons keep their colours, nothing scrolls horizontally at 390px; fix any violation before marking the task complete
+  - _Bug_Condition: isControlBugCondition(X) where el is a non-text-only button without a rule-placed icon (1.24), or a visited page lacks the regression check (1.26)_
+  - _Expected_Behavior: every non-text-only button has one `aria-hidden` lucide icon by the rule with an unchanged name (2.24); `lists-visual.spec.ts` fails on any native select, `datetime-local` or `<details>` (2.26)_
+  - _Preservation: Property 8; accessible names unchanged (3.12); busy and disabled states, no spinner (3.17)_
+  - _Requirements: 2.24, 2.26, 3.12, 3.17_
+
+- [ ] 4. Fix list views: sorting, pagination, totals and URL state
+
+  - [ ] 4.1 Add the shared API `ListQuery` helper and its tests
+    - Create `services/api/HauntOps.Api/Lists/ListQuery.cs` with `SortOption<T>`, `ListRequest<T>`, `ListQuery.TryParse`, `OrderByDirection`/`ThenByDirection`, `TotalCountHeader = "X-Total-Count"` and `SetTotal` as in the design
+    - Validation: `skip < 0`, `take` outside `1..maxTake`, `sort` not in the allow-list (case-insensitive), `dir` not `asc`/`desc`; collect all errors into one `Results.ValidationProblem`; absent `take` gives `defaultTake`, `null` means unlimited
+    - Unit tests in `ListViewTests.cs`: each invalid parameter alone and together, case-insensitive sort, direction fallback, default and unlimited take
+    - No endpoint uses the helper yet; behaviour is unchanged
+    - _Bug_Condition: isBugCondition(X) where S, D, K or T is invalid (design)_
+    - _Expected_Behavior: invalid S, D, K or T => 400 problem details naming that parameter_
+    - _Preservation: no endpoint behaviour changes in this commit_
+    - _Requirements: 2.7, 2.9_
+
+  - [ ] 4.2 Add sort and validation to `GET /api/v1/incidents`
+    - Create `services/api/HauntOps.Api/Incidents/IncidentListSort.cs` with the allow-list `createdAt` (fallback, desc), `title`, `severity` (rank `CASE`), `status` (rank `CASE`), `project` (project name subquery), each followed by `CreatedAt` desc, `Id` asc
+    - In `IncidentEndpoints.cs` change only the `group.MapGet("/", ...)` handler: add `sort`, `dir`; call `ListQuery.TryParse(..., defaultTake: 50, maxTake: MaxPageSize, ...)` before any query; replace the hard-coded order and clamps; keep `CountAsync` on the scoped, filtered query and the `IncidentListDto` shape. Do not touch the dashboard handler or trend code
+    - Remove `Skip` from the incidents exploration cases from task 2 (severity sort, paging partition, ties, validation)
+    - Cross-project isolation test: two users with disjoint projects, `/incidents` with every `sort`, both `dir`, varied `skip`/`take`; no foreign id returned, `total` excludes foreign incidents
+    - Rank translation test against PostgreSQL: severity desc gives Critical, High, Medium, Low; status asc gives Open, Investigating, Resolved
+    - _Bug_Condition: isBugCondition(X) where E = incidents and S present, S/D/K/T invalid, or ties_
+    - _Expected_Behavior: expectedBehavior(X, result) from design_
+    - _Preservation: default requests keep filters, take 50, max 100, created desc, `{ total, items }` (3.5)_
+    - _Requirements: 2.2, 2.7, 2.9, 3.1, 3.5_
+
+  - [ ] 4.3 Build the incidents web table with URL state, debounce and pagination
+    - Shared web pieces (first used here): `npx shadcn@latest add table pagination` in `apps/web`, declining any overwrite of `button.tsx` or `card.tsx` (`git diff -- apps/web/src/components/ui/button.tsx apps/web/src/components/ui/card.tsx` must be empty); `request`/`apiPage` in `lib/api.ts`; optional `{ fetcher, keepPrevious }` in `lib/use-api.ts` with today's behaviour when omitted; `lib/use-debounced-value.ts`; `lib/use-list-params.ts`; `components/list-controls.tsx` with `SortableHeader`, `ListPagination`, `LoadMoreFooter` and `EmptyPage`
+    - Restyle `components/ui/table.tsx` and `components/ui/pagination.tsx` in this same commit, before any page uses them, per design "Visual design rules" and "Primitives": `TableHead` `h-8 px-3 text-xs font-medium text-muted-foreground` with no background, `uppercase` or `tracking-*`; `TableRow` `border-b border-border last:border-b-0`, hover tint only on linked rows, no `data-[state=selected]` fill; `TableCell` `h-9 px-3 text-[13px]`; `Table` wrapper with no shadow; `PaginationPrevious`/`PaginationNext` as icon-only ghost `icon-sm` buttons with `aria-label="Previous page"`/`"Next page"`; `PaginationLink` and `PaginationEllipsis` may stay in the file but are not used
+    - `components/states.tsx`: add the optional `rowClassName` prop to `LoadingBlock`, defaulting to today's `h-12 w-full rounded-md` so existing callers render unchanged; no other change to that file
+    - `SortableHeader`: `aria-sort` on the active key only; header-text button with no background, border or pill; active key shows `ArrowUp`/`ArrowDown` (`size-3.5`, `aria-hidden`) and `text-foreground`; inactive keys show a muted `ChevronsUpDown` revealed only on hover or `focus-visible`, slot width kept; `align="right"` for numeric and date columns
+    - `ListPagination`: footer strip inside the table panel (`h-10 border-t px-3 text-xs text-muted-foreground`); left the range text "a–b of total" (for example "51–100 of 312", en-dash, no "Showing" prefix) in a `role="status"`/`aria-live="polite"` element with `tabular-nums`; right a 32px `Rows per page` `Select` from B1 (`aria-label="Rows per page"`, no null item, `value={String(pageSize)}`, `onValueChange` calls `update({ size })`; 25/50/100, hidden below `sm`) then previous/next icon buttons as `Link`s with `hrefFor({ page })`, disabled (`aria-disabled`, no href) at the first or last page; no numbered page links, ellipses, centred layout or "Page X of Y"
+    - `LoadMoreFooter({ countText, hasMore, onLoadMore, loading, doneText? })`: the same footer strip for load-more lists; `countText` left in a `role="status"` element, ghost `Load more` button right while `hasMore` (disabled with `aria-busy` while loading), `doneText` when everything is loaded; first used in 4.4
+    - Do not edit `lib/types.ts`, home page files, `ui/chart.tsx` or `package.json` dependencies
+    - `apps/web/src/app/(app)/incidents/page.tsx`: `<Suspense>` wrapper; filters, sort, dir, page and size from `useListParams`; `Search incidents` input debounced 300 ms into `q`; the four B1 `Select` filters keep their labels and read and write `useListParams` through the same adapter (`value={get(name) || null}`, `onValueChange={(v) => update({ [name]: v ?? "" })}`); changing project clears `serviceId`; filter, sort and size changes reset the page; `useApi(path, "", { keepPrevious: true })`
+    - Replace the `<ul>` and its decorative "Severity and status" header with a `Table` `aria-label="Incidents"` in one table panel (`bg-card`, 1px `border`, `rounded-md`, `overflow-x-auto` as fallback only) with `ListPagination` as the panel's footer strip; `h-10` rows; columns Title (truncated link plus `OriginBadge`), Project (service muted below, `hidden sm:table-cell`), Severity, Status, Created (right-aligned, `tabular-nums`, `hidden sm:table-cell`), all sortable with `aria-sort`; keep the 32px filter toolbar above the panel
+    - States: `LoadingBlock` with `rowClassName="h-10 rounded-sm"` inside the panel under the real header row when there is no data yet; `ErrorBlock` with retry; both existing empty states; `EmptyPage` for a page past the end; kept rows with `aria-busy="true"` and reduced opacity while a later page loads; keep `IncidentRow` for project detail
+    - Update `apps/web/e2e/smoke.spec.ts` line 22: replace the `listitem` link locator with `page.getByRole("main").getByRole("row").filter({ hasText: "Checkout returns HTTP 500" })`, assert its link is visible and the row contains "DEMO DATA"; no other e2e edits
+    - Add `apps/web/e2e/lists.spec.ts` (demo profile): create 30 tagged "(test data)" incidents through the API; paging (range text "1–25 of 30", `Next page`, `page=2`, "26–30 of 30", no numbered page links); keyboard sort on `Severity` with `aria-sort` toggling and `page` removed; DEMO DATA on every row; reload and Back restore URL and rows; debounce (at most 2 incident requests after typing 10 characters); stale `page=99` shows "This page is empty" and "Go to the first page" (`EmptyPage` passes `actionIcon={ArrowLeft}` to `EmptyBlock`); `choose(page, page.getByRole("combobox", { name: "Rows per page" }), "100")` from `e2e/controls.ts` sets `size=100` and removes `page`
+    - Icon rule (B4) for the new buttons: "Previous page"/"Next page" are icon-only with `aria-label` and `title`; the load-more family stays text-only
+    - Extend `apps/web/e2e/lists-visual.spec.ts` (created in B1, regression check added in B4): add table checks to the per-view helper that later tasks reuse, keeping the light 1280px, dark 1280px and light 390px screenshots and calling `noBrowserDefaults(page)` and the icon check on every view; measurable checks: at 390px `document.documentElement.scrollWidth <= 390` and hidden columns (Project, Created) not visible while Title, Severity and Status are; header cells `text-transform: none` and 32px high; body rows 36–40px; no `box-shadow` other than `none` in the table panel and no row background at rest; inactive sort icon hidden until the header button is hovered or focused; every DEMO DATA label visible at 390px; skeleton rows (`[role=status][aria-label=Loading]` inside the panel), not a spinner, under a throttled network; `noBrowserDefaults(page)` passes. Cover `/incidents` in this task
+    - The Property 8 filter cases in `controls.spec.ts` (3b) still pass: each filter option sends the same filter values; if the paging parameters this task adds (`skip`, `take`, `sort`, `dir`) change the recorded query string, compare only the filter parameters and record that change in the task notes
+    - Verify: `npx tsc --noEmit`, `npm run lint`, `npm run build`; `docker compose up -d --build web api`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists.spec.ts e2e/lists-visual.spec.ts`
+    - Visual check against design "Visual design rules": review the light, dark and 390px screenshots of `/incidents` by hand and confirm the measurable checks in `e2e/lists-visual.spec.ts` pass; fix any rule violation before marking the task complete
+    - _Bug_Condition: isBugCondition(X) where E is the incidents list view, I in {reload, back, shared link, typing, choosing page size}, or F/S/Z change while N > 1_
+    - _Expected_Behavior: view shows range text, sortable headers with aria-sort, pagination, URL state, page reset, empty-page state (design Property 5)_
+    - _Preservation: `Search incidents` label, filter select labels, `Create incident` link, DEMO DATA labels, loading/empty/error states, opening an incident (3.3, 3.4, 3.8, 3.9)_
+    - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.6, 2.8, 2.19, 3.3, 3.4, 3.8, 3.9_
+
+  - [ ] 4.4 Page and sort approvals (API and web)
+    - `ApprovalEndpoints.cs` `GET /api/v1/approvals`: add `decided`, `skip`, `take`, `sort`, `dir`, `HttpResponse`; allow-list `requestedAt` (fallback, desc), `decidedAt` (desc, nulls last), `status` (asc, enum rank); tiebreak `RequestedAt` desc, `Id`; default and max take 100; `SetTotal` over the scoped, filtered query; same array body
+    - `GET /api/v1/incidents/{id}/approvals`: add `skip`, `take` (default 50, max 100), order `RequestedAt` desc, `Id`; the 404 for an inaccessible incident runs before validation; `X-Total-Count`; same array body
+    - Do not change approve, reject, propose, `DtosAsync` or `Summary`
+    - Web `approvals/page.tsx`: "Waiting for approval (N)" via `apiPage` take 25, with a `LoadMoreFooter` under the cards showing "x of N" and "Load more" (dedupe by id, reset after a decision); "Recently decided" region keeps its `aria-label` and becomes a `Table` `aria-label="Decided actions"` in one table panel with URL state, columns Action, Incident link, sortable `Status`, Origin (`OriginBadge`), sortable `Requested` and `Decided` (right-aligned, `tabular-nums`) and Result; below `sm` only Action (linking to the incident), Status and Origin stay visible; `ListPagination` as the panel's footer strip; `LoadingBlock` with a row-height `rowClassName` inside the panel; export `statusText` from `components/approvals.tsx`
+    - Web `components/approvals.tsx` `IncidentApprovals`: `apiPage` take 50, keep `<ul aria-label="Proposed actions">`, and a `LoadMoreFooter` with "x of total" and "Load more" while `items.length < total`
+    - Remove `Skip` from the approvals exploration cases
+    - Cross-project isolation tests: `/approvals` with `decided`, `sort`, `dir`, `skip` returns and counts only the caller's approvals; `/incidents/{id}/approvals?skip=&take=` returns 404 for another user's incident
+    - Extend `lists.spec.ts`: `Status` header sort and range text on approvals; smoke test still finds the decided approval in "Recently decided"
+    - Extend `lists-visual.spec.ts`: cover `/approvals` (waiting cards and "Decided actions" table, with Incident, Requested, Decided and Result hidden at 390px) and an incident's Proposed actions tab, with `noBrowserDefaults(page)` and the icon check on both
+    - Verify: API tests; tsc, lint, build; rebuild `web api`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists.spec.ts e2e/lists-visual.spec.ts`
+    - Visual check against design "Visual design rules": review the light, dark and 390px screenshots of `/approvals` and the Proposed actions tab by hand and confirm the measurable checks in `e2e/lists-visual.spec.ts` pass; fix any rule violation before marking the task complete
+    - _Bug_Condition: isBugCondition(X) where E = approvals and |matching| > returned or S present_
+    - _Expected_Behavior: expectedBehavior(X, result); total via `X-Total-Count`_
+    - _Preservation: default array body and fields (3.7); approval recording unchanged (3.10); home page `/approvals?status=Pending` still reads `Approval[]`_
+    - _Requirements: 2.10, 2.11, 2.12, 2.19, 3.1, 3.7, 3.10_
+
+  - [ ] 4.5 Add "Load older events" to the audit card
+    - `components/audit-card.tsx`: first page from `useApi` as today; "Load older events" calls `/projects/{id}/audit?beforeId=<smallest id shown>`, merges by `id` newest first with no duplicates, has its own inline error with retry; a page with fewer than 100 entries sets `reachedStart`, hides the button and shows "Start of the audit trail."; the button and that text sit in a `LoadMoreFooter` (`countText` "N events loaded", `doneText` "Start of the audit trail."); keep `<ol aria-label="Audit trail">`; document the page size of 100 as matching `Audit.cs`
+    - No API change to `Audit.cs`
+    - Isolation test: `/projects/{id}/audit?beforeId=` returns 404/403 for a non-member exactly as today, and `beforeId` paging over 230 events returns 100, 100, 30 with no overlap
+    - Extend `lists.spec.ts`: demo project audit card shows "Start of the audit trail."; record that the append path needs one manual check on a project with more than 100 events
+    - Extend `lists-visual.spec.ts`: cover a demo project's audit card, with `noBrowserDefaults(page)` and the icon check
+    - Verify: API tests; tsc, lint, build; rebuild `web`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists.spec.ts e2e/lists-visual.spec.ts`
+    - Visual check against design "Visual design rules": review the light, dark and 390px screenshots of the audit card by hand and confirm the measurable checks in `e2e/lists-visual.spec.ts` pass; fix any rule violation before marking the task complete
+    - _Bug_Condition: isBugCondition(X) where E = audit card and |matching| > 100_
+    - _Expected_Behavior: every event reachable through "Load older events" without duplicates_
+    - _Preservation: audit endpoint unchanged (3.6)_
+    - _Requirements: 2.13, 3.1, 3.6_
+
+  - [ ] 4.6 Page and sort admin jobs (API and web)
+    - `Admin/OperationsEndpoints.cs` `GET /`: `status` as string (absent gives `DeadLettered`, `All` means no filter, otherwise a case-insensitive match against `Enum.GetNames<JobStatus>()`, never `Enum.TryParse`; else 400 `errors.status`); add `skip`, `take`, `sort`, `dir` with allow-list `updatedAt` (fallback, desc), `createdAt`, `status` (enum rank), `attempts`; tiebreak `UpdatedAt` desc, `Id`; default and max take 100; order and page before the existing join; return `{ counts, total, items }`; `AdminJobDto` and the retry endpoint unchanged
+    - Web `settings/operations/page.tsx`: state in `useListParams`; the B1 `Job status` `Select` keeps its label, count labels and `DeadLettered` default, and adds "All states" as a normal item (value `All`, not a null item), in a 32px toolbar row above the panel; the Retry button keeps the B4 `RotateCcw` icon; `Table` `aria-label="Jobs"` in one table panel with `h-10` rows: Incident link with `lastError` as one muted, monospace, truncated line (no boxed `<pre>`), Project, sortable State, Attempts, Created, Updated (numbers and dates right-aligned, `tabular-nums`) and a right-aligned Retry column; below `sm` only Incident, State and Retry stay visible; `ListPagination` on `total` as the panel's footer strip; `LoadingBlock` with `rowClassName="h-10 rounded-sm"` inside the panel
+    - Remove `Skip` from the admin jobs exploration cases
+    - Access tests (admin endpoint, installation-wide by design): non-admin gets 403 for every new parameter combination; response items contain only `AdminJobDto` fields (no evidence, logs or credentials)
+    - Extend `lists.spec.ts` or `controls.spec.ts`: `choose(page, page.getByRole("combobox", { name: "Job status" }), "All states")` requests `status=All`; the default still shows `DeadLettered`
+    - Extend `lists-visual.spec.ts`: cover `/settings/operations` (with `Job status` set to "All states" through `choose` so the table has rows; Project, Attempts, Created and Updated hidden at 390px), with `noBrowserDefaults(page)` and the icon check
+    - Verify: API tests; tsc, lint, build; rebuild `web api`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists.spec.ts e2e/lists-visual.spec.ts`
+    - Visual check against design "Visual design rules": review the light, dark and 390px screenshots of `/settings/operations` by hand and confirm the measurable checks in `e2e/lists-visual.spec.ts` pass; fix any rule violation before marking the task complete
+    - _Bug_Condition: isBugCondition(X) where E = admin jobs and |matching| > 100 or S present_
+    - _Expected_Behavior: expectedBehavior(X, result); total in body_
+    - _Preservation: admin-only access and operational metadata only (3.2); default `DeadLettered` page (3.7)_
+    - _Requirements: 2.14, 2.19, 3.2, 3.7_
+
+  - [ ] 4.7 Page and sort admin users (API and web)
+    - `Auth/AccountEndpoints.cs` `users.MapGet("/")`: add `skip`, `take`, `sort`, `dir`, `HttpResponse`; allow-list `email` (fallback, asc), `name`, `role` (desc, admins first), `createdAt`; tiebreak `Email`, `Id`; absent `take` returns all users as today, present `take` max 100; `X-Total-Count`; same `AdminUserDto[]` body
+    - Web `settings/page.tsx` `UsersCard`: `apiPage` with URL state; `Table` `aria-label="Users"` in one table panel with sortable Name (email as a muted second line below `sm`), Email (`hidden sm:table-cell`), Role (plain text "Administrator" or "User", no badge colour), Origin (`OriginBadge`) and Created (right-aligned, `tabular-nums`, `hidden sm:table-cell`); `ListPagination` as the panel's footer strip; `LoadingBlock` with a row-height `rowClassName` inside the panel; creating a user reloads the current page
+    - Update `apps/web/e2e/setup.spec.ts`: both `getByRole("list", { name: "Users" })` assertions (lines 67 and 98) become `getByRole("table", { name: "Users" })`; `Job status` still expects `DeadLettered`
+    - Remove `Skip` from the users exploration case
+    - Access tests: non-admin gets 403 for every new parameter combination; paging walk over all users is a partition for each sort key
+    - Extend `lists-visual.spec.ts`: cover the `/settings` users table (Email and Created hidden at 390px), with `noBrowserDefaults(page)` and the icon check
+    - Verify: API tests; tsc, lint, build; rebuild `web api`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists.spec.ts e2e/lists-visual.spec.ts`; run `powershell -ExecutionPolicy Bypass -File scripts/e2e-fresh-install.ps1` for `setup.spec.ts`
+    - Visual check against design "Visual design rules": review the light, dark and 390px screenshots of the `/settings` users table by hand and confirm the measurable checks in `e2e/lists-visual.spec.ts` pass; fix any rule violation before marking the task complete
+    - _Bug_Condition: isBugCondition(X) where E = users and S present or |matching| > page_
+    - _Expected_Behavior: sortable, paged users table with total_
+    - _Preservation: admin-only access, `AdminUserDto` fields, unpaged default response (3.2, 3.7, 3.8)_
+    - _Requirements: 2.15, 2.19, 3.2, 3.7, 3.8_
+
+  - [ ] 4.8 Add name filter and sort to the projects list
+    - `projects/page.tsx`: `Input` labelled `Filter projects by name` debounced into `q`; B1 `Select` with `aria-label="Sort projects"` on its trigger (Name A–Z, Name Z–A, Newest default, Oldest; `items` on the root, no null item); both in the URL via `useListParams`; filter and sort run in the browser over the existing `/projects` response; "No projects match this name" with a clear action; filter input and sort select share one 32px toolbar row; card grid, links and `OriginBadge` unchanged (not a table, so only the toolbar, copy and state rules apply)
+    - No API change, so no new endpoint isolation test; existing project isolation tests still pass
+    - Extend `lists.spec.ts`: filtering narrows the demo projects; `choose(page, page.getByRole("combobox", { name: "Sort projects" }), "Name A–Z")` reorders the cards; `q` and `sort` survive a reload
+    - Extend `lists-visual.spec.ts`: cover `/projects` (screenshots, no horizontal scroll at 390px, DEMO DATA visible at 390px, `noBrowserDefaults(page)` and the icon check; table-only checks do not apply)
+    - Verify: tsc, lint, build; rebuild `web`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists.spec.ts e2e/lists-visual.spec.ts`
+    - Visual check against design "Visual design rules": review the light, dark and 390px screenshots of `/projects` by hand and confirm the measurable checks in `e2e/lists-visual.spec.ts` pass; fix any rule violation before marking the task complete
+    - _Bug_Condition: isBugCondition(X) where E = projects list and the user filters or sorts by name_
+    - _Expected_Behavior: filter and sort kept in the URL (design Property 5)_
+    - _Preservation: DEMO DATA labels and empty states (3.3, 3.4)_
+    - _Requirements: 2.16, 3.3, 3.4_
+
+  - [ ] 4.9 Add "View all incidents" to the project detail page
+    - `projects/[id]/page.tsx`: "Recent incidents" `Section` gets the description "10 of N incidents" from `incidents.data.total` and an action link "View all incidents" to `/incidents?projectId={id}`, shown whenever the project has incidents
+    - No API change; the incidents isolation test from 4.2 covers `projectId`
+    - Extend `lists.spec.ts`: the link opens `/incidents?projectId=<id>` with the project filter selected
+    - Extend `lists-visual.spec.ts`: cover a demo project detail page's "Recent incidents" section, with `noBrowserDefaults(page)` and the icon check (if "View all incidents" is styled with `buttonVariants`, it follows the icon rule and gets `data-slot="button"`)
+    - Verify: tsc, lint, build; rebuild `web`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists.spec.ts e2e/lists-visual.spec.ts`
+    - Visual check against design "Visual design rules": review the light, dark and 390px screenshots of the project detail "Recent incidents" section by hand and confirm the measurable checks in `e2e/lists-visual.spec.ts` pass; fix any rule violation before marking the task complete
+    - _Bug_Condition: isBugCondition(X) where E = project detail panel and total incidents > 10_
+    - _Expected_Behavior: total shown and every incident reachable through the filtered list_
+    - _Preservation: project scoping (3.1)_
+    - _Requirements: 2.17, 2.19, 3.1_
+
+  - [ ] 4.10 Add totals and "Load more" to search (API and web)
+    - `Search/SearchEndpoints.cs`: add `skip` (0..10000) and `kind` (absent, `incidents`, `evidence`), 400 with `errors.skip`/`errors.kind` otherwise; keep `q` validation and `take` clamping; append `i.id`/`e.id` tiebreaks and `OFFSET {skip}` as interpolated parameters; two `COUNT(*)` queries with the same scoped `WHERE` and alias `AS "Value"` (covered by a test); `kind` skips the other row query; `SearchResponse` adds `IncidentTotal`, `EvidenceTotal`; empty-projects return passes `0, 0`
+    - Web `search/page.tsx`: `SearchResponse` gains the totals; titles "Incidents (20 of 57)"; each section ends in a `LoadMoreFooter` with "Load more incidents"/"Load more evidence" while `shown < total`, appending with `kind` and `skip`, deduped by id; `Results` stays keyed by `q`, `q` read from the URL
+    - Remove `Skip` from the search exploration cases
+    - Cross-project isolation test: `/search` with `kind` and `skip` returns and counts only the caller's incidents and evidence
+    - Extend `lists.spec.ts`: incidents section title shows "(n of total)" on demo data
+    - Extend `lists-visual.spec.ts`: cover `/search?q=checkout`, with `noBrowserDefaults(page)` and the icon check
+    - Verify: API tests; tsc, lint, build; rebuild `web api`; `npx playwright test e2e/smoke.spec.ts e2e/controls.spec.ts e2e/lists.spec.ts e2e/lists-visual.spec.ts`
+    - Visual check against design "Visual design rules": review the light, dark and 390px screenshots of `/search?q=checkout` by hand and confirm the measurable checks in `e2e/lists-visual.spec.ts` pass; fix any rule violation before marking the task complete
+    - _Bug_Condition: isBugCondition(X) where E = search and |matching| > returned_
+    - _Expected_Behavior: totals shown and every result reachable without duplicates_
+    - _Preservation: `/search?q=` read from the URL and scoped, response fields only added (3.7, 3.11)_
+    - _Requirements: 2.18, 2.19, 3.1, 3.7, 3.11_
+
+  - [ ] 4.11 Verify bug condition exploration tests now pass
+    - **Property 1: Expected Behavior** - Every matching record is reachable in a validated, total order
+    - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
+    - Confirm no `Skip = "Bug condition exploration..."` remains in `ListViewTests.cs`
+    - Run `dotnet test services/api/HauntOps.Tests --filter FullyQualifiedName~ListViewTests`
+    - **EXPECTED OUTCOME**: Tests PASS (confirms bug is fixed)
+    - _Requirements: 2.1, 2.2, 2.7, 2.9, 2.10, 2.12, 2.14, 2.15, 2.18, 2.19_
+
+  - [ ] 4.12 Verify preservation tests still pass
+    - **Property 2: Preservation** - Default requests, scoping and labels are unchanged
+    - **IMPORTANT**: Re-run the SAME tests from task 3 - do NOT write new tests
+    - Run the preservation and scoping tests from task 3 plus `ApprovalTests`, `OperationsTests`, `AccountTests`, `SearchTests`, `AuthAndIsolationTests`
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.6, 3.7, 3.10, 3.11_
+
+- [ ] 5. Checkpoint - Full verification
+  - In `apps/web`: `npx tsc --noEmit`, `npm run lint`, `npm run build` (the build checks `Suspense` around `useSearchParams`)
+  - `dotnet test services/api/HauntOps.Tests`
+  - Rebuild the stack: `docker compose up -d --build web api`
+  - Full Playwright run against port 3000 in `apps/web`: `npx playwright test` (default base URL `http://127.0.0.1:3000`, demo profile), which includes `e2e/controls.spec.ts`, `e2e/lists.spec.ts` and `e2e/lists-visual.spec.ts`
+  - No browser-default controls remain:
+    - `noBrowserDefaults(page)` passes on every page `lists-visual.spec.ts` visits (no `select`, no `input[type=datetime-local]`, `input[type=date]` or `input[type=time]`, no `details` or `summary`)
+    - `grep -rn "native-select\|datetime-local\|<details\|<select\|type=\"date\"\|type=\"time\"" apps/web/src` returns nothing
+    - `apps/web/src/components/native-select.tsx` does not exist (`Test-Path apps/web/src/components/native-select.tsx` is `False`) and nothing imports it
+    - No `test.fail(true, "Bug condition exploration` remains in `controls.spec.ts`, and Properties 6, 7 and 8 pass
+  - `git diff -- apps/web/src/components/ui/popover.tsx apps/web/src/components/ui/input.tsx` is empty
+  - Visual check against design "Visual design rules" and the Part B control and icon rules for every view covered by `e2e/lists-visual.spec.ts` (incidents, approvals, Proposed actions, audit card, operations, users, projects, project detail, search, `/incidents/new` with the select popup and calendar open, the incident workspace with the disclosure expanded, integrations, login): review the light, dark and 390px screenshots from this run and confirm all its measurable checks pass
+  - Fresh-install run: `powershell -ExecutionPolicy Bypass -File scripts/e2e-fresh-install.ps1` (runs `setup.spec.ts` on a throwaway stack on port 13000)
+  - Confirm `git diff -- apps/web/src/components/ui/button.tsx apps/web/src/components/ui/card.tsx` is empty and that no dashboard-charts file was changed by this spec
+  - Report exactly which commands ran and their results; note the manual audit "Load older events" check on a project with more than 100 events, and any B4 icon edits in `home-widgets.tsx` or `app/(app)/page.tsx` still pending because of the dashboard work
+  - Ensure all tests pass, ask the user if questions arise.
