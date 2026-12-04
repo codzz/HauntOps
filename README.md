@@ -134,6 +134,31 @@ The demo is a starting point. To investigate a real service:
 
 Code analysis currently covers **C#, TypeScript and Python**. For other languages, the report lists the missing analysis as a limitation and does not guess.
 
+## Integrations
+
+Every integration is optional and set up per project. Project owners configure GitHub, Jira and Slack on the **Integrations** page. Credentials are encrypted with AES-256-GCM before they reach the database, and the API only ever shows their last four characters.
+
+| Integration | What HauntOps does with it | What you provide | Docs |
+|---|---|---|---|
+| **LLM (any OpenAI-compatible API)** | The triage stage sends the incident to the model and gets back a structured summary, validated against a JSON Schema. Any endpoint that serves OpenAI-style `/chat/completions` with Bearer authentication and JSON mode should work, for example OpenAI itself or a local Ollama or vLLM server. Runs can be recorded and replayed later with no key. | `HAUNTOPS_MODEL_MODE=live`, model name, API key and optional endpoint in `.env` | [recordings](services/ai-worker/recordings/README.md) |
+| **GitHub** | Reads the repository for discovery, code mapping, commit history and tests. The connection test warns you if the token can also write. | Fine-grained token with Contents: read and Metadata: read | [repositories.md](docs/repositories.md) |
+| **Jira** | Creates an issue from the investigation report after a project owner approves the exact text. The link to the new issue is recorded with the approval. | Atlassian Cloud site, account email, API token and project key | [integrations.md](docs/integrations.md) |
+| **Slack** | Posts the investigation summary to a channel after a project owner approves the exact text. | Incoming webhook URL | [integrations.md](docs/integrations.md) |
+| **OpenTelemetry** | Accepts logs over OTLP/HTTP (JSON) from the OpenTelemetry Collector or an SDK. | A project ingestion token | [ingestion.md](docs/ingestion.md) |
+| **Monitoring alerts** | Turns HMAC-signed alert webhooks into incidents. Repeated deliveries create no duplicates, and a person still decides when to investigate. | A per-project webhook secret | [ingestion.md](docs/ingestion.md#alert-webhook) |
+
+To use a model, add these lines to `.env` and run `docker compose up -d`:
+
+```bash
+HAUNTOPS_MODEL_MODE=live
+HAUNTOPS_MODEL_NAME=gpt-4o-mini                 # any model your endpoint serves
+HAUNTOPS_MODEL_API_KEY=sk-...
+HAUNTOPS_MODEL_ENDPOINT=                        # empty means https://api.openai.com/v1
+HAUNTOPS_RECORD_RUNS=true                       # optional: save runs so they replay later without a key
+```
+
+Before the incident reaches the model, HauntOps redacts secret-like values and wraps the content in untrusted-content markers. A model reply that fails schema validation is retried a fixed number of times. If it still fails, triage records it as a limitation and the investigation continues. The other stages are deterministic, so an investigation still finishes with no model at all.
+
 ## Running the tests
 
 The API has 93 tests, the worker 104 and the sandbox 11. There are also 13 browser tests that run on a fresh clone with a throwaway stack. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
