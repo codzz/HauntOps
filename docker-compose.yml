@@ -47,6 +47,8 @@ services:
     volumes:
       # Demo fixtures (DEMO DATA). Read-only; only used by the demo profile seeder.
       - ./demo:/demo:ro
+      # Keys that sign session cookies, so upgrades do not sign everyone out. Back them up with the database.
+      - hauntops_api_keys:/home/app/.aspnet/DataProtection-Keys
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     healthcheck:
@@ -148,3 +150,4 @@ networks:
     internal: true # no route to the internet or the host
 volumes:
   hauntops_pgdata:
+  hauntops_api_keys:

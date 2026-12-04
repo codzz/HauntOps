@@ -31,11 +31,15 @@ Verified: `scripts/smoke-compose.ps1` starts the Compose stack and PostgreSQL re
 ```bash
 git clone https://github.com/<organization>/hauntops.git
 cd hauntops
-cp .env.example .env     # then set POSTGRES_PASSWORD
-docker compose up -d
+cp .env.example .env     # then replace every CHANGE_ME value (commands in docs/operations.md)
+docker compose up -d --build --wait
 ```
 
-Today this starts PostgreSQL, the API (http://127.0.0.1:8080/health), the investigation worker, the test sandbox (internal network only) and the web UI at **http://127.0.0.1:3000**. With `HAUNTOPS_PROFILE=demo` (the default in `.env.example`) click **Explore the demo** on the login page. All seeded data is labelled DEMO DATA. Other services are added task by task.
+On Windows, `powershell -ExecutionPolicy Bypass -File scripts/smoke-compose.ps1` creates `.env` with random values and starts the stack.
+
+This starts PostgreSQL, the API (http://127.0.0.1:8080/health), the investigation worker, the test sandbox (internal network only) and the web UI at **http://127.0.0.1:3000**. With `HAUNTOPS_PROFILE=demo` (the default in `.env.example`) click **Explore the demo** on the login page. All seeded data is labelled DEMO DATA.
+
+Backup, restore, upgrades and troubleshooting: [docs/operations.md](docs/operations.md).
 
 ### Tests
 
@@ -57,7 +61,7 @@ powershell -ExecutionPolicy Bypass -File scripts/export-schema.ps1 -Check       
 
 ## Data leaving your machine
 
-Replay mode (the default) sends nothing to any model provider. In live mode the worker sends the incident title, description, severity, reported times and project service names to the configured OpenAI-compatible endpoint, after redacting secret-like values. Nothing else leaves the host.
+With the default settings (replay mode, no integrations) nothing leaves the host. In live mode the worker sends the incident title, description, severity, reported times and project service names to the configured OpenAI-compatible endpoint, after redacting secret-like values. A connected GitHub repository is read through the GitHub API, and Jira or Slack receive only actions a project owner approved. The full list is in [docs/security.md](docs/security.md#what-leaves-the-host).
 
 ## Principles
 

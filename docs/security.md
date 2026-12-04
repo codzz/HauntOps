@@ -89,6 +89,6 @@ Proposed actions, decisions and executions, and changes to integrations, ingesti
 ## Known limits
 
 - Rate limits and account locks are per API process and in memory.
-- The ASP.NET Core data-protection keys that sign session cookies live inside the API container, so restarting the container signs everyone out.
+- The ASP.NET Core data-protection keys that sign and encrypt session cookies are kept in the `hauntops_api_keys` volume, unencrypted, so anyone who can read Docker volumes can forge sessions. Deleting the volume signs everyone out.
 - Secrets reach containers as environment variables, which anyone with access to the Docker daemon can read with `docker inspect`.
 - The content security policy allows inline scripts and styles (see above).

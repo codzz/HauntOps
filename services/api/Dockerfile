@@ -19,6 +19,9 @@ WORKDIR /app
 # curl is used by the container health check.
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app ./
+# Keys that sign session cookies. Compose mounts a volume here so sessions survive container recreation (upgrades).
+# Created in the image so the volume starts owned by the app user.
+RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chown -R "$APP_UID" /home/app/.aspnet
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 USER $APP_UID
