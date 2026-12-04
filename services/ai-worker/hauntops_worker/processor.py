@@ -13,7 +13,7 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, TypedDict
 
 import psycopg
@@ -25,6 +25,8 @@ from hauntops_worker.agents.analyst_critic import AGENT_NAME as ANALYST, Draft, 
 from hauntops_worker.agents.analyst_critic import analyse
 from hauntops_worker.agents.code_investigator import AGENT_NAME as CODE, LogSource
 from hauntops_worker.agents.code_investigator import investigate as investigate_code
+from hauntops_worker.agents.report import AGENT_NAME as REPORT, IncidentInfo, SimilarIncident
+from hauntops_worker.agents.report import build as build_report
 from hauntops_worker.agents.test_runner import AGENT_NAME as TESTS, RunRecord
 from hauntops_worker.agents.test_runner import investigate as run_tests
 from hauntops_worker.agents.log_investigator import AGENT_NAME as LOGS, MAX_RECORDS as MAX_LOG_RECORDS, LogRow, fingerprint
@@ -41,7 +43,7 @@ from hauntops_worker.sandbox_client import SandboxClient
 from hauntops_worker.safety import redact, truncate
 
 # Stages from the investigation plan that this worker version does not run yet. Reported, not hidden.
-NOT_YET_AVAILABLE = ["report"]
+NOT_YET_AVAILABLE: list[str] = []
 _RUN_STATUS = {"completed": "Completed", "unavailable": "Unavailable", "failed": "Failed"}
 
 
@@ -69,6 +71,7 @@ class GraphState(TypedDict, total=False):
     time_window: dict[str, str]
     code_output: dict[str, Any]
     tests_output: dict[str, Any]
+    analyst_output: dict[str, Any]
 
 
 def load_context(conn: psycopg.Connection[Any], job: ClaimedJob, settings: Settings) -> Context:
@@ -314,6 +317,39 @@ def write_hypotheses(cur: psycopg.Cursor[Any], ctx: Context, drafts: list[Draft]
                         (d.id, evidence_id, relation))
 
 
+def load_report_inputs(conn: psycopg.Connection[Any], ctx: Context) -> dict[str, Any]:
+    """Everything the report cites, all scoped to this investigation and project."""
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("SELECT id, source_ref FROM evidence WHERE investigation_id = %s AND project_id = %s", (ctx.investigation_id, ctx.project_id))
+        source_refs = {str(r["id"]): r["source_ref"] for r in cur.fetchall()}
+        cur.execute("""SELECT DISTINCT ON (agent_name) agent_name, output FROM agent_runs
+                       WHERE investigation_id = %s AND project_id = %s AND output IS NOT NULL
+                       ORDER BY agent_name, started_at DESC""", (ctx.investigation_id, ctx.project_id))
+        outputs = {r["agent_name"]: dict(r["output"]) for r in cur.fetchall()}
+        cur.execute("""SELECT role, commit_sha, runner, status, passed, failed FROM test_runs
+                       WHERE investigation_id = %s AND project_id = %s ORDER BY created_at""", (ctx.investigation_id, ctx.project_id))
+        test_runs = [dict(r) for r in cur.fetchall()]
+        # Similar resolved incidents of this project: any shared word counts (OR query), best matches first.
+        cur.execute(
+            """SELECT id, title, resolved_at, resolution_note, origin FROM incidents,
+                      (SELECT replace(plainto_tsquery('english', %s)::text, '&', '|')::tsquery AS q) s
+               WHERE project_id = %s AND id <> %s AND status = 'Resolved' AND s.q::text <> '' AND search_vector @@ s.q
+               ORDER BY ts_rank(search_vector, s.q) DESC, resolved_at DESC NULLS LAST LIMIT 3""",
+            (f"{ctx.triage_input.title} {ctx.triage_input.description[:500]}", ctx.project_id, ctx.incident_id),
+        )
+        similar = [SimilarIncident(str(r["id"]), r["title"], r["resolved_at"], r["resolution_note"], r["origin"]) for r in cur.fetchall()]
+    return {"source_refs": source_refs, "outputs": outputs, "test_runs": test_runs, "similar": similar}
+
+
+def write_report(cur: psycopg.Cursor[Any], ctx: Context, report_id: uuid.UUID, content: dict[str, Any], markdown: str, origin: Origin) -> None:
+    cur.execute(
+        """INSERT INTO incident_reports (id, project_id, incident_id, investigation_id, markdown, content, origin, created_at)
+           VALUES (%s, %s, %s, %s, %s, %s::jsonb, %s, now())""",
+        (report_id, ctx.project_id, ctx.incident_id, ctx.investigation_id, markdown, json.dumps(content), origin),
+    )
+    _event(cur, ctx, "report.generated", {"reportId": str(report_id), "headline": content["headline"][:500]}, origin)
+
+
 def load_repository(conn: psycopg.Connection[Any], ctx: Context) -> dict[str, Any]:
     with conn.transaction(), conn.cursor() as cur:
         cur.execute("SELECT repository_kind, repository_url, default_branch, origin FROM projects WHERE id = %s", (ctx.project_id,))
@@ -389,8 +425,27 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
             return StageResult(output, evidence, origin=origin,
                                write_extra=lambda cur: write_hypotheses(cur, ctx, drafts, origin))
 
-        run_stage(conn, ctx, ANALYST, compute)
-        return {"stages_run": [*state["stages_run"], ANALYST]}
+        data = run_stage(conn, ctx, ANALYST, compute)
+        return {"stages_run": [*state["stages_run"], ANALYST], "analyst_output": data}
+
+    def report_node(state: GraphState) -> dict[str, Any]:
+        def compute() -> StageResult:
+            inputs = load_report_inputs(conn, ctx)
+            t = ctx.triage_input
+            output, content, markdown = build_report(
+                IncidentInfo(ctx.incident_id, ctx.investigation_id, t.title, t.severity, t.occurred_at, t.received_at),
+                evidence=load_evidence_rows(conn, ctx), source_refs=inputs["source_refs"],
+                analyst_output=state.get("analyst_output") or inputs["outputs"].get(ANALYST) or {},
+                stage_outputs=inputs["outputs"], test_runs=inputs["test_runs"], similar=inputs["similar"], now=datetime.now(UTC))
+            report_id = uuid.uuid4()
+            output = output.model_copy(update={"reportId": report_id})
+            data = content.model_dump(mode="json")
+            origin: Origin = "Demo" if data["origin"] == "Demo" else "Live"
+            return StageResult(output, [], origin=origin,
+                               write_extra=lambda cur: write_report(cur, ctx, report_id, data, markdown, origin))
+
+        run_stage(conn, ctx, REPORT, compute)
+        return {"stages_run": [*state["stages_run"], REPORT]}
 
     graph = StateGraph(GraphState)
     graph.add_node(TRIAGE, triage_node)
@@ -398,12 +453,14 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
     graph.add_node(CODE, code_node)
     graph.add_node(TESTS, test_node)
     graph.add_node(ANALYST, analyst_node)
+    graph.add_node(REPORT, report_node)
     graph.add_edge(START, TRIAGE)
     graph.add_edge(TRIAGE, LOGS)
     graph.add_edge(LOGS, CODE)
     graph.add_edge(CODE, TESTS)
     graph.add_edge(TESTS, ANALYST)
-    graph.add_edge(ANALYST, END)
+    graph.add_edge(ANALYST, REPORT)
+    graph.add_edge(REPORT, END)
     return graph.compile()
 
 
@@ -418,7 +475,7 @@ def finish(conn: psycopg.Connection[Any], ctx: Context, stages_run: list[str]) -
         _event(cur, ctx, "investigation.completed", {
             "stagesRun": stages_run,
             "stagesNotYetAvailable": NOT_YET_AVAILABLE,
-            "note": "This worker version runs triage, log investigation, code investigation, the test runner and the analyst and critic. The report is not available yet.",
+            "note": "All investigation stages ran. Stages without a data source say so in their own events.",
         })
 
 def process_job(conn: psycopg.Connection[Any], job: ClaimedJob, provider: ModelProvider, settings: Settings) -> str:

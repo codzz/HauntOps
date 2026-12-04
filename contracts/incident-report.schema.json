@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/incident-report.schema.json",
+  "title": "IncidentReport",
+  "description": "Structured incident report, stored in incident_reports.content and returned by GET /api/v1/incidents/{id}/report. Assembled from stored records only; every statement cites evidence by reference (E1, E2, ...). No model writes the report.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "incidentId", "investigationId", "generatedAt", "origin", "headline", "leadingHypothesis", "knownFacts",
+    "unknowns", "timeline", "hypotheses", "evidence", "testRuns", "similarIncidents", "nextSteps", "limitations"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "incidentId": { "type": "string", "format": "uuid" },
+    "investigationId": { "type": "string", "format": "uuid" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "origin": { "type": "string", "enum": ["Live", "Demo", "Recorded"], "description": "Demo if any cited record is demo data." },
+    "headline": { "type": "string", "maxLength": 1000 },
+    "leadingHypothesis": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["id", "kind", "status", "investigativeScore", "explanation"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "kind": { "type": "string" },
+        "status": { "type": "string" },
+        "investigativeScore": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "knownFacts": { "type": "array", "maxItems": 20, "items": { "$ref": "#/definitions/Statement" } },
+    "unknowns": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 500 } },
+    "timeline": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["at", "label", "evidenceRefs"],
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "label": { "type": "string", "maxLength": 500 },
+          "evidenceRefs": { "type": "array", "items": { "type": "string", "pattern": "^E[0-9]+$" } }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["rank", "id", "kind", "status", "investigativeScore", "scoreRationale", "explanation", "supportingRefs", "contradictingRefs", "verificationPlan"],
+        "properties": {
+          "rank": { "type": "integer", "minimum": 1 },
+          "id": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "status": { "type": "string" },
+          "investigativeScore": { "type": "number" },
+          "scoreRationale": { "type": "string", "maxLength": 2000 },
+          "explanation": { "type": "string", "maxLength": 2000 },
+          "supportingRefs": { "type": "array", "items": { "type": "string", "pattern": "^E[0-9]+$" } },
+          "contradictingRefs": { "type": "array", "items": { "type": "string", "pattern": "^E[0-9]+$" } },
+          "verificationPlan": { "type": "array", "items": { "type": "string", "maxLength": 500 } }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["ref", "id", "type", "title", "sourceRef", "reliability", "origin"],
+        "properties": {
+          "ref": { "type": "string", "pattern": "^E[0-9]+$" },
+          "id": { "type": "string", "format": "uuid" },
+          "type": { "type": "string" },
+          "title": { "type": "string", "maxLength": 500 },
+          "sourceRef": { "type": ["string", "null"], "maxLength": 2000 },
+          "reliability": { "type": "number", "minimum": 0, "maximum": 1 },
+          "origin": { "type": "string", "enum": ["Live", "Demo", "Recorded"] }
+        }
+      }
+    },
+    "testRuns": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["role", "commit", "runner", "status", "passed", "failed"],
+        "properties": {
+          "role": { "type": "string" },
+          "commit": { "type": "string", "maxLength": 64 },
+          "runner": { "type": "string" },
+          "status": { "type": "string" },
+          "passed": { "type": ["integer", "null"] },
+          "failed": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    "similarIncidents": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Resolved incidents of the same project found by full-text search. Their resolution notes are hints, not evidence.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "title", "resolvedAt", "resolutionNote", "origin"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string", "maxLength": 300 },
+          "resolvedAt": { "type": ["string", "null"], "format": "date-time" },
+          "resolutionNote": { "type": ["string", "null"], "maxLength": 2000 },
+          "origin": { "type": "string", "enum": ["Live", "Demo", "Recorded"] }
+        }
+      }
+    },
+    "nextSteps": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 500 } },
+    "limitations": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 1000 } }
+  },
+  "definitions": {
+    "Statement": {
+      "title": "ReportStatement",
+      "type": "object", "additionalProperties": false, "required": ["text", "evidenceRefs"],
+      "properties": {
+        "text": { "type": "string", "maxLength": 1000 },
+        "evidenceRefs": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^E[0-9]+$" } }
+      }
+    }
+  }
+}

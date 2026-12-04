@@ -30,7 +30,7 @@ class Error(RootModel[str]):
     root: Annotated[str, Field(max_length=1000)]
 
 
-class Status6(Enum):
+class Status7(Enum):
     passed = 'passed'
     failed = 'failed'
     error = 'error'
@@ -47,7 +47,7 @@ class Run(BaseModel):
     commit: Annotated[str, Field(max_length=64)]
     runner: str
     target: str
-    status: Status6
+    status: Status7
     passed: int | None = None
     failed: int | None = None
 

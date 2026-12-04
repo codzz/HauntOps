@@ -52,7 +52,6 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(timeline.getByText(/No recorded model run matches this triage input/)).toBeVisible();
   // The test runner builds and runs the demo repository's tests in the sandbox twice, so allow a few minutes.
   await expect(timeline.getByText("Investigation completed", { exact: true })).toBeVisible({ timeout: 300_000 });
-  await expect(timeline.getByText(/Not available yet: report/)).toBeVisible();
 
   // The log investigator turned the demo logs into evidence, labelled as demo data, with secrets redacted.
   await expect(timeline.getByText("Log investigator completed", { exact: true })).toBeVisible();
@@ -81,6 +80,15 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await expect(hypotheses.getByRole("listitem").first()).toContainText("Supported");
   await expect(hypotheses.getByText(/#\d Outside the repository/)).toBeVisible();
   await expect(hypotheses.getByText(/probability/i).first()).toContainText("not a probability");
+  // The report is assembled from stored records, labelled as demo data, and downloadable.
+  await expect(timeline.getByText("Report generated", { exact: true })).toBeVisible();
+  const report = page.getByRole("region", { name: "Report" });
+  await expect(report.getByText(/^Leading hypothesis: code change, supported/)).toBeVisible();
+  await expect(report.getByText("DEMO DATA").first()).toBeVisible();
+  await expect(report.getByText("No model wrote this report", { exact: false })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await report.getByRole("button", { name: "Download Markdown" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^incident-report-[0-9a-f]{32}\.md$/);
   await expect(page.getByRole("button", { name: "Investigate again" })).toBeEnabled();
 
   // After a reload the timeline is rebuilt from persisted history, without duplicates.

@@ -85,7 +85,7 @@ def test_replay_without_a_recording_reports_unavailable_and_completes_honestly(c
     assert [e["type"] for e in evs] == ["investigation.started", "agent.started", "agent.unavailable",
                                         "agent.started", "agent.unavailable", "agent.started", "agent.unavailable",
                                         "agent.started", "agent.unavailable", "agent.started", "agent.unavailable",
-                                        "investigation.completed"]
+                                        "agent.started", "report.generated", "agent.completed", "investigation.completed"]
     # No logs were ingested for this project, and the log investigator says so.
     logs = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", ids["investigation"], "log_investigator")
     assert logs["status"] == "Unavailable" and "No log records exist for this project" in logs["output"]["limitations"][0]
@@ -97,8 +97,10 @@ def test_replay_without_a_recording_reports_unavailable_and_completes_honestly(c
     assert tests["status"] == "Unavailable" and "no suspect commit" in tests["output"]["summary"]
     analyst = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = %s", ids["investigation"], "analyst_critic")
     assert analyst["status"] == "Unavailable" and analyst["output"]["hypotheses"] == []
-    assert evs[-1]["payload"]["stagesRun"] == ["triage", "log_investigator", "code_investigator", "test_runner", "analyst_critic"]
-    assert evs[-1]["payload"]["stagesNotYetAvailable"] == ["report"]
+    report = one(conn, "SELECT content, markdown FROM incident_reports WHERE investigation_id = %s", ids["investigation"])
+    assert report["content"]["leadingHypothesis"] is None and "No hypothesis could be formed" in report["markdown"]
+    assert evs[-1]["payload"]["stagesRun"] == ["triage", "log_investigator", "code_investigator", "test_runner", "analyst_critic", "report"]
+    assert evs[-1]["payload"]["stagesNotYetAvailable"] == []
     assert_events_have_outbox_rows_and_match_contract(conn, evs)
 
 
@@ -174,7 +176,7 @@ def test_a_retried_job_reuses_finished_stages(conn: psycopg.Connection[Any], set
         conn.execute("UPDATE investigations SET status = 'Running' WHERE id = %s", (ids["investigation"],))
     assert run_one(conn, settings, provider) == "succeeded"
     assert len(calls) == 1  # the model was not called again
-    assert one(conn, "SELECT count(*) AS n FROM agent_runs WHERE investigation_id = %s", ids["investigation"])["n"] == 5  # one per stage
+    assert one(conn, "SELECT count(*) AS n FROM agent_runs WHERE investigation_id = %s", ids["investigation"])["n"] == 6  # one per stage
 
 
 def test_an_invalid_job_payload_is_dead_lettered_without_retry(conn: psycopg.Connection[Any], settings: Settings) -> None:

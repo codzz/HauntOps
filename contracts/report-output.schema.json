@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/report-output.schema.json",
+  "title": "ReportOutput",
+  "description": "Output of the report stage, stored in agent_runs.output. The report itself is stored in incident_reports (contracts/incident-report.schema.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "agent", "status", "summary", "findings", "evidenceIds", "missingInformation", "limitations", "errors", "reportId"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "agent": { "type": "string", "const": "report" },
+    "status": { "type": "string", "enum": ["completed", "unavailable", "failed"] },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "findings": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "evidenceIds": { "type": "array", "maxItems": 0, "items": { "type": "string", "format": "uuid" }, "description": "The report collects no evidence." },
+    "missingInformation": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 500 } },
+    "limitations": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 1000 } },
+    "errors": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "reportId": { "type": ["string", "null"], "format": "uuid" }
+  }
+}

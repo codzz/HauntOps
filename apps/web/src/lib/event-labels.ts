@@ -6,6 +6,7 @@ const agentNames: Record<string, string> = {
   code_investigator: "Code investigator",
   test_runner: "Test runner",
   analyst_critic: "Analyst and critic",
+  report: "Report",
 };
 
 // Agents that call a model. For the others, "unavailable" means their data source is missing.
@@ -32,6 +33,8 @@ export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
       return "Investigation failed";
     case "investigation.retry_requested":
       return "Retry requested by an administrator";
+    case "report.generated":
+      return "Report generated";
     case "agent.started":
       return `${agentName(ev)} started`;
     case "agent.completed":
