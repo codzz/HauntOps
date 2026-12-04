@@ -17,7 +17,7 @@ EF Core 9.0.4 with Npgsql.EntityFrameworkCore.PostgreSQL 9.0.4 and EFCore.Naming
 
 ## Web packages
 
-Next.js 16.5.0, React 19.3.1, Tailwind CSS 4.3.3, shadcn/ui (base-nova style), @microsoft/signalr 11.0.x, @playwright/test (Chromium) for end-to-end tests. Next.js 16 renamed middleware to `proxy.ts`; Cache Components are left off.
+Next.js 16.5.0, React 19.3.1, Tailwind CSS 4.3.3, shadcn/ui (base-nova style) with its chart component on Recharts 3.8.x, @microsoft/signalr 11.0.x, @playwright/test (Chromium) for end-to-end tests. Next.js 16 renamed middleware to `proxy.ts`; Cache Components are left off.
 
 ## Contract code generation
 

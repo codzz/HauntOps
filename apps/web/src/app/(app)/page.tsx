@@ -1,6 +1,7 @@
 "use client";
 
 import { House } from "lucide-react";
+import { IncidentTrend, ProjectBreakdown, SeverityBreakdown } from "@/components/home-charts";
 import { Page } from "@/components/page";
 import {
   AgentActivity,
@@ -9,9 +10,7 @@ import {
   IncidentList,
   ManageWidgets,
   NeedsAttention,
-  QuickLinks,
   RecentIncidents,
-  StartInvestigation,
   Widget,
   WIDGETS,
   type WidgetId,
@@ -33,69 +32,79 @@ export default function OverviewPage() {
   const pending = approvals.data ? approvals.data.length : null;
   const show = (id: WidgetId) => !hidden.has(id);
   const hasProjects = !!data && data.projects > 0;
+  const trends = data?.trends;
+  const unresolved = trends ? trends.unresolvedBySeverity.reduce((n, s) => n + s.count, 0) : 0;
+  const createdLastWeek = trends ? trends.daily.slice(-7).reduce((n, d) => n + d.created, 0) : 0;
+
+  const wide = hasProjects && trends && [
+    show("trend") && <IncidentTrend key="trend" trends={trends} />,
+    show("recent") && <RecentIncidents key="recent" incidents={data.recentIncidents} />,
+    show("resolved") && (
+      <Widget key="resolved" title="Recently resolved">
+        <IncidentList incidents={data.recentlyResolved} empty="No resolved incidents yet." />
+      </Widget>
+    ),
+  ].filter(Boolean);
+  const narrow = hasProjects && trends && [
+    show("severity") && <SeverityBreakdown key="severity" trends={trends} />,
+    show("projects") && <ProjectBreakdown key="projects" trends={trends} />,
+    show("activity") && (
+      <Widget key="activity" title="Agent activity" description="Latest persisted investigation events">
+        <AgentActivity events={data.recentEvents} />
+      </Widget>
+    ),
+  ].filter(Boolean);
 
   return (
     <Page
       crumbs={[{ label: "Overview", icon: House }]}
       actions={hasProjects && <ManageWidgets hidden={hidden} onToggle={setVisible} onShowAll={showAll} />}
-      width="narrow"
+      width="wide"
     >
-    <div className="mx-auto max-w-[760px] space-y-10 pb-6">
-      <Greeting name={firstName} />
+      <div className="space-y-6 pb-6">
+        <Greeting name={firstName} canCreate={hasProjects} />
 
-      {dashboard.loading && !data && <HomeSkeleton />}
-      {dashboard.error && <ErrorBlock message={dashboard.error} onRetry={dashboard.reload} />}
+        {dashboard.loading && !data && <HomeSkeleton />}
+        {dashboard.error && <ErrorBlock message={dashboard.error} onRetry={dashboard.reload} />}
 
-      {data && data.projects === 0 && (
-        <EmptyBlock
-          title="Start with a project"
-          description="A project is where incidents, logs and a repository come together. A repository and a manually entered incident are enough to investigate."
-          actionHref="/projects/new"
-          actionLabel="Create a project"
-        />
-      )}
+        {data && data.projects === 0 && (
+          <EmptyBlock
+            title="Start with a project"
+            description="A project is where incidents, logs and a repository come together. A repository and a manually entered incident are enough to investigate."
+            actionHref="/projects/new"
+            actionLabel="Create a project"
+          />
+        )}
 
-      {hasProjects && WIDGETS.every((w) => hidden.has(w.id)) && (
-        <div className="rounded-lg border border-dashed px-6 py-10 text-center">
-          <p className="font-medium">All widgets are hidden</p>
-          <p className="mt-1 text-muted-foreground">Choose what this page shows.</p>
-          <Button variant="outline" className="mt-4" onClick={showAll}>
-            Show all widgets
-          </Button>
-        </div>
-      )}
+        {hasProjects && WIDGETS.every((w) => hidden.has(w.id)) && (
+          <div className="rounded-lg border border-dashed bg-card px-6 py-10 text-center">
+            <p className="font-medium">All widgets are hidden</p>
+            <p className="mt-1 text-muted-foreground">Choose what this page shows.</p>
+            <Button variant="outline" className="mt-4" onClick={showAll}>
+              Show all widgets
+            </Button>
+          </div>
+        )}
 
-      {hasProjects && (
-        <>
-          {show("start") && (
-            <Widget title="Start an investigation">
-              <StartInvestigation />
-            </Widget>
-          )}
-          {show("attention") && (
-            <Widget title="Needs attention">
-              <NeedsAttention open={data.open} investigating={data.investigating} criticalOrHigh={data.criticalOrHigh} pendingApprovals={pending} />
-            </Widget>
-          )}
-          {show("links") && (
-            <Widget title="Quick links">
-              <QuickLinks projects={data.projects} pendingApprovals={pending} />
-            </Widget>
-          )}
-          {show("recent") && <RecentIncidents incidents={data.recentIncidents} />}
-          {show("resolved") && (
-            <Widget title="Recently resolved">
-              <IncidentList incidents={data.recentlyResolved} empty="No resolved incidents yet." />
-            </Widget>
-          )}
-          {show("activity") && (
-            <Widget title="Agent activity">
-              <AgentActivity events={data.recentEvents} />
-            </Widget>
-          )}
-        </>
-      )}
-    </div>
+        {hasProjects && show("attention") && (
+          <NeedsAttention
+            open={data.open}
+            investigating={data.investigating}
+            criticalOrHigh={data.criticalOrHigh}
+            unresolved={unresolved}
+            createdLastWeek={createdLastWeek}
+            pendingApprovals={pending}
+          />
+        )}
+
+        {/* Two independent columns, so hiding a widget never leaves a hole in a grid row. */}
+        {wide && narrow && (wide.length > 0 || narrow.length > 0) && (
+          <div className="grid items-start gap-6 lg:grid-cols-3">
+            {wide.length > 0 && <div className={narrow.length > 0 ? "min-w-0 space-y-6 lg:col-span-2" : "min-w-0 space-y-6 lg:col-span-3"}>{wide}</div>}
+            {narrow.length > 0 && <div className={wide.length > 0 ? "min-w-0 space-y-6" : "grid min-w-0 gap-6 lg:col-span-3 lg:grid-cols-3"}>{narrow}</div>}
+          </div>
+        )}
+      </div>
     </Page>
   );
 }

@@ -154,6 +154,17 @@ export interface Dashboard {
   recentIncidents: Incident[];
   recentlyResolved: Incident[];
   recentEvents: RecentEvent[];
+  trends: DashboardTrends;
+}
+
+/** Aggregates over every incident the caller can see. Days are UTC calendar days, oldest first, today last. */
+export interface DashboardTrends {
+  days: number;
+  daily: { date: string; created: number; resolved: number }[];
+  unresolvedBySeverity: { severity: Severity; count: number }[];
+  unresolvedByProject: { projectId: string; name: string; origin: DataOrigin; count: number }[];
+  /** True when demo or recorded incidents are among the aggregated records. */
+  includesDemo: boolean;
 }
 
 export type InvestigationStatus = "Queued" | "Running" | "Completed" | "Failed";

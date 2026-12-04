@@ -29,6 +29,8 @@ public static class IncidentEndpoints
 {
     private const int MaxPageSize = 100;
     private const int MaxResolutionNote = 4000;
+    private const int TrendDays = 30;
+    private const int TopProjects = 6;
 
     private sealed record Row(Incident Incident, string ProjectName, string? ServiceName);
 
@@ -197,6 +199,48 @@ public static class IncidentEndpoints
                     IncidentTitle = db.Incidents.Where(i => i.Id == e.IncidentId).Select(i => i.Title).First()
                 })
                 .ToListAsync(ct);
+
+            // Trends over the last TrendDays UTC days, today included. Only timestamps are read; they are bucketed here.
+            var today = DateTime.UtcNow.Date;
+            var since = new DateTimeOffset(today.AddDays(-(TrendDays - 1)), TimeSpan.Zero);
+            var created = await incidents.Where(i => i.CreatedAt >= since).Select(i => i.CreatedAt).ToListAsync(ct);
+            // Incidents resolved before ResolvedAt was recorded have no resolution time and are not counted.
+            var resolved = await incidents.Where(i => i.ResolvedAt != null && i.ResolvedAt >= since).Select(i => i.ResolvedAt!.Value).ToListAsync(ct);
+            var createdByDay = created.GroupBy(t => t.UtcDateTime.Date).ToDictionary(g => g.Key, g => g.Count());
+            var resolvedByDay = resolved.GroupBy(t => t.UtcDateTime.Date).ToDictionary(g => g.Key, g => g.Count());
+            var daily = Enumerable.Range(0, TrendDays)
+                .Select(n => today.AddDays(n - (TrendDays - 1)))
+                .Select(d => new
+                {
+                    date = DateOnly.FromDateTime(d),
+                    created = createdByDay.GetValueOrDefault(d),
+                    resolved = resolvedByDay.GetValueOrDefault(d)
+                })
+                .ToList();
+
+            var unresolved = incidents.Where(i => i.Status != IncidentStatus.Resolved);
+            var severityCounts = await unresolved.GroupBy(i => i.Severity)
+                .Select(g => new { Severity = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.Severity, x => x.Count, ct);
+            var unresolvedBySeverity = Enum.GetValues<IncidentSeverity>()
+                .Select(s => new { severity = s.ToString(), count = severityCounts.GetValueOrDefault(s) });
+
+            var projectCounts = await unresolved.GroupBy(i => i.ProjectId)
+                .Select(g => new { ProjectId = g.Key, Count = g.Count() })
+                .OrderByDescending(x => x.Count)
+                .Take(TopProjects)
+                .ToListAsync(ct);
+            var projectIds = projectCounts.Select(x => x.ProjectId).ToList();
+            var projectNames = await db.AccessibleProjects(userId).Where(p => projectIds.Contains(p.Id))
+                .Select(p => new { p.Id, p.Name, p.Origin })
+                .ToDictionaryAsync(p => p.Id, ct);
+            var unresolvedByProject = projectCounts
+                .Where(x => projectNames.ContainsKey(x.ProjectId))
+                .Select(x => new { projectId = x.ProjectId, name = projectNames[x.ProjectId].Name, origin = projectNames[x.ProjectId].Origin, count = x.Count });
+
+            // The charts aggregate every accessible incident, so they say when demo records are among them.
+            var includesDemo = await incidents.AnyAsync(i => i.Origin != DataOrigin.Live, ct);
+
             return new
             {
                 projects,
@@ -205,7 +249,8 @@ public static class IncidentEndpoints
                 criticalOrHigh = critical,
                 recentIncidents = recent.Select(ToDto),
                 recentlyResolved = recentlyResolved.Select(ToDto),
-                recentEvents
+                recentEvents,
+                trends = new { days = TrendDays, daily, unresolvedBySeverity, unresolvedByProject, includesDemo }
             };
         }).RequireAuthorization();
     }

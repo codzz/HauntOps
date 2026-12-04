@@ -102,6 +102,19 @@ public class AuthAndIsolationTests(PostgresFixture fixture)
         Assert.Equal(1, dash.GetProperty("projects").GetInt32());
         Assert.Equal(1, dash.GetProperty("open").GetInt32());
 
+        // Dashboard trends aggregate only the caller's incidents too.
+        var trends = dash.GetProperty("trends");
+        var daily = trends.GetProperty("daily").EnumerateArray().ToList();
+        Assert.Equal(trends.GetProperty("days").GetInt32(), daily.Count);
+        Assert.Equal(1, daily.Sum(d => d.GetProperty("created").GetInt32()));
+        Assert.Equal(1, daily[^1].GetProperty("created").GetInt32());
+        var high = trends.GetProperty("unresolvedBySeverity").EnumerateArray().Single(s => s.GetProperty("severity").GetString() == "High");
+        Assert.Equal(1, high.GetProperty("count").GetInt32());
+        var byProject = trends.GetProperty("unresolvedByProject").EnumerateArray().ToList();
+        Assert.Single(byProject);
+        Assert.Equal(aliceProject, byProject[0].GetProperty("projectId").GetGuid());
+        Assert.False(trends.GetProperty("includesDemo").GetBoolean());
+
         // Bob can still read his own.
         Assert.Equal(HttpStatusCode.OK, (await bob.GetAsync($"/api/v1/incidents/{bobIncident}")).StatusCode);
     }
