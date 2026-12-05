@@ -120,7 +120,7 @@ function Snippet({ text }: { text: string }) {
       break;
     }
     parts.push(rest.slice(0, start));
-    parts.push(<mark key={key++} className="rounded-sm bg-amber-100 px-0.5 font-medium text-foreground dark:bg-amber-500/30">{rest.slice(start + 1, end)}</mark>);
+    parts.push(<mark key={key++} className="rounded-sm bg-warning/25 px-0.5 font-medium text-foreground">{rest.slice(start + 1, end)}</mark>);
     rest = rest.slice(end + 1);
   }
   return <p className="line-clamp-2 text-muted-foreground">{parts}</p>;

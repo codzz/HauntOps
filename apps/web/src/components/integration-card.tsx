@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PlugZap, Save, Unplug } from "lucide-react";
+import { tone } from "@/components/badges";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -44,9 +45,9 @@ const specs: Record<IntegrationKind, { title: string; secretLabel: string; permi
 };
 
 const statusStyles: Record<string, string> = {
-  Connected: "border-emerald-500 bg-emerald-50 text-emerald-900",
-  Failed: "border-red-500 bg-red-50 text-red-900",
-  NotTested: "border-slate-400 bg-slate-50 text-slate-800",
+  Connected: tone.success,
+  Failed: tone.destructive,
+  NotTested: tone.muted,
 };
 
 export function IntegrationCard({ projectId, item, canManage, storageAvailable, onChanged }: {

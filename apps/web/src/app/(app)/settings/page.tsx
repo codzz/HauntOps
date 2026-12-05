@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { Activity, KeyRound, Settings, UserPlus } from "lucide-react";
+import { Activity, CircleCheck, KeyRound, Settings, UserPlus } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
 import { Page } from "@/components/page";
@@ -76,7 +76,12 @@ function ChangePasswordCard({ user }: { user: User }) {
             {error && Object.keys(error.fieldErrors).length === 0 && (
               <Alert variant="destructive" role="alert"><AlertDescription>{error.message}</AlertDescription></Alert>
             )}
-            {done && <p role="status" className="text-emerald-700">Password changed.</p>}
+            {done && (
+              <p role="status" className="flex items-center gap-1.5">
+                <CircleCheck aria-hidden className="size-4 text-success" strokeWidth={1.75} />
+                Password changed.
+              </p>
+            )}
             <Button type="submit" disabled={busy}>
               <KeyRound aria-hidden data-icon="inline-start" strokeWidth={1.75} />
               {busy ? "Saving…" : "Change password"}

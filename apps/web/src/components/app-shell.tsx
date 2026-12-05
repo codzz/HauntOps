@@ -213,7 +213,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {config.data?.demoMode && (
             <div className="border-t p-2 md:p-3">
-              <div role="note" className="rounded-md bg-amber-50 px-2.5 py-2 text-xs leading-4 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+              <div role="note" className="rounded-md border border-warning/50 bg-warning/15 px-2.5 py-2 text-xs leading-4 text-foreground">
                 <strong className="font-semibold">Demo profile.</strong> Sample projects, incidents and investigation output are{" "}
                 <strong className="font-semibold">DEMO DATA</strong> or <strong className="font-semibold">recorded runs</strong>, not live evidence.
               </div>

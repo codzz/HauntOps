@@ -203,7 +203,7 @@ export function DiscoveryCard({ project, onServicesChanged }: { project: Project
                 <ul aria-label="Code analysis support" className="space-y-1">
                   {r.analysisSupport.map((a) => (
                     <li key={a.language} className="flex items-baseline gap-2">
-                      <span aria-hidden className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", a.supported ? "bg-emerald-500" : "bg-muted-foreground/50")} />
+                      <span aria-hidden className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", a.supported ? "bg-success" : "bg-muted-foreground/50")} />
                       <span>
                         <span className="font-medium">{a.language}</span>: {a.supported ? "supported" : "not supported"}
                         <span className="text-muted-foreground"> · {a.note}</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { OriginBadge } from "@/components/badges";
+import { OriginBadge, tone } from "@/components/badges";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
 import type { Hypothesis } from "@/lib/types";
@@ -8,10 +8,10 @@ import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 const statusStyles: Record<Hypothesis["status"], string> = {
-  Supported: "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200",
-  Proposed: "border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200",
-  Challenged: "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200",
-  Rejected: "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  Supported: tone.success,
+  Proposed: tone.info,
+  Challenged: tone.warning,
+  Rejected: tone.muted,
 };
 
 const kindLabels: Record<string, string> = {

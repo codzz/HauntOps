@@ -3,7 +3,7 @@
 import { ChevronRight, MessageSquare, Send, Ticket, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { OriginBadge } from "@/components/badges";
+import { OriginBadge, tone } from "@/components/badges";
 import { LoadMoreFooter } from "@/components/list-controls";
 import { Facts } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
@@ -26,12 +26,12 @@ const actionLabels: Record<string, string> = {
 export const actionLabel = (actionType: string) => actionLabels[actionType] ?? actionType;
 
 export const statusText: Record<Approval["status"], { label: string; style: string }> = {
-  Pending: { label: "Waiting for approval", style: "border-sky-400 bg-sky-50 text-sky-900" },
-  Approved: { label: "Approved, running", style: "border-sky-400 bg-sky-50 text-sky-900" },
-  Rejected: { label: "Rejected", style: "border-slate-400 bg-slate-100 text-slate-700" },
-  Executed: { label: "Done", style: "border-emerald-500 bg-emerald-50 text-emerald-900" },
-  ExecutionFailed: { label: "Failed", style: "border-red-500 bg-red-50 text-red-900" },
-  NotExecuted: { label: "Not executed", style: "border-amber-500 bg-amber-50 text-amber-900" },
+  Pending: { label: "Waiting for approval", style: tone.info },
+  Approved: { label: "Approved, running", style: tone.info },
+  Rejected: { label: "Rejected", style: tone.muted },
+  Executed: { label: "Done", style: tone.success },
+  ExecutionFailed: { label: "Failed", style: tone.destructive },
+  NotExecuted: { label: "Not executed", style: tone.warning },
 };
 
 /** One proposed action: what will be sent where, why, the risk, and the decision controls for owners. */

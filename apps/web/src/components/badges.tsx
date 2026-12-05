@@ -3,12 +3,24 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { DataOrigin, IncidentStatus, Severity } from "@/lib/types";
 
+/**
+ * Tinted state badges from theme tokens, so they follow light and dark mode. The tint carries the state; the label stays
+ * foreground ink where the token colour is too light to read as text (success, warning).
+ */
+export const tone = {
+  success: "border-success/40 bg-success/10 text-foreground",
+  warning: "border-warning/50 bg-warning/15 text-foreground",
+  destructive: "border-destructive/40 bg-destructive/10 text-destructive",
+  info: "border-primary/30 bg-primary/5 text-primary",
+  muted: "border-border bg-muted text-muted-foreground",
+} as const;
+
 /** Outlined 24px property chip with a leading state icon. Colour sits on the icon, the label stays readable ink. */
 const chip = "h-6 gap-1.5 rounded-md border-border bg-background px-2 font-medium text-foreground [&>svg]:size-3.5!";
 
 export const severityIcon: Record<Severity, { icon: typeof SignalHigh; className: string }> = {
   Critical: { icon: OctagonAlert, className: "text-destructive" },
-  High: { icon: SignalHigh, className: "text-orange-600 dark:text-orange-400" },
+  High: { icon: SignalHigh, className: "text-[color-mix(in_oklch,var(--destructive),var(--warning))]" },
   Medium: { icon: SignalMedium, className: "text-warning" },
   Low: { icon: SignalLow, className: "text-primary" },
 };
@@ -68,7 +80,7 @@ export function OriginBadge({ origin, className }: { origin: DataOrigin; classNa
   return (
     <Badge
       variant="outline"
-      className={cn("h-6 rounded-md border-amber-300 bg-amber-50 px-2 text-[11px] font-semibold tracking-wide text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100", className)}
+      className={cn("h-6 rounded-md px-2 text-[11px] font-semibold tracking-wide", tone.warning, className)}
       title={`${label}: not live evidence`}
     >
       {label}
