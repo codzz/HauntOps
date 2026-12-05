@@ -298,7 +298,7 @@ def errors_before(conn: psycopg.Connection[Any], ctx: Context, service: str, pat
             (ctx.project_id, service, start, end),
         )
         rows = cur.fetchall()
-    matching = [{"id": str(r["id"]), "loggedAt": r["logged_at"].isoformat()} for r in rows if redact(fingerprint(r["message"])) == pattern]
+    matching = [{"id": str(r["id"]), "loggedAt": r["logged_at"].isoformat()} for r in rows if fingerprint(r["message"]) == pattern]
     return PriorErrors(records_in_window=total, matching=matching)
 
 

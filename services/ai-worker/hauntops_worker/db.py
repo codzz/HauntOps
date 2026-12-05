@@ -23,14 +23,15 @@ def append_event(
     *,
     project_id: uuid.UUID,
     incident_id: uuid.UUID,
-    investigation_id: uuid.UUID,
+    investigation_id: uuid.UUID | None = None,
     event_type: str,
     payload: dict[str, Any],
     origin: Origin,
 ) -> uuid.UUID:
     """
     Insert an event and its outbox row in the caller's transaction. The API's outbox publisher
-    broadcasts it after commit. See docs/contracts.md.
+    broadcasts it after commit. See docs/contracts.md. `investigation_id` is None for incident-level
+    events that belong to no investigation (for example the log detector's `incident.created`).
     """
     if not _EVENT_TYPE.match(event_type):
         raise ValueError(f"Invalid event type: {event_type!r}")

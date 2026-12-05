@@ -83,6 +83,11 @@ services:
       HAUNTOPS_DEMO_DIR: /demo
       # The test sandbox, reachable only on the internal "sandbox" network. Set to empty to never run tests.
       HAUNTOPS_SANDBOX_URL: ${HAUNTOPS_SANDBOX_URL-http://sandbox:8090}
+      # Log detector installation caps (see .env.example).
+      HAUNTOPS_DETECTION_CYCLE_SECONDS: ${HAUNTOPS_DETECTION_CYCLE_SECONDS:-60}
+      HAUNTOPS_DETECTION_MAX_RECORDS: ${HAUNTOPS_DETECTION_MAX_RECORDS:-20000}
+      HAUNTOPS_DETECTION_CYCLE_BUDGET_SECONDS: ${HAUNTOPS_DETECTION_CYCLE_BUDGET_SECONDS:-30}
+      HAUNTOPS_DETECTION_MAX_NEW_INCIDENTS: ${HAUNTOPS_DETECTION_MAX_NEW_INCIDENTS:-10}
     networks:
       - default
       - sandbox

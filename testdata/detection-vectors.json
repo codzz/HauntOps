@@ -1,5 +1,5 @@
 {
-  "comment": "Shared detection test vectors for the API and worker suites, recorded from the worker's current safety.redact and log_investigator.fingerprint. Test values only: every token, key and password is fake. redaction: expected = redact(input). fingerprint: fingerprint = fingerprint(input); expected = the Message_Pattern, truncate(redact(fingerprint(input)), 300).",
+  "comment": "Shared detection test vectors for the API and worker suites, recorded from the worker's current safety.redact and log_investigator.fingerprint. Test values only: every token, key and password is fake. redaction: expected = redact(input). fingerprint: fingerprint = fingerprint(input) = truncate(normalise(redact(input)), 300), the full raw message redacted before it is normalised and cut; expected = the Message_Pattern, detection.pattern(input), equal to fingerprint.",
   "redaction": [
     {
       "name": "empty",
@@ -298,26 +298,32 @@
     {
       "name": "secret-quoted",
       "input": "password=\"hunter2\" rejected for user 42",
-      "fingerprint": "password=<str> rejected for user <n>",
+      "fingerprint": "password=[REDACTED:assignment] rejected for user <n>",
       "expected": "password=[REDACTED:assignment] rejected for user <n>"
     },
     {
       "name": "secret-bearer",
       "input": "Bearer test-token-not-real-0001 rejected",
-      "fingerprint": "Bearer test-token-not-real-<n> rejected",
-      "expected": "[REDACTED:bearer-token]<n> rejected"
+      "fingerprint": "[REDACTED:bearer-token] rejected",
+      "expected": "[REDACTED:bearer-token] rejected"
     },
     {
       "name": "secret-url",
       "input": "dial postgres://hauntops:test-password@db:5432/app failed",
-      "fingerprint": "dial postgres://hauntops:test-password@db:<n>/app failed",
+      "fingerprint": "dial postgres://[REDACTED:url-credentials]@db:<n>/app failed",
       "expected": "dial postgres://[REDACTED:url-credentials]@db:<n>/app failed"
     },
     {
       "name": "redaction-grows-past-limit",
       "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx token=abc",
-      "fingerprint": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx token=abc",
+      "fingerprint": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx token=[R\u2026",
       "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx token=[R\u2026"
+    },
+    {
+      "name": "secret-straddles-limit",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx key: -----BEGIN RSA PRIVATE KEY-----\nTESTONLYNOTAKEYTESTONLYNOTAKEY\n-----END RSA PRIVATE KEY----- end",
+      "fingerprint": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx key: [REDACTED:private-key] end",
+      "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx key: [REDACTED:private-key] end"
     }
   ]
 }

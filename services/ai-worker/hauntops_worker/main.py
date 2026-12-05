@@ -11,8 +11,11 @@ import time
 from pathlib import Path
 from typing import Any
 
+import psycopg
+
 from hauntops_worker.config import Settings
 from hauntops_worker.db import connect
+from hauntops_worker.detection import DetectionLimits, claim_next_detection, run_cycle
 from hauntops_worker.discovery import claim_next_discovery, fail_exhausted_discoveries, process_discovery
 from hauntops_worker.jobs import ClaimedJob, claim_next, dead_letter_exhausted, renew_lease
 from hauntops_worker.models import LiveProvider, ModelProvider, ModelRequest, ModelResult, ModelUnavailable, RecordingProvider, ReplayProvider
@@ -103,12 +106,54 @@ def build_demo_repositories(settings: Settings) -> None:
         log.info("Demo fixture repository (DEMO DATA) built: %s", line)
 
 
+def detection_limits(settings: Settings) -> DetectionLimits:
+    """Installation caps for one detection cycle; lease and backoff follow the job settings."""
+    return DetectionLimits(
+        cycle_seconds=settings.detection_cycle_seconds,
+        max_records=settings.detection_max_records,
+        budget_seconds=settings.detection_cycle_budget_seconds,
+        max_new_incidents=settings.detection_max_new_incidents,
+        lease_seconds=settings.lease_seconds,
+        backoff_base_seconds=settings.retry_backoff_base_seconds,
+        backoff_max_seconds=settings.retry_backoff_max_seconds,
+    )
+
+
+def run_detection_step(conn: psycopg.Connection[Any], settings: Settings, limits: DetectionLimits) -> bool:
+    """
+    Claim one due project and run one bounded detection cycle. Returns False when no project was due.
+
+    run_cycle records a failing project's error on its own status row and backs it off, so one project never stops
+    the loop. A failure outside the cycle (the claim itself) is logged and treated as "nothing due"; a closed
+    connection is re-raised so the outer loop reconnects. Creates no investigation or job.
+    """
+    try:
+        claimed = claim_next_detection(conn, settings.worker_id, settings.lease_seconds)
+        if claimed is None:
+            return False
+        result = run_cycle(conn, claimed, settings.worker_id, limits)
+    except Exception:
+        if conn.closed:
+            raise
+        log.exception("Detection step failed; continuing with the next poll.")
+        conn.rollback()
+        return False
+    level = logging.INFO if (result.status != "completed" or result.incidents_opened or result.bursts_linked
+                             or result.bursts_limited) else logging.DEBUG
+    log.log(level, "Detection cycle for project %s: %s; %d record(s) scanned, %d incident(s) opened, %d burst(s) "
+            "linked, %d not opened (limit), pending %s, look-back %s.", claimed.project_id, result.status,
+            result.records_scanned, result.incidents_opened, result.bursts_linked, result.bursts_limited,
+            result.pending, result.look_back_state)
+    return True
+
+
 def run(settings: Settings, stop: threading.Event) -> None:
     provider = build_provider(settings)
     key = load_key(settings.encryption_key.get_secret_value() if settings.encryption_key else None)
     if key is None:
         log.warning("HAUNTOPS_ENCRYPTION_KEY is not set: integrations (for example GitHub repositories) cannot be used by this worker.")
     build_demo_repositories(settings)
+    limits = detection_limits(settings)
     log.info("Worker %s started.", settings.worker_id)
     while not stop.is_set():
         try:
@@ -122,7 +167,9 @@ def run(settings: Settings, stop: threading.Event) -> None:
                     if job is None:
                         discovery = claim_next_discovery(conn, settings.worker_id, settings.lease_seconds)
                         if discovery is None:
-                            stop.wait(settings.poll_interval_seconds)
+                            # One bounded cycle (budget <= 55 s), then back to the top: jobs are claimed first again.
+                            if not run_detection_step(conn, settings, limits):
+                                stop.wait(settings.poll_interval_seconds)
                             continue
                         log.info("Claimed discovery %s (attempt %d).", discovery.id, discovery.attempts)
                         log.info("Discovery %s finished: %s.", discovery.id,

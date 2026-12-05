@@ -46,6 +46,12 @@ class Settings(BaseModel):
     # Same key as the API; decrypts integration credentials (GitHub). None means integrations cannot be used.
     encryption_key: SecretStr | None = None
     github_api_base: str = "https://api.github.com"
+    # Log detector (incidents from stored logs). Per-project settings live in the database; these are installation caps.
+    detection_cycle_seconds: int = Field(default=60, ge=1, le=3600)
+    detection_max_records: int = Field(default=20_000, ge=1, le=1_000_000)
+    # Kept under the 60 s health-check window: the loop touches the health file between cycles.
+    detection_cycle_budget_seconds: float = Field(default=30.0, gt=0, le=55)
+    detection_max_new_incidents: int = Field(default=10, ge=1, le=1000)
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -76,4 +82,10 @@ class Settings(BaseModel):
             values["sandbox_url"] = env["HAUNTOPS_SANDBOX_URL"].strip()
         if env.get("HAUNTOPS_DEMO_DIR"):
             values["demo_dir"] = Path(env["HAUNTOPS_DEMO_DIR"])
+        for field, name in (("detection_cycle_seconds", "HAUNTOPS_DETECTION_CYCLE_SECONDS"),
+                            ("detection_max_records", "HAUNTOPS_DETECTION_MAX_RECORDS"),
+                            ("detection_cycle_budget_seconds", "HAUNTOPS_DETECTION_CYCLE_BUDGET_SECONDS"),
+                            ("detection_max_new_incidents", "HAUNTOPS_DETECTION_MAX_NEW_INCIDENTS")):
+            if env.get(name, "").strip():
+                values[field] = env[name].strip()  # validated (and range-checked) by the field definition
         return cls.model_validate(values)

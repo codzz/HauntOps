@@ -65,13 +65,26 @@ class LogRow:
     origin: Origin
 
 
-def fingerprint(message: str) -> str:
-    """Normalise a message so records that differ only in ids, numbers or quoted values group together."""
-    s = _UUID.sub("<uuid>", message)
+PATTERN_LIMIT = 300
+
+
+def normalise(text: str) -> str:
+    """Replace ids, quoted values, hex and numbers with placeholders and collapse whitespace. No redaction, no cut."""
+    s = _UUID.sub("<uuid>", text)
     s = _QUOTED.sub("<str>", s)
     s = _HEX.sub("<hex>", s)
     s = _NUMBER.sub("<n>", s)
-    return truncate(_SPACE.sub(" ", s).strip(), 300)
+    return _SPACE.sub(" ", s).strip()
+
+
+def fingerprint(message: str) -> str:
+    """
+    The message pattern shared by the log investigator and the log detector: records that differ only in ids,
+    numbers or quoted values get the same pattern. The full raw message is redacted first, then normalised, then cut
+    to 300 characters, so a secret that straddles the cut is never kept in part. The result is already redacted:
+    never redact it again (a marker cut by the limit would be expanded back past it).
+    """
+    return truncate(normalise(redact(message)), PATTERN_LIMIT)
 
 
 def _records(n: int) -> str:
@@ -175,12 +188,12 @@ def investigate(
         sample = truncate(redact(members[0].message), 500)
         draft = EvidenceDraft(
             type="Log", provider=AGENT_NAME,
-            title=truncate(f"{_records(len(members))} from {service}: \"{truncate(redact(fp), 120)}\"", 300),
+            title=truncate(f"{_records(len(members))} from {service}: \"{truncate(fp, 120)}\"", 300),
             summary=(f"{_records(len(members))} at level {members[0].level.lower()} from {service} between {_ts(members[0].logged_at)} "
-                     f"and {_ts(members[-1].logged_at)}. Message pattern: {truncate(redact(fp), 300)}"),
+                     f"and {_ts(members[-1].logged_at)}. Message pattern: {fp}"),
             reliability=RELIABILITY_GROUP, reliability_notes=_notes(NOTES_STRUCTURED, origin), origin=origin,
             source_ref=f"log_records/{members[0].id}", occurred_at=members[0].logged_at, excerpt=_excerpt(members),
-            metadata={**_record_metadata(members), "kind": "error_group", "service": service, "pattern": redact(fp),
+            metadata={**_record_metadata(members), "kind": "error_group", "service": service, "pattern": fp,
                       "firstSeen": _ts(members[0].logged_at), "lastSeen": _ts(members[-1].logged_at),
                       "requestIds": sorted({m.request_id for m in members if m.request_id})[:10]},
         )
