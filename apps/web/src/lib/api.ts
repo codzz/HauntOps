@@ -14,7 +14,8 @@ interface ProblemDetails {
   errors?: Record<string, string[]>;
 }
 
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+/** Sends the request and turns 401 and error responses into `ApiError`. Returns the successful response unread. */
+async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(`/api/v1${path}`, {
     ...init,
     credentials: "same-origin",
@@ -42,8 +43,24 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       `Request failed (${response.status}).`;
     throw new ApiError(response.status, message, problem.errors ?? {});
   }
+  return response;
+}
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await request(path, init);
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
+}
+
+/**
+ * GETs a list endpoint that returns a JSON array and its total in the `X-Total-Count` header.
+ * Falls back to the number of items when the header is missing.
+ */
+export async function apiPage<T>(path: string): Promise<{ total: number; items: T[] }> {
+  const response = await request(path);
+  const items = (await response.json()) as T[];
+  const header = Number.parseInt(response.headers.get("X-Total-Count") ?? "", 10);
+  return { total: Number.isFinite(header) && header >= 0 ? header : items.length, items };
 }
 
 /** Field errors from the API use camelCase or PascalCase keys depending on the validator. */

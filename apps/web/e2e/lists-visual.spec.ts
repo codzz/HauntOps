@@ -166,12 +166,109 @@ async function showAdminControls(page: Page) {
   });
 }
 
+interface TableSpec {
+  /** The table's accessible name. */
+  name: string;
+  /** Column headers hidden below the sm breakpoint. */
+  hiddenOnMobile: string[];
+  /** Column headers that stay at every width. */
+  keptOnMobile: string[];
+  /** The header whose sort icon is checked for the hover/focus reveal; must not be the active sort. */
+  inactiveSortHeader: string;
+}
+
+/**
+ * The measurable "Visual design rules" for a table panel (`[data-slot=table-panel]`). Later list-view tasks call it
+ * from their `captureView` prepare step with their own table spec.
+ */
+async function tableChecks(page: Page, variant: Variant, spec: TableSpec) {
+  const table = page.getByRole("table", { name: spec.name });
+  await expect(table.locator("tbody tr").first()).toBeVisible();
+  const panel = page.locator("[data-slot=table-panel]").filter({ has: table });
+  await page.mouse.move(0, 0);
+
+  // Header cells: sentence case as written, 32px high.
+  const headers = table.locator("thead th");
+  for (const th of await headers.all()) {
+    if (!(await th.isVisible())) continue;
+    await expect(th).toHaveCSS("text-transform", "none");
+    const box = (await th.boundingBox())!;
+    // 32px plus at most the 1px hairline under the header row.
+    expect(Math.round(box.height), "header row height").toBeGreaterThanOrEqual(32);
+    expect(Math.round(box.height), "header row height").toBeLessThanOrEqual(33);
+  }
+  // Body rows: 36-40px, and no background at rest.
+  for (const tr of await table.locator("tbody tr").all()) {
+    const box = (await tr.boundingBox())!;
+    expect(box.height, "body row height").toBeGreaterThanOrEqual(36);
+    expect(box.height, "body row height").toBeLessThanOrEqual(41);
+    await expect(tr).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
+  // No shadow on the panel, the table, its rows or its cells.
+  const shadows = await panel.evaluate((el) =>
+    [el, ...Array.from(el.querySelectorAll("[data-slot=table-container], table, tr, th, td"))]
+      .map((e) => getComputedStyle(e).boxShadow)
+      .filter((s) => s !== "none"),
+  );
+  expect(shadows, "box-shadow inside the table panel").toEqual([]);
+
+  // The inactive sort icon is hidden until its header button is hovered or focused.
+  const sortButton = table.getByRole("columnheader", { name: spec.inactiveSortHeader }).getByRole("button");
+  const sortIcon = sortButton.locator("svg");
+  await expect(sortIcon).toHaveCSS("opacity", "0");
+  await sortButton.hover();
+  await expect(sortIcon).toHaveCSS("opacity", "1");
+  await page.mouse.move(0, 0);
+  await expect(sortIcon).toHaveCSS("opacity", "0");
+  await sortButton.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(sortIcon).toHaveCSS("opacity", "1");
+  await sortButton.blur();
+
+  if (variant.width < 640) {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), "horizontal scroll at 390px").toBeLessThanOrEqual(390);
+    for (const name of spec.hiddenOnMobile) await expect(table.getByRole("columnheader", { name })).toBeHidden();
+    for (const name of spec.keptOnMobile) await expect(table.getByRole("columnheader", { name })).toBeVisible();
+  } else {
+    for (const name of [...spec.hiddenOnMobile, ...spec.keptOnMobile]) {
+      await expect(table.getByRole("columnheader", { name })).toBeVisible();
+    }
+  }
+  // Every DEMO DATA label in the table stays visible at every width.
+  for (const label of await table.getByText("DEMO DATA", { exact: true }).all()) await expect(label).toBeVisible();
+}
+
+const incidentsTable: TableSpec = {
+  name: "Incidents",
+  hiddenOnMobile: ["Project", "Created"],
+  keptOnMobile: ["Title", "Severity", "Status"],
+  inactiveSortHeader: "Severity",
+};
+
 test("incidents list", async ({ browser }) => {
-  test.setTimeout(90_000);
-  await captureView(browser, "incidents", async (page) => {
+  test.setTimeout(120_000);
+  await captureView(browser, "incidents", async (page, variant) => {
     await page.goto("/incidents");
     await expect(page.getByLabel("Filter by status")).toBeVisible();
     await expect(page.getByRole("main").getByText("DEMO DATA").first()).toBeVisible();
+    await tableChecks(page, variant, incidentsTable);
+  });
+});
+
+test("incidents list loading shows skeleton rows in the table panel", async ({ browser }) => {
+  test.setTimeout(120_000);
+  await captureView(browser, "incidents-loading", async (page) => {
+    // Hold the list response so the loading state stays on screen for the capture.
+    await page.route("**/api/v1/incidents*", async (route) => {
+      if (route.request().method() === "GET") await new Promise((resolve) => setTimeout(resolve, 3_000));
+      await route.continue().catch(() => undefined);
+    });
+    await page.goto("/incidents");
+    const panel = page.locator("[data-slot=table-panel]");
+    await expect(panel.locator("[role=status][aria-label=Loading]")).toBeVisible();
+    await expect(panel.getByRole("table", { name: "Incidents" }).locator("thead th").first()).toBeVisible();
+    await expect(page.locator(".animate-spin")).toHaveCount(0);
   });
 });
 

@@ -5,11 +5,15 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Placeholder rows shaped like the list that is loading. */
-export function LoadingBlock({ rows = 3 }: { rows?: number }) {
+export function LoadingBlock({ rows = 3, rowClassName = "h-12 w-full rounded-md" }: {
+  rows?: number;
+  /** Size of each placeholder row; tables pass their row height, for example `h-10 rounded-sm`. */
+  rowClassName?: string;
+}) {
   return (
     <div role="status" aria-label="Loading" className="space-y-2">
       {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton key={i} className="h-12 w-full rounded-md" />
+        <Skeleton key={i} className={rowClassName} />
       ))}
     </div>
   );

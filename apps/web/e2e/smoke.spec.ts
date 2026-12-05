@@ -20,8 +20,8 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await nav(page).getByRole("link", { name: "Incidents", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Incidents", exact: true })).toBeVisible();
   await page.getByLabel("Search incidents").fill("Checkout returns HTTP 500");
-  const demoRow = page.getByRole("main").getByRole("listitem").getByRole("link", { name: /Checkout returns HTTP 500/ });
-  await expect(demoRow).toBeVisible();
+  const demoRow = page.getByRole("main").getByRole("row").filter({ hasText: "Checkout returns HTTP 500" });
+  await expect(demoRow.getByRole("link", { name: /Checkout returns HTTP 500/ })).toBeVisible();
   await expect(demoRow).toContainText("DEMO DATA");
 
   // Validation errors from the API are shown on the form.
