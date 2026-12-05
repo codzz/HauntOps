@@ -455,6 +455,27 @@ test("settings users table", async ({ browser }) => {
   });
 });
 
+test("projects list with the filter and sort toolbar", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "projects", async (page, variant) => {
+    await page.goto("/projects?sort=name&dir=asc");
+    const filter = page.getByLabel("Filter projects by name");
+    const sort = page.getByRole("combobox", { name: "Sort projects" });
+    await expect(sort).toHaveText("Name A–Z");
+    // One 32px toolbar row at desktop width; at 390px the row wraps and every line stays 32px.
+    for (const control of [filter, sort]) expect(Math.round((await control.boundingBox())!.height), "toolbar control height").toBe(32);
+    if (variant.width >= 640) {
+      expect(Math.round((await filter.boundingBox())!.y), "filter and sort share one row").toBe(Math.round((await sort.boundingBox())!.y));
+    }
+    const card = page.getByRole("main").getByRole("link").filter({ hasText: INVENTORY });
+    await expect(card).toBeVisible();
+    await expect(card.getByText("DEMO DATA", { exact: true })).toBeVisible();
+    if (variant.width < 640) {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), "horizontal scroll at 390px").toBeLessThanOrEqual(390);
+    }
+  });
+});
+
 test("sign-in page", async ({ browser }) => {
   test.setTimeout(90_000);
   await captureView(browser, "login", async (page) => {

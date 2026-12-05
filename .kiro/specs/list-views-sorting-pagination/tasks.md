@@ -302,7 +302,9 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
     - _Preservation: admin-only access, `AdminUserDto` fields, unpaged default response (3.2, 3.7, 3.8)_
     - _Requirements: 2.15, 2.19, 3.2, 3.7, 3.8_
 
-  - [ ] 4.8 Add name filter and sort to the projects list
+  - [x] 4.8 Add name filter and sort to the projects list
+    - Tests written; run deferred to task 5 at the user's request.
+    - Notes: the toolbar shows once the caller has at least one project (the "No projects yet" state has nothing to filter). The sort select's value is `sort:dir` ("name:asc"); the URL keeps `sort` and `dir` as separate parameters through `useListParams`, and Newest (the default) leaves both out. Ties on name or created time fall back to the project id. The clear action on "No projects match this name" is the `EmptyBlock` link "Clear filter" to the same URL without `q`.
     - `projects/page.tsx`: `Input` labelled `Filter projects by name` debounced into `q`; B1 `Select` with `aria-label="Sort projects"` on its trigger (Name A–Z, Name Z–A, Newest default, Oldest; `items` on the root, no null item); both in the URL via `useListParams`; filter and sort run in the browser over the existing `/projects` response; "No projects match this name" with a clear action; filter input and sort select share one 32px toolbar row; card grid, links and `OriginBadge` unchanged (not a table, so only the toolbar, copy and state rules apply)
     - No API change, so no new endpoint isolation test; existing project isolation tests still pass
     - Extend `lists.spec.ts`: filtering narrows the demo projects; `choose(page, page.getByRole("combobox", { name: "Sort projects" }), "Name A–Z")` reorders the cards; `q` and `sort` survive a reload

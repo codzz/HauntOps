@@ -5,6 +5,7 @@ import { choose } from "./controls";
 // The fixture is 30 incidents tagged "(test data)" in the sample demo project, created once and reused by later runs.
 
 const SAMPLE = "Sample e-commerce (DEMO DATA)";
+const INVENTORY = "Inventory service (DEMO DATA)";
 const TAG = "Lists spec fixture (test data)";
 const COUNT = 30;
 const severities = ["Critical", "High", "Medium", "Low"] as const;
@@ -289,4 +290,50 @@ test("Job status defaults to DeadLettered and All states requests status=All", a
   await choose(page, status, "DeadLettered");
   expect(new URL((await request).url()).search).toBe("?status=DeadLettered");
   await expect(page).not.toHaveURL(/status=/);
+});
+
+// ---------------------------------------------------------------- projects (task 4.8)
+// Filter and sort run in the browser over /projects; the names come from the API so the test follows the demo data.
+
+const projectCards = (page: Page) => page.getByRole("main").locator("ul > li").filter({ has: page.locator("a[href^='/projects/']") });
+
+test("projects filter by name and sort, and both survive a reload", async ({ page }) => {
+  const projects = (await (await page.request.get("/api/v1/projects")).json()) as { name: string }[];
+  expect(projects.length).toBeGreaterThanOrEqual(2);
+  await page.goto("/projects");
+  await expect(projectCards(page)).toHaveCount(projects.length);
+
+  // Filtering narrows the cards to the matching names.
+  await page.getByLabel("Filter projects by name").fill("inventory");
+  await expect(page).toHaveURL(/[?&]q=inventory(&|$)/);
+  const matching = projects.filter((p) => p.name.toLowerCase().includes("inventory"));
+  await expect(projectCards(page)).toHaveCount(matching.length);
+  await expect(projectCards(page).filter({ hasText: INVENTORY })).toHaveCount(1);
+  await expect(projectCards(page).filter({ hasText: INVENTORY })).toContainText("DEMO DATA");
+
+  // Name A–Z reorders the cards.
+  await page.getByLabel("Filter projects by name").fill("");
+  await expect(page).not.toHaveURL(/[?&]q=/);
+  await choose(page, page.getByRole("combobox", { name: "Sort projects" }), "Name A–Z");
+  await expect(page).toHaveURL(/[?&]sort=name(&|$)/);
+  const sorted = [...projects].map((p) => p.name).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base", numeric: true }));
+  await expect(projectCards(page).first()).toContainText(sorted[0]!);
+  await expect(projectCards(page).last()).toContainText(sorted[sorted.length - 1]!);
+
+  // q and sort survive a reload.
+  await page.getByLabel("Filter projects by name").fill("DEMO DATA");
+  await expect(page).toHaveURL(/[?&]q=DEMO\+DATA(&|$)/);
+  await page.reload();
+  await expect(page.getByLabel("Filter projects by name")).toHaveValue("DEMO DATA");
+  await expect(page.getByRole("combobox", { name: "Sort projects" })).toHaveText("Name A–Z");
+  await expect(projectCards(page).first()).toContainText(sorted.filter((n) => n.includes("DEMO DATA"))[0]!);
+});
+
+test("a projects filter with no match says so and clears", async ({ page }) => {
+  await page.goto("/projects?q=no-project-has-this-name");
+  await expect(page.getByText("No projects match this name")).toBeVisible();
+  await page.getByRole("link", { name: "Clear filter" }).click();
+  await expect(page).not.toHaveURL(/[?&]q=/);
+  await expect(page.getByLabel("Filter projects by name")).toHaveValue("");
+  await expect(projectCards(page).first()).toBeVisible();
 });
