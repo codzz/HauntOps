@@ -134,7 +134,7 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
   - _Preservation: Property 8; names (3.12), values (3.13), field errors and `aria-invalid` (3.14), keyboard and focus ring (3.15), project names with "(DEMO DATA)" (3.16), busy and disabled states (3.17)_
   - _Requirements: 2.20, 2.21, 3.12, 3.13, 3.14, 3.15, 3.16, 3.17_
 
-- [ ] B2. Replace the `datetime-local` start time with a calendar popover and an HH:MM field (own commit)
+- [x] B2. Replace the `datetime-local` start time with a calendar popover and an HH:MM field (own commit)
   - In `apps/web`: `npx shadcn@latest add calendar` (adds `react-day-picker`, which brings `date-fns`); decline every overwrite prompt; the same `git diff` on `button.tsx`, `popover.tsx` and `input.tsx` must be empty
   - Restyle `apps/web/src/components/ui/calendar.tsx` (design "B2" item 1): `[--cell-size:--spacing(8)]`, 13px days, weekday header `text-xs font-normal text-muted-foreground`, caption `text-[13px] font-medium`, month buttons `buttonVariants({ variant: "ghost", size: "icon-sm" })` with `ChevronLeft`/`ChevronRight` (`strokeWidth={1.75}`), selected day the only filled cell, today `text-primary font-medium` without a fill; never `captionLayout="dropdown"` (it renders native `<select>`)
   - Record the installed `react-day-picker` and resolved `date-fns` versions in `docs/versions.md` under "Web packages"

@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page, type Request } from "@playwright/test";
-import { buttonIconViolations, choose } from "./controls";
+import { buttonIconViolations, choose, setStartTime } from "./controls";
+import { formatLocalDate, parseTime } from "../src/lib/local-time";
 
 // Part B (controls and icons) checks. Requires the demo profile: the demo sign-in and the seeded demo projects.
 
@@ -16,7 +17,7 @@ async function pick(page: Page, trigger: Locator, option: string) {
 
 /** Sets "When did it start?" to a local date ("YYYY-MM-DD") and a 24-hour time ("HH:MM"). */
 async function enterStartTime(page: Page, isoDate: string, time: string) {
-  await page.getByLabel(/When did it start/).fill(`${isoDate}T${time}`);
+  await setStartTime(page, isoDate, time);
 }
 
 async function signIn(page: Page) {
@@ -149,7 +150,6 @@ test.describe("Part B bug condition exploration", () => {
   });
 
   test("the start time is not a datetime-local input", async ({ page }) => {
-    test.fail(true, "Bug condition exploration: enabled by task B2");
     await signIn(page);
     await page.goto("/incidents/new");
     await expect(page.getByLabel(/When did it start/)).toBeVisible();
@@ -325,6 +325,101 @@ test.describe("Part B fix checks (B1 Select)", () => {
     await expect(popup).toBeHidden();
     await expect(status).toHaveText("Open");
     await expect(status).toBeFocused();
+  });
+});
+
+// Property 6 fix checks for B2: the start time is a calendar popover plus an HH:MM text field.
+
+const TIME_ERROR = "Enter the time as HH:MM, for example 14:30.";
+
+/** Runs the app's own parser and date formatter in the page (its time zone), from their source. */
+function inPage(body: string): string {
+  return `(() => { const parseTime = ${parseTime.toString()}; const formatLocalDate = ${formatLocalDate.toString()}; ${body} })()`;
+}
+
+test.describe("Part B fix checks (B2 start time)", () => {
+  test("setStartTime then Clear start time empties both parts", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/incidents/new");
+    await expect(page.getByLabel(/When did it start/)).toHaveCount(1);
+    const trigger = page.getByLabel("When did it start? (optional, your local time)", { exact: true });
+    const time = page.getByLabel("Start time (24-hour, HH:MM)");
+    await expect(trigger).toHaveText("Pick a date");
+    await expect(page.getByRole("button", { name: "Clear start time" })).toHaveCount(0);
+
+    await setStartTime(page, "2026-01-15", "10:05");
+    await expect(trigger).not.toHaveText("Pick a date");
+    await expect(time).toHaveValue("10:05");
+    await page.getByRole("button", { name: "Clear start time" }).click();
+    await expect(trigger).toHaveText("Pick a date");
+    await expect(time).toHaveValue("");
+    await expect(page.getByRole("button", { name: "Clear start time" })).toHaveCount(0);
+  });
+
+  test("a date without a time shows the time error and sends nothing", async ({ page }) => {
+    await signIn(page);
+    await startNewIncident(page);
+    await pick(page, page.getByLabel("Project"), SAMPLE);
+    const creates: string[] = [];
+    page.on("request", (r) => { if (isIncidentCreate(r)) creates.push(r.url()); });
+
+    await setStartTime(page, "2026-01-15", "");
+    await expect(page.getByLabel("Start time (24-hour, HH:MM)")).toBeFocused();
+    await page.getByRole("button", { name: "Create incident" }).click();
+    await expect(page.getByText(TIME_ERROR)).toBeVisible();
+    await expect(page.getByLabel("Start time (24-hour, HH:MM)")).toHaveAttribute("aria-invalid", "true");
+    await page.waitForTimeout(1000);
+    expect(creates).toEqual([]);
+
+    // A time with no date asks for the date instead.
+    await page.getByRole("button", { name: "Clear start time" }).click();
+    await page.getByLabel("Start time (24-hour, HH:MM)").fill("14:30");
+    await expect(page.getByText("Pick a date for this time.")).toBeVisible();
+    await expect(page.getByLabel(/When did it start/)).toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("1430 normalises to 14:30 on blur", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/incidents/new");
+    const time = page.getByLabel("Start time (24-hour, HH:MM)");
+    await time.fill("1430");
+    await time.blur();
+    await expect(time).toHaveValue("14:30");
+  });
+
+  test("the time parser accepts H:MM, HH:MM, HMM and HHMM within 0-23 and 0-59", async ({ page }) => {
+    await page.goto("/login");
+    const cases = ["0:00", "9:05", "09:05", "905", "2359", "24:00", "12:60", "ab"];
+    const parsed = await page.evaluate(inPage(`return ${JSON.stringify(cases)}.map((c) => parseTime(c));`));
+    expect(parsed).toEqual(["00:00", "09:05", "09:05", "09:05", "23:59", null, null, null]);
+    const wrong = await page.evaluate(inPage(`
+      const wrong = [];
+      for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m++) {
+        const v = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+        if (parseTime(v) !== v) wrong.push(v);
+      }
+      return wrong;`));
+    expect(wrong).toEqual([]);
+  });
+
+  test("a local-midnight date keeps its day on daylight-saving change days", async ({ browser }) => {
+    // America/New_York moves to summer time at 02:00 on 2026-03-08; America/Santiago skips midnight itself on
+    // 2025-09-07, so new Date(y, m, d) lands at 01:00 that day.
+    const cases: [string, [number, number, number], string][] = [
+      ["America/New_York", [2026, 2, 8], "2026-03-08"],
+      ["America/Santiago", [2025, 8, 7], "2025-09-07"],
+    ];
+    for (const [timezoneId, [y, m, d], want] of cases) {
+      const context = await browser.newContext({ timezoneId, baseURL: test.info().project.use.baseURL });
+      try {
+        const page = await context.newPage();
+        await page.goto("/login");
+        const got = await page.evaluate(inPage(`return formatLocalDate(new Date(${y}, ${m}, ${d}));`));
+        expect(got, timezoneId).toBe(want);
+      } finally {
+        await context.close();
+      }
+    }
   });
 });
 

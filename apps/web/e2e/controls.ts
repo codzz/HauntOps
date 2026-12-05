@@ -7,6 +7,41 @@ export async function choose(page: Page, trigger: Locator, option: string) {
   await expect(trigger).toContainText(option);
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const ORDINAL: Record<string, string> = { "1": "st", "2": "nd", "3": "rd", "21": "st", "22": "nd", "23": "rd", "31": "st" };
+
+/**
+ * Sets the incident start time through the calendar popover and the HH:MM field. Uses react-day-picker 10's default
+ * English labels: the month grid is named "January 2026", day buttons "Thursday, January 15th, 2026" (with "Today, "
+ * before and ", selected" after when they apply), and the month buttons "Go to the Previous Month"/"Go to the Next Month".
+ */
+export async function setStartTime(page: Page, isoDate: string, time: string) {
+  const [year, month, day] = isoDate.split("-").map(Number) as [number, number, number];
+  const target = `${MONTHS[month - 1]} ${year}`;
+  const targetIndex = year * 12 + month - 1;
+  await page.getByLabel(/When did it start/).click();
+  const popover = page.locator("[data-slot=popover-content][data-open]");
+  const grid = popover.getByRole("grid");
+  await expect(grid).toBeVisible();
+  for (let step = 0; step < 240; step++) {
+    const name = (await grid.getAttribute("aria-label")) ?? "";
+    if (name === target) break;
+    const [shownMonth, shownYear] = name.split(" ");
+    const shownIndex = Number(shownYear) * 12 + MONTHS.indexOf(shownMonth ?? "");
+    const direction = targetIndex < shownIndex ? "Previous" : "Next";
+    await popover.getByRole("button", { name: `Go to the ${direction} Month` }).click();
+    await expect(grid).not.toHaveAttribute("aria-label", name);
+  }
+  await expect(grid).toHaveAttribute("aria-label", target);
+  const dayLabel = `${MONTHS[month - 1]} ${day}${ORDINAL[String(day)] ?? "th"}, ${year}`;
+  await grid.getByRole("button", { name: dayLabel }).click();
+  await expect(popover).toHaveCount(0);
+  // Choosing a day closes the popover and moves focus to the time field.
+  const timeField = page.getByLabel("Start time (24-hour, HH:MM)");
+  await expect(timeField).toBeFocused();
+  await timeField.fill(time);
+}
+
 /** Fails when the page renders a browser-default control: a native select, a date/time input or a details disclosure. */
 export async function noBrowserDefaults(page: Page) {
   await expect(page.locator("select")).toHaveCount(0);

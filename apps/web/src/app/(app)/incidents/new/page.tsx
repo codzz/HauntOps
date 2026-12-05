@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { Siren } from "lucide-react";
 import { SeverityLabel } from "@/components/badges";
+import { DateTimeField } from "@/components/date-time-field";
 import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -29,6 +30,7 @@ function NewIncidentForm() {
   const [description, setDescription] = useState("");
   const [severity, setSeverity] = useState<Severity>("High");
   const [occurredAt, setOccurredAt] = useState("");
+  const [occurredAtError, setOccurredAtError] = useState<string | null>(null);
   const [serviceId, setServiceId] = useState("");
   const services = useApi<Service[]>(projectId ? `/projects/${projectId}/services` : null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -51,12 +53,14 @@ function NewIncidentForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (occurredAtError) return;
     setBusy(true);
     setError(null);
     try {
       const incident = await api<Incident>("/incidents", {
         method: "POST",
-        // datetime-local is the browser's local time; send it as an absolute instant.
+        // occurredAt is an offset-free "YYYY-MM-DDTHH:MM" string, which new Date() parses as the browser's local
+        // time; send it as an absolute instant.
         body: JSON.stringify({
           projectId: projectId || null, title, description, severity, serviceId: serviceId || null,
           occurredAt: occurredAt ? new Date(occurredAt).toISOString() : null,
@@ -119,9 +123,14 @@ function NewIncidentForm() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="occurredAt">When did it start? (optional, your local time)</Label>
-        <Input id="occurredAt" type="datetime-local" value={occurredAt} onChange={(e) => setOccurredAt(e.target.value)} aria-invalid={!!field("occurredAt")} />
+        <DateTimeField
+          id="occurredAt"
+          value={occurredAt}
+          onChange={({ value, error: partError }) => { setOccurredAt(value); setOccurredAtError(partError); }}
+          invalid={!!(occurredAtError || field("occurredAt"))}
+        />
         <p className="text-xs leading-4 text-muted-foreground">Chooses which logs and changes are investigated. Without it, the 6 hours before now are used.</p>
-        {field("occurredAt") && <p className="text-sm text-destructive">{field("occurredAt")}</p>}
+        {(occurredAtError ?? field("occurredAt")) && <p className="text-sm text-destructive">{occurredAtError ?? field("occurredAt")}</p>}
       </div>
       <div className="space-y-2">
         <Label htmlFor="severity">Severity</Label>

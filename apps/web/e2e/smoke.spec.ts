@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choose } from "./controls";
+import { choose, setStartTime } from "./controls";
 /** The sidebar's links. Breadcrumbs repeat section names, so tests click the navigation explicitly. */
 const nav = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 
@@ -39,7 +39,7 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await page.getByLabel("What happened?").fill("Created by the end-to-end smoke test.");
   await choose(page, page.getByLabel("Severity"), "Critical");
   // Inside the demo log fixture (DEMO DATA): 2026-01-15 10:05 UTC. The browser runs in UTC (playwright.config.ts).
-  await page.getByLabel(/When did it start/).fill("2026-01-15T10:05");
+  await setStartTime(page, "2026-01-15", "10:05");
   await page.getByRole("button", { name: "Create incident" }).click();
 
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
@@ -205,7 +205,7 @@ test("a Python demo investigation maps the traceback to code and reproduces it w
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("What happened?").fill("Adding items to the basket fails since the release (end-to-end test).");
   // Inside the inventory log fixture (DEMO DATA). The browser runs in UTC (playwright.config.ts).
-  await page.getByLabel(/When did it start/).fill("2026-02-06T14:30");
+  await setStartTime(page, "2026-02-06", "14:30");
   await page.getByRole("button", { name: "Create incident" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 

@@ -67,3 +67,12 @@ test("incidents list with Filter by status open", async ({ browser }) => {
     await expect(page.getByRole("option", { name: "Investigating", exact: true })).toBeVisible();
   });
 });
+
+test("new incident form with the start-time calendar open", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "incidents-new-calendar-open", async (page) => {
+    await page.goto("/incidents/new");
+    await page.getByLabel(/When did it start/).click();
+    await expect(page.locator("[data-slot=popover-content][data-open]").getByRole("grid")).toBeVisible();
+  });
+});
