@@ -249,9 +249,11 @@ const incidentsTable: TableSpec = {
 test("incidents list", async ({ browser }) => {
   test.setTimeout(120_000);
   await captureView(browser, "incidents", async (page, variant) => {
-    await page.goto("/incidents");
+    // Oldest first: earlier test runs add newer live incidents to the demo projects, which can fill the first page.
+    await page.goto("/incidents?sort=createdAt&dir=asc");
     await expect(page.getByLabel("Filter by status")).toBeVisible();
-    await expect(page.getByRole("main").getByText("DEMO DATA").first()).toBeVisible();
+    // The origin label, not the project name "... (DEMO DATA)", which sits in a column hidden at 390px.
+    await expect(page.getByRole("main").getByText("DEMO DATA", { exact: true }).first()).toBeVisible();
     await tableChecks(page, variant, incidentsTable);
   });
 });

@@ -89,8 +89,10 @@ test("DEMO DATA shows on every demo row", async ({ page }) => {
   await expect(bodyRows(page)).toHaveCount(items.length);
   for (const item of items) {
     const row = bodyRows(page).filter({ has: page.locator(`a[href="/incidents/${item.id}"]`) });
-    if (item.origin === "Demo") await expect(row).toContainText("DEMO DATA");
-    else if (item.origin === "Live") await expect(row).not.toContainText(/DEMO DATA|RECORDED RUN/);
+    // The origin label itself; a live incident in a demo project still shows the project name "... (DEMO DATA)".
+    const label = row.getByText(/^(DEMO DATA|RECORDED RUN)$/);
+    if (item.origin === "Demo") await expect(row.getByText("DEMO DATA", { exact: true })).toBeVisible();
+    else if (item.origin === "Live") await expect(label).toHaveCount(0);
   }
 });
 
