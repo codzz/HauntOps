@@ -58,7 +58,8 @@ export const textOnlyButtons = ["Cancel", "Load more", "Load more incidents", "L
 /**
  * Lists every visible `[data-slot=button]` that breaks the icon rule: it must hold exactly one `svg` that is
  * `aria-hidden="true"` with `stroke-width="1.75"`, unless its name is in the text-only list; a button with no
- * visible text must have an `aria-label`. Tabs and select or menu triggers are not counted (design "B4").
+ * visible text must have an `aria-label`. Tabs and select or menu triggers are not counted (design "B4"), and
+ * neither are the day cells of an open calendar, which render through `Button` but are grid cells, not actions.
  * Each entry reads `"<accessible name>": <problem>`.
  */
 export async function buttonIconViolations(page: Page): Promise<string[]> {
@@ -67,6 +68,7 @@ export async function buttonIconViolations(page: Page): Promise<string[]> {
     for (const el of elements as HTMLElement[]) {
       if (!el.checkVisibility()) continue;
       if (el.getAttribute("role") === "tab") continue;
+      if (el.closest("[data-slot=calendar] [role=grid]")) continue;
       const text = (el.innerText ?? "").replace(/\s+/g, " ").trim();
       const label = el.getAttribute("aria-label")?.trim() ?? "";
       const name = label || text;

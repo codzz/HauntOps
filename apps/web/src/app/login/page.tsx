@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Compass, LogIn } from "lucide-react";
 import { AuthLayout, OrRule } from "@/components/auth-layout";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,7 @@ export default function LoginPage() {
         {config.data?.demoMode && (
           <div className="space-y-2">
             <Button variant="outline" size="lg" className="h-9 w-full" disabled={busy} onClick={() => void submit("/auth/demo-login")}>
+              <Compass aria-hidden data-icon="inline-start" strokeWidth={1.75} />
               Explore the demo
             </Button>
             <p className="text-xs text-muted-foreground">
@@ -82,6 +84,7 @@ export default function LoginPage() {
             </Alert>
           )}
           <Button type="submit" size="lg" className="h-9 w-full" disabled={busy || !email || !password}>
+            <LogIn aria-hidden data-icon="inline-start" strokeWidth={1.75} />
             {busy ? "Signing in…" : "Sign in"}
           </Button>
         </form>

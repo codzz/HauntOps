@@ -191,7 +191,6 @@ test.describe("Part B bug condition exploration", () => {
   });
 
   test("buttons carry one icon by the icon rule", async ({ page }) => {
-    test.fail(true, "Bug condition exploration: enabled by task B4");
     await signIn(page);
     const id = await fixtureIncident(page);
     const inventory = await idOf(page, INVENTORY);

@@ -69,8 +69,8 @@ export default function ProjectsPage() {
       crumbs={[{ label: "Projects", icon: FolderKanban }]}
       extra={data && <span className="ml-1 rounded bg-secondary px-1.5 text-xs font-medium text-muted-foreground tabular-nums">{data.length}</span>}
       actions={
-        <Link href="/projects/new" className={buttonVariants({ className: "px-3" })}>
-          <Plus aria-hidden data-icon="inline-start" />
+        <Link href="/projects/new" data-slot="button" className={buttonVariants({ className: "px-3" })}>
+          <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
           Create project
         </Link>
       }
@@ -83,6 +83,7 @@ export default function ProjectsPage() {
           description="A project groups a repository, its services and its incidents."
           actionHref="/projects/new"
           actionLabel="Create a project"
+          actionIcon={Plus}
         />
       )}
       {data && data.length > 0 && (

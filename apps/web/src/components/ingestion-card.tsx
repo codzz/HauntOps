@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Ban, Check, KeyRound, PowerOff, RefreshCw, Webhook } from "lucide-react";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -40,7 +41,10 @@ function ShowOnce({ label, value, onDone }: { label: string; value: string; onDo
       <AlertDescription className="space-y-2">
         <p>Copy it now. HauntOps stores only {label.includes("token") ? "a hash of it" : "an encrypted copy"} and will not show it again.</p>
         <code aria-label={label} className="block break-all rounded bg-muted p-2 font-mono text-xs">{value}</code>
-        <Button size="sm" variant="outline" onClick={onDone}>I have copied it</Button>
+        <Button size="sm" variant="outline" onClick={onDone}>
+          <Check aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+          I have copied it
+        </Button>
       </AlertDescription>
     </Alert>
   );
@@ -97,6 +101,7 @@ export function IngestionCard({ projectId }: { projectId: string }) {
                   </span>
                   <Button size="sm" variant="outline" disabled={busy}
                           onClick={() => void run(() => api(`/projects/${projectId}/tokens/${t.id}`, { method: "DELETE" }))}>
+                    <Ban aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                     Revoke
                   </Button>
                 </li>
@@ -112,7 +117,10 @@ export function IngestionCard({ projectId }: { projectId: string }) {
               <Label htmlFor="token-name">Token name</Label>
               <Input id="token-name" value={name} placeholder="otel-collector" onChange={(e) => setName(e.target.value)} />
             </div>
-            <Button type="submit" disabled={busy || !name.trim()}>Create token</Button>
+            <Button type="submit" disabled={busy || !name.trim()}>
+              <KeyRound aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Create token
+            </Button>
           </form>
         </section>
 
@@ -134,11 +142,15 @@ export function IngestionCard({ projectId }: { projectId: string }) {
               <Button disabled={busy} onClick={() => void run(
                 () => api<{ value: string }>(`/projects/${projectId}/webhook-secret`, { method: "POST" }),
                 (r) => ({ label: "New webhook signing secret", value: r.value }))}>
+                {webhook.data.configured
+                  ? <RefreshCw aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                  : <Webhook aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
                 {webhook.data.configured ? "Rotate secret" : "Enable webhook"}
               </Button>
               {webhook.data.configured && (
                 <Button variant="outline" disabled={busy}
                         onClick={() => void run(() => api(`/projects/${projectId}/webhook-secret`, { method: "DELETE" }))}>
+                  <PowerOff aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                   Disable webhook
                 </Button>
               )}

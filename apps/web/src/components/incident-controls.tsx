@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, RotateCcw } from "lucide-react";
 import { SeverityLabel } from "@/components/badges";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -84,7 +84,10 @@ export function IncidentControls({ incident, onChanged }: { incident: Incident; 
             {incident.resolutionNote && (
               <p className="rounded-md border bg-muted/50 p-3 whitespace-pre-wrap" aria-label="Resolution note">{incident.resolutionNote}</p>
             )}
-            <Button variant="outline" disabled={busy} onClick={() => void patch({ status: "Open" })}>Reopen</Button>
+            <Button variant="outline" disabled={busy} onClick={() => void patch({ status: "Open" })}>
+              <RotateCcw aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Reopen
+            </Button>
           </div>
         ) : (
           <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void patch({ status: "Resolved", resolutionNote: note }); }}>
@@ -92,7 +95,10 @@ export function IncidentControls({ incident, onChanged }: { incident: Incident; 
             <Textarea id="resolution-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)}
               placeholder="What fixed it, or why no fix is needed" aria-invalid={!!fieldError(error, "resolutionNote")} />
             {fieldError(error, "resolutionNote") && <p className="text-destructive">{fieldError(error, "resolutionNote")}</p>}
-            <Button type="submit" variant="outline" className="w-full" disabled={busy}>Resolve incident</Button>
+            <Button type="submit" variant="outline" className="w-full" disabled={busy}>
+              <CircleCheck aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Resolve incident
+            </Button>
           </form>
         )}
 

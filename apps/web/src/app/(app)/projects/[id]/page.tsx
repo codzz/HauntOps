@@ -31,8 +31,8 @@ export default function ProjectDetailPage() {
       extra={p && <OriginBadge origin={p.origin} className="ml-2" />}
       actions={
         p && (
-          <Link href={`/incidents/new?projectId=${p.id}`} className={buttonVariants({ className: "px-3" })}>
-            <Plus aria-hidden data-icon="inline-start" />
+          <Link href={`/incidents/new?projectId=${p.id}`} data-slot="button" className={buttonVariants({ className: "px-3" })}>
+            <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
             Create incident
           </Link>
         )
@@ -47,7 +47,7 @@ export default function ProjectDetailPage() {
               {incidents.loading && !incidents.data && <LoadingBlock rows={2} />}
               {incidents.error && <ErrorBlock message={incidents.error} onRetry={incidents.reload} />}
               {incidents.data && incidents.data.items.length === 0 && (
-                <EmptyBlock title="No incidents in this project" description="Submit one to start an investigation." actionHref={`/incidents/new?projectId=${p.id}`} actionLabel="Create incident" />
+                <EmptyBlock title="No incidents in this project" description="Submit one to start an investigation." actionHref={`/incidents/new?projectId=${p.id}`} actionLabel="Create incident" actionIcon={Plus} />
               )}
               {incidents.data && incidents.data.items.length > 0 && (
                 <ul className="divide-y overflow-hidden rounded-lg border bg-card">{incidents.data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>

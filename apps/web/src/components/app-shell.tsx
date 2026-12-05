@@ -146,11 +146,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => router.push("/settings")}>
-                <Settings aria-hidden />
+                <Settings aria-hidden strokeWidth={1.75} />
                 Settings
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => void signOut()}>
-                <LogOut aria-hidden />
+                <LogOut aria-hidden strokeWidth={1.75} />
                 Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -162,8 +162,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-background md:flex-row">
         <aside className="flex shrink-0 flex-col border-b bg-sidebar md:w-62 md:border-r md:border-b-0">
           <div className="hidden px-3 pt-3 md:block">
-            <Link href="/incidents/new" className={buttonVariants({ variant: "outline", className: "w-full justify-start gap-2 font-medium" })}>
-              <SquarePen aria-hidden strokeWidth={1.75} />
+            <Link href="/incidents/new" data-slot="button" className={buttonVariants({ variant: "outline", className: "w-full justify-start font-medium" })}>
+              <SquarePen aria-hidden data-icon="inline-start" strokeWidth={1.75} />
               New incident
             </Link>
           </div>

@@ -162,7 +162,10 @@ function SearchPageInner() {
               autoFocus={!q}
             />
           </label>
-          <Button type="submit" size="lg" className="h-10 px-4" disabled={text.trim().length < 2}>Search</Button>
+          <Button type="submit" size="lg" className="h-10 px-4" disabled={text.trim().length < 2}>
+            <Search aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+            Search
+          </Button>
         </form>
         <p className="text-xs text-muted-foreground">
           Searches incident titles, descriptions and resolution notes, and evidence, in your projects. Word forms match

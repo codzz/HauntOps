@@ -13,7 +13,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 
 // The caption is always the plain "Month YYYY" label. `captionLayout="dropdown"` is not offered: react-day-picker
-// renders it with native <select> elements, which would bring back a browser-default control.
+// renders it with native select elements, which would bring back a browser-default control.
 // DayPicker's props are a union over `mode`, so the omit is applied to each member.
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 type CalendarProps = DistributiveOmit<React.ComponentProps<typeof DayPicker>, "captionLayout">

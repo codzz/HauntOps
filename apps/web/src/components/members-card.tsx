@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LogOut, UserMinus, UserPlus } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -86,6 +87,9 @@ export function MembersCard({ projectId, myRole, myUserId }: { projectId: string
               </span>
               {(isOwner || m.userId === myUserId) && (
                 <Button variant="ghost" size="xs" className="shrink-0" onClick={() => void remove(m.userId)}>
+                  {m.userId === myUserId
+                    ? <LogOut aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                    : <UserMinus aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
                   {m.userId === myUserId ? "Leave" : "Remove"}
                 </Button>
               )}
@@ -113,7 +117,10 @@ export function MembersCard({ projectId, myRole, myUserId }: { projectId: string
                   </SelectContent>
                 </Select>
               </div>
-              <Button type="submit" disabled={busy || !email}>{busy ? "Adding…" : "Add"}</Button>
+              <Button type="submit" disabled={busy || !email}>
+                <UserPlus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                {busy ? "Adding…" : "Add"}
+              </Button>
             </div>
             <p className="text-xs text-muted-foreground">Accounts are created by an administrator in Settings.</p>
           </form>

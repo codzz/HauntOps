@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { Siren } from "lucide-react";
+import { Plus, Siren } from "lucide-react";
 import { SeverityLabel } from "@/components/badges";
 import { DateTimeField } from "@/components/date-time-field";
 import { Page } from "@/components/page";
@@ -47,6 +47,7 @@ function NewIncidentForm() {
         description="An incident belongs to a project."
         actionHref="/projects/new"
         actionLabel="Create a project"
+        actionIcon={Plus}
       />
     );
   }
@@ -153,8 +154,9 @@ function NewIncidentForm() {
       )}
       </CardContent>
       <CardFooter className="justify-end">
-        <Link href="/incidents" className={buttonVariants({ variant: "ghost" })}>Cancel</Link>
+        <Link href="/incidents" data-slot="button" className={buttonVariants({ variant: "ghost" })}>Cancel</Link>
         <Button type="submit" disabled={busy} className="px-3">
+          <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
           {busy ? "Creating…" : "Create incident"}
         </Button>
       </CardFooter>

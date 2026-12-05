@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Plus, Search, Siren } from "lucide-react";
+import { FunnelX, Plus, Search, Siren } from "lucide-react";
 import { IncidentRow } from "@/components/incident-row";
 import { SeverityLabel, StatusLabel } from "@/components/badges";
 import { Page } from "@/components/page";
@@ -55,8 +55,8 @@ export default function IncidentsPage() {
       crumbs={[{ label: "Incidents", icon: Siren }]}
       extra={data && <span className="ml-1 rounded bg-secondary px-1.5 text-xs font-medium text-muted-foreground tabular-nums">{data.total}</span>}
       actions={
-        <Link href="/incidents/new" className={buttonVariants({ className: "px-3" })}>
-          <Plus aria-hidden data-icon="inline-start" />
+        <Link href="/incidents/new" data-slot="button" className={buttonVariants({ className: "px-3" })}>
+          <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
           Create incident
         </Link>
       }
@@ -113,6 +113,7 @@ export default function IncidentsPage() {
           </Select>
           {filtered && (
             <Button variant="ghost" onClick={clear} className="text-muted-foreground">
+              <FunnelX aria-hidden data-icon="inline-start" strokeWidth={1.75} />
               Clear filters
             </Button>
           )}
@@ -124,7 +125,7 @@ export default function IncidentsPage() {
           filtered ? (
             <EmptyBlock title="No incidents match these filters" description="Clear a filter or change the search text." />
           ) : (
-            <EmptyBlock title="No incidents yet" description="Submit an incident manually to start an investigation." actionHref="/incidents/new" actionLabel="Create incident" />
+            <EmptyBlock title="No incidents yet" description="Submit an incident manually to start an investigation." actionHref="/incidents/new" actionLabel="Create incident" actionIcon={Plus} />
           )
         )}
         {data && data.items.length > 0 && (

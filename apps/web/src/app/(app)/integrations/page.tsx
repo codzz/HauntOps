@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Blocks } from "lucide-react";
+import { Blocks, Plus } from "lucide-react";
 import { IntegrationCard } from "@/components/integration-card";
 import { Page, Section } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
@@ -76,7 +76,7 @@ export default function IntegrationsPage() {
       {projects.loading && !projects.data && <LoadingBlock rows={2} />}
       {projects.error && <ErrorBlock message={projects.error} onRetry={projects.reload} />}
       {projects.data && projects.data.length === 0 && (
-        <EmptyBlock title="No projects yet" description="Integrations belong to a project. Create one first." actionHref="/projects/new" actionLabel="Create a project" />
+        <EmptyBlock title="No projects yet" description="Integrations belong to a project. Create one first." actionHref="/projects/new" actionLabel="Create a project" actionIcon={Plus} />
       )}
       {project && (
         <Section

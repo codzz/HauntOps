@@ -24,7 +24,7 @@ export interface DateTimeChange {
 
 /**
  * A local start time: a date picked from a calendar popover and a 24-hour HH:MM text field. Produces the same
- * offset-free `YYYY-MM-DDTHH:MM` string a `datetime-local` input did, so `new Date(value)` reads it as local time.
+ * offset-free `YYYY-MM-DDTHH:MM` string the browser's local date-time input did, so `new Date(value)` reads it as local time.
  * `value` seeds the parts once; afterwards the field owns them and reports every change through `onChange`.
  */
 export function DateTimeField({ id, value, onChange, invalid }: {

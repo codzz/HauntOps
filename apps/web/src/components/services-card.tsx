@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Plus, Trash } from "lucide-react";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,12 @@ export function ServicesCard({ projectId, myRole, refreshKey = 0 }: { projectId:
                   <span className="font-medium">{s.name}</span>
                   {s.language && <span className="text-muted-foreground"> · {s.language}</span>}
                 </span>
-                {isOwner && <Button variant="outline" size="sm" onClick={() => void remove(s.id)}>Remove</Button>}
+                {isOwner && (
+                  <Button variant="outline" size="sm" onClick={() => void remove(s.id)}>
+                    <Trash aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                    Remove
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
@@ -76,7 +82,10 @@ export function ServicesCard({ projectId, myRole, refreshKey = 0 }: { projectId:
               <Label htmlFor="service-language">Language (optional)</Label>
               <Input id="service-language" value={language} onChange={(e) => setLanguage(e.target.value)} />
             </div>
-            <Button type="submit" disabled={busy || !name.trim()}>{busy ? "Adding…" : "Add service"}</Button>
+            <Button type="submit" disabled={busy || !name.trim()}>
+              <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              {busy ? "Adding…" : "Add service"}
+            </Button>
           </form>
         )}
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{fieldError(error, "name") ?? error.message}</AlertDescription></Alert>}

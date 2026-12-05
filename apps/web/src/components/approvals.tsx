@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, MessageSquare, Send, Ticket, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { OriginBadge } from "@/components/badges";
@@ -106,8 +106,14 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
             <Label htmlFor={`note-${approval.id}`}>Decision note (required to reject)</Label>
             <Textarea id={`note-${approval.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             <div className="flex flex-wrap gap-2">
-              <Button disabled={busy} className="px-3" onClick={() => void decide("approve")}>{busy ? "Working…" : "Approve and send"}</Button>
-              <Button variant="outline" disabled={busy} onClick={() => void decide("reject")}>Reject</Button>
+              <Button disabled={busy} className="px-3" onClick={() => void decide("approve")}>
+                <Send aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                {busy ? "Working…" : "Approve and send"}
+              </Button>
+              <Button variant="outline" disabled={busy} onClick={() => void decide("reject")}>
+                <X aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                Reject
+              </Button>
             </div>
           </div>
         )}
@@ -147,8 +153,14 @@ export function IncidentApprovals({ incidentId, canDecide, refreshKey = 0 }: { i
           will be sent and approves or rejects it. Every step is recorded in the project&apos;s audit trail.
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={busy} onClick={() => void propose("jira.create_issue")}>Propose a Jira issue</Button>
-          <Button variant="outline" disabled={busy} onClick={() => void propose("slack.notify")}>Propose a Slack message</Button>
+          <Button variant="outline" disabled={busy} onClick={() => void propose("jira.create_issue")}>
+            <Ticket aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+            Propose a Jira issue
+          </Button>
+          <Button variant="outline" disabled={busy} onClick={() => void propose("slack.notify")}>
+            <MessageSquare aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+            Propose a Slack message
+          </Button>
         </div>
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
         {list.loading && !list.data && <LoadingBlock rows={1} />}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Settings } from "lucide-react";
+import { RotateCcw, Settings } from "lucide-react";
 import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -111,6 +111,7 @@ export default function OperationsPage() {
               {j.lastError && <pre className="whitespace-pre-wrap break-words rounded bg-muted p-2 font-mono text-xs">{j.lastError}</pre>}
               {(j.status === "DeadLettered" || j.status === "Failed") && (
                 <Button size="sm" disabled={busy === j.jobId} onClick={() => void retry(j)}>
+                  <RotateCcw aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                   {busy === j.jobId ? "Retrying…" : "Retry"}
                 </Button>
               )}

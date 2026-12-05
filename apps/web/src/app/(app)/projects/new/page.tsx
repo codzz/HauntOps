@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FolderKanban } from "lucide-react";
+import { ArrowLeft, ArrowRight, Blocks, FolderKanban, KeyRound, Plus } from "lucide-react";
 import { DiscoveryCard } from "@/components/discovery-card";
 import { Page } from "@/components/page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -115,7 +115,10 @@ export default function NewProjectPage() {
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
           <Problem error={error} />
-          <Button type="submit">Next</Button>
+          <Button type="submit">
+            Next
+            <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />
+          </Button>
         </form>
       )}
 
@@ -155,8 +158,16 @@ export default function NewProjectPage() {
           )}
           <Problem error={error} />
           <div className="flex gap-2">
-            <Button type="button" variant="outline" disabled={busy || project !== null} onClick={() => setStep(0)}>Back</Button>
-            <Button type="submit" disabled={busy}>{busy ? "Saving…" : project ? "Next" : "Create project"}</Button>
+            <Button type="button" variant="outline" disabled={busy || project !== null} onClick={() => setStep(0)}>
+              <ArrowLeft aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Back
+            </Button>
+            {/* The icon follows the idle label: Plus for "Create project", a trailing arrow for "Next". */}
+            <Button type="submit" disabled={busy}>
+              {!project && <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+              {busy ? "Saving…" : project ? "Next" : "Create project"}
+              {project && <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />}
+            </Button>
           </div>
         </form>
       )}
@@ -174,7 +185,10 @@ export default function NewProjectPage() {
             <p className="text-sm text-muted-foreground">Add a GitHub token on the Integrations page, then run discovery from the project page.</p>
           )}
           {readable && <DiscoveryCard project={project} onServicesChanged={() => undefined} />}
-          <Button onClick={() => setStep(3)}>Next</Button>
+          <Button onClick={() => setStep(3)}>
+            Next
+            <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />
+          </Button>
         </div>
       )}
 
@@ -198,11 +212,17 @@ export default function NewProjectPage() {
             <Button variant="outline" disabled={busy} onClick={() => void run(async () => {
               const r = await api<{ value: string }>(`/projects/${project.id}/tokens`, { method: "POST", body: JSON.stringify({ name: "first collector" }) });
               setIngestToken(r.value);
-            })}>Create an ingestion token</Button>
+            })}>
+              <KeyRound aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Create an ingestion token
+            </Button>
           )}
           <Problem error={error} />
           <div className="flex gap-2">
-            <Button onClick={() => setStep(4)}>{ingestToken ? "Next" : "Skip for now"}</Button>
+            <Button onClick={() => setStep(4)}>
+              {ingestToken ? "Next" : "Skip for now"}
+              <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />
+            </Button>
           </div>
         </div>
       )}
@@ -218,9 +238,18 @@ export default function NewProjectPage() {
             </ul>
             <p className="text-muted-foreground">Next, submit an incident. An investigation uses whatever this project has: logs, the repository, or only the description.</p>
             <div className="flex flex-wrap gap-2">
-              <Link href={`/incidents/new?projectId=${project.id}`} className={buttonVariants()}>Create an incident</Link>
-              <Link href={`/projects/${project.id}`} className={buttonVariants({ variant: "outline" })}>Open the project</Link>
-              <Link href="/integrations" className={buttonVariants({ variant: "outline" })}>Integrations</Link>
+              <Link href={`/incidents/new?projectId=${project.id}`} data-slot="button" className={buttonVariants()}>
+                <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                Create an incident
+              </Link>
+              <Link href={`/projects/${project.id}`} data-slot="button" className={buttonVariants({ variant: "outline" })}>
+                <FolderKanban aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                Open the project
+              </Link>
+              <Link href="/integrations" data-slot="button" className={buttonVariants({ variant: "outline" })}>
+                <Blocks aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                Integrations
+              </Link>
             </div>
           </CardContent>
         </Card>

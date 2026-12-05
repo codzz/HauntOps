@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PlugZap, Save, Unplug } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -116,13 +117,18 @@ export function IntegrationCard({ projectId, item, canManage, storageAvailable, 
                      aria-invalid={!!fieldError(error, "secret")} />
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={busy !== null}>{busy === "save" ? "Saving…" : item.configured ? "Save changes" : "Save"}</Button>
+              <Button type="submit" disabled={busy !== null}>
+                <Save aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                {busy === "save" ? "Saving…" : item.configured ? "Save changes" : "Save"}
+              </Button>
               {item.configured && (
                 <>
                   <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void run("test", () => api(`${path}/test`, { method: "POST" }))}>
+                    <PlugZap aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                     {busy === "test" ? "Testing…" : "Test connection"}
                   </Button>
                   <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void run("delete", () => api(path, { method: "DELETE" }))}>
+                    <Unplug aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                     {busy === "delete" ? "Disconnecting…" : "Disconnect"}
                   </Button>
                 </>

@@ -1,9 +1,12 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { buttonIconViolations, choose, noBrowserDefaults } from "./controls";
 
 // Screenshots for the hand review against design "Visual design rules" and the Part B control rules. Requires the
-// demo profile. Images go to test-results/ and are not committed as golden images.
+// demo profile. Images go to test-results/ and are not committed as golden images. Every captured state is also
+// checked for browser-default controls and for buttons that break the icon rule.
 
 const SAMPLE = "Sample e-commerce (DEMO DATA)";
+const INVENTORY = "Inventory service (DEMO DATA)";
 
 interface Variant { name: string; width: number; height: number; dark: boolean }
 
@@ -25,7 +28,12 @@ async function signIn(page: Page) {
  * `<view>-<variant>.png` in the test's folder under test-results/. `prepare` leaves the page in the state to capture.
  * Later list-view tasks call this for each view they cover.
  */
-async function captureView(browser: Browser, view: string, prepare: (page: Page, variant: Variant) => Promise<void>) {
+async function captureView(
+  browser: Browser,
+  view: string,
+  prepare: (page: Page, variant: Variant) => Promise<void>,
+  { signedIn = true }: { signedIn?: boolean } = {},
+) {
   for (const variant of variants) {
     const context = await browser.newContext({
       baseURL: test.info().project.use.baseURL,
@@ -40,9 +48,12 @@ async function captureView(browser: Browser, view: string, prepare: (page: Page,
         });
       }
       const page = await context.newPage();
-      await signIn(page);
+      if (signedIn) await signIn(page);
       await prepare(page, variant);
       if (variant.dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      // Regression check on every captured state: no browser-default control, and every button follows the icon rule.
+      await noBrowserDefaults(page);
+      expect(await buttonIconViolations(page), `${view} ${variant.name}: buttons breaking the icon rule`).toEqual([]);
       await page.screenshot({ path: test.info().outputPath(`${view}-${variant.name}.png`), fullPage: true });
     } finally {
       await context.close();
@@ -132,4 +143,93 @@ test("top bar with text in the quick search box", async ({ browser }) => {
     await box.fill("checkout");
     await expect(box).toHaveValue("checkout");
   });
+});
+
+// Non-list pages that hold replaced controls (B4 regression check).
+
+async function projectId(page: Page, name: string): Promise<string> {
+  const projects = (await (await page.request.get("/api/v1/projects")).json()) as { id: string; name: string }[];
+  const id = projects.find((p) => p.name === name)?.id;
+  if (!id) throw new Error(`Demo project "${name}" not found`);
+  return id;
+}
+
+/**
+ * The demo user is not an administrator. This marks it as one in this browser's copy of /auth/me only, so
+ * /settings/operations renders its controls; the API still refuses /admin/jobs, which the page shows as an error.
+ */
+async function showAdminControls(page: Page) {
+  await page.route("**/api/v1/auth/me", async (route) => {
+    const response = await route.fetch();
+    const me = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({ response, json: { ...me, isAdmin: true } });
+  });
+}
+
+test("incidents list", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "incidents", async (page) => {
+    await page.goto("/incidents");
+    await expect(page.getByLabel("Filter by status")).toBeVisible();
+    await expect(page.getByRole("main").getByText("DEMO DATA").first()).toBeVisible();
+  });
+});
+
+test("new incident form with a project chosen", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "incidents-new-project-chosen", async (page) => {
+    await page.goto("/incidents/new");
+    await choose(page, page.getByLabel("Project"), SAMPLE);
+    await expect(page.getByLabel(/Affected service/)).toBeVisible();
+    // Open the date popover once, then close it, so the check also covers what it rendered.
+    await page.getByLabel(/When did it start/).click();
+    const popover = page.locator("[data-slot=popover-content][data-open]");
+    await expect(popover.getByRole("grid")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(popover).toHaveCount(0);
+  });
+});
+
+test("incident Properties panel", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "incident-properties", async (page) => {
+    const id = await fixtureIncident(page);
+    await page.goto(`/incidents/${id}#summary`);
+    await expect(page.getByLabel("Severity")).toBeVisible();
+    await expect(page.getByLabel("Affected service")).toBeVisible();
+  });
+});
+
+test("integrations", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "integrations", async (page) => {
+    await page.goto("/integrations");
+    await expect(page.getByLabel("Project", { exact: true })).toBeVisible();
+  });
+});
+
+test("demo project detail with the members card", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "project-detail", async (page) => {
+    await page.goto(`/projects/${await projectId(page, INVENTORY)}`);
+    await expect(page.getByRole("list", { name: "Project members" })).toBeVisible();
+  });
+});
+
+test("operations page", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "settings-operations", async (page) => {
+    await showAdminControls(page);
+    await page.goto("/settings/operations");
+    await expect(page.getByLabel("Job status")).toBeVisible();
+  });
+});
+
+test("sign-in page", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "login", async (page) => {
+    await page.goto("/login");
+    await expect(page.getByRole("button", { name: "Explore the demo" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  }, { signedIn: false });
 });

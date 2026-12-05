@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Settings } from "lucide-react";
+import { Activity, KeyRound, Settings, UserPlus } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { Page } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
@@ -73,7 +73,10 @@ function ChangePasswordCard({ user }: { user: User }) {
               <Alert variant="destructive" role="alert"><AlertDescription>{error.message}</AlertDescription></Alert>
             )}
             {done && <p role="status" className="text-emerald-700">Password changed.</p>}
-            <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Change password"}</Button>
+            <Button type="submit" disabled={busy}>
+              <KeyRound aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              {busy ? "Saving…" : "Change password"}
+            </Button>
           </form>
         )}
       </CardContent>
@@ -150,7 +153,10 @@ function UsersCard() {
             <Alert variant="destructive" role="alert" className="sm:col-span-2"><AlertDescription>{error.message}</AlertDescription></Alert>
           )}
           <div className="sm:col-span-2">
-            <Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create user"}</Button>
+            <Button type="submit" disabled={busy}>
+              <UserPlus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              {busy ? "Creating…" : "Create user"}
+            </Button>
           </div>
         </form>
         <p className="text-xs text-muted-foreground">Share the initial password privately. The user can change it in Settings.</p>
@@ -191,7 +197,10 @@ export default function SettingsPage() {
           <CardHeader><CardTitle>Operations</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm">
             <p className="text-muted-foreground">Inspect investigation jobs that failed or used all their attempts, and retry them.</p>
-            <Link href="/settings/operations" className={buttonVariants({ variant: "outline" })}>Open operations</Link>
+            <Link href="/settings/operations" data-slot="button" className={buttonVariants({ variant: "outline" })}>
+              <Activity aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Open operations
+            </Link>
           </CardContent>
         </Card>
       )}

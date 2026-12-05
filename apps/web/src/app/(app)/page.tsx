@@ -1,6 +1,6 @@
 "use client";
 
-import { House } from "lucide-react";
+import { Eye, House, Plus } from "lucide-react";
 import { IncidentTrend, ProjectBreakdown, SeverityBreakdown } from "@/components/home-charts";
 import { Page } from "@/components/page";
 import {
@@ -73,6 +73,7 @@ export default function OverviewPage() {
             description="A project is where incidents, logs and a repository come together. A repository and a manually entered incident are enough to investigate."
             actionHref="/projects/new"
             actionLabel="Create a project"
+            actionIcon={Plus}
           />
         )}
 
@@ -81,6 +82,7 @@ export default function OverviewPage() {
             <p className="font-medium">All widgets are hidden</p>
             <p className="mt-1 text-muted-foreground">Choose what this page shows.</p>
             <Button variant="outline" className="mt-4" onClick={showAll}>
+              <Eye aria-hidden data-icon="inline-start" strokeWidth={1.75} />
               Show all widgets
             </Button>
           </div>

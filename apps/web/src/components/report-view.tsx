@@ -61,8 +61,8 @@ export function ReportView({ incidentId, investigationId, refreshKey }: { incide
         <h2 className="flex items-center gap-2 text-sm font-semibold">Report {data && <OriginBadge origin={data.origin} />}</h2>
         {data && (
           // A plain link: the API serves the Markdown as a download, so it is never rendered as HTML.
-          <a href={`/api/v1/incidents/${incidentId}/report.md?${query}`} download className={buttonVariants({ variant: "outline", size: "sm" })} role="button">
-            <Download aria-hidden data-icon="inline-start" />
+          <a href={`/api/v1/incidents/${incidentId}/report.md?${query}`} download data-slot="button" className={buttonVariants({ variant: "outline", size: "sm" })} role="button">
+            <Download aria-hidden data-icon="inline-start" strokeWidth={1.75} />
             Download Markdown
           </a>
         )}

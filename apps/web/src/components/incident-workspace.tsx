@@ -9,7 +9,7 @@ import { StatusNote, Timeline } from "@/components/investigation-panel";
 import { ReportView } from "@/components/report-view";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { TabPanel, Tabs } from "@/components/tabs";
-import { CircleAlert, CircleCheck, CircleDashed, LoaderCircle } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleDashed, LoaderCircle, Play } from "lucide-react";
 import { Facts } from "@/components/page";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -108,6 +108,7 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
           )}
         </div>
         <Button onClick={() => void start()} disabled={busy || active} className="px-3">
+          <Play aria-hidden data-icon="inline-start" strokeWidth={1.75} />
           {busy ? "Starting…" : active ? "Investigation in progress" : investigation ? "Investigate again" : "Investigate"}
         </Button>
       </div>

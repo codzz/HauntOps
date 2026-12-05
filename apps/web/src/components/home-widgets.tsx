@@ -9,6 +9,8 @@ import {
   CircleCheck,
   CircleDashed,
   CircleDot,
+  Eye,
+  ListFilter,
   Moon,
   Plus,
   ShieldCheck,
@@ -79,8 +81,8 @@ export function Greeting({ name, canCreate }: { name: string | null; canCreate: 
         </p>
       </div>
       {canCreate && (
-        <Link href="/incidents/new" className={buttonVariants({ className: "gap-1.5 px-3" })}>
-          <Plus aria-hidden strokeWidth={2} />
+        <Link href="/incidents/new" data-slot="button" className={buttonVariants({ className: "px-3" })}>
+          <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
           Create incident
         </Link>
       )}
@@ -101,8 +103,8 @@ export function ManageWidgets({
   const anyHidden = WIDGETS.some((w) => hidden.has(w.id));
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" size="sm" className="gap-1.5" />}>
-        <SlidersHorizontal aria-hidden strokeWidth={1.75} />
+      <PopoverTrigger render={<Button variant="outline" size="sm" />}>
+        <SlidersHorizontal aria-hidden data-icon="inline-start" strokeWidth={1.75} />
         Manage widgets
       </PopoverTrigger>
       <PopoverContent align="end" className="w-60">
@@ -125,6 +127,7 @@ export function ManageWidgets({
         </ul>
         <Separator />
         <Button variant="ghost" size="sm" className="self-start" onClick={onShowAll} disabled={!anyHidden}>
+          <Eye aria-hidden data-icon="inline-start" strokeWidth={1.75} />
           Show all
         </Button>
       </PopoverContent>
@@ -323,18 +326,22 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={`Filter recent incidents by status: ${filter}`}
-            render={<Button variant="outline" size="sm" className="gap-1" />}
+            render={<Button variant="outline" size="sm" />}
           >
             {filter}
-            <ChevronDown aria-hidden className="size-3.5" />
+            <ChevronDown aria-hidden className="size-3.5" strokeWidth={1.75} />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-40">
             <DropdownMenuRadioGroup value={filter} onValueChange={(v) => setFilter(v as StatusFilter)}>
-              {FILTERS.map((f) => (
-                <DropdownMenuRadioItem key={f} value={f} closeOnClick>
-                  {f}
-                </DropdownMenuRadioItem>
-              ))}
+              {FILTERS.map((f) => {
+                const { icon: Icon, className } = f === "All" ? { icon: ListFilter, className: "text-muted-foreground" } : statusIcon[f];
+                return (
+                  <DropdownMenuRadioItem key={f} value={f} closeOnClick>
+                    <Icon aria-hidden className={className} strokeWidth={1.75} />
+                    {f}
+                  </DropdownMenuRadioItem>
+                );
+              })}
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>

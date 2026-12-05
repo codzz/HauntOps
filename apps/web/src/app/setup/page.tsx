@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { LogIn, UserPlus } from "lucide-react";
 import { AuthLayout } from "@/components/auth-layout";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -59,7 +60,10 @@ export default function SetupPage() {
         {status.data?.status === "complete" && (
           <div className="space-y-3 text-sm">
             <p>Setup is complete. An administrator already exists.</p>
-            <Link href="/login" className={buttonVariants()}>Go to sign in</Link>
+            <Link href="/login" data-slot="button" className={buttonVariants()}>
+              <LogIn aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Go to sign in
+            </Link>
           </div>
         )}
 
@@ -102,7 +106,10 @@ export default function SetupPage() {
             {error && Object.keys(error.fieldErrors).length === 0 && (
               <Alert variant="destructive" role="alert"><AlertDescription>{error.message}</AlertDescription></Alert>
             )}
-            <Button type="submit" size="lg" className="h-9 w-full" disabled={busy}>{busy ? "Creating…" : "Create administrator"}</Button>
+            <Button type="submit" size="lg" className="h-9 w-full" disabled={busy}>
+              <UserPlus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              {busy ? "Creating…" : "Create administrator"}
+            </Button>
           </form>
         )}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Plus, ScanSearch } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { Facts } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
@@ -113,6 +114,7 @@ export function DiscoveryCard({ project, onServicesChanged }: { project: Project
         {connected && (
           <CardAction>
             <Button variant={d ? "outline" : "default"} onClick={() => void run()} disabled={busy || active}>
+              <ScanSearch aria-hidden data-icon="inline-start" strokeWidth={1.75} />
               {active ? "Discovery in progress" : d ? "Run discovery again" : "Run discovery"}
             </Button>
           </CardAction>
@@ -235,7 +237,10 @@ export function DiscoveryCard({ project, onServicesChanged }: { project: Project
                       {project.myRole === "Owner" && (known.has(m.name.toLowerCase()) ? (
                         <span className="text-xs text-muted-foreground">Registered as a service</span>
                       ) : (
-                        <Button variant="outline" size="sm" onClick={() => void addService(m.name, m.language, m.path)}>Add as service</Button>
+                        <Button variant="outline" size="sm" onClick={() => void addService(m.name, m.language, m.path)}>
+                          <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                          Add as service
+                        </Button>
                       ))}
                     </li>
                   ))}

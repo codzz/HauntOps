@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleAlert, Inbox } from "lucide-react";
+import { CircleAlert, Inbox, RotateCcw, type LucideIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,6 +24,7 @@ export function ErrorBlock({ message, onRetry }: { message: string; onRetry?: ()
         <p>{message}</p>
         {onRetry && (
           <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>
+            <RotateCcw aria-hidden data-icon="inline-start" strokeWidth={1.75} />
             Try again
           </Button>
         )}
@@ -38,11 +39,14 @@ export function EmptyBlock({
   description,
   actionHref,
   actionLabel,
+  actionIcon: ActionIcon,
 }: {
   title: string;
   description: string;
   actionHref?: string;
   actionLabel?: string;
+  /** Icon before the action label, by the button icon rule. Without it the link is text only. */
+  actionIcon?: LucideIcon;
 }) {
   return (
     <div className="flex flex-col items-center rounded-lg border border-dashed px-6 py-10 text-center">
@@ -52,7 +56,8 @@ export function EmptyBlock({
       <p className="text-sm font-semibold">{title}</p>
       <p className="mt-1 max-w-md text-muted-foreground">{description}</p>
       {actionHref && actionLabel && (
-        <Link href={actionHref} className={buttonVariants({ className: "mt-4 px-3" })}>
+        <Link href={actionHref} data-slot="button" className={buttonVariants({ className: "mt-4 px-3" })}>
+          {ActionIcon && <ActionIcon aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
           {actionLabel}
         </Link>
       )}
