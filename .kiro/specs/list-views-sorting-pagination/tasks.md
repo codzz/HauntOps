@@ -286,7 +286,9 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
     - _Preservation: admin-only access and operational metadata only (3.2); default `DeadLettered` page (3.7)_
     - _Requirements: 2.14, 2.19, 3.2, 3.7_
 
-  - [ ] 4.7 Page and sort admin users (API and web)
+  - [x] 4.7 Page and sort admin users (API and web)
+    - Tests written; run deferred to task 5 at the user's request.
+    - Notes: the users table defaults to 25 rows (25/50/100) and always sends `take`, since `/users` without `take` still returns every user. `UsersCard` renders inside `<Suspense>` on `/settings` because the table reads `useSearchParams`. In `setup.spec.ts` the non-admin check first waits for the password form (rendered from `/auth/me`), so the absent "Users" table is checked on a loaded page. The `lists-visual.spec.ts` users view serves a labelled "(test data)" `/users` response, because the demo user is not an administrator.
     - `Auth/AccountEndpoints.cs` `users.MapGet("/")`: add `skip`, `take`, `sort`, `dir`, `HttpResponse`; allow-list `email` (fallback, asc), `name`, `role` (desc, admins first), `createdAt`; tiebreak `Email`, `Id`; absent `take` returns all users as today, present `take` max 100; `X-Total-Count`; same `AdminUserDto[]` body
     - Web `settings/page.tsx` `UsersCard`: `apiPage` with URL state; `Table` `aria-label="Users"` in one table panel with sortable Name (email as a muted second line below `sm`), Email (`hidden sm:table-cell`), Role (plain text "Administrator" or "User", no badge colour), Origin (`OriginBadge`) and Created (right-aligned, `tabular-nums`, `hidden sm:table-cell`); `ListPagination` as the panel's footer strip; `LoadingBlock` with a row-height `rowClassName` inside the panel; creating a user reloads the current page
     - Update `apps/web/e2e/setup.spec.ts`: both `getByRole("list", { name: "Users" })` assertions (lines 67 and 98) become `getByRole("table", { name: "Users" })`; `Job status` still expects `DeadLettered`

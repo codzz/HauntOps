@@ -414,6 +414,47 @@ test("operations page", async ({ browser }) => {
   });
 });
 
+const usersTable: TableSpec = {
+  name: "Users",
+  hiddenOnMobile: ["Email", "Created"],
+  keptOnMobile: ["Name", "Role", "Origin"],
+  inactiveSortHeader: "Role",
+};
+
+/**
+ * Test fixture for the users table, served in place of /users: the demo user is not an administrator, so the real
+ * API answers 403. Names say "(test data)"; one row is Demo origin so its DEMO DATA label is checked too.
+ */
+function usersFixture(): unknown[] {
+  return [
+    { id: "00000000-0000-4000-8000-000000000401", email: "admin@example.test", displayName: "Visual fixture admin (test data)", isAdmin: true, origin: "Live", createdAt: "2026-01-10T09:00:00.000Z" },
+    { id: "00000000-0000-4000-8000-000000000402", email: "demo@example.test", displayName: "Visual fixture demo user (test data)", isAdmin: false, origin: "Demo", createdAt: "2026-01-11T09:00:00.000Z" },
+    { id: "00000000-0000-4000-8000-000000000403", email: "responder-with-a-long-address@example.test", displayName: "Visual fixture responder (test data)", isAdmin: false, origin: "Live", createdAt: "2026-01-12T09:00:00.000Z" },
+  ];
+}
+
+test("settings users table", async ({ browser }) => {
+  test.setTimeout(120_000);
+  await captureView(browser, "settings-users", async (page, variant) => {
+    await showAdminControls(page);
+    const users = usersFixture();
+    await page.route((url) => url.pathname === "/api/v1/users", (route) =>
+      route.request().method() === "GET"
+        ? route.fulfill({ json: users, headers: { "X-Total-Count": String(users.length) } })
+        : route.continue());
+    await page.goto("/settings");
+    const table = page.getByRole("table", { name: "Users" });
+    await expect(table).toBeVisible();
+    await expect(page.getByRole("main").getByRole("status").filter({ hasText: /^1–3 of 3$/ })).toBeVisible();
+    await tableChecks(page, variant, usersTable);
+    // Role is plain text; below sm the email is a second line in the Name cell.
+    await expect(table.locator("tbody tr").first().locator("[data-slot=badge]").filter({ hasText: "Administrator" })).toHaveCount(0);
+    const nameCellEmail = table.locator("tbody tr").first().locator("td").first().getByText("admin@example.test");
+    if (variant.width < 640) await expect(nameCellEmail).toBeVisible();
+    else await expect(nameCellEmail).toBeHidden();
+  });
+});
+
 test("sign-in page", async ({ browser }) => {
   test.setTimeout(90_000);
   await captureView(browser, "login", async (page) => {

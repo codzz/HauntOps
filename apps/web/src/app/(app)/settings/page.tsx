@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Activity, KeyRound, Settings, UserPlus } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
+import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
 import { Page } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -13,9 +14,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ApiError, api, fieldError } from "@/lib/api";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ApiError, api, apiPage, fieldError } from "@/lib/api";
 import type { AdminUser, AppConfig, User } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+import { useListParams, type ListParams, type ListParamsConfig } from "@/lib/use-list-params";
+import { cn } from "@/lib/utils";
 
 function ChangePasswordCard({ user }: { user: User }) {
   const [current, setCurrent] = useState("");
@@ -84,8 +88,95 @@ function ChangePasswordCard({ user }: { user: User }) {
   );
 }
 
+type UserSortKey = "email" | "name" | "role" | "createdAt";
+
+/** Matches the API's allow-list and fallback (`email` ascending). */
+const userListConfig: ListParamsConfig<UserSortKey> = {
+  sortKeys: ["email", "name", "role", "createdAt"],
+  defaultSort: "email",
+  defaultDir: { email: "asc", name: "asc", role: "desc", createdAt: "desc" },
+  pageSizes: [25, 50, 100],
+  defaultPageSize: 25,
+};
+
+const createdDate = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" });
+
+/** Built from the URL only. `take` is always sent: without it the API returns every user. */
+function usersPath(params: ListParams<UserSortKey>): string {
+  const qs = new URLSearchParams();
+  if (params.sorted) {
+    qs.set("sort", params.sort);
+    qs.set("dir", params.dir);
+  }
+  if (params.skip > 0) qs.set("skip", String(params.skip));
+  qs.set("take", String(params.pageSize));
+  return `/users?${qs.toString()}`;
+}
+
+function UsersTable({ version }: { version: number }) {
+  const params = useListParams(userListConfig);
+  const { data, error, loading, reload } = useApi<{ total: number; items: AdminUser[] }>(usersPath(params), version, {
+    fetcher: (p) => apiPage<AdminUser>(p),
+    keepPrevious: true,
+  });
+
+  const header = (
+    <TableHeader>
+      <TableRow>
+        <SortableHeader label="Name" sortKey="name" params={params} className="w-full sm:w-auto" />
+        <SortableHeader label="Email" sortKey="email" params={params} className="hidden sm:table-cell" />
+        <SortableHeader label="Role" sortKey="role" params={params} />
+        <TableHead>Origin</TableHead>
+        <SortableHeader label="Created" sortKey="createdAt" params={params} align="right" className="hidden sm:table-cell" />
+      </TableRow>
+    </TableHeader>
+  );
+  const panel = "overflow-x-auto rounded-md border bg-card";
+
+  if (error) return <ErrorBlock message={error} onRetry={reload} />;
+  if (!data) {
+    return loading ? (
+      <div data-slot="table-panel" className={panel}>
+        <Table aria-label="Users">{header}</Table>
+        <div className="border-t px-3 py-2">
+          <LoadingBlock rows={3} rowClassName="h-9 rounded-sm" />
+        </div>
+      </div>
+    ) : null;
+  }
+  if (data.total === 0) return <p className="text-muted-foreground">No users yet.</p>;
+  if (data.items.length === 0) return <EmptyPage firstPageHref={params.hrefFor({ page: null })} />;
+
+  return (
+    <div data-slot="table-panel" className={panel}>
+      <Table aria-label="Users">
+        {header}
+        <TableBody aria-busy={loading || undefined} className={cn("transition-opacity motion-reduce:transition-none", loading && "opacity-60")}>
+          {data.items.map((u) => (
+            <TableRow key={u.id}>
+              <TableCell className="max-w-0 sm:max-w-64">
+                <p className="truncate leading-5 font-medium">{u.displayName}</p>
+                {/* Below sm the Email column hides, so the email shows as a second line here (the row grows to 40px). */}
+                <p className="truncate text-xs leading-4 text-muted-foreground sm:hidden">{u.email}</p>
+              </TableCell>
+              <TableCell className="hidden max-w-72 truncate text-muted-foreground sm:table-cell">{u.email}</TableCell>
+              <TableCell className="whitespace-nowrap">{u.isAdmin ? "Administrator" : "User"}</TableCell>
+              <TableCell><OriginBadge origin={u.origin} /></TableCell>
+              <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
+                <time dateTime={u.createdAt}>{createdDate.format(new Date(u.createdAt))}</time>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <ListPagination total={data.total} params={params} itemCount={data.items.length} />
+    </div>
+  );
+}
+
 function UsersCard() {
-  const users = useApi<AdminUser[]>("/users");
+  // Bumped after a user is created, so the current page reloads.
+  const [version, setVersion] = useState(0);
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
@@ -100,7 +191,7 @@ function UsersCard() {
     try {
       await api("/users", { method: "POST", body: JSON.stringify({ email, displayName, password, isAdmin }) });
       setEmail(""); setDisplayName(""); setPassword(""); setIsAdmin(false);
-      users.reload();
+      setVersion((v) => v + 1);
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, "Could not create the user."));
     } finally {
@@ -114,21 +205,7 @@ function UsersCard() {
     <Card>
       <CardHeader><CardTitle>Users</CardTitle></CardHeader>
       <CardContent className="space-y-4 text-sm">
-        {users.loading && !users.data && <LoadingBlock rows={1} />}
-        {users.error && <ErrorBlock message={users.error} onRetry={users.reload} />}
-        {users.data && (
-          <ul aria-label="Users" className="divide-y overflow-hidden rounded-md border">
-            {users.data.map((u) => (
-              <li key={u.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-                <span><span className="font-medium">{u.displayName}</span><span className="text-muted-foreground"> · {u.email}</span></span>
-                <span className="flex items-center gap-2">
-                  <OriginBadge origin={u.origin} />
-                  {u.isAdmin && <Badge variant="outline">Administrator</Badge>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <UsersTable version={version} />
         <form className="grid max-w-xl gap-3 sm:grid-cols-2" onSubmit={create} noValidate>
           <div className="space-y-2">
             <Label htmlFor="new-user-name">Name</Label>
@@ -191,7 +268,12 @@ export default function SettingsPage() {
       </Card>
 
       {me.data && <ChangePasswordCard user={me.data} />}
-      {me.data?.isAdmin && <UsersCard />}
+      {/* The users table keeps its sort and page in the URL (useSearchParams), so it renders inside Suspense. */}
+      {me.data?.isAdmin && (
+        <Suspense fallback={<LoadingBlock rows={3} />}>
+          <UsersCard />
+        </Suspense>
+      )}
       {me.data?.isAdmin && (
         <Card>
           <CardHeader><CardTitle>Operations</CardTitle></CardHeader>

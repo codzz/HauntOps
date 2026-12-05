@@ -64,7 +64,7 @@ test("first-run setup, user management, password change and project sharing", as
   await page.getByLabel("Email", { exact: true }).fill(teammate.email);
   await page.getByLabel(/Initial password/).fill(teammate.password);
   await page.getByRole("button", { name: "Create user" }).click();
-  await expect(page.getByRole("list", { name: "Users" })).toContainText(teammate.email);
+  await expect(page.getByRole("table", { name: "Users" })).toContainText(teammate.email);
 
   // The admin can open the operations view of the job queue.
   await page.getByRole("link", { name: "Open operations" }).click();
@@ -95,7 +95,11 @@ test("first-run setup, user management, password change and project sharing", as
   await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
   await expect(page.getByRole("main").getByText(`Shared ${run}`)).toBeVisible();
   await page.goto("/settings");
-  await expect(page.getByRole("list", { name: "Users" })).toHaveCount(0); // not an administrator
+  // Wait until the signed-in user has loaded (the password form renders from /auth/me), so the absence checks below
+  // test the non-administrator view and not a page that has not rendered yet.
+  await expect(page.getByLabel("Current password")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Users" })).toHaveCount(0); // not an administrator
+  await expect(page.getByRole("main").getByText("Users", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Open operations" })).toHaveCount(0);
   await page.getByLabel("Current password").fill(teammate.password);
   await page.getByLabel("New password (at least 12 characters)").fill(teammate.next);

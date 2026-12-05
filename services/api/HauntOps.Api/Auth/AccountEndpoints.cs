@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using HauntOps.Api.Lists;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -18,6 +19,22 @@ public static class AccountEndpoints
 {
     // Arbitrary constant that serialises concurrent setup requests in PostgreSQL.
     private const long SetupLockKey = 0x4841_554E_5453_4554; // "HAUNTSET"
+
+    private const int MaxUserPageSize = 100;
+
+    /// <summary>
+    /// Sort allow-list for <c>GET /api/v1/users</c>. Every order ends with email, then id (emails are stored lower case
+    /// and unique), so paging is a partition. Role sorts administrators first by default.
+    /// </summary>
+    private static readonly IReadOnlyList<SortOption<User>> UserSorts =
+    [
+        new("email", false, (q, desc) => q.OrderByDirection(u => u.Email, desc).ThenBy(u => u.Id)),
+        new("name", false, (q, desc) => Tiebreak(q.OrderByDirection(u => u.DisplayName.ToLower(), desc))),
+        new("role", true, (q, desc) => Tiebreak(q.OrderByDirection(u => u.IsAdmin, desc))),
+        new("createdAt", true, (q, desc) => Tiebreak(q.OrderByDirection(u => u.CreatedAt, desc)))
+    ];
+
+    private static IOrderedQueryable<User> Tiebreak(IOrderedQueryable<User> query) => query.ThenBy(u => u.Email).ThenBy(u => u.Id);
 
     public static void MapAccountEndpoints(this WebApplication app)
     {
@@ -66,9 +83,19 @@ public static class AccountEndpoints
 
         var users = app.MapGroup("/api/v1/users").RequireAdmin();
 
-        users.MapGet("/", async (HauntOpsDbContext db, CancellationToken ct) =>
-            (await db.Users.OrderBy(u => u.Email).ToListAsync(ct))
-                .Select(u => new AdminUserDto(u.Id, u.Email, u.DisplayName, u.IsAdmin, u.Origin, u.CreatedAt)));
+        // Without take every user is returned, as before; with take the page is at most MaxUserPageSize.
+        users.MapGet("/", async (int? skip, int? take, string? sort, string? dir, HttpResponse response, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            if (!ListQuery.TryParse(skip, take, sort, dir, defaultTake: null, maxTake: MaxUserPageSize, UserSorts, UserSorts[0],
+                    out var list, out var problem))
+                return problem!;
+            ListQuery.SetTotal(response, await db.Users.CountAsync(ct));
+            var ordered = list.Sort.Order(db.Users, list.Descending).Skip(list.Skip);
+            var rows = await (list.Take is { } t ? ordered.Take(t) : ordered)
+                .Select(u => new AdminUserDto(u.Id, u.Email, u.DisplayName, u.IsAdmin, u.Origin, u.CreatedAt))
+                .ToListAsync(ct);
+            return Results.Ok(rows);
+        });
 
         users.MapPost("/", async (CreateUserRequest request, HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct) =>
         {

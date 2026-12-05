@@ -19,7 +19,6 @@ namespace HauntOps.Tests;
 [Collection("postgres")]
 public class ListViewTests(PostgresFixture fixture)
 {
-    private const string Task47 = "Bug condition exploration: enabled by task 4.7";
     private const string Task410 = "Bug condition exploration: enabled by task 4.10";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
@@ -428,7 +427,7 @@ public class ListViewTests(PostgresFixture fixture)
 
     // ---------------------------------------------------------------- users (fixed by task 4.7)
 
-    [Fact(Skip = Task47)]
+    [Fact]
     public async Task Users_can_be_paged_and_sorted_by_name_with_a_total()
     {
         var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
@@ -445,7 +444,7 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.True(problems.Count == 0, string.Join('\n', problems));
     }
 
-    [Theory(Skip = Task47)]
+    [Theory]
     [MemberData(nameof(UserSortCases))]
     public async Task Users_paging_walk_is_a_partition_in_total_order(int seed, string sort)
     {
@@ -474,6 +473,35 @@ public class ListViewTests(PostgresFixture fixture)
                     $"seed {seed}, sort={sort}, dir={dir}, take={take}"));
         }
         Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    /// <summary>
+    /// A paged users request keeps the <c>AdminUserDto</c> fields (no password hashes or session stamps), reports the
+    /// installation-wide total, and rejects an unknown sort or an out-of-range take with problem details.
+    /// </summary>
+    [Fact]
+    public async Task Paged_users_keep_their_fields_and_validate_parameters()
+    {
+        var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
+        await using var db = fixture.CreateDbContext();
+
+        var response = await admin.GetAsync("/api/v1/users?sort=role&dir=desc&skip=0&take=100");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(await db.Users.CountAsync(), TotalHeader(response));
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(JsonValueKind.Array, body.ValueKind);
+        Assert.All(body.EnumerateArray(), item => Assert.Equal(AdminUserFields, Names(item)));
+
+        // Without take, every user comes back and the header still holds the total.
+        var all = await admin.GetAsync("/api/v1/users");
+        Assert.Equal(await db.Users.CountAsync(), TotalHeader(all));
+        Assert.Equal(TotalHeader(all), (await all.Content.ReadFromJsonAsync<JsonElement>()).GetArrayLength());
+
+        foreach (var (query, parameter) in new[] { ("sort=passwordHash", "sort"), ("take=101", "take"), ("take=0", "take"), ("skip=-1", "skip"), ("dir=up", "dir") })
+        {
+            var problems = await ValidationProblemsAsync(await admin.GetAsync($"/api/v1/users?{query}"), parameter);
+            Assert.True(problems.Count == 0, $"/users?{query}: " + string.Join("; ", problems));
+        }
     }
 
     // ---------------------------------------------------------------- search (fixed by task 4.10)
