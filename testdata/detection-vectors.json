@@ -1,0 +1,323 @@
+{
+  "comment": "Shared detection test vectors for the API and worker suites, recorded from the worker's current safety.redact and log_investigator.fingerprint. Test values only: every token, key and password is fake. redaction: expected = redact(input). fingerprint: fingerprint = fingerprint(input); expected = the Message_Pattern, truncate(redact(fingerprint(input)), 300).",
+  "redaction": [
+    {
+      "name": "empty",
+      "input": "",
+      "expected": ""
+    },
+    {
+      "name": "plain-text",
+      "input": "connection refused by upstream after retry",
+      "expected": "connection refused by upstream after retry"
+    },
+    {
+      "name": "non-ascii-text",
+      "input": "Tiempo de espera agotado \u2713 \u00e9t\u00e9",
+      "expected": "Tiempo de espera agotado \u2713 \u00e9t\u00e9"
+    },
+    {
+      "name": "private-key",
+      "input": "key: -----BEGIN RSA PRIVATE KEY-----\nTESTONLYNOTAKEY\n-----END RSA PRIVATE KEY----- end",
+      "expected": "key: [REDACTED:private-key] end"
+    },
+    {
+      "name": "private-key-crlf",
+      "input": "-----BEGIN PRIVATE KEY-----\r\nTEST\r\nONLY\r\n-----END PRIVATE KEY-----",
+      "expected": "[REDACTED:private-key]"
+    },
+    {
+      "name": "private-key-unterminated",
+      "input": "-----BEGIN RSA PRIVATE KEY-----\nTESTONLY no end marker",
+      "expected": "-----BEGIN RSA PRIVATE KEY-----\nTESTONLY no end marker"
+    },
+    {
+      "name": "aws-access-key",
+      "input": "using key AKIAEXAMPLE000000000 for upload",
+      "expected": "using key [REDACTED:aws-access-key] for upload"
+    },
+    {
+      "name": "aws-session-key",
+      "input": "ASIAEXAMPLE000000000",
+      "expected": "[REDACTED:aws-access-key]"
+    },
+    {
+      "name": "aws-key-glued",
+      "input": "xAKIAEXAMPLE000000000",
+      "expected": "xAKIAEXAMPLE000000000"
+    },
+    {
+      "name": "aws-key-too-long",
+      "input": "AKIAEXAMPLE0000000000",
+      "expected": "AKIAEXAMPLE0000000000"
+    },
+    {
+      "name": "github-token",
+      "input": "clone with ghp_notARealTokenJustTestData000000 failed",
+      "expected": "clone with [REDACTED:github-token] failed"
+    },
+    {
+      "name": "github-token-too-short",
+      "input": "ghp_short0000",
+      "expected": "ghp_short0000"
+    },
+    {
+      "name": "jwt",
+      "input": "session eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.c2lnbmF0dXJlLW5vdC1yZWFs expired",
+      "expected": "session [REDACTED:jwt] expired"
+    },
+    {
+      "name": "bearer-header",
+      "input": "Authorization: Bearer test-token-not-real-0001",
+      "expected": "Authorization: [REDACTED:bearer-token]"
+    },
+    {
+      "name": "bearer-lowercase",
+      "input": "authorization: bearer abcdefghijklmnop.qrst",
+      "expected": "authorization: [REDACTED:bearer-token]"
+    },
+    {
+      "name": "bearer-too-short",
+      "input": "Bearer shorttoken",
+      "expected": "Bearer shorttoken"
+    },
+    {
+      "name": "bearer-around-jwt",
+      "input": "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.c2lnbmF0dXJlLW5vdC1yZWFs",
+      "expected": "Authorization: Bearer [REDACTED:jwt]"
+    },
+    {
+      "name": "url-credentials",
+      "input": "dial postgres://hauntops:test-password@localhost:5432/db failed",
+      "expected": "dial postgres://[REDACTED:url-credentials]@localhost:5432/db failed"
+    },
+    {
+      "name": "url-credentials-upper-scheme",
+      "input": "HTTPS://user:pass@example.test/path",
+      "expected": "HTTPS://[REDACTED:url-credentials]@example.test/path"
+    },
+    {
+      "name": "url-without-credentials",
+      "input": "GET https://example.test/path?x=1",
+      "expected": "GET https://example.test/path?x=1"
+    },
+    {
+      "name": "assignment-password",
+      "input": "login failed password=hunter2-test for user",
+      "expected": "login failed password=[REDACTED:assignment] for user"
+    },
+    {
+      "name": "assignment-quoted-double",
+      "input": "password=\"quoted value with spaces\" next",
+      "expected": "password=[REDACTED:assignment] next"
+    },
+    {
+      "name": "assignment-quoted-single",
+      "input": "api_key: 'test-key-value' rest",
+      "expected": "api_key: [REDACTED:assignment] rest"
+    },
+    {
+      "name": "assignment-separators",
+      "input": "client_secret=abc;token=def,secret=ghi&x=1",
+      "expected": "client_secret=[REDACTED:assignment];token=[REDACTED:assignment],secret=[REDACTED:assignment]&x=1"
+    },
+    {
+      "name": "assignment-case",
+      "input": "Api-Key = test-value and PASSWORD:x",
+      "expected": "Api-Key = [REDACTED:assignment] and PASSWORD:[REDACTED:assignment]"
+    },
+    {
+      "name": "assignment-access-token",
+      "input": "access_token=abc auth-token=def accesstoken=ghi",
+      "expected": "access_token=[REDACTED:assignment] auth-token=[REDACTED:assignment] accesstoken=[REDACTED:assignment]"
+    },
+    {
+      "name": "assignment-glued-word",
+      "input": "mytoken=abc my_token=def my-token=ghi",
+      "expected": "mytoken=abc my_token=def my-token=[REDACTED:assignment]"
+    },
+    {
+      "name": "assignment-no-value",
+      "input": "token= ;",
+      "expected": "token= ;"
+    },
+    {
+      "name": "assignment-plural",
+      "input": "tokens: many",
+      "expected": "tokens: many"
+    },
+    {
+      "name": "assignment-in-json",
+      "input": "{\"password\": \"x\"}",
+      "expected": "{\"password\": \"x\"}"
+    },
+    {
+      "name": "multiple-kinds",
+      "input": "AKIAEXAMPLE000000000 and ghp_notARealTokenJustTestData000000 and pwd=abc",
+      "expected": "[REDACTED:aws-access-key] and [REDACTED:github-token] and pwd=[REDACTED:assignment]"
+    },
+    {
+      "name": "fold-long-s",
+      "input": "pa\u017fsword=test-value",
+      "expected": "pa\u017fsword=[REDACTED:assignment]"
+    },
+    {
+      "name": "fold-kelvin",
+      "input": "api\u212aey=test-value",
+      "expected": "api\u212aey=[REDACTED:assignment]"
+    },
+    {
+      "name": "fold-dotless-i",
+      "input": "cl\u0131ent_secret=test-value",
+      "expected": "cl\u0131ent_secret=[REDACTED:assignment]"
+    },
+    {
+      "name": "fold-dotted-i-scheme",
+      "input": "\u0130https://user:pass@example.test",
+      "expected": "\u0130https://[REDACTED:url-credentials]@example.test"
+    },
+    {
+      "name": "fold-bearer-class",
+      "input": "Bearer abcdefghijklmno\u017f",
+      "expected": "[REDACTED:bearer-token]"
+    },
+    {
+      "name": "space-file-separator",
+      "input": "password=\u001ctest-value",
+      "expected": "password=\u001c[REDACTED:assignment]"
+    },
+    {
+      "name": "space-unit-separator",
+      "input": "Bearer\u001ftest-token-not-real-0001",
+      "expected": "[REDACTED:bearer-token]"
+    },
+    {
+      "name": "space-nbsp",
+      "input": "password\u00a0=\u00a0test-value",
+      "expected": "password\u00a0=\u00a0[REDACTED:assignment]"
+    },
+    {
+      "name": "boundary-combining-mark",
+      "input": "e\u0301password=test-value",
+      "expected": "e\u0301password=[REDACTED:assignment]"
+    },
+    {
+      "name": "boundary-superscript-digit",
+      "input": "\u00b2password=test-value",
+      "expected": "\u00b2password=test-value"
+    },
+    {
+      "name": "boundary-roman-numeral",
+      "input": "\u216bpassword=test-value",
+      "expected": "\u216bpassword=test-value"
+    },
+    {
+      "name": "boundary-connector-punctuation",
+      "input": "\u203fpassword=test-value",
+      "expected": "\u203fpassword=[REDACTED:assignment]"
+    },
+    {
+      "name": "boundary-digit",
+      "input": "1password=test-value",
+      "expected": "1password=test-value"
+    }
+  ],
+  "fingerprint": [
+    {
+      "name": "timeout-5000ms",
+      "input": "timeout after 5000ms",
+      "fingerprint": "timeout after <n>ms",
+      "expected": "timeout after <n>ms"
+    },
+    {
+      "name": "timeout-37ms",
+      "input": "timeout after 37ms",
+      "fingerprint": "timeout after <n>ms",
+      "expected": "timeout after <n>ms"
+    },
+    {
+      "name": "uuid",
+      "input": "order 3f2b8c4e-1a2b-4c3d-9e8f-0123456789ab not found",
+      "fingerprint": "order <uuid> not found",
+      "expected": "order <uuid> not found"
+    },
+    {
+      "name": "hex",
+      "input": "commit deadbeef01 failed, object 0xABCDEF12",
+      "fingerprint": "commit <hex> failed, object <n>xABCDEF1<n>",
+      "expected": "commit <hex> failed, object <n>xABCDEF1<n>"
+    },
+    {
+      "name": "quoted-double",
+      "input": "user \"alice\" not found",
+      "fingerprint": "user <str> not found",
+      "expected": "user <str> not found"
+    },
+    {
+      "name": "quoted-single",
+      "input": "user 'bob' not found",
+      "fingerprint": "user <str> not found",
+      "expected": "user <str> not found"
+    },
+    {
+      "name": "numbers-kept-after-letters",
+      "input": "v2 sha256 http2 retry 3 of 5",
+      "fingerprint": "v2 sha2<n> http2 retry <n> of <n>",
+      "expected": "v2 sha2<n> http2 retry <n> of <n>"
+    },
+    {
+      "name": "decimal",
+      "input": "took 1.25s, limit 0.5s",
+      "fingerprint": "took <n>s, limit <n>s",
+      "expected": "took <n>s, limit <n>s"
+    },
+    {
+      "name": "address",
+      "input": "connection to 10.0.0.12:5432 refused",
+      "fingerprint": "connection to <n>.<n>:<n> refused",
+      "expected": "connection to <n>.<n>:<n> refused"
+    },
+    {
+      "name": "whitespace",
+      "input": "  disk\t\tfull   on  /dev/sda1 \n",
+      "fingerprint": "disk full on /dev/sda1",
+      "expected": "disk full on /dev/sda1"
+    },
+    {
+      "name": "empty",
+      "input": "",
+      "fingerprint": "",
+      "expected": ""
+    },
+    {
+      "name": "long",
+      "input": "error xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "fingerprint": "error xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\u2026",
+      "expected": "error xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\u2026"
+    },
+    {
+      "name": "secret-quoted",
+      "input": "password=\"hunter2\" rejected for user 42",
+      "fingerprint": "password=<str> rejected for user <n>",
+      "expected": "password=[REDACTED:assignment] rejected for user <n>"
+    },
+    {
+      "name": "secret-bearer",
+      "input": "Bearer test-token-not-real-0001 rejected",
+      "fingerprint": "Bearer test-token-not-real-<n> rejected",
+      "expected": "[REDACTED:bearer-token]<n> rejected"
+    },
+    {
+      "name": "secret-url",
+      "input": "dial postgres://hauntops:test-password@db:5432/app failed",
+      "fingerprint": "dial postgres://hauntops:test-password@db:<n>/app failed",
+      "expected": "dial postgres://[REDACTED:url-credentials]@db:<n>/app failed"
+    },
+    {
+      "name": "redaction-grows-past-limit",
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx token=abc",
+      "fingerprint": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx token=abc",
+      "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx token=[R\u2026"
+    }
+  ]
+}
