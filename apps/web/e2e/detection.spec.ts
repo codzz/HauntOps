@@ -144,27 +144,35 @@ test("a burst of ingested log records opens an incident with its detection evide
   // Fake records (test data). The message carries a fake secret that must never be shown.
   const service = `detection-spec-${runTag()}`;
   const secret = "hopsFakeSecretValue";
+  // The detector counts in fixed UTC windows (multiples of windowMinutes from the epoch), so all five records go in
+  // one window: the current one if 25 s of it have passed, otherwise the previous one. Never in the future.
+  const windowMs = 5 * 60_000;
   const now = Date.now();
+  const currentStart = now - (now % windowMs);
+  const start = now - currentStart >= 25_000 ? currentStart : currentStart - windowMs;
   const records = Array.from({ length: 5 }, (_, i) => ({
-    timestamp: new Date(now - i * 5_000).toISOString(),
+    timestamp: new Date(start + 1_000 + i * 5_000).toISOString(),
     level: "error",
     service,
     message: `Payment gateway rejected the charge, password=${secret}`,
   }));
+  // Source names allow only letters, digits and . _ : / - (LogIngestion.SourcePattern); the records are test data.
   const ingested = await page.request.post(`/api/v1/projects/${id}/logs`, {
     headers: { Authorization: `Bearer ${value}` },
-    data: { source: "detection-spec.jsonl (test data)", records },
+    data: { source: "detection-spec.jsonl", records },
   });
-  expect(ingested.ok()).toBeTruthy();
+  expect(ingested.status(), await ingested.text()).toBe(200);
+  expect(await ingested.json()).toEqual({ accepted: 5, duplicates: 0 });
   expect((await page.request.delete(`/api/v1/projects/${id}/tokens/${token.id}`)).ok()).toBeTruthy();
 
-  const row = page.getByRole("link").filter({ hasText: service });
+  // The incident title is "<service>: <pattern>"; "Detected from logs" sits in the same row, outside the title link.
+  const row = page.getByRole("table", { name: "Incidents" }).getByRole("row").filter({ hasText: service });
   await expect(async () => {
     await page.goto("/incidents");
     await expect(row.first()).toContainText("Detected from logs", { timeout: 5_000 });
   }).toPass({ timeout: 150_000, intervals: [10_000] });
 
-  await row.first().click();
+  await row.first().getByRole("link").first().click();
   await expect(page).toHaveURL(/\/incidents\/[0-9a-f-]{36}/);
   await expect(page.getByText("Detected from logs").first()).toBeVisible();
   await expect(page.getByText("Detection evidence", { exact: true })).toBeVisible();
