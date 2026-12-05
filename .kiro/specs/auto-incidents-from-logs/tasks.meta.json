@@ -1,0 +1,324 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add the two event payload schemas and regenerate types": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483016125
+      },
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483051511
+      },
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483200987
+      }
+    ],
+    "1.2 Write contract tests for the payload schemas (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483016240
+      },
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483201516
+      },
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483445427
+      }
+    ],
+    "1.3 Run the quick checks and commit": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483016442
+      },
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483445586
+      }
+    ],
+    "2.1 Add entities and enums": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483016694
+      }
+    ],
+    "2.2 Configure the DbContext and add the migration": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483016855
+      }
+    ],
+    "2.3 Write schema constraint tests (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483016995
+      }
+    ],
+    "2.4 Run the quick checks and commit": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483017154
+      }
+    ],
+    "3.1 Add DTOs and the settings and status endpoints": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483017296
+      }
+    ],
+    "3.2 Add the incident-scoped detection reads": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483017435
+      }
+    ],
+    "3.3 Add `SecretRedactor` and the shared vectors": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483017792
+      }
+    ],
+    "3.4 Write property test for settings validation (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483017977
+      }
+    ],
+    "3.5 Write property test for owner-only, project-scoped settings (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483018126
+      }
+    ],
+    "3.6 Write property test for the audit diff (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483018274
+      }
+    ],
+    "3.7 Write cross-project isolation tests for every new endpoint (required, written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483018408
+      }
+    ],
+    "3.8 Write the C# redaction parity test (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483018547
+      }
+    ],
+    "3.9 Run the quick checks and commit": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483018706
+      }
+    ],
+    "4.1 Add pure helpers in `detection.py`": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483018872
+      }
+    ],
+    "4.2 Add the claim and the cycle": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483019007
+      }
+    ],
+    "4.3 Wire the loop and settings": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483019150
+      }
+    ],
+    "4.4 Add test helpers (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483019312
+      }
+    ],
+    "4.5 Write property test for matching and windowing (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483019466
+      }
+    ],
+    "4.6 Write property test for normalisation parity (required, written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483019640
+      }
+    ],
+    "4.7 Write property test for batch and run invariance (required, written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483019803
+      }
+    ],
+    "4.8 Write property test for idempotency under concurrency (required, written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483020317
+      }
+    ],
+    "4.9 Write property test for the open/link/cooldown decision (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483020459
+      }
+    ],
+    "4.10 Write property test for linking (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483020604
+      }
+    ],
+    "4.12 Write property test for incident content and redaction (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483020721
+      }
+    ],
+    "4.13 Write property test for origin (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483020853
+      }
+    ],
+    "4.14 Write property test for events and no investigation (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483020975
+      }
+    ],
+    "4.15 Write property test for look-back (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483021101
+      }
+    ],
+    "4.16 Write property test for failure and backoff (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483021258
+      }
+    ],
+    "4.18 Write two-project isolation and no-egress tests (required, written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483021397
+      }
+    ],
+    "4.19 Run the quick checks and commit": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483021509
+      }
+    ],
+    "5.1 Add types and the source label": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483021611
+      }
+    ],
+    "5.2 Add the \"Detect incidents from logs\" card": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483021740
+      }
+    ],
+    "5.3 Add the detection evidence panel on the incident": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483021871
+      }
+    ],
+    "5.4 Confirm dashboard counts": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483021977
+      }
+    ],
+    "5.5 Write Playwright tests (written, not run)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483022093
+      }
+    ],
+    "5.6 Run the quick checks and commit": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483022253
+      }
+    ],
+    "6.1 Write the detection rules doc": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483022521
+      }
+    ],
+    "6.2 Add the README note and commit": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483022644
+      }
+    ],
+    "7. Final verification checkpoint (runs everything once)": [
+      {
+        "executionId": "53edc3a7-5e41-433b-927d-541bf2eab587",
+        "chatSessionId": "sess_ca04d9db-41d1-4e1c-8f8d-57be7d0ab1be",
+        "timestamp": 1796483022783
+      }
+    ]
+  }
+}
