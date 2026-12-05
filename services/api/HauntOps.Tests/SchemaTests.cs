@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 using HauntOps.Domain;
 using Microsoft.EntityFrameworkCore;
+using NJsonSchema;
 
 namespace HauntOps.Tests;
 
@@ -127,6 +129,67 @@ public class SchemaTests(PostgresFixture fixture)
         await using var second = fixture.CreateDbContext();
         second.Incidents.Add(NewIncident(projectId, key: "webhook-1"));
         await Assert.ThrowsAsync<DbUpdateException>(() => second.SaveChangesAsync());
+    }
+
+    // Detector event payloads (contracts/detection-*-event.schema.json). These need no database.
+    public static TheoryData<string> DetectionEventSchemas => new()
+    {
+        "detection-created-event.schema.json",
+        "detection-linked-event.schema.json"
+    };
+
+    [Theory]
+    [MemberData(nameof(DetectionEventSchemas))]
+    public async Task Detection_event_sample_payload_validates(string schemaFile)
+    {
+        var schema = await JsonSchema.FromFileAsync(LogsAndEvidenceTests.RepoFile("contracts", schemaFile));
+        Assert.Empty(schema.Validate(DetectionEventSample(schemaFile).ToJsonString()));
+    }
+
+    [Theory]
+    [MemberData(nameof(DetectionEventSchemas))]
+    public async Task Detection_event_payload_with_an_extra_message_field_is_rejected(string schemaFile)
+    {
+        var schema = await JsonSchema.FromFileAsync(LogsAndEvidenceTests.RepoFile("contracts", schemaFile));
+        var payload = DetectionEventSample(schemaFile);
+        payload["message"] = "raw log message text";
+        Assert.NotEmpty(schema.Validate(payload.ToJsonString()));
+    }
+
+    [Theory]
+    [MemberData(nameof(DetectionEventSchemas))]
+    public async Task Detection_event_payload_without_detection_record_id_is_rejected(string schemaFile)
+    {
+        var schema = await JsonSchema.FromFileAsync(LogsAndEvidenceTests.RepoFile("contracts", schemaFile));
+        var payload = DetectionEventSample(schemaFile);
+        Assert.True(payload.Remove("detectionRecordId"));
+        Assert.NotEmpty(schema.Validate(payload.ToJsonString()));
+    }
+
+    private static JsonObject DetectionEventSample(string schemaFile)
+    {
+        var payload = new JsonObject
+        {
+            ["detectionRecordId"] = Guid.NewGuid().ToString(),
+            ["recordCount"] = 12,
+            ["window"] = new JsonObject
+            {
+                ["start"] = "2026-02-06T14:00:00Z",
+                ["end"] = "2026-02-06T14:05:00Z",
+                ["minutes"] = 5
+            },
+            ["messagePattern"] = "timeout after <n>ms"
+        };
+        if (schemaFile == "detection-created-event.schema.json")
+        {
+            payload["source"] = "auto:logs";
+            payload["lookBack"] = false;
+        }
+        else
+        {
+            payload["outcome"] = "LinkedOpen";
+        }
+        return payload;
     }
 
     private async Task<(Guid ProjectId, Guid IncidentId)> SeedProjectAndIncidentAsync()

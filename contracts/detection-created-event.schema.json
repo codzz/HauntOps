@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/detection-created-event.schema.json",
+  "title": "DetectionCreatedEventPayload",
+  "description": "Payload of the incident.created event the log detector writes when it opens an incident from stored log records (source auto:logs). Written by the worker with investigationId null. Carries no log message text other than the redacted message pattern.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source", "detectionRecordId", "recordCount", "window", "lookBack", "messagePattern"],
+  "properties": {
+    "source": { "type": "string", "const": "auto:logs" },
+    "detectionRecordId": { "type": "string", "format": "uuid", "description": "The detection_records row for this burst." },
+    "recordCount": { "type": "integer", "minimum": 1, "description": "Matching log records in the burst window." },
+    "window": { "$ref": "#/$defs/DetectionWindow" },
+    "lookBack": { "type": "boolean", "description": "True when the burst was found by the look-back scan over logs stored before detection was enabled." },
+    "messagePattern": { "type": "string", "maxLength": 300, "description": "The redacted, normalised message pattern of the detection group." }
+  },
+  "$defs": {
+    "DetectionWindow": {
+      "title": "DetectionWindow",
+      "description": "Fixed UTC-aligned window the burst was counted in.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end", "minutes"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 60 }
+      }
+    }
+  }
+}

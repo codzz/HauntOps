@@ -41,6 +41,8 @@ Event `type` values are dotted lower-case names.
 | `investigation.retry_scheduled` | worker | `attempt`, `maxAttempts`, `retryInSeconds`, `error` |
 | `investigation.failed` | worker | `attempts`, `maxAttempts`, `error` |
 | `investigation.completed` | worker | `stagesRun`, `stagesNotYetAvailable`, `note` |
+| `incident.created` (source `auto:logs`) | worker (detector) | `detection-created-event.schema.json`: `source`, `detectionRecordId`, `recordCount`, `window` (`start`, `end`, `minutes`), `lookBack`, `messagePattern` (no investigation id) |
+| `incident.detection_linked` | worker (detector) | `detection-linked-event.schema.json`: `detectionRecordId`, `recordCount`, `window` (`start`, `end`, `minutes`), `outcome` (`LinkedOpen` or `LinkedResolved`), `messagePattern` (no investigation id) |
 
 `agent.*` events use origin `Recorded` when the model output came from a recorded run, `Demo` when the stage summarised demo data, otherwise `Live`. A stage's evidence rows, its `agent_runs` output and its terminal event are committed in one transaction, and the stage output's `evidenceIds` must match the evidence it wrote.
 
