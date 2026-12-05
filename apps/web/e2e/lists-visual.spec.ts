@@ -256,6 +256,38 @@ test("incidents list", async ({ browser }) => {
   });
 });
 
+const decidedTable: TableSpec = {
+  name: "Decided actions",
+  hiddenOnMobile: ["Incident", "Requested", "Decided", "Result"],
+  keptOnMobile: ["Action", "Status", "Origin"],
+  inactiveSortHeader: "Status",
+};
+
+test("approvals page: waiting cards and the decided actions table", async ({ browser }) => {
+  test.setTimeout(120_000);
+  await captureView(browser, "approvals", async (page, variant) => {
+    await page.goto("/approvals");
+    await expect(page.getByRole("region", { name: "Waiting for approval" }).getByRole("heading")).toBeVisible();
+    // Needs at least one decided approval, which smoke.spec.ts and lists.spec.ts leave in the demo data.
+    await tableChecks(page, variant, decidedTable);
+    // Below sm the action text is the link to the incident.
+    const firstAction = page.getByRole("table", { name: "Decided actions" }).locator("tbody tr").first().locator("td").first();
+    if (variant.width < 640) await expect(firstAction.getByRole("link")).toBeVisible();
+    else await expect(firstAction.getByRole("link")).toBeHidden();
+  });
+});
+
+test("incident Proposed actions tab", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "incident-actions", async (page) => {
+    const id = await fixtureIncident(page);
+    await page.goto(`/incidents/${id}#actions`);
+    await expect(page.getByRole("list", { name: "Proposed actions" })).toBeVisible();
+    // The fixture has fewer than one page (50) of actions, so no load-more strip shows.
+    await expect(page.getByRole("button", { name: "Load more" })).toHaveCount(0);
+  });
+});
+
 test("incidents list loading shows skeleton rows in the table panel", async ({ browser }) => {
   test.setTimeout(120_000);
   await captureView(browser, "incidents-loading", async (page) => {

@@ -145,3 +145,90 @@ test("Rows per page sets size and removes page", async ({ page }) => {
   await expect(page).not.toHaveURL(/[?&]page=/);
   await expect(range(page)).toHaveText(`1–${COUNT} of ${COUNT}`);
 });
+
+// ---------------------------------------------------------------- approvals (task 4.4)
+
+const APPROVALS_TAG = "Lists spec approvals fixture (test data)";
+/** The same labels as `statusText` in components/approvals.tsx. */
+const approvalStatusLabel: Record<string, string> = {
+  Pending: "Waiting for approval", Approved: "Approved, running", Rejected: "Rejected", Executed: "Done",
+  ExecutionFailed: "Failed", NotExecuted: "Not executed",
+};
+
+/** Makes sure at least two decided approvals exist, one rejected and one approved, on a tagged test incident. */
+async function approvalsFixture(page: Page) {
+  const found = await page.request.get(`/api/v1/incidents?q=${encodeURIComponent(APPROVALS_TAG)}`);
+  let id = ((await found.json()) as { items: { id: string; title: string }[] }).items.find((i) => i.title === APPROVALS_TAG)?.id;
+  if (!id) {
+    const projects = (await (await page.request.get("/api/v1/projects")).json()) as { id: string; name: string }[];
+    const created = await page.request.post("/api/v1/incidents", {
+      data: {
+        projectId: projects.find((p) => p.name === SAMPLE)!.id, title: APPROVALS_TAG, severity: "Low", serviceId: null, occurredAt: null,
+        description: "Created by e2e/lists.spec.ts to check the decided actions table. Test data, not a real incident.",
+      },
+    });
+    expect(created.ok()).toBeTruthy();
+    id = ((await created.json()) as { id: string }).id;
+  }
+  const existing = (await (await page.request.get(`/api/v1/incidents/${id}/approvals`)).json()) as { status: string }[];
+  if (existing.filter((a) => a.status !== "Pending").length >= 2) return;
+  for (const [actionType, decision] of [["slack.notify", "reject"], ["jira.create_issue", "approve"]] as const) {
+    const proposed = await page.request.post(`/api/v1/incidents/${id}/approvals`, {
+      data: { actionType, reason: "Lists spec fixture (test data)." },
+    });
+    expect(proposed.ok()).toBeTruthy();
+    const approvalId = ((await proposed.json()) as { id: string }).id;
+    const decided = await page.request.post(`/api/v1/approvals/${approvalId}/${decision}`, {
+      data: { note: "Lists spec fixture (test data)." },
+    });
+    expect(decided.ok()).toBeTruthy();
+  }
+}
+
+async function decidedTotal(page: Page): Promise<number> {
+  const response = await page.request.get("/api/v1/approvals?decided=true&take=1");
+  expect(response.ok()).toBeTruthy();
+  return Number(response.headers()["x-total-count"]);
+}
+
+async function firstDecidedStatus(page: Page, dir: "asc" | "desc"): Promise<string> {
+  const response = await page.request.get(`/api/v1/approvals?decided=true&sort=status&dir=${dir}&take=1`);
+  return approvalStatusLabel[((await response.json()) as { status: string }[])[0]!.status]!;
+}
+
+test("decided actions sort by Status and show their range", async ({ page }) => {
+  await approvalsFixture(page);
+  const total = await decidedTotal(page);
+  await page.goto("/approvals");
+  const region = page.getByRole("region", { name: "Recently decided" });
+  const decided = region.getByRole("table", { name: "Decided actions" });
+  await expect(region.getByRole("status").filter({ hasText: / of \d+$/ })).toHaveText(`1–${Math.min(25, total)} of ${total}`);
+  await expect(decided.getByRole("columnheader", { name: "Requested" })).toHaveAttribute("aria-sort", "descending");
+
+  const header = decided.getByRole("columnheader", { name: "Status" });
+  await expect(header).not.toHaveAttribute("aria-sort");
+  await header.getByRole("button", { name: "Status" }).click();
+  await expect(header).toHaveAttribute("aria-sort", "ascending");
+  await expect(page).toHaveURL(/[?&]sort=status(&|$)/);
+  await expect(decided.locator("tbody tr").first()).toContainText(await firstDecidedStatus(page, "asc"));
+
+  await header.getByRole("button", { name: "Status" }).click();
+  await expect(header).toHaveAttribute("aria-sort", "descending");
+  await expect(page).toHaveURL(/[?&]dir=desc(&|$)/);
+  await expect(decided.locator("tbody tr").first()).toContainText(await firstDecidedStatus(page, "desc"));
+  await expect(page.getByRole("main").getByRole("link", { name: /^\d+$/ })).toHaveCount(0);
+});
+
+test("waiting approvals show their count in the footer strip", async ({ page }) => {
+  const response = await page.request.get("/api/v1/approvals?status=Pending&take=25");
+  const total = Number(response.headers()["x-total-count"]);
+  await page.goto("/approvals");
+  const region = page.getByRole("region", { name: "Waiting for approval" });
+  await expect(region.getByRole("heading", { name: `Waiting for approval (${total})` })).toBeVisible();
+  if (total === 0) {
+    await expect(region.getByText("Nothing waiting")).toBeVisible();
+    return;
+  }
+  await expect(region.getByRole("status")).toHaveText(`${Math.min(25, total)} of ${total}`);
+  await expect(region.getByRole("button", { name: "Load more" })).toHaveCount(total > 25 ? 1 : 0);
+});

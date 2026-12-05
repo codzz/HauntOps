@@ -4,6 +4,7 @@ import { ChevronRight, MessageSquare, Send, Ticket, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { OriginBadge } from "@/components/badges";
+import { LoadMoreFooter } from "@/components/list-controls";
 import { Facts } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -13,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ApiError, api } from "@/lib/api";
+import { ApiError, api, apiPage } from "@/lib/api";
 import type { Approval } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -22,7 +23,9 @@ const actionLabels: Record<string, string> = {
   "slack.notify": "Post to Slack",
 };
 
-const statusText: Record<Approval["status"], { label: string; style: string }> = {
+export const actionLabel = (actionType: string) => actionLabels[actionType] ?? actionType;
+
+export const statusText: Record<Approval["status"], { label: string; style: string }> = {
   Pending: { label: "Waiting for approval", style: "border-sky-400 bg-sky-50 text-sky-900" },
   Approved: { label: "Approved, running", style: "border-sky-400 bg-sky-50 text-sky-900" },
   Rejected: { label: "Rejected", style: "border-slate-400 bg-slate-100 text-slate-700" },
@@ -85,7 +88,7 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
   return (
     <li className="overflow-hidden rounded-lg border bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b bg-muted/50 px-4 py-2.5">
-        <span className="font-semibold">{actionLabels[approval.actionType] ?? approval.actionType}</span>
+        <span className="font-semibold">{actionLabel(approval.actionType)}</span>
         <Badge variant="outline" className={`h-6 rounded-md ${status.style}`}>{status.label}</Badge>
         <OriginBadge origin={approval.origin} />
       </div>
@@ -124,10 +127,73 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
   );
 }
 
+interface MorePages {
+  /** The first-page request these pages extend; pages for an older request are ignored. */
+  key: string;
+  items: Approval[];
+  /** Rows fetched after the first page, duplicates included, so the next `skip` always moves forward. */
+  fetched: number;
+  total: number;
+}
+
+/**
+ * A load-more list of approvals: the first `pageSize` from `path`, then further pages appended by "Load more",
+ * deduplicated by id. Changing `refreshKey` (a decision or a new proposal) starts again from the first page.
+ * The total comes from the API's `X-Total-Count` header.
+ */
+export function useApprovalPages(path: string, pageSize: number, refreshKey: string | number) {
+  const sep = path.includes("?") ? "&" : "?";
+  const first = useApi<{ total: number; items: Approval[] }>(`${path}${sep}take=${pageSize}`, refreshKey, {
+    fetcher: (p) => apiPage<Approval>(p),
+  });
+  const key = `${path}#${refreshKey}`;
+  const [more, setMore] = useState<MorePages | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState<{ key: string; message: string } | null>(null);
+  const current = more?.key === key ? more : null;
+
+  const firstItems = first.data?.items ?? [];
+  const seen = new Set<string>();
+  const items = [...firstItems, ...(current?.items ?? [])].filter((a) => !seen.has(a.id) && seen.add(a.id));
+  const total = current?.total ?? first.data?.total ?? 0;
+  const skip = firstItems.length + (current?.fetched ?? 0);
+
+  async function loadMore() {
+    setLoadingMore(true);
+    setMoreError(null);
+    try {
+      const page = await apiPage<Approval>(`${path}${sep}take=${pageSize}&skip=${skip}`);
+      setMore((prev) => {
+        const base = prev?.key === key ? prev : null;
+        return { key, items: [...(base?.items ?? []), ...page.items], fetched: (base?.fetched ?? 0) + page.items.length, total: page.total };
+      });
+    } catch (e) {
+      setMoreError({ key, message: e instanceof Error ? e.message : "Could not load more." });
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  return {
+    data: first.data ? { items, total } : null,
+    error: first.error,
+    loading: first.loading,
+    reload: first.reload,
+    // Stop when the API has nothing further, even if duplicates kept the shown count below the total.
+    hasMore: items.length < total && skip < total,
+    loadMore: () => void loadMore(),
+    loadingMore,
+    moreError: moreError?.key === key ? moreError.message : null,
+  };
+}
+
+/** Rows per request on an incident's Proposed actions tab; the API default. */
+const INCIDENT_PAGE_SIZE = 50;
+
 /** Proposed external actions for one incident. Nothing leaves HauntOps until an owner approves it. */
 export function IncidentApprovals({ incidentId, canDecide, refreshKey = 0 }: { incidentId: string; canDecide: boolean; refreshKey?: number }) {
   const [version, setVersion] = useState(0);
-  const list = useApi<Approval[]>(`/incidents/${incidentId}/approvals`, `${refreshKey}:${version}`);
+  const list = useApprovalPages(`/incidents/${incidentId}/approvals`, INCIDENT_PAGE_SIZE, `${refreshKey}:${version}`);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -165,12 +231,22 @@ export function IncidentApprovals({ incidentId, canDecide, refreshKey = 0 }: { i
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
         {list.loading && !list.data && <LoadingBlock rows={1} />}
         {list.error && <ErrorBlock message={list.error} onRetry={list.reload} />}
-        {list.data && list.data.length === 0 && <p className="text-muted-foreground">No actions proposed for this incident.</p>}
-        {list.data && list.data.length > 0 && (
+        {list.data && list.data.items.length === 0 && <p className="text-muted-foreground">No actions proposed for this incident.</p>}
+        {list.data && list.data.items.length > 0 && (
           <ul aria-label="Proposed actions" className="space-y-3">
-            {list.data.map((a) => <ApprovalItem key={a.id} approval={a} canDecide={canDecide} onChanged={() => setVersion((v) => v + 1)} />)}
+            {list.data.items.map((a) => <ApprovalItem key={a.id} approval={a} canDecide={canDecide} onChanged={() => setVersion((v) => v + 1)} />)}
           </ul>
         )}
+        {/* Only when the list ever needed more than one page; after loading everything the count stays. */}
+        {list.data && list.data.total > INCIDENT_PAGE_SIZE && (
+          <LoadMoreFooter
+            countText={`${list.data.items.length} of ${list.data.total}`}
+            hasMore={list.hasMore}
+            onLoadMore={list.loadMore}
+            loading={list.loadingMore}
+          />
+        )}
+        {list.moreError && <ErrorBlock message={list.moreError} onRetry={list.loadMore} />}
       </CardContent>
     </Card>
   );

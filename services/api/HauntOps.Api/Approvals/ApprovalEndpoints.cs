@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Investigations;
+using HauntOps.Api.Lists;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,32 @@ public record ApprovalDto(
 /// </summary>
 public static partial class ApprovalEndpoints
 {
+    private const int MaxPageSize = 100;
+
+    /// <summary>
+    /// Sort allow-list for <c>GET /api/v1/approvals</c>. Every order ends with requested time descending, then id, so
+    /// paging is a partition when values tie. Status is stored as text, so it is ordered by enum rank (a SQL <c>CASE</c>).
+    /// </summary>
+    private static readonly IReadOnlyList<SortOption<Approval>> ApprovalSorts =
+    [
+        new("requestedAt", true, (q, desc) => q.OrderByDirection(a => a.RequestedAt, desc).ThenBy(a => a.Id)),
+        // Undecided approvals stay last in both directions.
+        new("decidedAt", true, (q, desc) => Tiebreak(q.OrderBy(a => a.DecidedAt == null).ThenByDirection(a => a.DecidedAt, desc))),
+        new("status", false, (q, desc) => Tiebreak(q.OrderByDirection(a =>
+            a.Status == ApprovalStatus.Pending ? 0
+            : a.Status == ApprovalStatus.Approved ? 1
+            : a.Status == ApprovalStatus.Rejected ? 2
+            : a.Status == ApprovalStatus.Executed ? 3
+            : a.Status == ApprovalStatus.ExecutionFailed ? 4
+            : 5, desc)))
+    ];
+
+    /// <summary><c>GET /api/v1/incidents/{id}/approvals</c> has one fixed order and no <c>sort</c> parameter.</summary>
+    private static readonly IReadOnlyList<SortOption<Approval>> IncidentApprovalSorts = [ApprovalSorts[0]];
+
+    private static IOrderedQueryable<Approval> Tiebreak(IOrderedQueryable<Approval> query) =>
+        query.ThenByDescending(a => a.RequestedAt).ThenBy(a => a.Id);
+
     public static void MapApprovalEndpoints(this WebApplication app)
     {
         app.MapPost("/api/v1/incidents/{id:guid}/approvals", async (Guid id, ProposeActionRequest request, ClaimsPrincipal principal,
@@ -77,20 +104,34 @@ public static partial class ApprovalEndpoints
             return Results.Created($"/api/v1/approvals/{approval.Id}", await DtoAsync(db, approval, ct));
         }).RequireAuthorization().RequireRateLimiting("actions");
 
-        app.MapGet("/api/v1/incidents/{id:guid}/approvals", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        app.MapGet("/api/v1/incidents/{id:guid}/approvals", async (Guid id, int? skip, int? take, ClaimsPrincipal principal,
+            HttpResponse response, HauntOpsDbContext db, CancellationToken ct) =>
         {
             var userId = principal.GetUserId();
+            // Access first, so another project's incident ids cannot be probed through validation answers.
             if (!await db.Incidents.AnyAsync(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId), ct)) return Results.NotFound();
-            var rows = await db.Approvals.Where(a => a.IncidentId == id).OrderByDescending(a => a.RequestedAt).Take(50).ToListAsync(ct);
+            if (!ListQuery.TryParse(skip, take, null, null, defaultTake: 50, maxTake: MaxPageSize, IncidentApprovalSorts, IncidentApprovalSorts[0],
+                    out var list, out var problem))
+                return problem!;
+            var query = db.Approvals.Where(a => a.IncidentId == id);
+            ListQuery.SetTotal(response, await query.CountAsync(ct));
+            var rows = await list.Sort.Order(query, list.Descending).Skip(list.Skip).Take(list.Take ?? MaxPageSize).ToListAsync(ct);
             return Results.Ok(await DtosAsync(db, rows, ct));
         }).RequireAuthorization();
 
-        app.MapGet("/api/v1/approvals", async (ApprovalStatus? status, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        app.MapGet("/api/v1/approvals", async (ApprovalStatus? status, bool? decided, int? skip, int? take, string? sort, string? dir,
+            ClaimsPrincipal principal, HttpResponse response, HauntOpsDbContext db, CancellationToken ct) =>
         {
+            if (!ListQuery.TryParse(skip, take, sort, dir, defaultTake: MaxPageSize, maxTake: MaxPageSize, ApprovalSorts, ApprovalSorts[0],
+                    out var list, out var problem))
+                return problem!;
             var userId = principal.GetUserId();
             var query = db.Approvals.Where(a => db.AccessibleProjects(userId).Any(p => p.Id == a.ProjectId));
             if (status is not null) query = query.Where(a => a.Status == status);
-            var rows = await query.OrderByDescending(a => a.RequestedAt).Take(100).ToListAsync(ct);
+            if (decided == true) query = query.Where(a => a.Status != ApprovalStatus.Pending);
+            else if (decided == false) query = query.Where(a => a.Status == ApprovalStatus.Pending);
+            ListQuery.SetTotal(response, await query.CountAsync(ct));
+            var rows = await list.Sort.Order(query, list.Descending).Skip(list.Skip).Take(list.Take ?? MaxPageSize).ToListAsync(ct);
             return Results.Ok(await DtosAsync(db, rows, ct));
         }).RequireAuthorization();
 

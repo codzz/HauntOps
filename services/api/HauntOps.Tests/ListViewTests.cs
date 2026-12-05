@@ -19,7 +19,6 @@ namespace HauntOps.Tests;
 [Collection("postgres")]
 public class ListViewTests(PostgresFixture fixture)
 {
-    private const string Task44 = "Bug condition exploration: enabled by task 4.4";
     private const string Task46 = "Bug condition exploration: enabled by task 4.6";
     private const string Task47 = "Bug condition exploration: enabled by task 4.7";
     private const string Task410 = "Bug condition exploration: enabled by task 4.10";
@@ -197,7 +196,7 @@ public class ListViewTests(PostgresFixture fixture)
 
     // ---------------------------------------------------------------- approvals (fixed by task 4.4)
 
-    [Fact(Skip = Task44)]
+    [Fact]
     public async Task Approvals_report_their_total_and_page_past_the_first_100()
     {
         var (client, userId) = await fixture.CreateSignedInClientAsync();
@@ -221,7 +220,7 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.True(problems.Count == 0, string.Join('\n', problems));
     }
 
-    [Fact(Skip = Task44)]
+    [Fact]
     public async Task Incident_approvals_report_their_total_and_page_past_the_first_50()
     {
         var (client, userId) = await fixture.CreateSignedInClientAsync();
@@ -246,7 +245,7 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.True(problems.Count == 0, string.Join('\n', problems));
     }
 
-    [Theory(Skip = Task44)]
+    [Theory]
     [MemberData(nameof(ApprovalSortCases))]
     public async Task Approvals_paging_walk_is_a_partition_in_total_order(int seed, string sort)
     {
@@ -283,6 +282,76 @@ public class ListViewTests(PostgresFixture fixture)
                     $"seed {seed}, sort={sort}, dir={dir}, take={take}"));
         }
         Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory]
+    [MemberData(nameof(PreservationSeeds))]
+    public async Task Paged_approval_lists_never_return_or_count_another_users_approvals(int seed)
+    {
+        var rng = new Random(seed);
+        var (alice, aliceId) = await fixture.CreateSignedInClientAsync();
+        var (_, bobId) = await fixture.CreateSignedInClientAsync();
+        var aliceProject = await ProjectAsync(aliceId, Word(rng));
+        var bobProject = await ProjectAsync(bobId, Word(rng));
+        var aliceIncident = Incident(aliceProject, Word(rng), IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-1));
+        var bobIncident = Incident(bobProject, Word(rng), IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-1));
+        await AddAsync(aliceIncident, bobIncident);
+        var start = Now().AddHours(-8);
+        Approval Random(Guid project, Guid incidentId, Guid requester, int n)
+        {
+            var status = Pick<ApprovalStatus>(rng);
+            var requested = start.AddSeconds(n);
+            return Approval(project, incidentId, requester, status, requested,
+                status == ApprovalStatus.Pending ? null : requested.AddMinutes(1), Pick<DataOrigin>(rng));
+        }
+        var mine = Enumerable.Range(0, rng.Next(5, 41)).Select(n => Random(aliceProject, aliceIncident.Id, aliceId, n)).ToList();
+        var bobs = Enumerable.Range(0, rng.Next(5, 21)).Select(n => Random(bobProject, bobIncident.Id, bobId, 1000 + n)).ToList();
+        await AddAsync([.. mine, .. bobs]);
+        var bobIds = bobs.Select(a => a.Id).ToHashSet();
+
+        var problems = new List<string>();
+        foreach (var sort in new[] { "requestedAt", "decidedAt", "status" })
+            foreach (var dir in Directions)
+                foreach (var decided in new bool?[] { null, true, false })
+                {
+                    var matching = mine.Count(a => decided is null || (a.Status != ApprovalStatus.Pending) == decided);
+                    var url = $"/api/v1/approvals?sort={sort}&dir={dir}&skip={rng.Next(0, 12)}&take={rng.Next(1, 101)}"
+                              + (decided is null ? "" : $"&decided={decided.Value.ToString().ToLowerInvariant()}");
+                    var response = await alice.GetAsync(url);
+                    Check(problems, response.StatusCode == HttpStatusCode.OK, $"seed {seed}: {url}: HTTP {(int)response.StatusCode}");
+                    if (!response.IsSuccessStatusCode) continue;
+                    Check(problems, TotalHeader(response) == matching, $"seed {seed}: {url}: X-Total-Count {TotalHeader(response)}, expected {matching}");
+                    var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+                    Check(problems, body.ValueKind == JsonValueKind.Array, $"seed {seed}: {url}: body is not an array");
+                    foreach (var id in Ids(body, "id"))
+                        Check(problems, !bobIds.Contains(id), $"seed {seed}: {url}: returned another user's approval {id}");
+                }
+
+        foreach (var query in new[] { "", "?skip=0&take=10", "?skip=5&take=100", "?skip=-1", "?take=500" })
+            Check(problems, (await alice.GetAsync($"/api/v1/incidents/{bobIncident.Id}/approvals{query}")).StatusCode == HttpStatusCode.NotFound,
+                $"seed {seed}: another user's incident approvals{query} did not answer 404");
+        var own = await alice.GetAsync($"/api/v1/incidents/{aliceIncident.Id}/approvals?skip=0&take=100");
+        Check(problems, TotalHeader(own) == mine.Count, $"seed {seed}: own incident approvals X-Total-Count {TotalHeader(own)}, expected {mine.Count}");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Theory]
+    [InlineData("/api/v1/approvals?sort=bogus", "sort")]
+    [InlineData("/api/v1/approvals?dir=up", "dir")]
+    [InlineData("/api/v1/approvals?skip=-1", "skip")]
+    [InlineData("/api/v1/approvals?take=0", "take")]
+    [InlineData("/api/v1/approvals?take=101", "take")]
+    [InlineData("incident?skip=-1", "skip")]
+    [InlineData("incident?take=101", "take")]
+    public async Task Invalid_approval_list_input_is_rejected_with_problem_details(string url, string parameter)
+    {
+        var (client, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, "approval validation");
+        var incident = Incident(projectId, "approval validation", IncidentSeverity.Low, IncidentStatus.Open, Now().AddHours(-1));
+        await AddAsync(incident);
+        var path = url.StartsWith("incident", StringComparison.Ordinal) ? $"/api/v1/incidents/{incident.Id}/approvals{url["incident".Length..]}" : url;
+        var problems = await ValidationProblemsAsync(await client.GetAsync(path), parameter);
+        Assert.True(problems.Count == 0, $"{path}: " + string.Join("; ", problems));
     }
 
     // ---------------------------------------------------------------- admin jobs (fixed by task 4.6)

@@ -236,7 +236,9 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
     - _Preservation: `Search incidents` label, filter select labels, `Create incident` link, DEMO DATA labels, loading/empty/error states, opening an incident (3.3, 3.4, 3.8, 3.9)_
     - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.6, 2.8, 2.19, 3.3, 3.4, 3.8, 3.9_
 
-  - [ ] 4.4 Page and sort approvals (API and web)
+  - [x] 4.4 Page and sort approvals (API and web)
+    - Tests written; run deferred to task 5 at the user's request.
+    - Notes: "Decided actions" uses a default page size of 25 (25/50/100). The Proposed actions footer strip shows only when the incident has more than one page (50) of actions, and keeps the count after everything is loaded. `useApprovalPages` (in `components/approvals.tsx`) holds the load-more logic shared by waiting approvals and Proposed actions.
     - `ApprovalEndpoints.cs` `GET /api/v1/approvals`: add `decided`, `skip`, `take`, `sort`, `dir`, `HttpResponse`; allow-list `requestedAt` (fallback, desc), `decidedAt` (desc, nulls last), `status` (asc, enum rank); tiebreak `RequestedAt` desc, `Id`; default and max take 100; `SetTotal` over the scoped, filtered query; same array body
     - `GET /api/v1/incidents/{id}/approvals`: add `skip`, `take` (default 50, max 100), order `RequestedAt` desc, `Id`; the 404 for an inaccessible incident runs before validation; `X-Total-Count`; same array body
     - Do not change approve, reject, propose, `DtosAsync` or `Summary`
