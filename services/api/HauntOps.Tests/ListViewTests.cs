@@ -19,8 +19,6 @@ namespace HauntOps.Tests;
 [Collection("postgres")]
 public class ListViewTests(PostgresFixture fixture)
 {
-    private const string Task410 = "Bug condition exploration: enabled by task 4.10";
-
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
     private static readonly int[] PageSizes = [1, 7, 25];
     private static readonly string[] Directions = ["asc", "desc"];
@@ -506,7 +504,7 @@ public class ListViewTests(PostgresFixture fixture)
 
     // ---------------------------------------------------------------- search (fixed by task 4.10)
 
-    [Fact(Skip = Task410)]
+    [Fact]
     public async Task Search_reports_totals_and_pages_past_the_first_20()
     {
         var (client, userId) = await fixture.CreateSignedInClientAsync();
@@ -530,7 +528,7 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.True(problems.Count == 0, string.Join('\n', problems));
     }
 
-    [Theory(Skip = Task410)]
+    [Theory]
     [InlineData("kind=bogus", "kind")]
     [InlineData("skip=-1", "skip")]
     public async Task Search_kind_and_skip_are_validated(string query, string parameter)
@@ -538,6 +536,115 @@ public class ListViewTests(PostgresFixture fixture)
         var (client, _) = await fixture.CreateSignedInClientAsync();
         var problems = await ValidationProblemsAsync(await client.GetAsync($"/api/v1/search?q=timeout&{query}"), parameter);
         Assert.True(problems.Count == 0, $"/search?q=timeout&{query}: " + string.Join("; ", problems));
+    }
+
+    [Theory]
+    [InlineData("skip=10001", "skip")]
+    [InlineData("kind=Incidents", "kind")]
+    [InlineData("kind=all", "kind")]
+    public async Task Search_rejects_skip_past_the_cap_and_unknown_kinds(string query, string parameter)
+    {
+        var (client, _) = await fixture.CreateSignedInClientAsync();
+        var problems = await ValidationProblemsAsync(await client.GetAsync($"/api/v1/search?q=timeout&{query}"), parameter);
+        Assert.True(problems.Count == 0, $"/search?q=timeout&{query}: " + string.Join("; ", problems));
+    }
+
+    /// <summary>
+    /// The search totals are scalar <c>SqlQuery&lt;int&gt;</c> queries that read a column named "Value". This runs the
+    /// same alias through a context with the snake_case naming convention (as the API uses) to show the convention
+    /// does not rename it.
+    /// </summary>
+    [Fact]
+    public async Task Scalar_count_alias_Value_survives_the_snake_case_naming_convention()
+    {
+        var (_, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, "count alias");
+        await AddAsync([.. Enumerable.Range(0, 3).Select(n => Incident(projectId, $"alias{n}", IncidentSeverity.Low, IncidentStatus.Open, Now().AddMinutes(-n)))]);
+        await using var db = fixture.CreateDbContext();
+        var count = await db.Database.SqlQuery<int>($"""
+            SELECT COUNT(*)::int AS "Value" FROM incidents i WHERE i.project_id = {projectId}
+            """).SingleAsync();
+        Assert.Equal(3, count);
+    }
+
+    [Theory]
+    [InlineData(11)]
+    [InlineData(23)]
+    [InlineData(47)]
+    public async Task Search_with_kind_and_skip_returns_and_counts_only_the_callers_projects(int seed)
+    {
+        var rng = new Random(seed);
+        var (alice, aliceId) = await fixture.CreateSignedInClientAsync();
+        var (bob, bobId) = await fixture.CreateSignedInClientAsync();
+        var aliceProject = await ProjectAsync(aliceId, Word(rng));
+        var bobProject = await ProjectAsync(bobId, Word(rng));
+        var marker = $"zq{Guid.NewGuid():N}"[..12];
+        var start = Now().AddHours(-4);
+
+        // Both users' rows hold the same marker, so only project scoping keeps Bob's rows out of Alice's results and totals.
+        async Task<(List<Incident> Incidents, List<Evidence> Evidence)> SeedAsync(Guid projectId, int incidentCount, int evidenceCount)
+        {
+            var incidents = Enumerable.Range(0, incidentCount).Select(n =>
+                Incident(projectId, $"Gateway outage {marker}", IncidentSeverity.High, IncidentStatus.Open, start.AddSeconds(n), Pick<DataOrigin>(rng))).ToList();
+            await AddAsync([.. incidents]);
+            var investigation = new Investigation
+            {
+                Id = Guid.NewGuid(), ProjectId = projectId, IncidentId = incidents[0].Id, Status = InvestigationStatus.Completed,
+                ModelOrigin = DataOrigin.Recorded, CreatedAt = start, CompletedAt = start
+            };
+            await AddAsync(investigation);
+            var evidence = Enumerable.Range(0, evidenceCount).Select(n => new Evidence
+            {
+                Id = Guid.NewGuid(), ProjectId = projectId, IncidentId = investigation.IncidentId, InvestigationId = investigation.Id,
+                Type = EvidenceType.Log, Provider = "test", Title = "Error group (test data)", Summary = "test", Excerpt = $"ERROR {marker} upstream refused",
+                Metadata = "{}", Reliability = 0.5m, Origin = Pick<DataOrigin>(rng), CollectedAt = start.AddSeconds(n)
+            }).ToList();
+            await AddAsync([.. evidence]);
+            return (incidents, evidence);
+        }
+
+        var mine = await SeedAsync(aliceProject, rng.Next(21, 41), rng.Next(21, 41));
+        var theirs = await SeedAsync(bobProject, rng.Next(5, 15), rng.Next(5, 15));
+        var foreignIds = theirs.Incidents.Select(i => i.Id).Concat(theirs.Evidence.Select(e => e.Id)).ToHashSet();
+
+        var problems = new List<string>();
+        foreach (var (kind, field, expected) in new[]
+        {
+            ("incidents", "incidents", mine.Incidents.Select(i => i.Id).ToHashSet()),
+            ("evidence", "evidence", mine.Evidence.Select(e => e.Id).ToHashSet()),
+        })
+        {
+            var seen = new List<Guid>();
+            var take = rng.Next(1, 21);
+            for (var skip = 0; skip <= expected.Count; skip += take)
+            {
+                var body = await alice.GetFromJsonAsync<JsonElement>($"/api/v1/search?q={marker}&kind={kind}&skip={skip}&take={take}", Json);
+                Check(problems, body.GetProperty("incidentTotal").GetInt32() == mine.Incidents.Count,
+                    $"seed {seed}, kind={kind}, skip={skip}: incidentTotal {body.GetProperty("incidentTotal").GetInt32()}, expected {mine.Incidents.Count}");
+                Check(problems, body.GetProperty("evidenceTotal").GetInt32() == mine.Evidence.Count,
+                    $"seed {seed}, kind={kind}, skip={skip}: evidenceTotal {body.GetProperty("evidenceTotal").GetInt32()}, expected {mine.Evidence.Count}");
+                var other = kind == "incidents" ? "evidence" : "incidents";
+                Check(problems, body.GetProperty(other).GetArrayLength() == 0, $"seed {seed}, kind={kind}: {other} was not empty");
+                var ids = Ids(body.GetProperty(field), "id");
+                Check(problems, !ids.Any(foreignIds.Contains), $"seed {seed}, kind={kind}, skip={skip}: returned another user's {field}");
+                seen.AddRange(ids);
+            }
+            Check(problems, seen.Count == expected.Count && seen.ToHashSet().SetEquals(expected),
+                $"seed {seed}, kind={kind}, take={take}: walk saw {seen.Count} hits ({seen.Distinct().Count()} distinct), expected {expected.Count}");
+        }
+
+        // Bob sees only his own rows and counts for the same text.
+        var bobView = await bob.GetFromJsonAsync<JsonElement>($"/api/v1/search?q={marker}&kind=evidence&skip=1", Json);
+        Check(problems, bobView.GetProperty("incidentTotal").GetInt32() == theirs.Incidents.Count && bobView.GetProperty("evidenceTotal").GetInt32() == theirs.Evidence.Count,
+            $"seed {seed}: Bob's totals are {bobView.GetProperty("incidentTotal").GetInt32()}/{bobView.GetProperty("evidenceTotal").GetInt32()}, expected {theirs.Incidents.Count}/{theirs.Evidence.Count}");
+        Check(problems, Ids(bobView.GetProperty("evidence"), "id").All(theirs.Evidence.Select(e => e.Id).Contains),
+            $"seed {seed}: Bob's evidence page holds another user's evidence");
+        // A user with no projects gets the empty response with zero totals.
+        var (nobody, _) = await fixture.CreateSignedInClientAsync();
+        var empty = await nobody.GetFromJsonAsync<JsonElement>($"/api/v1/search?q={marker}&kind=incidents&skip=5", Json);
+        Check(problems, empty.GetProperty("incidentTotal").GetInt32() == 0 && empty.GetProperty("evidenceTotal").GetInt32() == 0,
+            $"seed {seed}: a user with no projects saw non-zero totals");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
     }
 
     // ---------------------------------------------------------------- preservation (design Property 2 and 3, task 3)

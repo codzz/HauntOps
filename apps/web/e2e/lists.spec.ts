@@ -354,3 +354,22 @@ test("project detail View all incidents opens the filtered incidents list", asyn
   await expect(page.getByRole("combobox", { name: "Filter by project" })).toHaveText(SAMPLE);
   await expect(range(page)).toHaveText(new RegExp(` of ${list.total}$`));
 });
+
+// ---------------------------------------------------------------- search (task 4.10)
+// The demo data holds fewer than one page (20) of hits, so this checks the totals in the titles and the footer strip;
+// the load-more walk is covered by the API tests (25 hits page as 20 and 5).
+
+test("search section titles show shown and total hits", async ({ page }) => {
+  const response = await page.request.get("/api/v1/search?q=checkout");
+  expect(response.ok()).toBeTruthy();
+  const body = (await response.json()) as { incidents: unknown[]; evidence: unknown[]; incidentTotal: number; evidenceTotal: number };
+  expect(body.incidentTotal).toBeGreaterThan(0);
+  await page.goto("/search?q=checkout");
+  await expect(page.getByLabel("Search incidents and evidence")).toHaveValue("checkout");
+  const incidents = page.getByRole("region", { name: "Matching incidents" });
+  await expect(incidents.getByRole("heading", { name: `Incidents (${body.incidents.length} of ${body.incidentTotal})` })).toBeVisible();
+  await expect(incidents.getByRole("status")).toHaveText(`${body.incidents.length} of ${body.incidentTotal}`);
+  await expect(incidents.getByRole("button", { name: "Load more incidents" })).toHaveCount(body.incidents.length < body.incidentTotal ? 1 : 0);
+  const evidence = page.getByRole("region", { name: "Matching evidence" });
+  await expect(evidence.getByRole("heading", { name: `Evidence (${body.evidence.length} of ${body.evidenceTotal})` })).toBeVisible();
+});

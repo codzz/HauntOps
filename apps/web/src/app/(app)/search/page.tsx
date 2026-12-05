@@ -5,11 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { FileText, Search, Siren, TextSearch } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
+import { LoadMoreFooter } from "@/components/list-controls";
 import { Page, Section } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { api } from "@/lib/api";
 import type { DataOrigin } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -39,6 +41,62 @@ interface SearchResponse {
   query: string;
   incidents: IncidentHit[];
   evidence: EvidenceHit[];
+  /** Every match in the caller's projects; the hit lists hold one page. */
+  incidentTotal: number;
+  evidenceTotal: number;
+}
+
+type Kind = "incidents" | "evidence";
+
+interface MoreHits<T> {
+  items: T[];
+  /** Hits the API returned for this kind after the first page, duplicates included; the next `skip` adds it. */
+  fetched: number;
+  total: number;
+}
+
+/**
+ * One search section as a load-more list: the first page from the main response, then pages of `kind` appended
+ * by "Load more", deduplicated by id. `Results` is keyed by the query, so a new query starts from scratch.
+ */
+function useMoreHits<T extends { id: string }>(
+  q: string,
+  kind: Kind,
+  first: SearchResponse | null,
+  pick: (r: SearchResponse) => { hits: T[]; total: number },
+) {
+  const [more, setMore] = useState<MoreHits<T> | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const firstPage = first ? pick(first) : { hits: [], total: 0 };
+  const seen = new Set<string>();
+  const items = [...firstPage.hits, ...(more?.items ?? [])].filter((h) => !seen.has(h.id) && seen.add(h.id));
+  const total = more?.total ?? firstPage.total;
+  const skip = firstPage.hits.length + (more?.fetched ?? 0);
+
+  async function loadMore() {
+    setLoading(true);
+    setError(null);
+    try {
+      const page = pick(await api<SearchResponse>(`/search?q=${encodeURIComponent(q)}&kind=${kind}&skip=${skip}`));
+      setMore((prev) => ({ items: [...(prev?.items ?? []), ...page.hits], fetched: (prev?.fetched ?? 0) + page.hits.length, total: page.total }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load more.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return {
+    items,
+    total,
+    // Stop when the API has nothing further, even if duplicates kept the shown count below the total.
+    hasMore: items.length < total && skip < total,
+    loadMore: () => void loadMore(),
+    loading,
+    error,
+  };
 }
 
 const MARK_START = "\u27E6";
@@ -68,12 +126,40 @@ function Snippet({ text }: { text: string }) {
   return <p className="line-clamp-2 text-muted-foreground">{parts}</p>;
 }
 
+const pickIncidents = (r: SearchResponse) => ({ hits: r.incidents, total: r.incidentTotal });
+const pickEvidence = (r: SearchResponse) => ({ hits: r.evidence, total: r.evidenceTotal });
+
+/** Hits in one panel, ending in the footer strip: "20 of 57" and a text-only "Load more …" while more exist. */
+function HitPanel({ more, label, children }: {
+  more: ReturnType<typeof useMoreHits>;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <div className="overflow-hidden rounded-lg border bg-card">
+        <ul className="divide-y">{children}</ul>
+        <LoadMoreFooter
+          countText={`${more.items.length} of ${more.total}`}
+          hasMore={more.hasMore}
+          onLoadMore={more.loadMore}
+          loading={more.loading}
+          label={label}
+        />
+      </div>
+      {more.error && <ErrorBlock message={more.error} onRetry={more.loadMore} />}
+    </>
+  );
+}
+
 function Results({ q }: { q: string }) {
   const { data, error, loading, reload } = useApi<SearchResponse>(`/search?q=${encodeURIComponent(q)}`);
+  const incidents = useMoreHits(q, "incidents", data, pickIncidents);
+  const evidence = useMoreHits(q, "evidence", data, pickEvidence);
   if (loading && !data) return <LoadingBlock rows={4} />;
   if (error) return <ErrorBlock message={error} onRetry={reload} />;
   if (!data) return null;
-  if (data.incidents.length === 0 && data.evidence.length === 0) {
+  if (incidents.total === 0 && evidence.total === 0) {
     return (
       <div className="rounded-lg border border-dashed px-6 py-10 text-center">
         <p className="text-sm font-semibold">No matches</p>
@@ -83,12 +169,12 @@ function Results({ q }: { q: string }) {
   }
   return (
     <div className="space-y-8">
-      <Section aria-label="Matching incidents" title={`Incidents (${data.incidents.length})`}>
-        {data.incidents.length === 0 ? (
+      <Section aria-label="Matching incidents" title={`Incidents (${incidents.items.length} of ${incidents.total})`}>
+        {incidents.items.length === 0 ? (
           <p className="text-muted-foreground">No incidents match.</p>
         ) : (
-          <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-            {data.incidents.map((i) => (
+          <HitPanel more={incidents} label="Load more incidents">
+            {incidents.items.map((i) => (
               <li key={i.id} className="flex gap-3 px-4 py-3">
                 <Siren aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                 <div className="min-w-0 flex-1 space-y-1">
@@ -102,15 +188,15 @@ function Results({ q }: { q: string }) {
                 </div>
               </li>
             ))}
-          </ul>
+          </HitPanel>
         )}
       </Section>
-      <Section aria-label="Matching evidence" title={`Evidence (${data.evidence.length})`}>
-        {data.evidence.length === 0 ? (
+      <Section aria-label="Matching evidence" title={`Evidence (${evidence.items.length} of ${evidence.total})`}>
+        {evidence.items.length === 0 ? (
           <p className="text-muted-foreground">No evidence matches.</p>
         ) : (
-          <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-            {data.evidence.map((e) => (
+          <HitPanel more={evidence} label="Load more evidence">
+            {evidence.items.map((e) => (
               <li key={e.id} className="flex gap-3 px-4 py-3">
                 <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                 <div className="min-w-0 flex-1 space-y-1">
@@ -127,7 +213,7 @@ function Results({ q }: { q: string }) {
                 </div>
               </li>
             ))}
-          </ul>
+          </HitPanel>
         )}
       </Section>
     </div>

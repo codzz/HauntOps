@@ -493,6 +493,22 @@ test("projects list with the filter and sort toolbar", async ({ browser }) => {
   });
 });
 
+test("search results with totals and the footer strip", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "search-checkout", async (page, variant) => {
+    await page.goto("/search?q=checkout");
+    const incidents = page.getByRole("region", { name: "Matching incidents" });
+    await expect(incidents.getByRole("heading", { name: /^Incidents \(\d+ of \d+\)$/ })).toBeVisible();
+    await expect(incidents.getByRole("status")).toHaveText(/^\d+ of \d+$/);
+    await expect(page.getByLabel("Search incidents and evidence")).toHaveValue("checkout");
+    for (const label of await page.getByRole("main").getByText("DEMO DATA", { exact: true }).all()) await expect(label).toBeVisible();
+    await expect(page.locator(".animate-spin")).toHaveCount(0);
+    if (variant.width < 640) {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), "horizontal scroll at 390px").toBeLessThanOrEqual(390);
+    }
+  });
+});
+
 test("sign-in page", async ({ browser }) => {
   test.setTimeout(90_000);
   await captureView(browser, "login", async (page) => {
