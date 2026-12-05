@@ -350,6 +350,107 @@ public class LogRecord
     public DateTimeOffset IngestedAt { get; set; }
 }
 
+/// <summary>
+/// A project's settings for opening incidents from stored log records. A project without a row uses the defaults
+/// below; the row is created the first time an owner saves.
+/// </summary>
+public class DetectionSettings
+{
+    public Guid ProjectId { get; set; }
+    public bool Enabled { get; set; }
+    /// <summary>Warn, Error or Fatal. Records at or above this level are counted.</summary>
+    public LogSeverity MinimumLevel { get; set; } = LogSeverity.Error;
+    /// <summary>Matching records in one window that make a burst, 2 to 10000.</summary>
+    public int Threshold { get; set; } = 10;
+    /// <summary>Length of the fixed UTC-aligned window, 1 to 60.</summary>
+    public int WindowMinutes { get; set; } = 5;
+    /// <summary>How far back the one-time scan reaches when detection is turned on, 0 to 168. 0 skips the scan.</summary>
+    public int LookBackHours { get; set; } = 24;
+    /// <summary>Minutes after a detected incident is resolved during which new bursts link to it, 0 to 1440.</summary>
+    public int CooldownMinutes { get; set; } = 30;
+    public DateTimeOffset UpdatedAt { get; set; }
+    public Guid? UpdatedBy { get; set; }
+}
+
+/// <summary>
+/// The log detector's runtime state for one project: the worker's claim lease, the resume cursors and the
+/// counters shown as the detector status. Written by the worker; created by the API when detection is turned on.
+/// </summary>
+public class DetectorState
+{
+    public Guid ProjectId { get; set; }
+    public string? LockedBy { get; set; }
+    public DateTimeOffset? LeaseExpiresAt { get; set; }
+    public DateTimeOffset NextRunAt { get; set; }
+    /// <summary>Resume point over newly ingested records, ordered by (ingested_at, id).</summary>
+    public DateTimeOffset? LiveCursorIngestedAt { get; set; }
+    public Guid? LiveCursorId { get; set; }
+    public LookBackState LookBackState { get; set; } = LookBackState.NotStarted;
+    /// <summary>Set by the API when detection is turned on, so the next cycle starts the look-back scan.</summary>
+    public bool LookBackDue { get; set; }
+    /// <summary>The moment detection was turned on. The look-back covers records logged before it.</summary>
+    public DateTimeOffset? LookBackUntil { get; set; }
+    public DateTimeOffset? LookBackFrom { get; set; }
+    /// <summary>Resume point of the look-back scan, ordered by (logged_at, id).</summary>
+    public DateTimeOffset? LookBackCursorLoggedAt { get; set; }
+    public Guid? LookBackCursorId { get; set; }
+    public DateTimeOffset? LastRunAt { get; set; }
+    public DateTimeOffset? LastSuccessAt { get; set; }
+    public long RecordsScannedLast { get; set; }
+    public long RecordsScannedTotal { get; set; }
+    public int IncidentsOpenedLast { get; set; }
+    public long IncidentsOpenedTotal { get; set; }
+    public int BurstsLinkedLast { get; set; }
+    public long BurstsLinkedTotal { get; set; }
+    /// <summary>Bursts not opened as incidents because the per-cycle limit was reached.</summary>
+    public int BurstsLimitedLast { get; set; }
+    public long BurstsLimitedTotal { get; set; }
+    /// <summary>True when the last cycle stopped at its record or time cap with matching records left.</summary>
+    public bool Pending { get; set; }
+    /// <summary>Redacted, at most 1000 characters.</summary>
+    public string? LastError { get; set; }
+    public DateTimeOffset? LastErrorAt { get; set; }
+    public long LookBackScanned { get; set; }
+    public int LookBackOpened { get; set; }
+}
+
+/// <summary>
+/// One burst found by the log detector: a service and message pattern that reached the threshold inside one window,
+/// and the incident it opened or linked to. At most one per project, service, pattern and window.
+/// </summary>
+public class DetectionRecord
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    /// <summary>Null only when the outcome is NotOpenedLimit.</summary>
+    public Guid? IncidentId { get; set; }
+    public string Service { get; set; } = "";
+    /// <summary>The log investigator's fingerprint of the message, redacted.</summary>
+    public string MessagePattern { get; set; } = "";
+    public DateTimeOffset WindowStart { get; set; }
+    public DateTimeOffset WindowEnd { get; set; }
+    /// <summary>The window length and threshold that applied when the burst was found.</summary>
+    public int WindowMinutes { get; set; }
+    public int Threshold { get; set; }
+    public int RecordCount { get; set; }
+    public LogSeverity HighestLevel { get; set; }
+    public DateTimeOffset FirstLoggedAt { get; set; }
+    public DateTimeOffset LastLoggedAt { get; set; }
+    public LogDetectionOutcome Outcome { get; set; }
+    /// <summary>True when the burst came from logs stored before detection was turned on.</summary>
+    public bool FromLookBack { get; set; }
+    /// <summary>Same as the incident's origin. Anything but Live is labelled in the UI.</summary>
+    public DataOrigin Origin { get; set; } = DataOrigin.Live;
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+/// <summary>Links a detection record to the stored log records that formed its burst. Stores no copy of the message.</summary>
+public class DetectionRecordLog
+{
+    public Guid DetectionRecordId { get; set; }
+    public Guid LogRecordId { get; set; }
+}
+
 public class OutboxMessage
 {
     public Guid Id { get; set; }

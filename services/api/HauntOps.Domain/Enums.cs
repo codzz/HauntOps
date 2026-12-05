@@ -45,3 +45,13 @@ public enum LogSeverity { Trace, Debug, Info, Warn, Error, Fatal }
 
 /// <summary>Where the data in a record came from. Anything but Live must be labelled in the UI.</summary>
 public enum DataOrigin { Live, Demo, Recorded }
+
+/// <summary>
+/// What the log detector did with one burst. Opened: a new incident. LinkedOpen: linked to an open or investigating
+/// detected incident. LinkedResolved: linked to a detected incident resolved within the cooldown, which stays resolved.
+/// NotOpenedLimit: no incident, because the per-cycle limit on new incidents was reached.
+/// </summary>
+public enum LogDetectionOutcome { Opened, LinkedOpen, LinkedResolved, NotOpenedLimit }
+
+/// <summary>Progress of the one-time scan over log records stored before detection was enabled.</summary>
+public enum LookBackState { NotStarted, Skipped, Running, Completed, Stopped, Failed }

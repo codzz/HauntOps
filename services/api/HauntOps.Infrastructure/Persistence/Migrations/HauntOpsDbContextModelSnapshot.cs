@@ -313,6 +313,295 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                     b.ToTable("audit_events", (string)null);
                 });
 
+            modelBuilder.Entity("HauntOps.Domain.DetectionRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("FirstLoggedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_logged_at");
+
+                    b.Property<bool>("FromLookBack")
+                        .HasColumnType("boolean")
+                        .HasColumnName("from_look_back");
+
+                    b.Property<string>("HighestLevel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("highest_level");
+
+                    b.Property<Guid?>("IncidentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("incident_id");
+
+                    b.Property<DateTimeOffset>("LastLoggedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_logged_at");
+
+                    b.Property<string>("MessagePattern")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("message_pattern");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("origin");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("outcome");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<int>("RecordCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("record_count");
+
+                    b.Property<string>("Service")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("service");
+
+                    b.Property<int>("Threshold")
+                        .HasColumnType("integer")
+                        .HasColumnName("threshold");
+
+                    b.Property<DateTimeOffset>("WindowEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("window_end");
+
+                    b.Property<int>("WindowMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("window_minutes");
+
+                    b.Property<DateTimeOffset>("WindowStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("window_start");
+
+                    b.HasKey("Id")
+                        .HasName("pk_detection_records");
+
+                    b.HasIndex("IncidentId")
+                        .HasDatabaseName("ix_detection_records_incident_id");
+
+                    b.HasIndex("ProjectId", "Service", "MessagePattern", "WindowStart")
+                        .IsUnique()
+                        .HasDatabaseName("ix_detection_records_project_id_service_message_pattern_window");
+
+                    b.ToTable("detection_records", (string)null);
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.DetectionRecordLog", b =>
+                {
+                    b.Property<Guid>("DetectionRecordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("detection_record_id");
+
+                    b.Property<Guid>("LogRecordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("log_record_id");
+
+                    b.HasKey("DetectionRecordId", "LogRecordId")
+                        .HasName("pk_detection_record_logs");
+
+                    b.HasIndex("LogRecordId")
+                        .HasDatabaseName("ix_detection_record_logs_log_record_id");
+
+                    b.ToTable("detection_record_logs", (string)null);
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.DetectionSettings", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<int>("CooldownMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("cooldown_minutes");
+
+                    b.Property<bool>("Enabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("enabled");
+
+                    b.Property<int>("LookBackHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("look_back_hours");
+
+                    b.Property<string>("MinimumLevel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("minimum_level");
+
+                    b.Property<int>("Threshold")
+                        .HasColumnType("integer")
+                        .HasColumnName("threshold");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("WindowMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("window_minutes");
+
+                    b.HasKey("ProjectId")
+                        .HasName("pk_detection_settings");
+
+                    b.HasIndex("UpdatedBy")
+                        .HasDatabaseName("ix_detection_settings_updated_by");
+
+                    b.ToTable("detection_settings", (string)null);
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.DetectorState", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<int>("BurstsLimitedLast")
+                        .HasColumnType("integer")
+                        .HasColumnName("bursts_limited_last");
+
+                    b.Property<long>("BurstsLimitedTotal")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bursts_limited_total");
+
+                    b.Property<int>("BurstsLinkedLast")
+                        .HasColumnType("integer")
+                        .HasColumnName("bursts_linked_last");
+
+                    b.Property<long>("BurstsLinkedTotal")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bursts_linked_total");
+
+                    b.Property<int>("IncidentsOpenedLast")
+                        .HasColumnType("integer")
+                        .HasColumnName("incidents_opened_last");
+
+                    b.Property<long>("IncidentsOpenedTotal")
+                        .HasColumnType("bigint")
+                        .HasColumnName("incidents_opened_total");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("last_error");
+
+                    b.Property<DateTimeOffset?>("LastErrorAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_error_at");
+
+                    b.Property<DateTimeOffset?>("LastRunAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_run_at");
+
+                    b.Property<DateTimeOffset?>("LastSuccessAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_success_at");
+
+                    b.Property<DateTimeOffset?>("LeaseExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_expires_at");
+
+                    b.Property<Guid?>("LiveCursorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("live_cursor_id");
+
+                    b.Property<DateTimeOffset?>("LiveCursorIngestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("live_cursor_ingested_at");
+
+                    b.Property<string>("LockedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("locked_by");
+
+                    b.Property<Guid?>("LookBackCursorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("look_back_cursor_id");
+
+                    b.Property<DateTimeOffset?>("LookBackCursorLoggedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("look_back_cursor_logged_at");
+
+                    b.Property<bool>("LookBackDue")
+                        .HasColumnType("boolean")
+                        .HasColumnName("look_back_due");
+
+                    b.Property<DateTimeOffset?>("LookBackFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("look_back_from");
+
+                    b.Property<int>("LookBackOpened")
+                        .HasColumnType("integer")
+                        .HasColumnName("look_back_opened");
+
+                    b.Property<long>("LookBackScanned")
+                        .HasColumnType("bigint")
+                        .HasColumnName("look_back_scanned");
+
+                    b.Property<string>("LookBackState")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("look_back_state");
+
+                    b.Property<DateTimeOffset?>("LookBackUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("look_back_until");
+
+                    b.Property<DateTimeOffset>("NextRunAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_run_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<bool>("Pending")
+                        .HasColumnType("boolean")
+                        .HasColumnName("pending");
+
+                    b.Property<long>("RecordsScannedLast")
+                        .HasColumnType("bigint")
+                        .HasColumnName("records_scanned_last");
+
+                    b.Property<long>("RecordsScannedTotal")
+                        .HasColumnType("bigint")
+                        .HasColumnName("records_scanned_total");
+
+                    b.HasKey("ProjectId")
+                        .HasName("pk_detector_states");
+
+                    b.HasIndex("NextRunAt")
+                        .HasDatabaseName("ix_detector_states_next_run_at");
+
+                    b.ToTable("detector_states", (string)null);
+                });
+
             modelBuilder.Entity("HauntOps.Domain.Evidence", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1557,6 +1846,65 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RequestedBy")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_approvals_users_requested_by");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.DetectionRecord", b =>
+                {
+                    b.HasOne("HauntOps.Domain.Incident", null)
+                        .WithMany()
+                        .HasForeignKey("IncidentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_detection_records_incidents_incident_id");
+
+                    b.HasOne("HauntOps.Domain.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_detection_records_projects_project_id");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.DetectionRecordLog", b =>
+                {
+                    b.HasOne("HauntOps.Domain.DetectionRecord", null)
+                        .WithMany()
+                        .HasForeignKey("DetectionRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_detection_record_logs_detection_records_detection_record_id");
+
+                    b.HasOne("HauntOps.Domain.LogRecord", null)
+                        .WithMany()
+                        .HasForeignKey("LogRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_detection_record_logs_log_records_log_record_id");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.DetectionSettings", b =>
+                {
+                    b.HasOne("HauntOps.Domain.Project", null)
+                        .WithOne()
+                        .HasForeignKey("HauntOps.Domain.DetectionSettings", "ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_detection_settings_projects_project_id");
+
+                    b.HasOne("HauntOps.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_detection_settings_users_updated_by");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.DetectorState", b =>
+                {
+                    b.HasOne("HauntOps.Domain.Project", null)
+                        .WithOne()
+                        .HasForeignKey("HauntOps.Domain.DetectorState", "ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_detector_states_projects_project_id");
                 });
 
             modelBuilder.Entity("HauntOps.Domain.Evidence", b =>

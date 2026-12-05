@@ -1125,5 +1125,146 @@ BEGIN
     VALUES ('20261204075617_UserSessionStamp', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    CREATE TABLE detection_records (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        incident_id uuid,
+        service character varying(200) NOT NULL,
+        message_pattern character varying(300) NOT NULL,
+        window_start timestamp with time zone NOT NULL,
+        window_end timestamp with time zone NOT NULL,
+        window_minutes integer NOT NULL,
+        threshold integer NOT NULL,
+        record_count integer NOT NULL,
+        highest_level character varying(10) NOT NULL,
+        first_logged_at timestamp with time zone NOT NULL,
+        last_logged_at timestamp with time zone NOT NULL,
+        outcome character varying(20) NOT NULL,
+        from_look_back boolean NOT NULL,
+        origin character varying(20) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_detection_records PRIMARY KEY (id),
+        CONSTRAINT fk_detection_records_incidents_incident_id FOREIGN KEY (incident_id) REFERENCES incidents (id) ON DELETE CASCADE,
+        CONSTRAINT fk_detection_records_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    CREATE TABLE detection_settings (
+        project_id uuid NOT NULL,
+        enabled boolean NOT NULL DEFAULT FALSE,
+        minimum_level character varying(10) NOT NULL,
+        threshold integer NOT NULL,
+        window_minutes integer NOT NULL,
+        look_back_hours integer NOT NULL,
+        cooldown_minutes integer NOT NULL,
+        updated_at timestamp with time zone NOT NULL,
+        updated_by uuid,
+        CONSTRAINT pk_detection_settings PRIMARY KEY (project_id),
+        CONSTRAINT fk_detection_settings_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_detection_settings_users_updated_by FOREIGN KEY (updated_by) REFERENCES users (id) ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    CREATE TABLE detector_states (
+        project_id uuid NOT NULL,
+        locked_by character varying(200),
+        lease_expires_at timestamp with time zone,
+        next_run_at timestamp with time zone NOT NULL DEFAULT (now()),
+        live_cursor_ingested_at timestamp with time zone,
+        live_cursor_id uuid,
+        look_back_state character varying(20) NOT NULL,
+        look_back_due boolean NOT NULL,
+        look_back_until timestamp with time zone,
+        look_back_from timestamp with time zone,
+        look_back_cursor_logged_at timestamp with time zone,
+        look_back_cursor_id uuid,
+        last_run_at timestamp with time zone,
+        last_success_at timestamp with time zone,
+        records_scanned_last bigint NOT NULL,
+        records_scanned_total bigint NOT NULL,
+        incidents_opened_last integer NOT NULL,
+        incidents_opened_total bigint NOT NULL,
+        bursts_linked_last integer NOT NULL,
+        bursts_linked_total bigint NOT NULL,
+        bursts_limited_last integer NOT NULL,
+        bursts_limited_total bigint NOT NULL,
+        pending boolean NOT NULL,
+        last_error character varying(1000),
+        last_error_at timestamp with time zone,
+        look_back_scanned bigint NOT NULL,
+        look_back_opened integer NOT NULL,
+        CONSTRAINT pk_detector_states PRIMARY KEY (project_id),
+        CONSTRAINT fk_detector_states_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    CREATE TABLE detection_record_logs (
+        detection_record_id uuid NOT NULL,
+        log_record_id uuid NOT NULL,
+        CONSTRAINT pk_detection_record_logs PRIMARY KEY (detection_record_id, log_record_id),
+        CONSTRAINT fk_detection_record_logs_detection_records_detection_record_id FOREIGN KEY (detection_record_id) REFERENCES detection_records (id) ON DELETE CASCADE,
+        CONSTRAINT fk_detection_record_logs_log_records_log_record_id FOREIGN KEY (log_record_id) REFERENCES log_records (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    CREATE INDEX ix_detection_record_logs_log_record_id ON detection_record_logs (log_record_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    CREATE INDEX ix_detection_records_incident_id ON detection_records (incident_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    CREATE UNIQUE INDEX ix_detection_records_project_id_service_message_pattern_window ON detection_records (project_id, service, message_pattern, window_start);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    CREATE INDEX ix_detection_settings_updated_by ON detection_settings (updated_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    CREATE INDEX ix_detector_states_next_run_at ON detector_states (next_run_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261205152025_Detection') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261205152025_Detection', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;
 

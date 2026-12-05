@@ -27,6 +27,10 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<WebhookSecret> WebhookSecrets => Set<WebhookSecret>();
+    public DbSet<DetectionSettings> DetectionSettings => Set<DetectionSettings>();
+    public DbSet<DetectorState> DetectorStates => Set<DetectorState>();
+    public DbSet<DetectionRecord> DetectionRecords => Set<DetectionRecord>();
+    public DbSet<DetectionRecordLog> DetectionRecordLogs => Set<DetectionRecordLog>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -347,6 +351,54 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasIndex(x => new { x.ProjectId, x.Source, x.SourceRecordId })
                 .IsUnique()
                 .HasFilter("source_record_id IS NOT NULL");
+        });
+
+        b.Entity<DetectionSettings>(e =>
+        {
+            e.ToTable("detection_settings");
+            e.HasKey(x => x.ProjectId);
+            e.Property(x => x.Enabled).HasDefaultValue(false);
+            e.Property(x => x.MinimumLevel).HasConversion<string>().HasMaxLength(10);
+            e.HasOne<Project>().WithOne().HasForeignKey<DetectionSettings>(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<DetectorState>(e =>
+        {
+            e.ToTable("detector_states");
+            e.HasKey(x => x.ProjectId);
+            e.Property(x => x.LockedBy).HasMaxLength(200);
+            e.Property(x => x.NextRunAt).HasDefaultValueSql("now()");
+            e.Property(x => x.LookBackState).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.LastError).HasMaxLength(1000);
+            e.HasOne<Project>().WithOne().HasForeignKey<DetectorState>(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            // Worker claim query: next_run_at <= now, or expired lease.
+            e.HasIndex(x => x.NextRunAt);
+        });
+
+        b.Entity<DetectionRecord>(e =>
+        {
+            e.ToTable("detection_records");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Service).HasMaxLength(200).IsRequired();
+            e.Property(x => x.MessagePattern).HasMaxLength(300).IsRequired();
+            e.Property(x => x.HighestLevel).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.Outcome).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
+            // At most one detection per project, service, message pattern and window.
+            e.HasIndex(x => new { x.ProjectId, x.Service, x.MessagePattern, x.WindowStart }).IsUnique();
+            e.HasIndex(x => x.IncidentId);
+        });
+
+        b.Entity<DetectionRecordLog>(e =>
+        {
+            e.ToTable("detection_record_logs");
+            e.HasKey(x => new { x.DetectionRecordId, x.LogRecordId });
+            e.HasOne<DetectionRecord>().WithMany().HasForeignKey(x => x.DetectionRecordId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<LogRecord>().WithMany().HasForeignKey(x => x.LogRecordId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.LogRecordId);
         });
 
         b.Entity<OutboxMessage>(e =>
