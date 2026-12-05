@@ -19,7 +19,6 @@ namespace HauntOps.Tests;
 [Collection("postgres")]
 public class ListViewTests(PostgresFixture fixture)
 {
-    private const string Task42 = "Bug condition exploration: enabled by task 4.2";
     private const string Task44 = "Bug condition exploration: enabled by task 4.4";
     private const string Task46 = "Bug condition exploration: enabled by task 4.6";
     private const string Task47 = "Bug condition exploration: enabled by task 4.7";
@@ -37,7 +36,7 @@ public class ListViewTests(PostgresFixture fixture)
 
     // ---------------------------------------------------------------- incidents (fixed by task 4.2)
 
-    [Fact(Skip = Task42)]
+    [Fact]
     public async Task Incidents_sort_by_severity_uses_severity_rank()
     {
         var (client, userId) = await fixture.CreateSignedInClientAsync();
@@ -54,7 +53,7 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.Equal(["Critical", "High", "Medium", "Low"], severities);
     }
 
-    [Theory(Skip = Task42)]
+    [Theory]
     [MemberData(nameof(IncidentSortCases))]
     public async Task Incidents_paging_walk_is_a_partition_in_total_order(int seed, string sort)
     {
@@ -94,7 +93,7 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.True(problems.Count == 0, string.Join('\n', problems));
     }
 
-    [Theory(Skip = Task42)]
+    [Theory]
     [InlineData("")]
     [InlineData("&sort=severity&dir=desc")]
     public async Task Incidents_with_equal_sort_values_page_without_overlap_or_gap(string sortQuery)
@@ -112,7 +111,7 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.True(problems.Count == 0, string.Join('\n', problems));
     }
 
-    [Theory(Skip = Task42)]
+    [Theory]
     [InlineData("sort=bogus", "sort")]
     [InlineData("dir=up", "dir")]
     [InlineData("skip=-1", "skip")]
@@ -125,6 +124,75 @@ public class ListViewTests(PostgresFixture fixture)
         await AddAsync([.. Enumerable.Range(0, 3).Select(n => Incident(projectId, $"v{n}", IncidentSeverity.Low, IncidentStatus.Open, Now().AddMinutes(-n)))]);
         var problems = await ValidationProblemsAsync(await client.GetAsync($"/api/v1/incidents?{query}"), parameter);
         Assert.True(problems.Count == 0, $"/incidents?{query}: " + string.Join("; ", problems));
+    }
+
+    [Theory]
+    [MemberData(nameof(PreservationSeeds))]
+    public async Task Sorted_incident_pages_never_return_or_count_another_users_incidents(int seed)
+    {
+        var rng = new Random(seed);
+        var (alice, aliceId) = await fixture.CreateSignedInClientAsync();
+        var (_, bobId) = await fixture.CreateSignedInClientAsync();
+        var aliceProjects = new[] { await ProjectAsync(aliceId, Word(rng)), await ProjectAsync(aliceId, Word(rng)) };
+        var bobProject = await ProjectAsync(bobId, Word(rng));
+        var start = Now().AddHours(-6);
+        var mine = Enumerable.Range(0, rng.Next(5, 31)).Select(n => Incident(aliceProjects[rng.Next(2)], Word(rng),
+            Pick<IncidentSeverity>(rng), Pick<IncidentStatus>(rng), start.AddSeconds(rng.Next(0, 10)), Pick<DataOrigin>(rng))).ToList();
+        var bobs = Enumerable.Range(0, rng.Next(5, 21)).Select(n => Incident(bobProject, Word(rng),
+            Pick<IncidentSeverity>(rng), Pick<IncidentStatus>(rng), start.AddSeconds(rng.Next(0, 10)))).ToList();
+        await AddAsync([.. mine, .. bobs]);
+        var bobIds = bobs.Select(i => i.Id).ToHashSet();
+
+        var problems = new List<string>();
+        foreach (var sort in new[] { "createdAt", "title", "severity", "status", "project" })
+            foreach (var dir in Directions)
+                for (var round = 0; round < 3; round++)
+                {
+                    // One of the caller's projects per request; the foreign project is checked separately below.
+                    var project = aliceProjects[rng.Next(2)];
+                    var matching = mine.Count(i => i.ProjectId == project);
+                    var url = $"/api/v1/incidents?projectId={project}&sort={sort}&dir={dir}&skip={rng.Next(0, 12)}&take={rng.Next(1, 101)}";
+                    var body = await alice.GetFromJsonAsync<JsonElement>(url, Json);
+                    var total = body.GetProperty("total").GetInt32();
+                    Check(problems, total == matching, $"seed {seed}: {url}: total {total}, expected {matching}");
+                    foreach (var id in Ids(body.GetProperty("items"), "id"))
+                        Check(problems, !bobIds.Contains(id), $"seed {seed}: {url}: returned another user's incident {id}");
+
+                    var foreignUrl = $"/api/v1/incidents?projectId={bobProject}&sort={sort}&dir={dir}&skip=0&take=100";
+                    var foreign = await alice.GetFromJsonAsync<JsonElement>(foreignUrl, Json);
+                    Check(problems, foreign.GetProperty("total").GetInt32() == 0 && foreign.GetProperty("items").GetArrayLength() == 0,
+                        $"seed {seed}: {foreignUrl}: another user's project was listed or counted");
+                }
+
+        // Unfiltered: every returned id is the caller's, across all of the caller's incidents.
+        var all = await alice.GetFromJsonAsync<JsonElement>("/api/v1/incidents?sort=severity&dir=desc&take=100", Json);
+        foreach (var id in Ids(all.GetProperty("items"), "id"))
+            Check(problems, !bobIds.Contains(id), $"seed {seed}: unfiltered severity sort returned another user's incident {id}");
+        Check(problems, all.GetProperty("total").GetInt32() == mine.Count,
+            $"seed {seed}: unfiltered total {all.GetProperty("total").GetInt32()}, expected {mine.Count}");
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Fact]
+    public async Task Severity_and_status_ranks_translate_to_postgresql()
+    {
+        var (_, userId) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(userId, "ranks");
+        var t = Now().AddHours(-2);
+        // Alphabetical text order would be Critical, High, Low, Medium and Investigating, Open, Resolved.
+        await AddAsync(
+            Incident(projectId, "a", IncidentSeverity.Medium, IncidentStatus.Resolved, t),
+            Incident(projectId, "b", IncidentSeverity.Low, IncidentStatus.Open, t.AddMinutes(1)),
+            Incident(projectId, "c", IncidentSeverity.Critical, IncidentStatus.Investigating, t.AddMinutes(2)),
+            Incident(projectId, "d", IncidentSeverity.High, IncidentStatus.Open, t.AddMinutes(3)));
+
+        await using var db = fixture.CreateDbContext();
+        var options = HauntOps.Api.Incidents.IncidentListSort.Options(db);
+        var scoped = db.Incidents.AsNoTracking().Where(i => i.ProjectId == projectId);
+        var bySeverity = await options.Single(o => o.Name == "severity").Order(scoped, true).Select(i => i.Severity).ToListAsync();
+        Assert.Equal(new[] { IncidentSeverity.Critical, IncidentSeverity.High, IncidentSeverity.Medium, IncidentSeverity.Low }, bySeverity);
+        var statusOrder = await options.Single(o => o.Name == "status").Order(scoped, false).Select(i => i.Status).ToListAsync();
+        Assert.Equal(new[] { IncidentStatus.Open, IncidentStatus.Open, IncidentStatus.Investigating, IncidentStatus.Resolved }, statusOrder);
     }
 
     // ---------------------------------------------------------------- approvals (fixed by task 4.4)

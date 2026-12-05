@@ -199,7 +199,8 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
     - _Preservation: no endpoint behaviour changes in this commit_
     - _Requirements: 2.7, 2.9_
 
-  - [ ] 4.2 Add sort and validation to `GET /api/v1/incidents`
+  - [x] 4.2 Add sort and validation to `GET /api/v1/incidents`
+    - Tests written; run deferred to task 5 at the user's request.
     - Create `services/api/HauntOps.Api/Incidents/IncidentListSort.cs` with the allow-list `createdAt` (fallback, desc), `title`, `severity` (rank `CASE`), `status` (rank `CASE`), `project` (project name subquery), each followed by `CreatedAt` desc, `Id` asc
     - In `IncidentEndpoints.cs` change only the `group.MapGet("/", ...)` handler: add `sort`, `dir`; call `ListQuery.TryParse(..., defaultTake: 50, maxTake: MaxPageSize, ...)` before any query; replace the hard-coded order and clamps; keep `CountAsync` on the scoped, filtered query and the `IncidentListDto` shape. Do not touch the dashboard handler or trend code
     - Remove `Skip` from the incidents exploration cases from task 2 (severity sort, paging partition, ties, validation)

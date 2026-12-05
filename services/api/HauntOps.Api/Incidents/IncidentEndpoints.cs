@@ -82,8 +82,13 @@ public static class IncidentEndpoints
 
         group.MapGet("/", async (
             ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct,
-            Guid? projectId, Guid? serviceId, IncidentStatus? status, IncidentSeverity? severity, string? q, int? skip, int? take) =>
+            Guid? projectId, Guid? serviceId, IncidentStatus? status, IncidentSeverity? severity, string? q, int? skip, int? take,
+            string? sort, string? dir) =>
         {
+            var sorts = IncidentListSort.Options(db);
+            if (!Lists.ListQuery.TryParse(skip, take, sort, dir, defaultTake: 50, maxTake: MaxPageSize, sorts, sorts[0], out var list, out var problem))
+                return problem!;
+
             var userId = principal.GetUserId();
             var query = db.Incidents.Where(i => db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId));
 
@@ -98,12 +103,11 @@ public static class IncidentEndpoints
             }
 
             var total = await query.CountAsync(ct);
-            var rows = await WithNames(db, query
-                    .OrderByDescending(i => i.CreatedAt)
-                    .Skip(Math.Max(0, skip ?? 0))
-                    .Take(Math.Clamp(take ?? 50, 1, MaxPageSize)))
+            var rows = await WithNames(db, list.Sort.Order(query, list.Descending)
+                    .Skip(list.Skip)
+                    .Take(list.Take ?? MaxPageSize))
                 .ToListAsync(ct);
-            return new IncidentListDto(total, rows.Select(ToDto).ToList());
+            return Results.Ok(new IncidentListDto(total, rows.Select(ToDto).ToList()));
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
