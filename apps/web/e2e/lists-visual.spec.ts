@@ -76,3 +76,60 @@ test("new incident form with the start-time calendar open", async ({ browser }) 
     await expect(page.locator("[data-slot=popover-content][data-open]").getByRole("grid")).toBeVisible();
   });
 });
+
+/** The incident controls.spec.ts reuses; created here the same way if that spec has not run yet. */
+const FIXTURE_TITLE = "Controls spec fixture (test data)";
+
+async function fixtureIncident(page: Page): Promise<string> {
+  const found = await page.request.get(`/api/v1/incidents?q=${encodeURIComponent(FIXTURE_TITLE)}`);
+  expect(found.ok()).toBeTruthy();
+  const items = ((await found.json()) as { items: { id: string; title: string }[] }).items;
+  let id = items.find((i) => i.title === FIXTURE_TITLE)?.id;
+  if (!id) {
+    const projects = (await (await page.request.get("/api/v1/projects")).json()) as { id: string; name: string }[];
+    const created = await page.request.post("/api/v1/incidents", {
+      data: {
+        projectId: projects.find((p) => p.name === SAMPLE)!.id, title: FIXTURE_TITLE, severity: "Low", serviceId: null,
+        occurredAt: null, description: "Reused by e2e/controls.spec.ts to check form controls. Test data, not a real incident.",
+      },
+    });
+    expect(created.ok()).toBeTruthy();
+    id = ((await created.json()) as { id: string }).id;
+  }
+  const approvals = await page.request.get(`/api/v1/incidents/${id}/approvals`);
+  expect(approvals.ok()).toBeTruthy();
+  if (((await approvals.json()) as unknown[]).length === 0) {
+    const proposed = await page.request.post(`/api/v1/incidents/${id}/approvals`, {
+      data: { actionType: "slack.notify", reason: "Controls spec fixture (test data)." },
+    });
+    expect(proposed.ok()).toBeTruthy();
+  }
+  return id;
+}
+
+test("proposed actions with the payload disclosure expanded", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "incident-actions-disclosure-open", async (page) => {
+    const id = await fixtureIncident(page);
+    await page.goto(`/incidents/${id}#actions`);
+    const actions = page.getByRole("list", { name: "Proposed actions" });
+    const trigger = actions.getByRole("button", { name: "Exactly what will be sent" });
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(actions.locator("pre")).toBeVisible();
+  });
+});
+
+test("top bar with text in the quick search box", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "topbar-quick-search-text", async (page, variant) => {
+    const box = page.getByRole("searchbox", { name: "Quick search" });
+    // The top bar hides the quick search below the md breakpoint, so the 390px capture shows the bar without it.
+    if (variant.width < 768) {
+      await expect(box).toBeHidden();
+      return;
+    }
+    await box.fill("checkout");
+    await expect(box).toHaveValue("checkout");
+  });
+});

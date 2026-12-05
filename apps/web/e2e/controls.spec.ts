@@ -157,20 +157,35 @@ test.describe("Part B bug condition exploration", () => {
   });
 
   test("the payload preview is not a details disclosure", async ({ page }) => {
-    test.fail(true, "Bug condition exploration: enabled by task B3");
     await signIn(page);
     const id = await fixtureIncident(page);
     await page.goto(`/incidents/${id}#actions`);
     const actions = page.getByRole("list", { name: "Proposed actions" });
     await expect(actions.getByRole("listitem")).toHaveCount(1);
     expect(await page.locator("details").count()).toBe(0);
+
+    // The trigger reports its state and the chevron turns when the panel opens.
+    const trigger = actions.getByRole("button", { name: "Exactly what will be sent" });
+    const chevron = trigger.locator("svg");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    // Tailwind's rotate-90 sets the CSS `rotate` property, so both it and `transform` are read.
+    const turn = (el: Element) => `${getComputedStyle(el).rotate} ${getComputedStyle(el).transform}`;
+    const closed = await chevron.evaluate(turn);
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(actions.locator("pre")).toBeVisible();
+    await expect.poll(() => chevron.evaluate(turn)).not.toBe(closed);
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
   test("the quick search box draws no browser clear button", async ({ page }) => {
-    test.fail(true, "Bug condition exploration: enabled by task B3");
     await signIn(page);
     const box = page.getByRole("searchbox", { name: "Quick search" });
     await box.fill("checkout");
+    // Chromium answers getComputedStyle for this non-standard pseudo-element with the input's own style, so the box
+    // sets `appearance: none` on itself as well as on the cancel button that it hides.
     const appearance = await box.evaluate((el) => getComputedStyle(el, "::-webkit-search-cancel-button").getPropertyValue("-webkit-appearance"));
     expect(appearance).toBe("none");
   });

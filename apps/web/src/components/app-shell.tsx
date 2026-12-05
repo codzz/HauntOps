@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               name="q"
               type="search"
               placeholder="Search"
-              className="h-7 w-full rounded-lg border border-border bg-background pr-2 pl-8 text-[13px] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="h-7 w-full appearance-none rounded-lg border border-border bg-background pr-2 pl-8 text-[13px] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
             />
           </label>
         </form>

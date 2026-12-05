@@ -153,7 +153,7 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
   - _Preservation: Property 8; same `occurredAt` instant in UTC, America/New_York and Asia/Kolkata (3.13); API error under the field with `aria-invalid` (3.14); label "When did it start? (optional, your local time)" (3.12)_
   - _Requirements: 2.22, 3.12, 3.13, 3.14, 3.15, 3.17_
 
-- [ ] B3. Replace `<details>` with `Collapsible` and hide the quick search clear button (own commit)
+- [x] B3. Replace `<details>` with `Collapsible` and hide the quick search clear button (own commit)
   - In `apps/web`: `npx shadcn@latest add collapsible`; decline every overwrite prompt; the same `git diff` check must be empty; remove any default spacing from `components/ui/collapsible.tsx`
   - `components/approvals.tsx` `ApprovalItem` (design "B3" items 1 to 3): `<Collapsible className="rounded-md border">`; `CollapsibleTrigger` with the design classes, `ChevronRight` (`aria-hidden`, `strokeWidth={1.75}`, `size-4`, `group-data-panel-open:rotate-90`, `motion-reduce:transition-none`) then "Exactly what will be sent"; `CollapsiblePanel` holds the unchanged `<pre>` and its untrusted-content comment
   - `components/app-shell.tsx` quick search: add `[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none`; keep `type="search"`, the `searchbox` role and the "Quick search" name; no custom clear button

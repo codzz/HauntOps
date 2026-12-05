@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { OriginBadge } from "@/components/badges";
@@ -9,6 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api } from "@/lib/api";
@@ -89,14 +91,16 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
       </div>
       <div className="space-y-4 p-4">
         <Facts items={facts} />
-        <details className="group rounded-md border">
-          <summary className="cursor-pointer list-none px-3 py-2 font-medium text-muted-foreground select-none hover:text-foreground [&::-webkit-details-marker]:hidden">
-            <span aria-hidden className="mr-1.5 inline-block transition-transform group-open:rotate-90">›</span>
+        <Collapsible className="rounded-md border">
+          <CollapsibleTrigger className="group flex w-full items-center gap-1.5 rounded-md px-3 py-2 text-left font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
+            <ChevronRight aria-hidden strokeWidth={1.75} className="size-4 transition-transform group-data-panel-open:rotate-90 motion-reduce:transition-none" />
             Exactly what will be sent
-          </summary>
-          {/* Rendered as text: it is built from incident and report content, which may contain untrusted log text. */}
-          <pre className="max-h-64 overflow-auto border-t bg-muted/50 p-3 font-mono text-xs whitespace-pre-wrap break-words">{preview}</pre>
-        </details>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            {/* Rendered as text: it is built from incident and report content, which may contain untrusted log text. */}
+            <pre className="max-h-64 overflow-auto border-t bg-muted/50 p-3 font-mono text-xs whitespace-pre-wrap break-words">{preview}</pre>
+          </CollapsibleContent>
+        </Collapsible>
         {approval.status === "Pending" && canDecide && (
           <div className="space-y-2">
             <Label htmlFor={`note-${approval.id}`}>Decision note (required to reject)</Label>

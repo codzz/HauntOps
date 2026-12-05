@@ -290,6 +290,7 @@ test("a proposed action shows what will be sent, and approving it without an int
   await expect(actions).toContainText("Waiting for approval");
   await expect(actions).toContainText("Slack (not configured)");
   await actions.getByText("Exactly what will be sent").click();
+  await expect(actions.getByRole("button", { name: "Exactly what will be sent" })).toHaveAttribute("aria-expanded", "true");
   await expect(actions.locator("pre")).toContainText("[DEMO DATA]");
   await expect(actions.locator("pre")).toContainText(title);
 
