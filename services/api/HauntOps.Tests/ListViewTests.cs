@@ -2,7 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using HauntOps.Api.Lists;
 using HauntOps.Domain;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
 namespace HauntOps.Tests;
@@ -1049,5 +1052,144 @@ public class ListViewTests(PostgresFixture fixture)
             });
         }
         await db.SaveChangesAsync();
+    }
+}
+
+/// <summary>
+/// Unit tests for the shared <see cref="ListQuery"/> helper (task 4.1). No database, so no "postgres" collection.
+/// </summary>
+public class ListQueryTests
+{
+    private sealed record Item(int Id, string Name, int CreatedAt);
+
+    private static readonly SortOption<Item> CreatedAt =
+        new("createdAt", true, (q, desc) => q.OrderByDirection(i => i.CreatedAt, desc).ThenBy(i => i.Id));
+    private static readonly SortOption<Item> Name =
+        new("name", false, (q, desc) => q.OrderByDirection(i => i.Name, desc).ThenByDescending(i => i.CreatedAt).ThenBy(i => i.Id));
+    private static readonly SortOption<Item>[] Options = [CreatedAt, Name];
+
+    private static readonly Item[] Items = [new(1, "b", 10), new(2, "a", 30), new(3, "b", 20), new(4, "c", 20)];
+
+    private static (bool Ok, ListRequest<Item> Request, IDictionary<string, string[]> Errors) Parse(
+        int? skip = null, int? take = null, string? sort = null, string? dir = null, int? defaultTake = 50, int? maxTake = 100)
+    {
+        var ok = ListQuery.TryParse(skip, take, sort, dir, defaultTake, maxTake, Options, CreatedAt, out var request, out var problem);
+        if (ok)
+        {
+            Assert.Null(problem);
+            return (true, request, new Dictionary<string, string[]>());
+        }
+        var details = problem switch
+        {
+            ProblemHttpResult p => p.ProblemDetails as HttpValidationProblemDetails,
+            ValidationProblem v => v.ProblemDetails,
+            _ => null
+        };
+        Assert.NotNull(details);
+        Assert.Equal(StatusCodes.Status400BadRequest, details!.Status);
+        return (false, request, details.Errors);
+    }
+
+    private static int[] Apply(ListRequest<Item> r) => r.Sort.Order(Items.AsQueryable(), r.Descending).Select(i => i.Id).ToArray();
+
+    [Theory]
+    [InlineData(-1, null, null, null, "skip")]
+    [InlineData(null, 0, null, null, "take")]
+    [InlineData(null, 101, null, null, "take")]
+    [InlineData(null, -5, null, null, "take")]
+    [InlineData(null, null, "bogus", null, "sort")]
+    [InlineData(null, null, null, "up", "dir")]
+    public void Each_invalid_parameter_alone_is_named(int? skip, int? take, string? sort, string? dir, string parameter)
+    {
+        var (ok, _, errors) = Parse(skip, take, sort, dir);
+        Assert.False(ok);
+        Assert.Equal(new[] { parameter }, errors.Keys.ToArray());
+    }
+
+    [Fact]
+    public void All_invalid_parameters_are_reported_together()
+    {
+        var (ok, _, errors) = Parse(skip: -1, take: 500, sort: "passwordHash", dir: "sideways");
+        Assert.False(ok);
+        Assert.Equal(new[] { "dir", "skip", "sort", "take" }, errors.Keys.Order().ToArray());
+        Assert.Equal(["Skip must be 0 or greater."], errors["skip"]);
+        Assert.Equal(["Take must be between 1 and 100."], errors["take"]);
+        Assert.Equal(["Sort must be one of: createdAt, name."], errors["sort"]);
+    }
+
+    [Theory]
+    [InlineData("name")]
+    [InlineData("NAME")]
+    [InlineData("Name")]
+    public void Sort_is_matched_case_insensitively(string sort)
+    {
+        var (ok, request, _) = Parse(sort: sort);
+        Assert.True(ok);
+        Assert.Same(Name, request.Sort);
+    }
+
+    [Theory]
+    [InlineData("ASC", false)]
+    [InlineData("asc", false)]
+    [InlineData("Desc", true)]
+    public void Dir_is_matched_case_insensitively(string dir, bool descending)
+    {
+        var (ok, request, _) = Parse(sort: "name", dir: dir);
+        Assert.True(ok);
+        Assert.Equal(descending, request.Descending);
+    }
+
+    [Fact]
+    public void Absent_sort_uses_the_fallback_and_absent_dir_uses_the_option_default()
+    {
+        var (_, fallback, _) = Parse();
+        Assert.Same(CreatedAt, fallback.Sort);
+        Assert.True(fallback.Descending);
+        Assert.Equal([2, 3, 4, 1], Apply(fallback)); // created desc, ties by id asc
+
+        var (emptyOk, empty, _) = Parse(sort: "", dir: "");
+        Assert.True(emptyOk);
+        Assert.Same(CreatedAt, empty.Sort);
+        Assert.True(empty.Descending);
+
+        var (_, byName, _) = Parse(sort: "name");
+        Assert.False(byName.Descending);
+        Assert.Equal([2, 3, 1, 4], Apply(byName)); // name asc, then created desc, then id
+
+        var (_, byNameDesc, _) = Parse(sort: "name", dir: "desc");
+        Assert.Equal([4, 3, 1, 2], Apply(byNameDesc));
+    }
+
+    [Fact]
+    public void Absent_take_gives_the_default_and_a_null_default_means_unlimited()
+    {
+        var (ok, request, _) = Parse();
+        Assert.True(ok);
+        Assert.Equal(0, request.Skip);
+        Assert.Equal(50, request.Take);
+
+        var (_, limits, _) = Parse(skip: 0, take: 1);
+        Assert.Equal(1, limits.Take);
+        var (_, max, _) = Parse(skip: 7, take: 100);
+        Assert.Equal((7, 100), (max.Skip, max.Take));
+
+        var (unlimitedOk, unlimited, _) = Parse(defaultTake: null, maxTake: null);
+        Assert.True(unlimitedOk);
+        Assert.Null(unlimited.Take);
+        var (largeOk, large, _) = Parse(take: 5000, defaultTake: null, maxTake: null);
+        Assert.True(largeOk);
+        Assert.Equal(5000, large.Take);
+        var (zeroOk, _, zeroErrors) = Parse(take: 0, defaultTake: null, maxTake: null);
+        Assert.False(zeroOk);
+        Assert.Equal(new[] { "take" }, zeroErrors.Keys.ToArray());
+    }
+
+    [Fact]
+    public void SetTotal_writes_the_invariant_count_header()
+    {
+        var context = new DefaultHttpContext();
+        ListQuery.SetTotal(context.Response, 12345);
+        Assert.Equal("X-Total-Count", ListQuery.TotalCountHeader);
+        Assert.Equal("12345", context.Response.Headers[ListQuery.TotalCountHeader].ToString());
     }
 }

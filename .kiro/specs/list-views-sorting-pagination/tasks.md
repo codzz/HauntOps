@@ -188,7 +188,8 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
 
 - [ ] 4. Fix list views: sorting, pagination, totals and URL state
 
-  - [ ] 4.1 Add the shared API `ListQuery` helper and its tests
+  - [x] 4.1 Add the shared API `ListQuery` helper and its tests
+    - Tests written; run deferred to task 5 at the user's request.
     - Create `services/api/HauntOps.Api/Lists/ListQuery.cs` with `SortOption<T>`, `ListRequest<T>`, `ListQuery.TryParse`, `OrderByDirection`/`ThenByDirection`, `TotalCountHeader = "X-Total-Count"` and `SetTotal` as in the design
     - Validation: `skip < 0`, `take` outside `1..maxTake`, `sort` not in the allow-list (case-insensitive), `dir` not `asc`/`desc`; collect all errors into one `Results.ValidationProblem`; absent `take` gives `defaultTake`, `null` means unlimited
     - Unit tests in `ListViewTests.cs`: each invalid parameter alone and together, case-insensitive sort, direction fallback, default and unlimited take
