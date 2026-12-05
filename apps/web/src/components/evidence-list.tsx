@@ -2,8 +2,9 @@
 
 import { Bug, FileCode2, FlaskConical, GitCommitHorizontal, ScrollText, Search } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
-import { ErrorBlock, LoadingBlock } from "@/components/states";
+import { CappedNote, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
+import { apiPage } from "@/lib/api";
 import type { Evidence } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -73,8 +74,10 @@ function EvidenceCard({ item }: { item: Evidence }) {
 }
 
 export function EvidenceList({ incidentId, investigationId, refreshKey }: { incidentId: string; investigationId: string; refreshKey: number }) {
-  const { data, error, loading, reload } = useApi<Evidence[]>(
-    `/incidents/${incidentId}/evidence?investigationId=${investigationId}`, refreshKey);
+  const page = useApi<{ total: number; items: Evidence[] }>(
+    `/incidents/${incidentId}/evidence?investigationId=${investigationId}`, refreshKey, { fetcher: (p) => apiPage<Evidence>(p) });
+  const { error, loading, reload } = page;
+  const data = page.data?.items ?? null;
   return (
     <section aria-label="Evidence" className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -87,6 +90,7 @@ export function EvidenceList({ incidentId, investigationId, refreshKey }: { inci
         <p className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground">No evidence has been collected for this investigation yet.</p>
       )}
       {data && data.length > 0 && <ul className="space-y-3">{data.map((e) => <EvidenceCard key={e.id} item={e} />)}</ul>}
+      {page.data && <CappedNote shown={page.data.items.length} total={page.data.total} noun="evidence items" />}
     </section>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import { OriginBadge, tone } from "@/components/badges";
-import { ErrorBlock, LoadingBlock } from "@/components/states";
+import { CappedNote, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
+import { apiPage } from "@/lib/api";
 import type { Hypothesis } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -86,7 +87,10 @@ function HypothesisCard({ h }: { h: Hypothesis }) {
 }
 
 export function HypothesisList({ investigationId, refreshKey }: { investigationId: string; refreshKey: number }) {
-  const { data, error, loading, reload } = useApi<Hypothesis[]>(`/investigations/${investigationId}/hypotheses`, refreshKey);
+  const page = useApi<{ total: number; items: Hypothesis[] }>(
+    `/investigations/${investigationId}/hypotheses`, refreshKey, { fetcher: (p) => apiPage<Hypothesis>(p) });
+  const { error, loading, reload } = page;
+  const data = page.data?.items ?? null;
   return (
     <section aria-label="Hypotheses" className="space-y-3">
       <div className="space-y-1">
@@ -102,6 +106,7 @@ export function HypothesisList({ investigationId, refreshKey }: { investigationI
         <p className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground">No hypotheses yet. They appear when the analyst and critic stage finishes.</p>
       )}
       {data && data.length > 0 && <ol className="space-y-3">{data.map((h) => <HypothesisCard key={h.id} h={h} />)}</ol>}
+      {page.data && <CappedNote shown={page.data.items.length} total={page.data.total} noun="hypotheses" />}
     </section>
   );
 }

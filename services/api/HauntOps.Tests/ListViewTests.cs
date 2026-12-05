@@ -1060,6 +1060,89 @@ public class ListViewTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public async Task Capped_investigation_lists_count_only_accessible_rows_in_X_Total_Count()
+    {
+        var (alice, aliceId) = await fixture.CreateSignedInClientAsync();
+        var (bob, bobId) = await fixture.CreateSignedInClientAsync();
+        var aliceProject = await ProjectAsync(aliceId, "Capped lists (alice)");
+        var bobProject = await ProjectAsync(bobId, "Capped lists (bob)");
+        var start = Now().AddHours(-6);
+
+        async Task<Investigation> InvestigationAsync(Guid projectId)
+        {
+            var incident = Incident(projectId, "Capped list test", IncidentSeverity.High, IncidentStatus.Investigating, start);
+            await AddAsync(incident);
+            var investigation = new Investigation
+            {
+                Id = Guid.NewGuid(), ProjectId = projectId, IncidentId = incident.Id, Status = InvestigationStatus.Completed,
+                ModelOrigin = DataOrigin.Recorded, CreatedAt = start, CompletedAt = start
+            };
+            await AddAsync(investigation);
+            return investigation;
+        }
+
+        // Rows are written under rowProject, so rows on Alice's investigation that belong to Bob's project are ones she cannot see.
+        async Task SeedAsync(Investigation inv, Guid rowProject, int evidence, int hypotheses, int testRuns)
+        {
+            await AddAsync([.. Enumerable.Range(0, evidence).Select(n => new Evidence
+            {
+                Id = Guid.NewGuid(), ProjectId = rowProject, IncidentId = inv.IncidentId, InvestigationId = inv.Id, Type = EvidenceType.Log,
+                Provider = "test", Title = "Capped list evidence (test data)", Summary = "test", Metadata = "{}", Reliability = 0.5m,
+                CollectedAt = start.AddSeconds(n)
+            })]);
+            await AddAsync([.. Enumerable.Range(0, hypotheses).Select(n => new Hypothesis
+            {
+                Id = Guid.NewGuid(), ProjectId = rowProject, InvestigationId = inv.Id, Rank = n + 1, Kind = "other_change",
+                Explanation = "Capped list hypothesis (test data)", ScoreRationale = "test"
+            })]);
+            await AddAsync([.. Enumerable.Range(0, testRuns).Select(n => new TestRun
+            {
+                Id = Guid.NewGuid(), ProjectId = rowProject, InvestigationId = inv.Id, CommitSha = new string('a', 40), Role = "suspect",
+                Runner = "test", Target = "", Status = TestRunStatus.Passed, ExitCode = 0, DurationMs = 10, OutputTail = "test data",
+                CreatedAt = start.AddSeconds(n)
+            })]);
+        }
+
+        var mine = await InvestigationAsync(aliceProject);
+        var bobs = await InvestigationAsync(bobProject);
+        await SeedAsync(mine, aliceProject, 205, 23, 53);
+        await SeedAsync(mine, bobProject, 9, 7, 8);
+        await SeedAsync(bobs, bobProject, 3, 2, 1);
+
+        var problems = new List<string>();
+        async Task Expect(HttpClient client, string url, int length, int total)
+        {
+            var response = await client.GetAsync(url);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>(Json);
+            Check(problems, body.ValueKind == JsonValueKind.Array && body.GetArrayLength() == length,
+                $"GET {url}: body is not an array of {length}");
+            Check(problems, TotalHeader(response) == total, $"GET {url}: X-Total-Count is {TotalHeader(response)?.ToString() ?? "missing"}, expected {total}");
+        }
+
+        // Over the cap: the body keeps its limit, the header counts Alice's rows only, not the 9/7/8 rows of Bob's project.
+        await Expect(alice, $"/api/v1/incidents/{mine.IncidentId}/evidence?investigationId={mine.Id}", 200, 205);
+        await Expect(alice, $"/api/v1/incidents/{mine.IncidentId}/evidence", 200, 205);
+        await Expect(alice, $"/api/v1/investigations/{mine.Id}/hypotheses", 20, 23);
+        await Expect(alice, $"/api/v1/investigations/{mine.Id}/test-runs", 50, 53);
+        // Under the cap the header equals the body length.
+        await Expect(bob, $"/api/v1/incidents/{bobs.IncidentId}/evidence?investigationId={bobs.Id}", 3, 3);
+        await Expect(bob, $"/api/v1/investigations/{bobs.Id}/hypotheses", 2, 2);
+        await Expect(bob, $"/api/v1/investigations/{bobs.Id}/test-runs", 1, 1);
+        // Another user's investigation answers 404 without a count.
+        foreach (var url in new[]
+                 {
+                     $"/api/v1/incidents/{mine.IncidentId}/evidence", $"/api/v1/investigations/{mine.Id}/hypotheses",
+                     $"/api/v1/investigations/{mine.Id}/test-runs"
+                 })
+        {
+            var response = await bob.GetAsync(url);
+            Check(problems, response.StatusCode == HttpStatusCode.NotFound && TotalHeader(response) is null,
+                $"GET {url} as another user: {(int)response.StatusCode}, X-Total-Count {TotalHeader(response)?.ToString() ?? "missing"}");
+        }
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+    }
+
+    [Fact]
     public async Task Admin_lists_answer_403_to_non_admins_for_any_parameters()
     {
         var (member, _) = await fixture.CreateSignedInClientAsync();

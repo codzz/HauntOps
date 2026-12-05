@@ -13,6 +13,11 @@ interface Timeline {
   error: string | null;
 }
 
+/** Page size of `GET /investigations/{id}/events` (MaxEventsPerPage in the API). */
+const EVENTS_PAGE = 500;
+/** Upper bound on pages per catch-up: 10,000 events. */
+const MAX_PAGES = 20;
+
 function merge(current: IncidentEvent[], incoming: IncidentEvent[]): IncidentEvent[] {
   const byId = new Map(current.map((e) => [e.id, e]));
   for (const e of incoming) byId.set(e.id, e);
@@ -44,7 +49,15 @@ export function useInvestigationEvents(investigationId: string | null): Timeline
 
     const catchUp = async () => {
       try {
-        apply(await api<IncidentEvent[]>(`/investigations/${investigationId}/events?afterSequence=${lastSequence}`));
+        // The API returns at most EVENTS_PAGE events per call, in sequence order. Keep asking after the last one
+        // until a short page comes back, so a long investigation is never cut off. Bounded by MAX_PAGES per catch-up.
+        let after = lastSequence;
+        for (let page = 0; page < MAX_PAGES && !disposed; page++) {
+          const batch = await api<IncidentEvent[]>(`/investigations/${investigationId}/events?afterSequence=${after}`);
+          apply(batch);
+          if (batch.length < EVENTS_PAGE) break;
+          after = Math.max(after, batch[batch.length - 1].sequence);
+        }
         if (!disposed) setState((s) => ({ ...s, error: null }));
       } catch (e) {
         if (!disposed) setState((s) => ({ ...s, error: e instanceof Error ? e.message : "Could not load events." }));

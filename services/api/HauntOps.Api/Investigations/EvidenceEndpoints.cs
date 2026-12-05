@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using HauntOps.Api.Auth;
+using HauntOps.Api.Lists;
 using HauntOps.Contracts.EvidenceItemSchema;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
@@ -15,7 +16,7 @@ public static class EvidenceEndpoints
     public static void MapEvidenceEndpoints(this WebApplication app)
     {
         app.MapGet("/api/v1/incidents/{id:guid}/evidence", async (
-            Guid id, Guid? investigationId, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+            Guid id, Guid? investigationId, ClaimsPrincipal principal, HauntOpsDbContext db, HttpResponse response, CancellationToken ct) =>
         {
             var userId = principal.GetUserId();
             var visible = await db.Incidents.AnyAsync(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId), ct);
@@ -25,6 +26,8 @@ public static class EvidenceEndpoints
             var query = db.Evidence.Where(e => e.IncidentId == id && db.AccessibleProjects(userId).Any(p => p.Id == e.ProjectId));
             if (investigationId is not null) query = query.Where(e => e.InvestigationId == investigationId);
             var rows = await query.OrderBy(e => e.CollectedAt).ThenBy(e => e.Id).Take(MaxItems).ToListAsync(ct);
+            // The body stays capped; the header tells the client how many there are, so it can say the list is cut short.
+            ListQuery.SetTotal(response, rows.Count < MaxItems ? rows.Count : await query.CountAsync(ct));
             // The collecting agent ranks its evidence (metadata.rank, most significant first). Evidence without a rank keeps time order.
             var ordered = rows
                 .OrderBy(e => e.CollectedAt)

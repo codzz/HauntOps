@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using HauntOps.Api.Auth;
+using HauntOps.Api.Lists;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -15,16 +16,18 @@ public record HypothesisDto(
 /// <summary>Ranked hypotheses of an investigation, written by the worker's analyst and critic stage.</summary>
 public static class HypothesisEndpoints
 {
+    private const int MaxItems = 20;
+
     public static void MapHypothesisEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/v1/investigations/{id:guid}/hypotheses", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        app.MapGet("/api/v1/investigations/{id:guid}/hypotheses", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, HttpResponse response, CancellationToken ct) =>
         {
             var userId = principal.GetUserId();
             var visible = await db.Investigations.AnyAsync(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId), ct);
             if (!visible) return Results.NotFound();
-            var hypotheses = await db.Hypotheses
-                .Where(h => h.InvestigationId == id && db.AccessibleProjects(userId).Any(p => p.Id == h.ProjectId))
-                .OrderBy(h => h.Rank).Take(20).ToListAsync(ct);
+            var query = db.Hypotheses.Where(h => h.InvestigationId == id && db.AccessibleProjects(userId).Any(p => p.Id == h.ProjectId));
+            var hypotheses = await query.OrderBy(h => h.Rank).Take(MaxItems).ToListAsync(ct);
+            ListQuery.SetTotal(response, hypotheses.Count < MaxItems ? hypotheses.Count : await query.CountAsync(ct));
             var ids = hypotheses.Select(h => h.Id).ToList();
             var links = await db.HypothesisEvidence.Where(l => ids.Contains(l.HypothesisId)).ToListAsync(ct);
             return Results.Ok(hypotheses.Select(h => new HypothesisDto(

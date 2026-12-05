@@ -68,3 +68,13 @@ export function EmptyBlock({
     </div>
   );
 }
+
+/** Says that a capped list shows only part of the stored rows. Renders nothing when everything is shown. */
+export function CappedNote({ shown, total, noun }: { shown: number; total: number; noun: string }) {
+  if (total <= shown) return null;
+  return (
+    <p role="note" className="text-xs text-muted-foreground">
+      Showing the first {shown.toLocaleString()} of {total.toLocaleString()} {noun}.
+    </p>
+  );
+}
