@@ -810,6 +810,49 @@ public class ListViewTests(PostgresFixture fixture)
         }
     }
 
+    /// <summary>Task 4.5: the audit card's "Load older events" walk over 230 events, and non-members refused as before.</summary>
+    [Fact]
+    public async Task Audit_before_id_paging_over_230_events_returns_100_100_30_and_refuses_non_members()
+    {
+        var (owner, ownerId) = await fixture.CreateSignedInClientAsync();
+        var (member, memberId) = await fixture.CreateSignedInClientAsync();
+        var (stranger, _) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(ownerId, "audit walk");
+        await AddAsync(new ProjectMember { ProjectId = projectId, UserId = memberId, Role = ProjectRole.Member });
+        await using (var insert = fixture.CreateDbContext())
+        {
+            for (var n = 0; n < 230; n++)
+                insert.AuditEvents.Add(new AuditEvent
+                {
+                    ProjectId = projectId, ActorId = ownerId, ActorEmail = "owner@example.test", Action = "list.test", TargetType = "test",
+                    TargetId = n.ToString(), Details = "{}", CreatedAt = Now()
+                });
+            await insert.SaveChangesAsync();
+        }
+
+        var sizes = new List<int>();
+        var seen = new List<long>();
+        long? beforeId = null;
+        for (var round = 0; round < 5; round++)
+        {
+            var page = await owner.GetFromJsonAsync<JsonElement>($"/api/v1/projects/{projectId}/audit" + (beforeId is null ? "" : $"?beforeId={beforeId}"), Json);
+            var ids = page.EnumerateArray().Select(e => e.GetProperty("id").GetInt64()).ToList();
+            Assert.Equal(ids.OrderByDescending(id => id), ids);
+            sizes.Add(ids.Count);
+            seen.AddRange(ids);
+            if (ids.Count < 100) break;
+            beforeId = ids.Min();
+        }
+        Assert.Equal(new[] { 100, 100, 30 }, sizes);
+        Assert.Equal(230, seen.Distinct().Count());
+
+        foreach (var query in new[] { "", $"?beforeId={seen[150]}" })
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, (await member.GetAsync($"/api/v1/projects/{projectId}/audit{query}")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/api/v1/projects/{projectId}/audit{query}")).StatusCode);
+        }
+    }
+
     [Theory]
     [MemberData(nameof(PreservationSeeds))]
     public async Task Lists_never_return_or_count_another_users_records_and_keep_origin(int seed)

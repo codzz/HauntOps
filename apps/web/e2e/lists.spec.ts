@@ -232,3 +232,30 @@ test("waiting approvals show their count in the footer strip", async ({ page }) 
   await expect(region.getByRole("status")).toHaveText(`${Math.min(25, total)} of ${total}`);
   await expect(region.getByRole("button", { name: "Load more" })).toHaveCount(total > 25 ? 1 : 0);
 });
+
+// ---------------------------------------------------------------- audit trail (task 4.5)
+// The demo project holds fewer than 100 audit events, so this covers the first page and the start marker only.
+// Appending older pages ("Load older events" on a project with more than 100 events) needs one manual check;
+// the API side of that walk is covered by ListViewTests (230 events give pages of 100, 100 and 30).
+
+test("demo project audit card shows the start of the audit trail", async ({ page }) => {
+  const projects = (await (await page.request.get("/api/v1/projects")).json()) as { id: string; name: string }[];
+  const id = projects.find((p) => p.name === SAMPLE)!.id;
+  const audit = (await (await page.request.get(`/api/v1/projects/${id}/audit`)).json()) as unknown[];
+  await page.goto(`/projects/${id}`);
+  const trail = page.getByRole("list", { name: "Audit trail" });
+  if (audit.length === 0) {
+    await expect(page.getByText("Nothing recorded yet.")).toBeVisible();
+    return;
+  }
+  await expect(trail).toBeVisible();
+  await expect(trail.getByRole("listitem")).toHaveCount(audit.length);
+  const card = page.locator("[data-slot=card]").filter({ has: trail }).last();
+  await expect(card.getByRole("status")).toHaveText(`${audit.length} ${audit.length === 1 ? "event" : "events"} loaded`);
+  if (audit.length < 100) {
+    await expect(card.getByText("Start of the audit trail.")).toBeVisible();
+    await expect(card.getByRole("button", { name: "Load older events" })).toHaveCount(0);
+  } else {
+    await expect(card.getByRole("button", { name: "Load older events" })).toBeVisible();
+  }
+});

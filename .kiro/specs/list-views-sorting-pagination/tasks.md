@@ -255,7 +255,9 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
     - _Preservation: default array body and fields (3.7); approval recording unchanged (3.10); home page `/approvals?status=Pending` still reads `Approval[]`_
     - _Requirements: 2.10, 2.11, 2.12, 2.19, 3.1, 3.7, 3.10_
 
-  - [ ] 4.5 Add "Load older events" to the audit card
+  - [x] 4.5 Add "Load older events" to the audit card
+    - Tests written; run deferred to task 5 at the user's request.
+    - Notes: `LoadMoreFooter` gained an optional `label` (default "Load more") so the audit card's button reads "Load older events". The append path ("Load older events" on a project with more than 100 events) needs one manual check; the demo project has fewer than 100 events, so `lists.spec.ts` covers only the first page and "Start of the audit trail.".
     - `components/audit-card.tsx`: first page from `useApi` as today; "Load older events" calls `/projects/{id}/audit?beforeId=<smallest id shown>`, merges by `id` newest first with no duplicates, has its own inline error with retry; a page with fewer than 100 entries sets `reachedStart`, hides the button and shows "Start of the audit trail."; the button and that text sit in a `LoadMoreFooter` (`countText` "N events loaded", `doneText` "Start of the audit trail."); keep `<ol aria-label="Audit trail">`; document the page size of 100 as matching `Audit.cs`
     - No API change to `Audit.cs`
     - Isolation test: `/projects/{id}/audit?beforeId=` returns 404/403 for a non-member exactly as today, and `beforeId` paging over 230 events returns 100, 100, 30 with no overlap

@@ -345,6 +345,23 @@ test("demo project detail with the members card", async ({ browser }) => {
   });
 });
 
+test("demo project audit card", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "project-audit", async (page, variant) => {
+    await page.goto(`/projects/${await projectId(page, SAMPLE)}`);
+    const trail = page.getByRole("list", { name: "Audit trail" });
+    await trail.scrollIntoViewIfNeeded();
+    await expect(trail).toBeVisible();
+    const card = page.locator("[data-slot=card]").filter({ has: trail }).last();
+    // The footer strip: count on the left, then the start marker or the text-only "Load older events" button.
+    await expect(card.getByRole("status")).toHaveText(/^\d+ events? loaded$/);
+    await expect(card.getByText("Start of the audit trail.").or(card.getByRole("button", { name: "Load older events" }))).toBeVisible();
+    if (variant.width < 640) {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), "horizontal scroll at 390px").toBeLessThanOrEqual(390);
+    }
+  });
+});
+
 test("operations page", async ({ browser }) => {
   test.setTimeout(90_000);
   await captureView(browser, "settings-operations", async (page) => {

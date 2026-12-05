@@ -105,19 +105,21 @@ export function ListPagination<K extends string>({ total, params, itemCount }: {
  * The same footer strip for load-more lists: the count on the left, a text-only ghost "Load more" button on the
  * right while more exists, and `doneText` once everything is loaded.
  */
-export function LoadMoreFooter({ countText, hasMore, onLoadMore, loading, doneText }: {
+export function LoadMoreFooter({ countText, hasMore, onLoadMore, loading, doneText, label = "Load more" }: {
   countText: string;
   hasMore: boolean;
   onLoadMore: () => void;
   loading: boolean;
   doneText?: string;
+  /** The button text; one of the text-only load-more family, for example "Load older events". */
+  label?: string;
 }) {
   return (
     <div className={footerStrip}>
       <p role="status" aria-live="polite" className="tabular-nums">{countText}</p>
       {hasMore ? (
         <Button variant="ghost" onClick={onLoadMore} disabled={loading} aria-busy={loading || undefined}>
-          Load more
+          {label}
         </Button>
       ) : (
         doneText && <span>{doneText}</span>
