@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { approvalsFixture } from "./approvals-fixture";
 import { buttonIconViolations, choose, noBrowserDefaults } from "./controls";
 
 // Screenshots for the hand review against design "Visual design rules" and the Part B control rules. Requires the
@@ -268,9 +269,10 @@ const decidedTable: TableSpec = {
 test("approvals page: waiting cards and the decided actions table", async ({ browser }) => {
   test.setTimeout(120_000);
   await captureView(browser, "approvals", async (page, variant) => {
+    // Its own decided approvals, so the table has rows on a fresh database whatever order the specs run in.
+    await approvalsFixture(page);
     await page.goto("/approvals");
     await expect(page.getByRole("region", { name: "Waiting for approval" }).getByRole("heading")).toBeVisible();
-    // Needs at least one decided approval, which smoke.spec.ts and lists.spec.ts leave in the demo data.
     await tableChecks(page, variant, decidedTable);
     // Below sm the action text is the link to the incident.
     const firstAction = page.getByRole("table", { name: "Decided actions" }).locator("tbody tr").first().locator("td").first();
