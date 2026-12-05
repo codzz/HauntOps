@@ -15,12 +15,13 @@ import {
 import { Button } from "@/components/ui/button";
 
 /**
- * A button for a destructive action that asks first. The trigger keeps its own label and icon; the dialog says what
+ * A button for an action that asks first. The trigger keeps its own label and icon; the dialog says what
  * happens and confirms with the same verb. Focus starts on Cancel. Nothing runs until the confirm button is pressed.
+ * The confirm button is destructive by default; pass `confirmVariant` for actions that are not destructive.
  */
 export function ConfirmButton({
   children, title, description, confirmLabel, confirmIcon, onConfirm,
-  variant = "outline", size = "sm", disabled, className,
+  variant = "outline", size = "sm", confirmVariant = "destructive", disabled, className,
 }: {
   children: ReactNode;
   title: string;
@@ -29,6 +30,7 @@ export function ConfirmButton({
   confirmIcon: ReactNode;
   onConfirm: () => void;
   variant?: ComponentProps<typeof Button>["variant"];
+  confirmVariant?: ComponentProps<typeof Button>["variant"];
   size?: ComponentProps<typeof Button>["size"];
   disabled?: boolean;
   className?: string;
@@ -47,7 +49,7 @@ export function ConfirmButton({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel ref={cancelRef}>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={() => { setOpen(false); onConfirm(); }}>
+          <AlertDialogAction variant={confirmVariant} onClick={() => { setOpen(false); onConfirm(); }}>
             {confirmIcon}
             {confirmLabel}
           </AlertDialogAction>

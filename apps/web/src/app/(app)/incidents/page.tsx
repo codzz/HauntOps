@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { FunnelX, Plus, Search, Siren } from "lucide-react";
-import { OriginBadge, SeverityBadge, SeverityLabel, StatusBadge, StatusLabel } from "@/components/badges";
+import { OriginBadge, SeverityBadge, SeverityLabel, SourceLabel, StatusBadge, StatusLabel } from "@/components/badges";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
 import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import type { IncidentList, IncidentStatus, Project, Service, Severity } from "@/lib/types";
+import { isDetectedFromLogs } from "@/lib/event-labels";
 import { useApi } from "@/lib/use-api";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useListParams, type ListParams, type ListParamsConfig } from "@/lib/use-list-params";
@@ -226,6 +227,7 @@ function IncidentsView() {
                         </Link>
                         <OriginBadge origin={i.origin} className="shrink-0" />
                       </div>
+                      {isDetectedFromLogs(i.source) && <SourceLabel source={i.source} className="flex text-xs text-muted-foreground" />}
                     </TableCell>
                     <TableCell className="hidden max-w-48 sm:table-cell">
                       <p className="truncate">{i.projectName}</p>

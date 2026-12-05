@@ -8,6 +8,7 @@ import { OriginBadge } from "@/components/badges";
 import { IncidentRow } from "@/components/incident-row";
 import { IngestionCard } from "@/components/ingestion-card";
 import { AuditCard } from "@/components/audit-card";
+import { DetectionCard } from "@/components/detection-card";
 import { DiscoveryCard } from "@/components/discovery-card";
 import { MembersCard } from "@/components/members-card";
 import { Facts, Page, Section } from "@/components/page";
@@ -67,6 +68,7 @@ export default function ProjectDetailPage() {
             </Section>
             <DiscoveryCard project={p} onServicesChanged={() => setServicesVersion((v) => v + 1)} />
             <ServicesCard projectId={p.id} myRole={p.myRole} refreshKey={servicesVersion} />
+            <DetectionCard projectId={p.id} myRole={p.myRole} projectOrigin={p.origin} />
             {p.myRole === "Owner" && <IngestionCard projectId={p.id} />}
             {p.myRole === "Owner" && <AuditCard projectId={p.id} />}
           </div>

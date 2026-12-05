@@ -1,5 +1,6 @@
-import { CircleCheck, CircleDashed, CircleDot, OctagonAlert, SignalHigh, SignalLow, SignalMedium } from "lucide-react";
+import { CircleCheck, CircleDashed, CircleDot, OctagonAlert, ScrollText, SignalHigh, SignalLow, SignalMedium } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { isDetectedFromLogs, sourceLabel } from "@/lib/event-labels";
 import { cn } from "@/lib/utils";
 import type { DataOrigin, IncidentStatus, Severity } from "@/lib/types";
 
@@ -69,6 +70,18 @@ export function StatusLabel({ status }: { status: IncidentStatus }) {
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <Icon aria-hidden className={cn("size-3.5 shrink-0", className)} strokeWidth={2} />
       <span className="truncate">{status}</span>
+    </span>
+  );
+}
+
+/** Incident source as text; `auto:logs` reads "Detected from logs" with a leading log icon. */
+export function SourceLabel({ source, className }: { source: string; className?: string }) {
+  const label = sourceLabel(source);
+  if (!isDetectedFromLogs(source)) return <span className={className}>{label}</span>;
+  return (
+    <span className={cn("inline-flex min-w-0 items-center gap-1", className)}>
+      <ScrollText aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
+      <span className="truncate">{label}</span>
     </span>
   );
 }

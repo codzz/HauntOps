@@ -2,10 +2,11 @@
 
 import { useParams } from "next/navigation";
 import { Siren } from "lucide-react";
-import { OriginBadge, SeverityBadge, StatusBadge } from "@/components/badges";
+import { OriginBadge, SeverityBadge, SourceLabel, StatusBadge } from "@/components/badges";
 import { IncidentWorkspace } from "@/components/incident-workspace";
 import { Page } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
+import { isDetectedFromLogs } from "@/lib/event-labels";
 import type { Incident, Project } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -33,9 +34,16 @@ export default function IncidentDetailPage() {
               <StatusBadge status={incident.status} />
               <SeverityBadge severity={incident.severity} />
               <OriginBadge origin={incident.origin} />
-              <span className="ml-1 text-xs text-muted-foreground">
-                Reported {date.format(new Date(incident.createdAt))} via {incident.source}
-              </span>
+              {isDetectedFromLogs(incident.source) ? (
+                <span className="ml-1 inline-flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+                  Reported {date.format(new Date(incident.createdAt))} ·
+                  <SourceLabel source={incident.source} />
+                </span>
+              ) : (
+                <span className="ml-1 text-xs text-muted-foreground">
+                  Reported {date.format(new Date(incident.createdAt))} via {incident.source}
+                </span>
+              )}
             </div>
           </div>
           <IncidentWorkspace incident={incident} canDecide={project.data?.myRole === "Owner"} onIncidentChanged={reload} />

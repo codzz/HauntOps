@@ -268,3 +268,87 @@ export interface Approval {
   executedAt: string | null;
   origin: DataOrigin;
 }
+
+/** Lowercase level names used by log ingestion and the detection endpoints. */
+export type DetectionLevel = "warn" | "error" | "fatal";
+
+/** A project's log detection settings. `updatedAt` is null while the project still uses the defaults. */
+export interface DetectionSettings {
+  enabled: boolean;
+  minimumLevel: DetectionLevel;
+  threshold: number;
+  windowMinutes: number;
+  lookBackHours: number;
+  cooldownMinutes: number;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+export type LookBackState = "NotStarted" | "Skipped" | "Running" | "Completed" | "Stopped" | "Failed";
+
+/** Progress of the one-time scan over logs stored before detection was turned on. */
+export interface LookBackStatus {
+  state: LookBackState;
+  due: boolean;
+  from: string | null;
+  until: string | null;
+  scanned: number;
+  opened: number;
+}
+
+/** What the log detector did for a project. A detector that never ran has zeros and `lastRunAt` null. */
+export interface DetectorStatus {
+  lastRunAt: string | null;
+  lastSuccessAt: string | null;
+  nextRunAt: string | null;
+  recordsScannedLast: number;
+  recordsScannedTotal: number;
+  incidentsOpenedLast: number;
+  incidentsOpenedTotal: number;
+  burstsLinkedLast: number;
+  burstsLinkedTotal: number;
+  burstsLimitedLast: number;
+  burstsLimitedTotal: number;
+  pending: boolean;
+  lastError: string | null;
+  lastErrorAt: string | null;
+  lookBack: LookBackStatus;
+}
+
+/** Response of GET and PUT /projects/{id}/detection/settings. */
+export interface DetectionOverview {
+  settings: DetectionSettings;
+  status: DetectorStatus;
+}
+
+export type DetectionOutcome = "Opened" | "LinkedOpen" | "LinkedResolved" | "NotOpenedLimit";
+
+/** One burst the detector found and the incident it opened or linked to (null when not opened). */
+export interface DetectionRecord {
+  id: string;
+  incidentId: string | null;
+  service: string;
+  messagePattern: string;
+  windowStart: string;
+  windowEnd: string;
+  windowMinutes: number;
+  threshold: number;
+  recordCount: number;
+  highestLevel: string;
+  firstLoggedAt: string;
+  lastLoggedAt: string;
+  outcome: DetectionOutcome;
+  fromLookBack: boolean;
+  origin: DataOrigin;
+  createdAt: string;
+}
+
+/** A stored log record that formed a burst. The message is redacted by the API. */
+export interface MatchingLogRecord {
+  id: string;
+  loggedAt: string;
+  level: string;
+  service: string;
+  message: string;
+  origin: DataOrigin;
+}

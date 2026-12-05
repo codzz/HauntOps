@@ -513,6 +513,112 @@ test("search results with totals and the footer strip", async ({ browser }) => {
   });
 });
 
+// Log detection (spec auto-incidents-from-logs, task 5.5). captureView already runs noBrowserDefaults and the
+// button-icon check on every capture, so these two pages are not added to e2e/controls.spec.ts as well.
+
+/**
+ * The test project e2e/detection.spec.ts uses, found or created by the same name. The helper is repeated here
+ * because Playwright does not allow one test file to import another.
+ */
+const DETECTION_PROJECT = "Detection spec project (test data)";
+
+async function detectionProject(page: Page): Promise<string> {
+  const projects = (await (await page.request.get("/api/v1/projects")).json()) as { id: string; name: string }[];
+  const existing = projects.find((p) => p.name === DETECTION_PROJECT)?.id;
+  if (existing) return existing;
+  const created = await page.request.post("/api/v1/projects", {
+    data: { name: DETECTION_PROJECT, description: "Created by e2e/detection.spec.ts to check log detection. Test data, not a real project." },
+  });
+  expect(created.ok()).toBeTruthy();
+  return ((await created.json()) as { id: string }).id;
+}
+
+test("project page with the Detect incidents from logs card for an owner", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "project-detection-card", async (page, variant) => {
+    // The settings are left as they are: detection.spec.ts may be changing them in another worker.
+    await page.goto(`/projects/${await detectionProject(page)}`);
+    const card = page.locator("[data-slot=card]").filter({ hasText: "Detect incidents from logs" });
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.getByLabel("Minimum level")).toBeVisible();
+    await expect(card.getByRole("button", { name: "Save settings" })).toBeVisible();
+    if (variant.width < 640) {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), "horizontal scroll at 390px").toBeLessThanOrEqual(390);
+    }
+  });
+});
+
+/**
+ * Seeded by mocking rather than waiting on the worker: the real controls fixture incident is shown with source
+ * `auto:logs` in this browser's copy of GET /incidents/{id}, and both detection endpoints are served from this test
+ * data. The API's stored incident is not changed. The burst and its records say "(test data)", carry the Demo origin
+ * so they show DEMO DATA, and the message holds a fake value already in the API's redacted form.
+ */
+function detectionFixture(incidentId: string) {
+  const at = (seconds: number) => new Date(Date.UTC(2026, 0, 15, 10, 0) + seconds * 1_000).toISOString();
+  const service = "visual-fixture-service (test data)";
+  const record = {
+    id: "00000000-0000-4000-8000-000000000501",
+    incidentId,
+    service,
+    messagePattern: "Payment gateway rejected the charge, password=[REDACTED:secret]",
+    windowStart: at(0),
+    windowEnd: at(300),
+    windowMinutes: 5,
+    threshold: 3,
+    recordCount: 3,
+    highestLevel: "error",
+    firstLoggedAt: at(20),
+    lastLoggedAt: at(80),
+    outcome: "Opened",
+    fromLookBack: true,
+    origin: "Demo",
+    createdAt: at(360),
+  };
+  const logs = [20, 50, 80].map((s, n) => ({
+    id: `00000000-0000-4000-8000-00000000060${n + 1}`,
+    loggedAt: at(s),
+    level: "error",
+    service,
+    message: "Payment gateway rejected the charge, password=[REDACTED:secret] (test data)",
+    origin: "Demo",
+  }));
+  return { records: [record], logs };
+}
+
+test("auto-detected incident Summary tab with Detection evidence open", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "incident-detection-evidence", async (page, variant) => {
+    const id = await fixtureIncident(page);
+    const { records, logs } = detectionFixture(id);
+    await page.route((url) => url.pathname === `/api/v1/incidents/${id}`, async (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      const response = await route.fetch();
+      const incident = (await response.json()) as Record<string, unknown>;
+      await route.fulfill({ response, json: { ...incident, source: "auto:logs" } });
+    });
+    await page.route((url) => url.pathname === `/api/v1/incidents/${id}/detections`, (route) =>
+      route.fulfill({ json: records, headers: { "X-Total-Count": String(records.length) } }));
+    await page.route((url) => url.pathname === `/api/v1/incidents/${id}/detections/logs`, (route) =>
+      route.fulfill({ json: logs, headers: { "X-Total-Count": String(logs.length) } }));
+
+    await page.goto(`/incidents/${id}#summary`);
+    await expect(page.getByText("Detected from logs").first()).toBeVisible();
+    await expect(page.getByText("Detection evidence", { exact: true })).toBeVisible();
+    // The newest burst starts open, so its matching log records show without a click.
+    const bursts = page.getByRole("list", { name: "Detection records" });
+    await expect(bursts.getByRole("button", { name: "Hide matching log records" })).toHaveAttribute("aria-expanded", "true");
+    const table = page.getByRole("table", { name: "Matching log records" });
+    await expect(table.locator("tbody tr")).toHaveCount(logs.length);
+    await expect(page.getByText(`${logs.length} of ${logs.length} matching records`)).toBeVisible();
+    for (const label of await bursts.getByText("DEMO DATA", { exact: true }).all()) await expect(label).toBeVisible();
+    await table.scrollIntoViewIfNeeded();
+    if (variant.width < 640) {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), "horizontal scroll at 390px").toBeLessThanOrEqual(390);
+    }
+  });
+});
+
 test("sign-in page", async ({ browser }) => {
   test.setTimeout(90_000);
   await captureView(browser, "login", async (page) => {

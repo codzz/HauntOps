@@ -2,6 +2,8 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { IncidentApprovals } from "@/components/approvals";
+import { SourceLabel } from "@/components/badges";
+import { DetectionEvidence } from "@/components/detection-evidence";
 import { EvidenceList } from "@/components/evidence-list";
 import { HypothesisList } from "@/components/hypothesis-list";
 import { IncidentControls } from "@/components/incident-controls";
@@ -15,7 +17,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
-import { statusFromEvents } from "@/lib/event-labels";
+import { isDetectedFromLogs, statusFromEvents } from "@/lib/event-labels";
 import type { Incident, Investigation } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { useInvestigationEvents } from "@/lib/use-investigation-events";
@@ -118,26 +120,30 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
 
       {tab === "summary" && (
         <TabPanel id="summary">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-            <Card className="gap-4">
-              <CardContent className="space-y-5">
-                <div className="space-y-1.5">
-                  <h2 className="text-sm font-semibold">What happened</h2>
-                  <p className="leading-6 whitespace-pre-wrap">{incident.description}</p>
-                </div>
-                <div className="border-t pt-4">
-                  <Facts
-                    items={[
-                      { label: "Service", value: incident.serviceName ?? "Not set" },
-                      { label: "Started", value: incident.occurredAt ? new Date(incident.occurredAt).toLocaleString() : "Not provided" },
-                      { label: "Received", value: new Date(incident.createdAt).toLocaleString() },
-                      { label: "Source", value: incident.source },
-                    ]}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-            <IncidentControls incident={incident} onChanged={onIncidentChanged} />
+          <div className="space-y-5">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+              <Card className="gap-4">
+                <CardContent className="space-y-5">
+                  <div className="space-y-1.5">
+                    <h2 className="text-sm font-semibold">What happened</h2>
+                    <p className="leading-6 whitespace-pre-wrap">{incident.description}</p>
+                  </div>
+                  <div className="border-t pt-4">
+                    <Facts
+                      items={[
+                        { label: "Service", value: incident.serviceName ?? "Not set" },
+                        { label: "Started", value: incident.occurredAt ? new Date(incident.occurredAt).toLocaleString() : "Not provided" },
+                        { label: "Received", value: new Date(incident.createdAt).toLocaleString() },
+                        { label: "Source", value: <SourceLabel source={incident.source} /> },
+                      ]}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+              <IncidentControls incident={incident} onChanged={onIncidentChanged} />
+            </div>
+            {/* Only incidents the log detector opened have detection records; others make no request. */}
+            {isDetectedFromLogs(incident.source) && <DetectionEvidence incidentId={incident.id} />}
           </div>
         </TabPanel>
       )}

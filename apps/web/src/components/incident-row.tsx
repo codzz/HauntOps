@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { OriginBadge, SeverityBadge, StatusBadge } from "@/components/badges";
+import { OriginBadge, SeverityBadge, SourceLabel, StatusBadge } from "@/components/badges";
+import { isDetectedFromLogs } from "@/lib/event-labels";
 import type { Incident } from "@/lib/types";
 
 const date = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -17,6 +18,7 @@ export function IncidentRow({ incident }: { incident: Incident }) {
           <p className="truncate text-xs text-muted-foreground">
             {incident.projectName}
             {incident.serviceName && <> · {incident.serviceName}</>} · <time dateTime={incident.createdAt}>{date.format(new Date(incident.createdAt))}</time>
+            {isDetectedFromLogs(incident.source) && <> · <SourceLabel source={incident.source} className="align-bottom" /></>}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">

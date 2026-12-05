@@ -62,6 +62,18 @@ export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
   }
 }
 
+/** Incident source written by the log detector. */
+export const DETECTED_FROM_LOGS_SOURCE = "auto:logs";
+
+export function isDetectedFromLogs(source: string): boolean {
+  return source === DETECTED_FROM_LOGS_SOURCE;
+}
+
+/** Readable incident source. Only `auto:logs` is renamed; other sources are shown as stored. */
+export function sourceLabel(source: string): string {
+  return isDetectedFromLogs(source) ? "Detected from logs" : source;
+}
+
 /** The investigation state implied by its persisted events, newest first. Null when no event says. */
 export function statusFromEvents(events: IncidentEvent[]): InvestigationStatus | null {
   for (let i = events.length - 1; i >= 0; i--) {
