@@ -803,7 +803,8 @@ public class ListViewTests(PostgresFixture fixture)
         async Task CheckAsync(string query, JobStatus wanted)
         {
             var label = $"seed {seed}: GET /admin/jobs{query}";
-            var expected = await db.InvestigationJobs.Where(j => j.Status == wanted).OrderByDescending(j => j.UpdatedAt).Take(100).Select(j => j.Id).ToListAsync();
+            // Id tiebreak: other tests in this class insert jobs with tied updated times, where the original order was undefined.
+            var expected = await db.InvestigationJobs.Where(j => j.Status == wanted).OrderByDescending(j => j.UpdatedAt).ThenBy(j => j.Id).Take(100).Select(j => j.Id).ToListAsync();
             var body = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/jobs" + query, Json);
             // The fix may add fields (a total); these must stay.
             Check(problems, new[] { "counts", "items" }.All(Names(body).Contains), $"{label}: body fields {string.Join(",", Names(body))}");
