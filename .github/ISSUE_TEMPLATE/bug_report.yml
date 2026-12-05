@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in HauntOps does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste secrets, tokens, `.env` contents or real customer logs. HauntOps redacts secrets in its own records, but not in issues.
+        Report security vulnerabilities privately (see docs/security.md), not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Install / Docker Compose
+        - Sign-in, accounts, projects
+        - Investigation (triage, logs, code, tests, hypotheses, report)
+        - Log ingestion / OpenTelemetry / alert webhook
+        - Integrations (GitHub, Jira, Slack, LLM)
+        - Approvals and audit
+        - Web UI
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: data
+    attributes:
+      label: Data
+      options:
+        - Demo project (DEMO DATA)
+        - My own project
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`.
+  - type: input
+    id: platform
+    attributes:
+      label: OS and Docker version
+      placeholder: "e.g. macOS 15, Docker Desktop 4.x"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: "`docker compose logs --tail 100 <service>` for api, worker, web or sandbox. Remove anything sensitive."
+      render: text

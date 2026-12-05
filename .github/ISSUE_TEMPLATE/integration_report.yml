@@ -1,0 +1,42 @@
+name: Integration report
+description: You connected GitHub, Jira, Slack or an LLM provider to a real account. Tell us whether it worked.
+labels: ["integration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These integrations are tested against fake servers only, so a report that one worked is as useful as a report that it failed.
+        Never paste a token, API key or webhook URL.
+  - type: dropdown
+    id: integration
+    attributes:
+      label: Integration
+      options:
+        - GitHub repository
+        - Jira (create issue)
+        - Slack (incoming webhook)
+        - LLM provider (live mode)
+        - OpenTelemetry log ingestion
+        - Alert webhook
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider details
+      description: For an LLM, the endpoint type and model (e.g. "OpenAI, gpt-4o-mini" or "Ollama, llama3.1"). Jira support is Atlassian Cloud only.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Worked
+        - Partly worked
+        - Did not work
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What you saw on the Integrations page, the incident timeline or the audit trail, and any error message.

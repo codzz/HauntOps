@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and help
+    url: https://github.com/codzz/HauntOps/discussions/categories/q-a
+    about: Ask installation and usage questions in Discussions.
+  - name: Ideas
+    url: https://github.com/codzz/HauntOps/discussions/categories/ideas
+    about: Suggest analyzers, integrations or other features.
