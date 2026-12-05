@@ -362,12 +362,55 @@ test("demo project audit card", async ({ browser }) => {
   });
 });
 
+const jobsTable: TableSpec = {
+  name: "Jobs",
+  hiddenOnMobile: ["Project", "Attempts", "Created", "Updated"],
+  keptOnMobile: ["Incident", "State"],
+  inactiveSortHeader: "State",
+};
+
+/**
+ * Test fixture for the jobs table, served in place of /admin/jobs: the demo user is not an administrator, so the
+ * real API answers 403. Titles say "(test data)"; the response has the real `{ counts, total, items }` shape.
+ */
+function jobsFixture(): unknown {
+  const at = (minutes: number) => new Date(Date.UTC(2026, 0, 15, 10, 0) - minutes * 60_000).toISOString();
+  const states = ["DeadLettered", "Failed", "Succeeded", "Running"] as const;
+  const items = states.map((status, n) => ({
+    jobId: `00000000-0000-4000-8000-00000000000${n + 1}`,
+    investigationId: `00000000-0000-4000-8000-00000000010${n + 1}`,
+    incidentId: `00000000-0000-4000-8000-00000000020${n + 1}`,
+    incidentTitle: `Operations visual fixture ${n + 1} (test data)`,
+    projectId: "00000000-0000-4000-8000-000000000300",
+    projectName: "Visual fixture project (test data)",
+    status,
+    investigationStatus: status === "Succeeded" ? "Completed" : status === "Running" ? "Running" : "Failed",
+    attempts: status === "DeadLettered" ? 3 : 1,
+    maxAttempts: 3,
+    lastError: status === "DeadLettered" || status === "Failed"
+      ? "Model endpoint timed out after 60 seconds while building the triage summary for this incident (test data)"
+      : null,
+    createdAt: at(120 + n),
+    updatedAt: at(n),
+  }));
+  return { counts: { Queued: 0, Running: 1, Succeeded: 1, Failed: 1, DeadLettered: 1 }, total: items.length, items };
+}
+
 test("operations page", async ({ browser }) => {
-  test.setTimeout(90_000);
-  await captureView(browser, "settings-operations", async (page) => {
+  test.setTimeout(120_000);
+  await captureView(browser, "settings-operations", async (page, variant) => {
     await showAdminControls(page);
+    await page.route((url) => url.pathname === "/api/v1/admin/jobs", (route) => route.fulfill({ json: jobsFixture() }));
     await page.goto("/settings/operations");
-    await expect(page.getByLabel("Job status")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Job status" })).toContainText("DeadLettered");
+    await choose(page, page.getByRole("combobox", { name: "Job status" }), "All states");
+    await expect(page).toHaveURL(/status=All/);
+    await tableChecks(page, variant, jobsTable);
+    // The last error is one muted, truncated line in the Incident cell, not a boxed block.
+    const error = page.getByRole("table", { name: "Jobs" }).locator("tbody tr").first().locator("td").first().locator("p");
+    await expect(error).toHaveCSS("white-space", "nowrap");
+    await expect(error).toHaveCSS("text-overflow", "ellipsis");
+    await expect(page.getByRole("table", { name: "Jobs" }).locator("pre")).toHaveCount(0);
   });
 });
 

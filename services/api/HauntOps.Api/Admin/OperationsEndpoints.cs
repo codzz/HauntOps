@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Investigations;
+using HauntOps.Api.Lists;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -22,19 +23,76 @@ public static class OperationsEndpoints
 {
     public const string RetryRequestedEventType = "investigation.retry_requested";
     private static readonly JobStatus[] Retryable = [JobStatus.DeadLettered, JobStatus.Failed];
+    private const int MaxPageSize = 100;
+
+    /// <summary>The <c>status</c> value that turns the status filter off.</summary>
+    private const string AllStatuses = "All";
+
+    /// <summary>
+    /// Sort allow-list for the jobs list. Every order ends with updated time descending, then id, so paging is a
+    /// partition when values tie. Status is stored as text, so it is ordered by enum rank (a SQL <c>CASE</c>).
+    /// </summary>
+    private static readonly IReadOnlyList<SortOption<InvestigationJob>> JobSorts =
+    [
+        new("updatedAt", true, (q, desc) => q.OrderByDirection(j => j.UpdatedAt, desc).ThenBy(j => j.Id)),
+        new("createdAt", true, (q, desc) => Tiebreak(q.OrderByDirection(j => j.CreatedAt, desc))),
+        new("status", false, (q, desc) => Tiebreak(q.OrderByDirection(j =>
+            j.Status == JobStatus.Queued ? 0
+            : j.Status == JobStatus.Running ? 1
+            : j.Status == JobStatus.Succeeded ? 2
+            : j.Status == JobStatus.Failed ? 3
+            : 4, desc))),
+        new("attempts", true, (q, desc) => Tiebreak(q.OrderByDirection(j => j.Attempts, desc)))
+    ];
+
+    private static IOrderedQueryable<InvestigationJob> Tiebreak(IOrderedQueryable<InvestigationJob> query) =>
+        query.ThenByDescending(j => j.UpdatedAt).ThenBy(j => j.Id);
+
+    /// <summary>
+    /// Absent gives <see cref="JobStatus.DeadLettered"/>, <c>All</c> gives no filter (null), otherwise a case-insensitive
+    /// enum name. Not <c>Enum.TryParse</c>, which also accepts numbers such as "3".
+    /// </summary>
+    private static bool TryParseStatus(string? value, out JobStatus? status)
+    {
+        status = JobStatus.DeadLettered;
+        if (string.IsNullOrEmpty(value)) return true;
+        if (string.Equals(value, AllStatuses, StringComparison.OrdinalIgnoreCase))
+        {
+            status = null;
+            return true;
+        }
+        var name = Enum.GetNames<JobStatus>().FirstOrDefault(n => string.Equals(n, value, StringComparison.OrdinalIgnoreCase));
+        if (name is null) return false;
+        status = Enum.Parse<JobStatus>(name);
+        return true;
+    }
 
     public static void MapOperationsEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/v1/admin/jobs").RequireAdmin();
 
-        group.MapGet("/", async (JobStatus? status, HauntOpsDbContext db, CancellationToken ct) =>
+        // Status is bound as a string and checked here, after the admin filter, so a non-admin gets 403 for any value
+        // (an enum parameter fails binding before endpoint filters run).
+        group.MapGet("/", async (string? status, int? skip, int? take, string? sort, string? dir, HauntOpsDbContext db, CancellationToken ct) =>
         {
-            var wanted = status ?? JobStatus.DeadLettered;
+            var statusOk = TryParseStatus(status, out var wanted);
+            var listOk = ListQuery.TryParse(skip, take, sort, dir, defaultTake: MaxPageSize, maxTake: MaxPageSize, JobSorts, JobSorts[0],
+                out var list, out var problem);
+            if (!statusOk || !listOk)
+            {
+                var errors = new Dictionary<string, string[]>();
+                if (!statusOk) errors["status"] = [$"Status must be {AllStatuses} or one of: {string.Join(", ", Enum.GetNames<JobStatus>())}."];
+                if (!listOk && problem is IValueHttpResult { Value: HttpValidationProblemDetails details })
+                    foreach (var (key, messages) in details.Errors) errors[key] = messages;
+                return Results.ValidationProblem(errors);
+            }
+
             var counts = await db.InvestigationJobs.GroupBy(j => j.Status).Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync(ct);
-            var rows = await db.InvestigationJobs
-                .Where(j => j.Status == wanted)
-                .OrderByDescending(j => j.UpdatedAt)
-                .Take(100)
+            var filtered = wanted is { } s ? db.InvestigationJobs.Where(j => j.Status == s) : db.InvestigationJobs;
+            var total = await filtered.CountAsync(ct);
+            var rows = await list.Sort.Order(filtered, list.Descending)
+                .Skip(list.Skip)
+                .Take(list.Take ?? MaxPageSize)
                 .Join(db.Investigations, j => j.InvestigationId, v => v.Id, (j, v) => new { Job = j, Investigation = v })
                 .Select(x => new
                 {
@@ -46,6 +104,7 @@ public static class OperationsEndpoints
             return Results.Ok(new
             {
                 counts = Enum.GetValues<JobStatus>().ToDictionary(s => s.ToString(), s => counts.FirstOrDefault(c => c.Status == s)?.Count ?? 0),
+                total,
                 items = rows.Select(r => new AdminJobDto(
                     r.Job.Id, r.Investigation.Id, r.Investigation.IncidentId, r.IncidentTitle, r.Job.ProjectId, r.ProjectName,
                     r.Job.Status, r.Investigation.Status, r.Job.Attempts, r.Job.MaxAttempts, r.Job.LastError, r.Job.CreatedAt, r.Job.UpdatedAt))

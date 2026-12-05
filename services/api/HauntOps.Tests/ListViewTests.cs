@@ -19,7 +19,6 @@ namespace HauntOps.Tests;
 [Collection("postgres")]
 public class ListViewTests(PostgresFixture fixture)
 {
-    private const string Task46 = "Bug condition exploration: enabled by task 4.6";
     private const string Task47 = "Bug condition exploration: enabled by task 4.7";
     private const string Task410 = "Bug condition exploration: enabled by task 4.10";
 
@@ -356,7 +355,7 @@ public class ListViewTests(PostgresFixture fixture)
 
     // ---------------------------------------------------------------- admin jobs (fixed by task 4.6)
 
-    [Fact(Skip = Task46)]
+    [Fact]
     public async Task Admin_jobs_report_their_total_and_page_past_the_first_100()
     {
         var (owner, ownerId) = await fixture.CreateSignedInClientAsync();
@@ -386,7 +385,7 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.True(problems.Count == 0, string.Join('\n', problems));
     }
 
-    [Theory(Skip = Task46)]
+    [Theory]
     [InlineData("3")]
     [InlineData("Bogus")]
     public async Task Admin_jobs_status_is_validated(string status)
@@ -396,7 +395,7 @@ public class ListViewTests(PostgresFixture fixture)
         Assert.True(problems.Count == 0, $"/admin/jobs?status={status}: " + string.Join("; ", problems));
     }
 
-    [Theory(Skip = Task46)]
+    [Theory]
     [MemberData(nameof(JobSortCases))]
     public async Task Admin_jobs_paging_walk_is_a_partition_in_total_order(int seed, string sort)
     {
@@ -941,16 +940,46 @@ public class ListViewTests(PostgresFixture fixture)
     /// <summary>
     /// Found while writing the preservation tests: the admin check is an endpoint filter, which runs after parameter
     /// binding, so a job status that is not a JobStatus name fails binding before a non-admin is refused (HTTP 500 in the
-    /// Development test host, 400 elsewhere). Task 4.6 binds status as a string, after which this answers 403.
+    /// Development test host, 400 elsewhere). Task 4.6 binds status as a string and validates it inside the handler,
+    /// after the admin filter, so this answers 403.
     /// </summary>
-    [Theory(Skip = Task46)]
+    [Theory]
     [InlineData("All")]
     [InlineData("Bogus")]
+    [InlineData("3")]
     public async Task Admin_jobs_answer_403_to_non_admins_for_any_status_value(string status)
     {
         var (member, _) = await fixture.CreateSignedInClientAsync();
         var response = await member.GetAsync($"/api/v1/admin/jobs?status={status}");
         Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"/admin/jobs?status={status}: HTTP {(int)response.StatusCode} to a non-admin, expected 403");
+    }
+
+    /// <summary>
+    /// Admin endpoints are installation-wide by design but return operational metadata only: whatever the paging and sort
+    /// parameters, the body is counts, total and items, and every item has exactly the <c>AdminJobDto</c> fields
+    /// (no evidence, logs or credentials).
+    /// </summary>
+    [Theory]
+    [InlineData("?status=All")]
+    [InlineData("?status=all&sort=status&dir=desc&take=5")]
+    [InlineData("?status=Failed&sort=attempts&dir=asc&skip=1&take=10")]
+    [InlineData("?sort=createdAt&take=1")]
+    public async Task Admin_jobs_return_only_operational_fields_for_every_parameter_combination(string query)
+    {
+        var (_, ownerId) = await fixture.CreateSignedInClientAsync();
+        var (admin, _) = await fixture.CreateSignedInClientAsync(isAdmin: true, origin: DataOrigin.Live);
+        var projectId = await ProjectAsync(ownerId, "operational fields");
+        var incident = Incident(projectId, "operational fields", IncidentSeverity.High, IncidentStatus.Open, Now().AddDays(-90));
+        await AddAsync(incident);
+        var at = Now().AddDays(-50);
+        await AddJobsAsync([(projectId, incident.Id, JobStatus.Failed, 2, at, at), (projectId, incident.Id, JobStatus.DeadLettered, 3, at, at)]);
+
+        var response = await admin.GetAsync("/api/v1/admin/jobs" + query);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(new[] { "counts", "total", "items" }, Names(body));
+        Assert.True(body.GetProperty("items").GetArrayLength() <= body.GetProperty("total").GetInt32());
+        Assert.All(body.GetProperty("items").EnumerateArray(), item => Assert.Equal(AdminJobFields, Names(item)));
     }
 
     // ---------------------------------------------------------------- expected orders (design "expectedBehavior")

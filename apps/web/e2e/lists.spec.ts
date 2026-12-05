@@ -259,3 +259,34 @@ test("demo project audit card shows the start of the audit trail", async ({ page
     await expect(card.getByRole("button", { name: "Load older events" })).toBeVisible();
   }
 });
+
+// ---------------------------------------------------------------- admin jobs (task 4.6)
+
+test("Job status defaults to DeadLettered and All states requests status=All", async ({ page }) => {
+  // The demo user is not an administrator. Mark it as one in this browser's copy of /auth/me only, so the page renders
+  // its controls; the API still answers 403 for /admin/jobs, so only the requests are checked here.
+  await page.route("**/api/v1/auth/me", async (route) => {
+    const response = await route.fetch();
+    const me = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({ response, json: { ...me, isAdmin: true } });
+  });
+  const isJobs = (r: Request) => r.method() === "GET" && new URL(r.url()).pathname === "/api/v1/admin/jobs";
+
+  let request = page.waitForRequest(isJobs);
+  await page.goto("/settings/operations");
+  expect(new URL((await request).url()).search).toBe("?status=DeadLettered");
+  const status = page.getByRole("combobox", { name: "Job status" });
+  await expect(status).toContainText("DeadLettered");
+
+  request = page.waitForRequest(isJobs);
+  await choose(page, status, "All states");
+  expect(new URL((await request).url()).searchParams.get("status")).toBe("All");
+  await expect(page).toHaveURL(/[?&]status=All(&|$)/);
+  await expect(status).toHaveText("All states");
+
+  // Back to the default: the parameter leaves the URL and the request is the default one again.
+  request = page.waitForRequest(isJobs);
+  await choose(page, status, "DeadLettered");
+  expect(new URL((await request).url()).search).toBe("?status=DeadLettered");
+  await expect(page).not.toHaveURL(/status=/);
+});
