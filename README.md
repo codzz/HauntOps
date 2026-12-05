@@ -23,7 +23,7 @@
 
 ---
 
-HauntOps is an open-source, self-hosted incident investigator. You tell it what broke and when. It reads your logs, maps stack traces to source code, finds the commits that touched that code, runs your own tests before and after the suspect commit, and ranks the competing explanations.
+HauntOps is an open-source, self-hosted incident investigator. An alert from your monitoring tool opens an incident automatically, or you open one by hand. One click starts the investigation. HauntOps then reads your logs, maps stack traces to source code, finds the commits that touched that code, runs your own tests before and after the suspect commit, and ranks the competing explanations.
 
 Every claim in the result links to a stored piece of evidence. When evidence is missing, the report says so. HauntOps never touches production, and it sends nothing to Jira or Slack until a person approves the exact text.
 
@@ -129,7 +129,7 @@ The demo is a starting point. To investigate a real service:
      -d '{"source":"app.jsonl","records":[{"timestamp":"2026-03-01T10:00:00Z","level":"error","service":"billing","message":"boom"}]}'
    ```
    See [docs/ingestion.md](docs/ingestion.md) for the OpenTelemetry Collector setup.
-3. **Create incidents** by hand, or from your monitoring system through an HMAC-signed alert webhook. A person still decides when to investigate.
+3. **Let alerts open incidents.** Each signed request to the alert webhook becomes an incident. The request uses a small JSON body (title, severity, service) and an HMAC-SHA256 signature, so a short script or relay can forward alerts from Alertmanager, Grafana or a similar tool. [docs/ingestion.md](docs/ingestion.md#alert-webhook) has a curl example. You can also create incidents by hand. Starting the investigation takes one click. It doesn't start automatically, because in `live` mode an investigation sends incident details to your model provider, and each one runs your test suite twice. Optional per-project auto-investigation is planned.
 4. **Connect Jira and Slack** if you want approved actions to reach them. Credentials are encrypted with AES-256-GCM and never shown again. See [docs/integrations.md](docs/integrations.md).
 
 Code analysis currently covers **C#, TypeScript and Python**. For other languages, the report lists the missing analysis as a limitation and does not guess.
