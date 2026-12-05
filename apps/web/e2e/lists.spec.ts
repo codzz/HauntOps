@@ -337,3 +337,20 @@ test("a projects filter with no match says so and clears", async ({ page }) => {
   await expect(page.getByLabel("Filter projects by name")).toHaveValue("");
   await expect(projectCards(page).first()).toBeVisible();
 });
+
+// ---------------------------------------------------------------- project detail (task 4.9)
+
+test("project detail View all incidents opens the filtered incidents list", async ({ page }) => {
+  const projects = (await (await page.request.get("/api/v1/projects")).json()) as { id: string; name: string }[];
+  const id = projects.find((p) => p.name === SAMPLE)!.id;
+  const list = (await (await page.request.get(`/api/v1/incidents?projectId=${id}&take=10`)).json()) as { total: number; items: unknown[] };
+  expect(list.total).toBeGreaterThan(0);
+  await page.goto(`/projects/${id}`);
+  const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recent incidents" }) });
+  await expect(section.getByText(`${list.items.length} of ${list.total} ${list.total === 1 ? "incident" : "incidents"}`, { exact: true })).toBeVisible();
+
+  await section.getByRole("link", { name: "View all incidents" }).click();
+  await expect(page).toHaveURL(new RegExp(`/incidents\\?projectId=${id}$`));
+  await expect(page.getByRole("combobox", { name: "Filter by project" })).toHaveText(SAMPLE);
+  await expect(range(page)).toHaveText(new RegExp(` of ${list.total}$`));
+});

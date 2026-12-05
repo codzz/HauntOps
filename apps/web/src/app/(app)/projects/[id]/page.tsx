@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { FolderKanban, Plus } from "lucide-react";
+import { FolderKanban, Plus, Siren } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { IncidentRow } from "@/components/incident-row";
 import { IngestionCard } from "@/components/ingestion-card";
@@ -24,6 +24,7 @@ export default function ProjectDetailPage() {
   const me = useApi<User>("/auth/me");
   const [servicesVersion, setServicesVersion] = useState(0);
   const p = project.data;
+  const hasIncidents = !!incidents.data && incidents.data.total > 0;
 
   return (
     <Page
@@ -43,7 +44,18 @@ export default function ProjectDetailPage() {
       {p && (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0 space-y-8">
-            <Section title="Recent incidents">
+            <Section
+              title="Recent incidents"
+              description={hasIncidents && `${incidents.data!.items.length} of ${incidents.data!.total} incident${incidents.data!.total === 1 ? "" : "s"}`}
+              action={
+                hasIncidents && (
+                  <Link href={`/incidents?projectId=${p.id}`} data-slot="button" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    <Siren aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                    View all incidents
+                  </Link>
+                )
+              }
+            >
               {incidents.loading && !incidents.data && <LoadingBlock rows={2} />}
               {incidents.error && <ErrorBlock message={incidents.error} onRetry={incidents.reload} />}
               {incidents.data && incidents.data.items.length === 0 && (

@@ -316,7 +316,9 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
     - _Preservation: DEMO DATA labels and empty states (3.3, 3.4)_
     - _Requirements: 2.16, 3.3, 3.4_
 
-  - [ ] 4.9 Add "View all incidents" to the project detail page
+  - [x] 4.9 Add "View all incidents" to the project detail page
+    - Tests written; run deferred to task 5 at the user's request.
+    - Notes: "View all incidents" is an outline `sm` link styled with `buttonVariants` (`data-slot="button"`) with the `Siren` icon, the sidebar's Incidents icon; the B4 inventory has no entry for this link, so it follows the inventory's precedent for "Open the project" (the destination's sidebar icon, `FolderKanban`). The description reads "{shown} of {total} incidents" (shown is at most 10), singular for one incident.
     - `projects/[id]/page.tsx`: "Recent incidents" `Section` gets the description "10 of N incidents" from `incidents.data.total` and an action link "View all incidents" to `/incidents?projectId={id}`, shown whenever the project has incidents
     - No API change; the incidents isolation test from 4.2 covers `projectId`
     - Extend `lists.spec.ts`: the link opens `/incidents?projectId=<id>` with the project filter selected

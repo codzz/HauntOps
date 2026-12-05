@@ -345,6 +345,23 @@ test("demo project detail with the members card", async ({ browser }) => {
   });
 });
 
+test("demo project Recent incidents with View all incidents", async ({ browser }) => {
+  test.setTimeout(90_000);
+  await captureView(browser, "project-recent-incidents", async (page, variant) => {
+    await page.goto(`/projects/${await projectId(page, SAMPLE)}`);
+    const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "Recent incidents" }) });
+    await expect(section.getByText(/^\d+ of \d+ incidents?$/)).toBeVisible();
+    const link = section.getByRole("link", { name: "View all incidents" });
+    await expect(link).toHaveAttribute("data-slot", "button");
+    await expect(link).toHaveAttribute("href", /^\/incidents\?projectId=[0-9a-f-]{36}$/);
+    // Every DEMO DATA label on the rows stays visible at every width.
+    for (const label of await section.getByText("DEMO DATA", { exact: true }).all()) await expect(label).toBeVisible();
+    if (variant.width < 640) {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), "horizontal scroll at 390px").toBeLessThanOrEqual(390);
+    }
+  });
+});
+
 test("demo project audit card", async ({ browser }) => {
   test.setTimeout(90_000);
   await captureView(browser, "project-audit", async (page, variant) => {
