@@ -62,3 +62,5 @@ curl -X POST "http://127.0.0.1:8080/api/v1/webhooks/alerts/$PROJECT_ID" -H "Cont
 - **Rotation:** rotating the secret invalidates the old one immediately. The secret is stored encrypted with `HAUNTOPS_ENCRYPTION_KEY`, because verifying a signature needs it.
 
 Webhook incidents are not investigated automatically; investigating stays a human decision.
+
+HauntOps can also open incidents from the log records a project already stores, without a webhook. See [detection.md](detection.md).

@@ -82,6 +82,8 @@ Nothing, with the default settings (`HAUNTOPS_MODEL_MODE=replay`, no integration
 
 Replay mode sends nothing. Its output is labelled "recorded run".
 
+Detecting incidents from stored logs sends nothing off the host in any model mode: the detector reads and writes only PostgreSQL and calls no model. See [detection.md](detection.md).
+
 ## Audit
 
 Proposed actions, decisions and executions, and changes to integrations, ingestion tokens and webhook secrets, are written to `audit_events`, which a database trigger makes append-only (UPDATE, DELETE and TRUNCATE are rejected). See [approvals.md](approvals.md).

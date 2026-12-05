@@ -63,6 +63,10 @@ Each group, request chain and keyword match becomes an evidence row with the ori
 
 Records are stored as received. Secret-like values are redacted when evidence and prompts are built from them, not at ingestion.
 
+## Detecting incidents from stored logs
+
+When an owner turns detection on, HauntOps opens an incident for a burst of matching records from one service with the same message pattern (the pattern described above) in a fixed time window. It calls no model and starts no investigation. See [detection.md](detection.md).
+
 ## Authentication
 
 Signed-in project members can send logs with their session. Collectors use a project token (`Authorization: Bearer hops_...`); OpenTelemetry exporters can use the OTLP endpoint. See [ingestion.md](ingestion.md).
