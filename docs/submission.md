@@ -97,11 +97,22 @@ Checked on the development machine (Windows, Docker Desktop) at the end of the b
 | Backup and restore into a separate stack (`docs/operations.md`) | row counts identical, append-only audit trigger still active |
 | Contracts and database schema export are current | passed |
 
+GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs the automated checks on Ubuntu for every push to `main` and every pull request. Backup and restore is the exception and is checked by hand only. There are six jobs:
+
+- contracts;
+- API integration tests;
+- worker tests;
+- sandbox tests;
+- web lint and build;
+- the full Compose stack with the browser tests.
+
+Recent runs: https://github.com/codzz/HauntOps/actions
+
 ## Honest limits
 
 - **No recorded model runs yet.** Replay mode is the default and sends nothing anywhere, but no runs have been recorded, so triage reports "Triage could not use a model" and lists the facts it can derive. The other stages do not use a model. Recording needs a model API key.
 - **Integrations are tested against fake HTTP handlers only.** GitHub, Jira and Slack have not been called with real accounts yet. Those checks are listed as open tasks in the specs.
-- **CI has not run on GitHub yet.** The workflow is in `.github/workflows/ci.yml`.
+- **One browser test is timing-sensitive.** The list-filter keyboard test in `apps/web/e2e/controls.spec.ts` sometimes catches an earlier list request instead of the filtered one. It failed once in CI and passed on rerun.
 - **Code analysis covers C#, TypeScript and Python.** Other languages are reported as unsupported limitations. Java, Go and GitLab are out of scope.
 - **.NET 9 instead of the .NET 10 named in the specification**, because only the .NET 9 SDK was available (see `docs/versions.md`).
 - Security limits (in-memory rate limits, inline scripts allowed by the content security policy, secrets in environment variables) are listed in [security.md](security.md#known-limits).
