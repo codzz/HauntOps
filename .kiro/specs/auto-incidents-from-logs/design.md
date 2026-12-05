@@ -35,7 +35,7 @@ There is one uncommitted one-line change in `apps/web/src/components/states.tsx`
 - **Detection_Settings**: per-project config: enabled, minimum level, threshold, window minutes, look-back hours, cooldown minutes. Table `detection_settings`.
 - **Detector_State**: per-project runtime row holding the lease, the resume cursor, the look-back cursor and the status counters. Table `detector_states`.
 - **Matching_Record**: a `log_records` row of the project whose level rank is at or above the configured minimum level, in the order trace < debug < info < warn < error < fatal.
-- **Message_Pattern**: `log_investigator.fingerprint(message)` - ids, numbers, hex and quoted values replaced by placeholders, truncated to 300 characters.
+- **Message_Pattern**: `log_investigator.fingerprint(message)` = `truncate(normalise(redact(message)), 300)` - the full raw message is redacted first, then ids, numbers, hex and quoted values are replaced by placeholders, then it is truncated to 300 characters. Redacting before the cut keeps a secret that straddles position 300 from being stored in part; the pattern is never redacted again after the cut.
 - **Detection_Group**: Matching_Records of one project with the same service name and the same Message_Pattern.
 - **Window**: a fixed interval of the configured length aligned to UTC, containing a record's `logged_at`.
 - **Burst**: a (Detection_Group, Window) whose Matching_Record count is at least the threshold.
