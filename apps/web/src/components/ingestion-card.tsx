@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Ban, Check, KeyRound, PowerOff, RefreshCw, Webhook } from "lucide-react";
+import { ConfirmButton } from "@/components/confirm-button";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -74,6 +75,10 @@ export function IngestionCard({ projectId }: { projectId: string }) {
     }
   }
 
+  const rotate = () => void run(
+    () => api<{ value: string }>(`/projects/${projectId}/webhook-secret`, { method: "POST" }),
+    (r) => ({ label: "New webhook signing secret", value: r.value }));
+
   const active = (tokens.data ?? []).filter((t) => !t.revokedAt);
   return (
     <Card>
@@ -99,11 +104,15 @@ export function IngestionCard({ projectId }: { projectId: string }) {
                     <span className="font-medium">{t.name}</span> <code className="text-xs">{t.prefix}…</code>
                     <span className="text-muted-foreground"> · created {when(t.createdAt, "")} · last used {when(t.lastUsedAt, "never")}</span>
                   </span>
-                  <Button size="sm" variant="outline" disabled={busy}
-                          onClick={() => void run(() => api(`/projects/${projectId}/tokens/${t.id}`, { method: "DELETE" }))}>
+                  <ConfirmButton disabled={busy}
+                                 title={`Revoke ${t.name}?`}
+                                 description="This token stops working immediately. Collectors that use it can no longer send logs to this project. This cannot be undone."
+                                 confirmLabel="Revoke token"
+                                 confirmIcon={<Ban aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                                 onConfirm={() => void run(() => api(`/projects/${projectId}/tokens/${t.id}`, { method: "DELETE" }))}>
                     <Ban aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                     Revoke
-                  </Button>
+                  </ConfirmButton>
                 </li>
               ))}
             </ul>
@@ -139,19 +148,31 @@ export function IngestionCard({ projectId }: { projectId: string }) {
           )}
           {webhook.data && (
             <div className="flex flex-wrap gap-2">
-              <Button disabled={busy} onClick={() => void run(
-                () => api<{ value: string }>(`/projects/${projectId}/webhook-secret`, { method: "POST" }),
-                (r) => ({ label: "New webhook signing secret", value: r.value }))}>
-                {webhook.data.configured
-                  ? <RefreshCw aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-                  : <Webhook aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
-                {webhook.data.configured ? "Rotate secret" : "Enable webhook"}
-              </Button>
-              {webhook.data.configured && (
-                <Button variant="outline" disabled={busy}
-                        onClick={() => void run(() => api(`/projects/${projectId}/webhook-secret`, { method: "DELETE" }))}>
-                  <PowerOff aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-                  Disable webhook
+              {webhook.data.configured ? (
+                <>
+                  <ConfirmButton variant="default" size="default" disabled={busy}
+                                 title="Rotate the signing secret?"
+                                 description="The current secret stops working immediately. Senders must switch to the new one."
+                                 confirmLabel="Rotate secret"
+                                 confirmIcon={<RefreshCw aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                                 onConfirm={rotate}>
+                    <RefreshCw aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                    Rotate secret
+                  </ConfirmButton>
+                  <ConfirmButton size="default" disabled={busy}
+                                 title="Disable the alert webhook?"
+                                 description="The signing secret is deleted and signed alerts are refused until you enable the webhook again with a new secret."
+                                 confirmLabel="Disable webhook"
+                                 confirmIcon={<PowerOff aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                                 onConfirm={() => void run(() => api(`/projects/${projectId}/webhook-secret`, { method: "DELETE" }))}>
+                    <PowerOff aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                    Disable webhook
+                  </ConfirmButton>
+                </>
+              ) : (
+                <Button disabled={busy} onClick={rotate}>
+                  <Webhook aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                  Enable webhook
                 </Button>
               )}
             </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus, Trash } from "lucide-react";
+import { ConfirmButton } from "@/components/confirm-button";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -63,10 +64,14 @@ export function ServicesCard({ projectId, myRole, refreshKey = 0 }: { projectId:
                   {s.language && <span className="text-muted-foreground"> · {s.language}</span>}
                 </span>
                 {isOwner && (
-                  <Button variant="outline" size="sm" onClick={() => void remove(s.id)}>
+                  <ConfirmButton title={`Remove ${s.name}?`}
+                                 description={`${s.name} is deleted from this project. Incidents linked to it are kept but no longer show a service.`}
+                                 confirmLabel="Remove"
+                                 confirmIcon={<Trash aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                                 onConfirm={() => void remove(s.id)}>
                     <Trash aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                     Remove
-                  </Button>
+                  </ConfirmButton>
                 )}
               </li>
             ))}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PlugZap, Save, Unplug } from "lucide-react";
+import { ConfirmButton } from "@/components/confirm-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -127,10 +128,15 @@ export function IntegrationCard({ projectId, item, canManage, storageAvailable, 
                     <PlugZap aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                     {busy === "test" ? "Testing…" : "Test connection"}
                   </Button>
-                  <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void run("delete", () => api(path, { method: "DELETE" }))}>
+                  <ConfirmButton size="default" disabled={busy !== null}
+                                 title={`Disconnect ${item.kind}?`}
+                                 description={`The stored credential and settings are deleted. HauntOps stops using ${item.kind} for this project until someone saves a new credential.`}
+                                 confirmLabel="Disconnect"
+                                 confirmIcon={<Unplug aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                                 onConfirm={() => void run("delete", () => api(path, { method: "DELETE" }))}>
                     <Unplug aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                     {busy === "delete" ? "Disconnecting…" : "Disconnect"}
-                  </Button>
+                  </ConfirmButton>
                 </>
               )}
             </div>

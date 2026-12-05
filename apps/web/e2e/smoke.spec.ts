@@ -249,6 +249,7 @@ test("an owner saves a Slack webhook, sees that it was not tested, and disconnec
   await slack.getByRole("button", { name: "Test connection" }).click();
   await expect(slack.getByText(/Not tested: Slack incoming webhooks have no read-only check/)).toBeVisible();
   await slack.getByRole("button", { name: "Disconnect" }).click();
+  await page.getByRole("alertdialog", { name: "Disconnect Slack?" }).getByRole("button", { name: "Disconnect" }).click();
   await expect(slack.getByText("Not configured")).toBeVisible();
 });
 
@@ -268,7 +269,15 @@ test("an owner creates an ingestion token that is shown once, then revokes it", 
   await expect(page.getByText(token)).toHaveCount(0);
   const row = tokens.getByRole("listitem").filter({ hasText: name });
   await expect(row).toContainText(token.slice(0, 11));
+  // Revoking asks first. Focus starts on Cancel, and cancelling keeps the token.
   await row.getByRole("button", { name: "Revoke" }).click();
+  const confirm = page.getByRole("alertdialog", { name: `Revoke ${name}?` });
+  await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(confirm).toHaveCount(0);
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: "Revoke" }).click();
+  await confirm.getByRole("button", { name: "Revoke token" }).click();
   await expect(tokens.getByRole("listitem").filter({ hasText: name })).toHaveCount(0);
 });
 

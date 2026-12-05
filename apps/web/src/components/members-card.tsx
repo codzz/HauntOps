@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LogOut, UserMinus, UserPlus } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
+import { ConfirmButton } from "@/components/confirm-button";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -85,13 +86,26 @@ export function MembersCard({ projectId, myRole, myUserId }: { projectId: string
                   <OriginBadge origin={m.origin} />
                 </span>
               </span>
-              {(isOwner || m.userId === myUserId) && (
-                <Button variant="ghost" size="xs" className="shrink-0" onClick={() => void remove(m.userId)}>
-                  {m.userId === myUserId
-                    ? <LogOut aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-                    : <UserMinus aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
-                  {m.userId === myUserId ? "Leave" : "Remove"}
-                </Button>
+              {m.userId === myUserId ? (
+                <ConfirmButton variant="ghost" size="xs" className="shrink-0"
+                               title="Leave this project?"
+                               description="You lose access to this project and its incidents. An owner has to add you again to undo this."
+                               confirmLabel="Leave"
+                               confirmIcon={<LogOut aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                               onConfirm={() => void remove(m.userId)}>
+                  <LogOut aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                  Leave
+                </ConfirmButton>
+              ) : isOwner && (
+                <ConfirmButton variant="ghost" size="xs" className="shrink-0"
+                               title={`Remove ${m.displayName}?`}
+                               description={`${m.displayName} loses access to this project and its incidents. Their account stays. You can add them again later.`}
+                               confirmLabel="Remove"
+                               confirmIcon={<UserMinus aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                               onConfirm={() => void remove(m.userId)}>
+                  <UserMinus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                  Remove
+                </ConfirmButton>
               )}
             </li>
           ))}
