@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Settings } from "lucide-react";
-import { NativeSelect } from "@/components/native-select";
 import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { api } from "@/lib/api";
 import type { InvestigationStatus, JobStatus, User } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -57,6 +57,9 @@ export default function OperationsPage() {
     }
   }
 
+  // Same text as the option and the trigger, including the count, for example "DeadLettered (3)".
+  const statusItems = statuses.map((s) => ({ value: s, label: `${s}${jobs.data ? ` (${jobs.data.counts[s] ?? 0})` : ""}` }));
+
   const crumbs = [{ label: "Settings", href: "/settings", icon: Settings }, { label: "Operations" }];
   if (me.loading) return <Page crumbs={crumbs}><LoadingBlock /></Page>;
   if (me.data && !me.data.isAdmin) {
@@ -67,11 +70,14 @@ export default function OperationsPage() {
     <Page
       crumbs={crumbs}
       actions={
-        <NativeSelect aria-label="Job status" className="w-48" value={status} onChange={(e) => setStatus(e.target.value as JobStatus)}>
-          {statuses.map((s) => (
-            <option key={s} value={s}>{s}{jobs.data ? ` (${jobs.data.counts[s] ?? 0})` : ""}</option>
-          ))}
-        </NativeSelect>
+        <Select items={statusItems} value={status} onValueChange={(v) => { if (v) setStatus(v); }}>
+          <SelectTrigger aria-label="Job status" className="w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {statusItems.map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
       }
     >
     <div className="space-y-6">

@@ -2,16 +2,21 @@
 
 import { useState } from "react";
 import { OriginBadge } from "@/components/badges";
-import { NativeSelect } from "@/components/native-select";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { ApiError, api, fieldError } from "@/lib/api";
 import type { Member, ProjectRole } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+
+const roleItems: { value: ProjectRole; label: string }[] = [
+  { value: "Member", label: "Member" },
+  { value: "Owner", label: "Owner" },
+];
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -99,10 +104,14 @@ export function MembersCard({ projectId, myRole, myUserId }: { projectId: string
             <div className="flex items-end gap-2">
               <div className="flex-1 space-y-1.5">
                 <Label htmlFor="member-role">Role</Label>
-                <NativeSelect id="member-role" className="w-full" value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
-                  <option>Member</option>
-                  <option>Owner</option>
-                </NativeSelect>
+                <Select items={roleItems} value={role} onValueChange={(v) => { if (v) setRole(v); }}>
+                  <SelectTrigger id="member-role">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {roleItems.map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
               </div>
               <Button type="submit" disabled={busy || !email}>{busy ? "Adding…" : "Add"}</Button>
             </div>

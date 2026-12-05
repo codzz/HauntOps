@@ -4,12 +4,12 @@ import { useState } from "react";
 import { Blocks } from "lucide-react";
 import { IntegrationCard } from "@/components/integration-card";
 import { Page, Section } from "@/components/page";
-import { NativeSelect } from "@/components/native-select";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { AppConfig, IntegrationList, Project } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -48,6 +48,7 @@ export default function IntegrationsPage() {
   const config = useApi<AppConfig>("/config");
   const [selected, setSelected] = useState<string>("");
   const project = projects.data?.find((p) => p.id === selected) ?? projects.data?.[0] ?? null;
+  const projectItems = (projects.data ?? []).map((p) => ({ value: p.id, label: p.name }));
 
   return (
     <Page crumbs={[{ label: "Integrations", icon: Blocks }]}>
@@ -84,9 +85,14 @@ export default function IntegrationsPage() {
           action={
             <div className="flex items-center gap-2">
               <Label htmlFor="integration-project" className="text-muted-foreground">Project</Label>
-              <NativeSelect id="integration-project" className="w-64" value={project.id} onChange={(e) => setSelected(e.target.value)}>
-                {projects.data!.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </NativeSelect>
+              <Select items={projectItems} value={project.id} onValueChange={(v) => { if (v) setSelected(v); }}>
+                <SelectTrigger id="integration-project" className="w-64 max-w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {projectItems.map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
           }
         >

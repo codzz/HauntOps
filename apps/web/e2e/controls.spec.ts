@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page, type Request } from "@playwright/test";
-import { buttonIconViolations } from "./controls";
+import { buttonIconViolations, choose } from "./controls";
 
 // Part B (controls and icons) checks. Requires the demo profile: the demo sign-in and the seeded demo projects.
 
@@ -11,8 +11,7 @@ const FIXTURE_TITLE = "Controls spec fixture (test data)";
 // Interaction adapters. Every interaction with a replaced control goes through these, so the fixing tasks switch
 // their bodies (B1: `choose`, B2: `setStartTime` from ./controls) without touching any expected value.
 async function pick(page: Page, trigger: Locator, option: string) {
-  void page;
-  await trigger.selectOption({ label: option });
+  await choose(page, trigger, option);
 }
 
 /** Sets "When did it start?" to a local date ("YYYY-MM-DD") and a 24-hour time ("HH:MM"). */
@@ -96,7 +95,6 @@ const incidentStatuses = ["Open", "Investigating", "Resolved"] as const;
 
 test.describe("Part B bug condition exploration", () => {
   test("no native select on pages with dropdowns", async ({ page }) => {
-    test.fail(true, "Bug condition exploration: enabled by task B1");
     await signIn(page);
     const counts: Record<string, number> = {};
 
@@ -124,16 +122,16 @@ test.describe("Part B bug condition exploration", () => {
   });
 
   test("severity and status options show the badge icon", async ({ page }) => {
-    test.fail(true, "Bug condition exploration: enabled by task B1");
     await signIn(page);
     // Opens the control, then counts the icons in each value option ("Any …" items carry no icon by design).
+    // The check mark on the selected option is not a badge icon, so only the option's text part is counted.
     const optionIcons = async (trigger: Locator, names: readonly string[], where: string) => {
       await expect(trigger).toBeVisible();
       await trigger.click();
       const option = (name: string) => page.getByRole("option", { name, exact: true });
       await expect(option(names[0]!)).toHaveCount(1);
       const icons: Record<string, number> = {};
-      for (const name of names) icons[name] = await option(name).locator("svg").count();
+      for (const name of names) icons[name] = await option(name).locator("[data-slot=select-item-text] svg").count();
       await page.keyboard.press("Escape");
       expect.soft(icons, `${where}: icons per option`).toEqual(Object.fromEntries(names.map((n) => [n, 1])));
     };
@@ -202,6 +200,131 @@ test.describe("Part B bug condition exploration", () => {
       await ready();
       expect.soft(await buttonIconViolations(page), label).toEqual([]);
     }
+  });
+});
+
+// Property 6 fix checks for B1: every replaced dropdown is the app Select, not a native control.
+
+/**
+ * Checks one Select: a 32px `combobox` with the old name whose popup opens under the trigger, and whose selected option
+ * has `aria-selected="true"` and a visible check mark. With `option`, it first chooses that option.
+ */
+async function checkSelect(page: Page, trigger: Locator, name: string, option?: string) {
+  await expect(trigger, name).toHaveRole("combobox");
+  await expect(trigger, name).toHaveAccessibleName(name);
+  expect((await trigger.boundingBox())?.height, `${name}: trigger height`).toBe(32);
+  if (option) await choose(page, trigger, option);
+  await trigger.click();
+  const popup = page.locator("[data-slot=select-content][data-open]");
+  await expect(popup, `${name}: popup`).toBeVisible();
+  // Under the trigger, never over it. Near the bottom of the viewport the popup flips above (data-side="top"), like
+  // DropdownMenu; it still must not cover the trigger.
+  await expect.poll(async () => {
+    const t = await trigger.boundingBox();
+    const p = await popup.boundingBox();
+    if (!t || !p) return "not measured";
+    const side = await popup.getAttribute("data-side");
+    if (side === "bottom") return p.y >= t.y + t.height ? "ok" : `bottom popup starts at ${p.y}, trigger ends at ${t.y + t.height}`;
+    if (side === "top") return p.y + p.height <= t.y ? "ok" : `top popup ends at ${p.y + p.height}, trigger starts at ${t.y}`;
+    return `side ${side}`;
+  }, { message: `${name}: popup opens beside the trigger, not over it` }).toBe("ok");
+  const selected = popup.locator("[role=option][aria-selected=true]");
+  await expect(selected, `${name}: one selected option`).toHaveCount(1);
+  if (option) await expect(selected, `${name}: selected option`).toContainText(option);
+  await expect(selected.locator("[data-slot=select-item-indicator] svg"), `${name}: check mark`).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(popup, `${name}: popup closes`).toBeHidden();
+}
+
+test.describe("Part B fix checks (B1 Select)", () => {
+  test("a visible label resolves to the Select trigger", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/incidents/new");
+    await expect(page.getByLabel("Project")).toHaveRole("combobox");
+  });
+
+  test("every replaced select is a 32px combobox whose popup opens under it", async ({ page }) => {
+    test.setTimeout(90_000);
+    await signIn(page);
+    const services = await servicesOf(page, await idOf(page, SAMPLE));
+
+    await page.goto("/incidents");
+    await checkSelect(page, page.getByLabel("Filter by project"), "Filter by project", SAMPLE);
+    await checkSelect(page, page.getByLabel("Filter by service"), "Filter by service", services[0]!.name);
+    await checkSelect(page, page.getByLabel("Filter by status"), "Filter by status", "Investigating");
+    await checkSelect(page, page.getByLabel("Filter by severity"), "Filter by severity", "Medium");
+
+    await page.goto("/incidents/new");
+    await checkSelect(page, page.getByLabel("Project"), "Project", SAMPLE);
+    await checkSelect(page, page.getByLabel("Affected service (optional)"), "Affected service (optional)", services[0]!.name);
+    await checkSelect(page, page.getByLabel("Severity"), "Severity", "Low");
+
+    // The Properties panel saves on change, so only the current selection is checked there.
+    const id = await fixtureIncident(page);
+    await page.goto(`/incidents/${id}#summary`);
+    await expect(page.getByLabel("Affected service", { exact: true })).toBeEnabled();
+    await checkSelect(page, page.getByLabel("Severity"), "Severity");
+    await checkSelect(page, page.getByLabel("Affected service", { exact: true }), "Affected service");
+
+    await page.goto(`/projects/${await idOf(page, INVENTORY)}`);
+    await checkSelect(page, page.getByLabel("Role"), "Role", "Owner");
+
+    await page.goto("/integrations");
+    await checkSelect(page, page.getByLabel("Project", { exact: true }), "Project");
+
+    await showAdminControls(page);
+    await page.goto("/settings/operations");
+    await checkSelect(page, page.getByLabel("Job status"), "Job status");
+  });
+
+  test("severity and status values show the badge icon on the trigger", async ({ page }) => {
+    await signIn(page);
+    const valueIcons = (trigger: Locator) => trigger.locator("[data-slot=select-value] svg");
+
+    await page.goto("/incidents");
+    const status = page.getByLabel("Filter by status");
+    const severity = page.getByLabel("Filter by severity");
+    await expect(valueIcons(status)).toHaveCount(0);
+    await choose(page, status, "Resolved");
+    await expect(valueIcons(status)).toHaveCount(1);
+    await choose(page, severity, "Critical");
+    await expect(valueIcons(severity)).toHaveCount(1);
+
+    await page.goto("/incidents/new");
+    const newSeverity = page.getByLabel("Severity");
+    await expect(newSeverity).toHaveText("High");
+    await expect(valueIcons(newSeverity)).toHaveCount(1);
+    await choose(page, newSeverity, "Medium");
+    await expect(valueIcons(newSeverity)).toHaveCount(1);
+  });
+
+  test("keyboard: Enter opens, arrows move, Enter chooses, Escape closes without a change", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/incidents");
+    const status = page.getByLabel("Filter by status");
+    const popup = page.locator("[data-slot=select-content][data-open]");
+    await expect(status).toHaveText("Any status");
+
+    const request = page.waitForRequest(isIncidentList);
+    await status.focus();
+    await page.keyboard.press("Enter");
+    await expect(popup).toBeVisible();
+    await expect(page.getByRole("option", { name: "Any status", exact: true })).toHaveAttribute("data-highlighted", "");
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("option", { name: "Open", exact: true })).toHaveAttribute("data-highlighted", "");
+    await page.keyboard.press("Enter");
+    await expect(popup).toBeHidden();
+    await expect(status).toHaveText("Open");
+    await expect(status).toBeFocused();
+    expect(new URL((await request).url()).searchParams.toString()).toBe("status=Open");
+
+    await page.keyboard.press("Enter");
+    await expect(popup).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(popup).toBeHidden();
+    await expect(status).toHaveText("Open");
+    await expect(status).toBeFocused();
   });
 });
 

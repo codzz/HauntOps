@@ -69,7 +69,7 @@ test("first-run setup, user management, password change and project sharing", as
   // The admin can open the operations view of the job queue.
   await page.getByRole("link", { name: "Open operations" }).click();
   await expect(page.getByRole("heading", { name: "Operations" })).toBeVisible();
-  await expect(page.getByLabel("Job status")).toHaveValue("DeadLettered");
+  await expect(page.getByRole("combobox", { name: "Job status" })).toContainText("DeadLettered");
 
   // The admin creates a project through the setup wizard, without a repository or logs, and shares it with the teammate.
   await page.goto("/projects/new");

@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import { CircleCheck } from "lucide-react";
-import { NativeSelect } from "@/components/native-select";
+import { SeverityLabel } from "@/components/badges";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api, fieldError } from "@/lib/api";
-import type { Incident, Service } from "@/lib/types";
+import type { Incident, Service, Severity } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+
+const severityItems = (["Critical", "High", "Medium", "Low"] as const).map((s) => ({ value: s, label: s }));
 
 /** Properties panel: severity and service on top, then resolve or reopen. Changes save immediately. */
 export function IncidentControls({ incident, onChanged }: { incident: Incident; onChanged: () => void }) {
@@ -35,6 +38,7 @@ export function IncidentControls({ incident, onChanged }: { incident: Incident; 
   }
 
   const resolved = incident.status === "Resolved";
+  const serviceItems = [{ value: null as string | null, label: "Not set" }, ...(services.data ?? []).map((s) => ({ value: s.id as string | null, label: s.name }))];
 
   return (
     <Card className="gap-4 lg:self-start">
@@ -44,23 +48,29 @@ export function IncidentControls({ incident, onChanged }: { incident: Incident; 
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="edit-severity">Severity</Label>
-          <NativeSelect id="edit-severity" value={incident.severity} disabled={busy}
-            onChange={(e) => void patch({ severity: e.target.value })}>
-            <option>Critical</option>
-            <option>High</option>
-            <option>Medium</option>
-            <option>Low</option>
-          </NativeSelect>
+          <Select items={severityItems} value={incident.severity} disabled={busy}
+            onValueChange={(v) => { if (v) void patch({ severity: v }); }}>
+            <SelectTrigger id="edit-severity">
+              <SelectValue>{(v: Severity) => <SeverityLabel severity={v} />}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {severityItems.map((i) => (
+                <SelectItem key={i.value} value={i.value}><SeverityLabel severity={i.value} /></SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="space-y-2">
           <Label htmlFor="edit-service">Affected service</Label>
-          <NativeSelect id="edit-service" value={incident.serviceId ?? ""} disabled={busy || !services.data}
-            onChange={(e) => void patch(e.target.value ? { serviceId: e.target.value } : { clearService: true })}>
-            <option value="">Not set</option>
-            {services.data?.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </NativeSelect>
+          <Select items={serviceItems} value={incident.serviceId ?? null} disabled={busy || !services.data}
+            onValueChange={(v) => void patch(v ? { serviceId: v } : { clearService: true })}>
+            <SelectTrigger id="edit-service">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {serviceItems.map((i) => <SelectItem key={i.value ?? "none"} value={i.value}>{i.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </div>
 
         <Separator />

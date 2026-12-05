@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { choose } from "./controls";
 /** The sidebar's links. Breadcrumbs repeat section names, so tests click the navigation explicitly. */
 const nav = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 
@@ -33,10 +34,10 @@ test("sign in with the demo account, see labelled demo data, create an incident,
 
   // Create a real incident in the demo project.
   const title = `E2E incident ${Date.now()}`;
-  await page.getByLabel("Project").selectOption({ label: "Sample e-commerce (DEMO DATA)" });
+  await choose(page, page.getByLabel("Project"), "Sample e-commerce (DEMO DATA)");
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("What happened?").fill("Created by the end-to-end smoke test.");
-  await page.getByLabel("Severity").selectOption("Critical");
+  await choose(page, page.getByLabel("Severity"), "Critical");
   // Inside the demo log fixture (DEMO DATA): 2026-01-15 10:05 UTC. The browser runs in UTC (playwright.config.ts).
   await page.getByLabel(/When did it start/).fill("2026-01-15T10:05");
   await page.getByRole("button", { name: "Create incident" }).click();
@@ -147,9 +148,9 @@ test("an incident can be resolved with a note, appears under recently resolved, 
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await page.goto("/incidents/new");
   const title = `Lifecycle ${Date.now()}`;
-  await page.getByLabel("Project").selectOption({ label: "Sample e-commerce (DEMO DATA)" });
+  await choose(page, page.getByLabel("Project"), "Sample e-commerce (DEMO DATA)");
   // The demo project has registered services (DEMO DATA), so the service picker appears.
-  await page.getByLabel(/Affected service/).selectOption({ label: "order-service" });
+  await choose(page, page.getByLabel(/Affected service/), "order-service");
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("What happened?").fill("Created by the end-to-end lifecycle test.");
   await page.getByRole("button", { name: "Create incident" }).click();
@@ -200,7 +201,7 @@ test("a Python demo investigation maps the traceback to code and reproduces it w
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await page.goto("/incidents/new");
   const title = `Inventory E2E ${Date.now()}`;
-  await page.getByLabel("Project").selectOption({ label: "Inventory service (DEMO DATA)" });
+  await choose(page, page.getByLabel("Project"), "Inventory service (DEMO DATA)");
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("What happened?").fill("Adding items to the basket fails since the release (end-to-end test).");
   // Inside the inventory log fixture (DEMO DATA). The browser runs in UTC (playwright.config.ts).
@@ -235,7 +236,7 @@ test("an owner saves a Slack webhook, sees that it was not tested, and disconnec
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
   await nav(page).getByRole("link", { name: "Integrations", exact: true }).click();
-  await page.getByLabel("Project", { exact: true }).selectOption({ label: "Inventory service (DEMO DATA)" });
+  await choose(page, page.getByLabel("Project", { exact: true }), "Inventory service (DEMO DATA)");
   // Test value only: the URL has the webhook shape but is not a real webhook.
   await page.locator("#Slack-secret").fill("https://hooks.slack.com/services/TESTONLY/TESTONLY/notarealwebhook000000");
   await page.locator("#Slack-channelLabel").fill("#e2e-test");
@@ -277,7 +278,7 @@ test("a proposed action shows what will be sent, and approving it without an int
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await page.goto("/incidents/new");
   const title = `Approval ${Date.now()}`;
-  await page.getByLabel("Project").selectOption({ label: "Sample e-commerce (DEMO DATA)" });
+  await choose(page, page.getByLabel("Project"), "Sample e-commerce (DEMO DATA)");
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("What happened?").fill("Created by the end-to-end approval test.");
   await page.getByRole("button", { name: "Create incident" }).click();
@@ -340,8 +341,8 @@ test("the project setup wizard creates a project, offers an ingestion token, and
   await expect(summary).toContainText("Discovery: not run");
   await expect(summary).toContainText("Log ingestion: token created");
   await page.getByRole("link", { name: "Create an incident" }).click();
-  await expect(page.getByLabel("Project")).toHaveValue(/^[0-9a-f-]{36}$/);
-  await expect(page.getByLabel("Project").locator("option:checked")).toHaveText(name);
+  await expect(page).toHaveURL(/projectId=[0-9a-f-]{36}/);
+  await expect(page.getByRole("combobox", { name: "Project" })).toHaveText(name);
 });
 
 test("pages and API answers carry security headers, and oversized bodies are refused", async ({ page, request }) => {

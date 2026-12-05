@@ -109,7 +109,7 @@ The Part B exploration tests in task 3a are Playwright tests. After their failur
   - Mark task complete when tests are written, run, and passing on unfixed code
   - _Requirements: 3.12, 3.13, 3.14, 3.15, 3.16, 3.17_
 
-- [ ] B1. Replace every `NativeSelect` with the shadcn `Select` (own commit)
+- [x] B1. Replace every `NativeSelect` with the shadcn `Select` (own commit)
   - In `apps/web`: `npx shadcn@latest add select`; decline every prompt to overwrite `button.tsx`, `popover.tsx`, `input.tsx` or `card.tsx`; `git diff -- apps/web/src/components/ui/button.tsx apps/web/src/components/ui/popover.tsx apps/web/src/components/ui/input.tsx` must be empty
   - Restyle `apps/web/src/components/ui/select.tsx` in this commit before any page uses it (design "B1: `Select`" items 1 to 5): `SelectTrigger` with the control rules, `w-full justify-between gap-1.5 pl-2.5 pr-2`, `data-placeholder:text-muted-foreground`, `ChevronDown` icon, no `size="sm"` variant; `SelectValue` `truncate`; `SelectContent` with the `DropdownMenuContent` popup classes, `min-w-(--anchor-width) max-h-(--available-height)`, `alignItemWithTrigger={false}` default, scroll arrows `ChevronUp`/`ChevronDown`; `SelectItem` with `DropdownMenuItem` classes plus `pr-8` and a `Check` indicator at `absolute right-2`; `SelectGroup`/`SelectLabel`/`SelectSeparator` restyled to the dropdown label and separator classes; lucide icons `aria-hidden`, `strokeWidth={1.75}`; `motion-reduce:` classes on animations; tokens only
   - `apps/web/src/components/badges.tsx` (additive only): export `severityIcon` and `statusIcon`; add `SeverityLabel({ severity })` and `StatusLabel({ status })`; `SeverityBadge` and `StatusBadge` render exactly as today

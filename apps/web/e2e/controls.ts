@@ -1,4 +1,11 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+
+/** Opens a Select by its trigger and picks the option with this exact name. */
+export async function choose(page: Page, trigger: Locator, option: string) {
+  await trigger.click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+  await expect(trigger).toContainText(option);
+}
 
 /** Fails when the page renders a browser-default control: a native select, a date/time input or a details disclosure. */
 export async function noBrowserDefaults(page: Page) {

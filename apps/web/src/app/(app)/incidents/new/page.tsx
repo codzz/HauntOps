@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { Siren } from "lucide-react";
-import { NativeSelect } from "@/components/native-select";
+import { SeverityLabel } from "@/components/badges";
 import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -12,10 +12,13 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api, fieldError } from "@/lib/api";
-import type { Incident, Project, Service } from "@/lib/types";
+import type { Incident, Project, Service, Severity } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+
+const severityItems = (["Critical", "High", "Medium", "Low"] as const).map((s) => ({ value: s, label: s }));
 
 function NewIncidentForm() {
   const router = useRouter();
@@ -24,12 +27,14 @@ function NewIncidentForm() {
   const [projectId, setProjectId] = useState(preselected);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [severity, setSeverity] = useState("High");
+  const [severity, setSeverity] = useState<Severity>("High");
   const [occurredAt, setOccurredAt] = useState("");
   const [serviceId, setServiceId] = useState("");
   const services = useApi<Service[]>(projectId ? `/projects/${projectId}/services` : null);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  const projectItems = (projects.data ?? []).map((p) => ({ value: p.id, label: p.name }));
+  const serviceItems = [{ value: null as string | null, label: "Not sure" }, ...(services.data ?? []).map((s) => ({ value: s.id as string | null, label: s.name }))];
 
   if (projects.loading) return <LoadingBlock rows={2} />;
   if (projects.error) return <ErrorBlock message={projects.error} onRetry={projects.reload} />;
@@ -78,23 +83,27 @@ function NewIncidentForm() {
       <div className="grid gap-5 sm:grid-cols-2">
       <div className="space-y-2 sm:col-span-2">
         <Label htmlFor="project">Project</Label>
-        <NativeSelect id="project" value={projectId} onChange={(e) => { setProjectId(e.target.value); setServiceId(""); }} aria-invalid={!!field("projectId")}>
-          <option value="">Select a project…</option>
-          {projects.data?.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
-          ))}
-        </NativeSelect>
+        <Select items={projectItems} value={projectId || null} onValueChange={(v) => { setProjectId(v ?? ""); setServiceId(""); }}>
+          <SelectTrigger id="project" aria-invalid={!!field("projectId")}>
+            <SelectValue placeholder="Select a project…" />
+          </SelectTrigger>
+          <SelectContent>
+            {projectItems.map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
         {field("projectId") && <p className="text-sm text-destructive">{field("projectId")}</p>}
       </div>
       {services.data && services.data.length > 0 && (
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="service">Affected service (optional)</Label>
-          <NativeSelect id="service" value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
-            <option value="">Not sure</option>
-            {services.data.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </NativeSelect>
+          <Select items={serviceItems} value={serviceId || null} onValueChange={(v) => setServiceId(v ?? "")}>
+            <SelectTrigger id="service" aria-invalid={!!field("serviceId")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {serviceItems.map((i) => <SelectItem key={i.value ?? "none"} value={i.value}>{i.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
           {field("serviceId") && <p className="text-sm text-destructive">{field("serviceId")}</p>}
         </div>
       )}
@@ -116,12 +125,16 @@ function NewIncidentForm() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="severity">Severity</Label>
-        <NativeSelect id="severity" value={severity} onChange={(e) => setSeverity(e.target.value)}>
-          <option>Critical</option>
-          <option>High</option>
-          <option>Medium</option>
-          <option>Low</option>
-        </NativeSelect>
+        <Select items={severityItems} value={severity} onValueChange={(v) => { if (v) setSeverity(v); }}>
+          <SelectTrigger id="severity">
+            <SelectValue>{(v: Severity) => <SeverityLabel severity={v} />}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {severityItems.map((i) => (
+              <SelectItem key={i.value} value={i.value}><SeverityLabel severity={i.value} /></SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       </div>
       {error && Object.keys(error.fieldErrors).length === 0 && (

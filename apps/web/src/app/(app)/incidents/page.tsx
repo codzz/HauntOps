@@ -4,13 +4,23 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Plus, Search, Siren } from "lucide-react";
 import { IncidentRow } from "@/components/incident-row";
-import { NativeSelect } from "@/components/native-select";
+import { SeverityLabel, StatusLabel } from "@/components/badges";
 import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { IncidentList, Project, Service } from "@/lib/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { IncidentList, IncidentStatus, Project, Service, Severity } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+
+const statusItems: { value: IncidentStatus | null; label: string }[] = [
+  { value: null, label: "Any status" },
+  ...(["Open", "Investigating", "Resolved"] as const).map((s) => ({ value: s, label: s })),
+];
+const severityItems: { value: Severity | null; label: string }[] = [
+  { value: null, label: "Any severity" },
+  ...(["Critical", "High", "Medium", "Low"] as const).map((s) => ({ value: s, label: s })),
+];
 
 export default function IncidentsPage() {
   const [q, setQ] = useState("");
@@ -33,6 +43,8 @@ export default function IncidentsPage() {
   }, [q, status, severity, projectId, serviceId]);
   const { data, error, loading, reload } = useApi<IncidentList>(path);
   const filtered = q.trim() || status || severity || projectId || serviceId;
+  const projectItems = [{ value: null as string | null, label: "All projects" }, ...(projects.data ?? []).map((p) => ({ value: p.id as string | null, label: p.name }))];
+  const serviceItems = [{ value: null as string | null, label: "All services" }, ...(services.data ?? []).map((s) => ({ value: s.id as string | null, label: s.name }))];
 
   function clear() {
     setQ(""); setStatus(""); setSeverity(""); setProjectId(""); setServiceId("");
@@ -57,33 +69,48 @@ export default function IncidentsPage() {
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input aria-label="Search incidents" placeholder="Search title or description" value={q} onChange={(e) => setQ(e.target.value)} className="pl-8" />
           </label>
-          <NativeSelect aria-label="Filter by project" className="w-auto max-w-56" value={projectId} onChange={(e) => { setProjectId(e.target.value); setServiceId(""); }}>
-            <option value="">All projects</option>
-            {projects.data?.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </NativeSelect>
+          <Select items={projectItems} value={projectId || null} onValueChange={(v) => { setProjectId(v ?? ""); setServiceId(""); }}>
+            <SelectTrigger aria-label="Filter by project" className="w-auto max-w-56">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {projectItems.map((i) => <SelectItem key={i.value ?? "all"} value={i.value}>{i.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
           {projectId && services.data && services.data.length > 0 && (
-            <NativeSelect aria-label="Filter by service" className="w-auto" value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
-              <option value="">All services</option>
-              {services.data.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </NativeSelect>
+            <Select items={serviceItems} value={serviceId || null} onValueChange={(v) => setServiceId(v ?? "")}>
+              <SelectTrigger aria-label="Filter by service" className="w-auto">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {serviceItems.map((i) => <SelectItem key={i.value ?? "all"} value={i.value}>{i.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
           )}
-          <NativeSelect aria-label="Filter by status" className="w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">Any status</option>
-            <option>Open</option>
-            <option>Investigating</option>
-            <option>Resolved</option>
-          </NativeSelect>
-          <NativeSelect aria-label="Filter by severity" className="w-auto" value={severity} onChange={(e) => setSeverity(e.target.value)}>
-            <option value="">Any severity</option>
-            <option>Critical</option>
-            <option>High</option>
-            <option>Medium</option>
-            <option>Low</option>
-          </NativeSelect>
+          <Select items={statusItems} value={status || null} onValueChange={(v) => setStatus(v ?? "")}>
+            <SelectTrigger aria-label="Filter by status" className="w-auto min-w-32">
+              <SelectValue>{(v: IncidentStatus | null) => (v ? <StatusLabel status={v} /> : "Any status")}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {statusItems.map((i) => (
+                <SelectItem key={i.value ?? "any"} value={i.value}>
+                  {i.value ? <StatusLabel status={i.value} /> : i.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select items={severityItems} value={severity || null} onValueChange={(v) => setSeverity(v ?? "")}>
+            <SelectTrigger aria-label="Filter by severity" className="w-auto min-w-32">
+              <SelectValue>{(v: Severity | null) => (v ? <SeverityLabel severity={v} /> : "Any severity")}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {severityItems.map((i) => (
+                <SelectItem key={i.value ?? "any"} value={i.value}>
+                  {i.value ? <SeverityLabel severity={i.value} /> : i.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {filtered && (
             <Button variant="ghost" onClick={clear} className="text-muted-foreground">
               Clear filters
