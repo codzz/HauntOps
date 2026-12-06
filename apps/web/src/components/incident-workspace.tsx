@@ -74,7 +74,9 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
   const select = (id: string) => { if (isTab(id)) setHash(id); };
 
   // Persisted events are newer than the investigation record fetched at page load.
-  const status = investigation ? statusFromEvents(events) ?? investigation.status : null;
+  // A finished record from the server wins (for example right after a cancel, before its event arrives live).
+  const finished = investigation?.status === "Completed" || investigation?.status === "Failed";
+  const status = investigation ? (finished ? investigation.status : statusFromEvents(events) ?? investigation.status) : null;
   const active = status === "Queued" || status === "Running";
   // Evidence, hypotheses, reports and approvals are written in the same transaction as an event, so each new event refetches.
   const refreshKey = events.length;
