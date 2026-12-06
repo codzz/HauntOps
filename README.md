@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="#try-it-in-five-minutes">Try it</a> ·
+  <a href="#features">Features</a> ·
   <a href="#what-you-will-see">Screenshots</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#point-it-at-your-own-system">Use your own system</a> ·
@@ -31,6 +32,38 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
   <img src="docs/assets/screenshots/root-cause.png" alt="Root cause analysis: ranked hypotheses, each with its investigative score worked out from the evidence behind it" width="900">
   <br><sub>Ranked hypotheses. The score is arithmetic over evidence you can open, not a confidence percentage.</sub>
 </p>
+
+## Features
+
+### Investigation
+- **One-click investigation.** It reads your logs, maps stack frames to source code and to the commits that changed them, runs your tests before and after the suspect commit, and writes a report. You can also let it start by itself (see Incidents below).
+- **A live timeline.** Each stage appears in the UI as soon as it is stored. The timeline recovers from stored history if the connection drops, and you can cancel a running investigation.
+- **Competing hypotheses, each one challenged.** A critic stage tests every explanation. The investigative score is arithmetic over evidence you can open, never presented as a probability.
+- **Your own tests in a sandbox.** `dotnet test` or `pytest` runs at the suspect commit and at its parent, in a locked-down container with no internet and no credentials.
+- **Evidence for every claim.** The report cites stored evidence (E1, E2, …) and lists what is still unknown. You can download it as Markdown or open a printable postmortem to print or save as PDF.
+- **Verdicts on hypotheses.** People mark which hypothesis was the real cause. The Overview tracks the investigator's accuracy: how often the cause was ranked first or in the top three.
+- **Works with no model.** Only triage uses a model, and the other stages are deterministic. The offline demo replays recorded runs.
+
+### Incidents
+- **Many ways in.** Open incidents by hand, from HMAC-signed webhooks, or from Alertmanager and Grafana receivers. Optional detection opens them from bursts of errors in stored logs. Repeated alert deliveries are de-duplicated, and a resolved alert resolves its incident.
+- **Auto-investigate.** Optional per project, off by default: every new incident starts an investigation within about 15 seconds.
+- **Teamwork.** Incidents have assignees, comments, severity and status. Every incident keeps a history of who reported, edited, assigned, resolved or reopened it, and when, along with every investigation it had.
+- **Find things fast.** Filter incidents by project, service, status, severity, source, assignee and creation date. Full-text search covers incidents and evidence.
+- **Overview dashboard.** Widgets you can show or hide: needs attention, incident activity, unresolved by severity and by project, recent and recently resolved incidents, agent activity, and investigator accuracy.
+
+### Actions and integrations
+- **A person approves every outside action.** Jira issues and Slack messages show the exact text before approval. Failures are recorded honestly, and an owner can try again with the same content.
+- **Pick your model provider.** Choose it in Settings: OpenAI, Anthropic, Azure OpenAI, Google Gemini, OpenRouter, Ollama, or any OpenAI-compatible server. Saving tests it, and the next investigation uses it without a restart.
+- **GitHub.** Public repositories need no token; private ones need a read-only token. A discovery step finds the languages, frameworks and test tools, and shows the file behind each finding.
+- **Log ingestion.** Send structured JSON or OpenTelemetry OTLP/HTTP, gzip, deflate or Brotli compressed. Secrets are redacted before storage, and old logs are deleted after a retention period you set.
+
+### Security and operations
+- **Logs stay data.** Log text is treated as untrusted. Prompt injection inside a log stays evidence and never becomes an instruction to the model.
+- **Project isolation and roles.** Every read and write is checked against project membership. Projects have owners and members, and administrators manage the installation.
+- **Account protection.** Accounts lock after repeated failed sign-ins. Users can sign out everywhere, and administrators can disable accounts or force a password change.
+- **Encrypted credentials.** Credentials are encrypted with AES-256-GCM and only their last four characters are ever shown. The encryption key can be rotated.
+- **Hardening and audit.** A content security policy, cross-site request checks, rate limits and containers with dropped capabilities. An append-only audit trail and a system status page are available to administrators.
+- **Self-hosted and simple.** Docker Compose with PostgreSQL as the only infrastructure: no Redis, no vector database, no message broker.
 
 ## Try it in five minutes
 
@@ -112,7 +145,7 @@ The **investigative score** of a hypothesis is the reliability of its supporting
 | Part | Stack | Job |
 |---|---|---|
 | Web | Next.js 16, React 19, TypeScript, Tailwind, shadcn/ui | Onboarding wizard, incident workspace, live timeline, approvals |
-| API | ASP.NET Core 9, EF Core, SignalR | Accounts, project isolation, schema and migrations, jobs, approvals, audit |
+| API | ASP.NET Core 10, EF Core 10, SignalR | Accounts, project isolation, schema and migrations, jobs, approvals, audit |
 | Worker | Python 3.12, LangGraph, Pydantic, Tree-sitter | The investigation stages |
 | Sandbox | Locked-down container on an internal network | Runs your `dotnet test` or `pytest` with no internet and no credentials |
 | Store | PostgreSQL 17 | Data, job queue (`FOR UPDATE SKIP LOCKED`), transactional outbox, full-text search |
@@ -123,7 +156,7 @@ The parts share a set of JSON Schema contracts in [`contracts/`](contracts). C# 
 
 The demo is a starting point. To investigate a real service:
 
-1. **Create a project.** A five-step wizard connects a GitHub repository with a read-only token, then discovers the languages, frameworks and test tools and shows the file behind each finding. See [docs/repositories.md](docs/repositories.md).
+1. **Create a project.** A five-step wizard connects a GitHub repository (public repositories need no token; private ones need a read-only token), then discovers the languages, frameworks and test tools and shows the file behind each finding. See [docs/repositories.md](docs/repositories.md).
 2. **Send logs.** Use a project token with structured JSON or OpenTelemetry OTLP/HTTP:
    ```bash
    curl -X POST "http://127.0.0.1:8080/api/v1/projects/$PROJECT_ID/logs" \
@@ -131,7 +164,7 @@ The demo is a starting point. To investigate a real service:
      -d '{"source":"app.jsonl","records":[{"timestamp":"2026-03-01T10:00:00Z","level":"error","service":"billing","message":"boom"}]}'
    ```
    See [docs/ingestion.md](docs/ingestion.md) for the OpenTelemetry Collector setup.
-3. **Let alerts open incidents.** Each signed request to the alert webhook becomes an incident. The request uses a small JSON body (title, severity, service) and an HMAC-SHA256 signature, and [docs/ingestion.md](docs/ingestion.md#alert-webhook) has a curl example. Alertmanager and Grafana need no relay script: [their own receivers](docs/ingestion.md#alertmanager-and-grafana) take their payloads, authenticated with a per-project alert token. You can also create incidents by hand, or let a project open them from its stored logs when one service logs a burst of matching errors. Log detection is off by default and a project owner turns it on. It then also looks back over the logs already stored, and it calls no model. See [docs/detection.md](docs/detection.md). Starting the investigation takes one click. It doesn't start automatically, because in `live` mode an investigation sends incident details to your model provider, and each one runs your test suite twice. Optional per-project auto-investigation is planned ([#2](https://github.com/codzz/HauntOps/issues/2)).
+3. **Let alerts open incidents.** Each signed request to the alert webhook becomes an incident. The request uses a small JSON body (title, severity, service) and an HMAC-SHA256 signature, and [docs/ingestion.md](docs/ingestion.md#alert-webhook) has a curl example. Alertmanager and Grafana need no relay script: [their own receivers](docs/ingestion.md#alertmanager-and-grafana) take their payloads, authenticated with a per-project alert token. You can also create incidents by hand, or let a project open them from its stored logs when one service logs a burst of matching errors. Log detection is off by default and a project owner turns it on. It then also looks back over the logs already stored, and it calls no model. See [docs/detection.md](docs/detection.md). Starting the investigation takes one click. By default it doesn't start automatically, because in `live` mode an investigation sends incident details to your model provider, and each one runs your test suite twice. A project owner can turn on **Investigate new incidents automatically** in the project settings.
 4. **Connect Jira and Slack** if you want approved actions to reach them. Credentials are encrypted with AES-256-GCM and never shown again. See [docs/integrations.md](docs/integrations.md).
 
 Code analysis currently covers **C#, TypeScript and Python**. For other languages, the report lists the missing analysis as a limitation and does not guess.
@@ -143,7 +176,7 @@ Every integration is optional and set up per project. Project owners configure G
 | Integration | What HauntOps does with it | What you provide | Docs |
 |---|---|---|---|
 | **LLM** | The triage stage sends the incident to the model and gets back a structured summary, validated against a JSON Schema. Administrators pick the provider on the Settings page: OpenAI, Anthropic (its own Messages API), Azure OpenAI, Google Gemini, OpenRouter, a local Ollama, or any OpenAI-compatible server such as vLLM or LM Studio. Saving tests it at once, and the next investigation uses it without a restart. Runs can be recorded and replayed later with no key. | Provider, model and key on the Settings page (or the `HAUNTOPS_MODEL_*` settings in `.env`) | [operations.md](docs/operations.md#choosing-the-model) |
-| **GitHub** | Reads the repository for discovery, code mapping, commit history and tests. The connection test warns you if the token can also write. | Fine-grained token with Contents: read and Metadata: read | [repositories.md](docs/repositories.md) |
+| **GitHub** | Reads the repository for discovery, code mapping, commit history and tests. Public repositories are read without a token (GitHub allows 60 requests an hour this way). The connection test warns you if a token can also write. | Nothing for a public repository; for a private one, a fine-grained token with Contents: read and Metadata: read | [repositories.md](docs/repositories.md) |
 | **Jira** | Creates an issue from the investigation report after a project owner approves the exact text. The link to the new issue is recorded with the approval. | Atlassian Cloud site, account email, API token and project key | [integrations.md](docs/integrations.md) |
 | **Slack** | Posts the investigation summary to a channel after a project owner approves the exact text. | Incoming webhook URL | [integrations.md](docs/integrations.md) |
 | **OpenTelemetry** | Accepts logs over OTLP/HTTP (JSON) from the OpenTelemetry Collector or an SDK. | A project ingestion token | [ingestion.md](docs/ingestion.md) |
