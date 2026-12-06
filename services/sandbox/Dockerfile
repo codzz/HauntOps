@@ -1,6 +1,6 @@
 # HauntOps test sandbox: runs a repository's own tests for one commit, without network access.
 # Toolchains: .NET SDK 10 (dotnet test) and Python 3 with pytest. See docs/sandbox.md.
-FROM mcr.microsoft.com/dotnet/sdk:10.0
+FROM mcr.microsoft.com/dotnet/sdk:11.0
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 python3-pytest \
