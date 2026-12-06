@@ -11,6 +11,7 @@ import { AuditCard } from "@/components/audit-card";
 import { DetectionCard } from "@/components/detection-card";
 import { DiscoveryCard } from "@/components/discovery-card";
 import { MembersCard } from "@/components/members-card";
+import { ProjectSettingsCard } from "@/components/project-settings-card";
 import { Facts, Page, Section } from "@/components/page";
 import { ServicesCard } from "@/components/services-card";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
@@ -70,6 +71,7 @@ export default function ProjectDetailPage() {
             <ServicesCard projectId={p.id} myRole={p.myRole} refreshKey={servicesVersion} />
             <DetectionCard projectId={p.id} myRole={p.myRole} projectOrigin={p.origin} />
             {p.myRole === "Owner" && <IngestionCard projectId={p.id} />}
+            {p.myRole === "Owner" && <ProjectSettingsCard key={p.id} project={p} onSaved={() => project.reload()} />}
             {p.myRole === "Owner" && <AuditCard projectId={p.id} />}
           </div>
 

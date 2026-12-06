@@ -7,6 +7,7 @@ using HauntOps.Api.Detection;
 using HauntOps.Api.Incidents;
 using HauntOps.Api.Ingestion;
 using HauntOps.Api.Integrations;
+using HauntOps.Api.Models;
 using HauntOps.Api.Investigations;
 using HauntOps.Api.Logs;
 using HauntOps.Api.Projects;
@@ -33,6 +34,7 @@ builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSingleton<HauntOps.Api.Realtime.ConnectionRegistry>();
 builder.Services.AddSignalR()
     .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton<IEventBroadcaster, SignalREventBroadcaster>();
@@ -42,7 +44,18 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<OutboxPublisher>()
 // Integration credentials: AES-GCM with HAUNTOPS_ENCRYPTION_KEY. A malformed key stops startup here.
 var protector = SecretProtector.FromConfiguration(builder.Configuration[SecretProtector.KeyVariable]);
 builder.Services.AddSingleton(protector);
+builder.Services.AddRequestDecompression();
+// OpenAPI description of the API, generated from the endpoints (signed-in users only; see MapOpenApi below).
+builder.Services.AddOpenApi();
 builder.Services.AddScoped<ConnectionTester>();
+builder.Services.AddScoped<HauntOps.Api.Models.ModelConnectionTester>();
+// Model connection tests: local models can take a while to load, so a longer timeout; no redirects.
+builder.Services.AddHttpClient(HauntOps.Api.Models.ModelConnectionTester.HttpClientName, c =>
+    {
+        c.Timeout = TimeSpan.FromSeconds(60);
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("HauntOps/0.1 (+self-hosted)");
+    })
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 builder.Services.AddScoped<ActionExecutor>();
 // Outbound calls to integrations: short timeout and no redirects, so a provider cannot bounce a request elsewhere.
 builder.Services.AddHttpClient(ConnectionTester.HttpClientName, c =>
@@ -116,6 +129,7 @@ if (!protector.IsConfigured) app.Logger.LogWarning("{Problem}", protector.Proble
 
 // The API owns the schema. Apply migrations at startup, waiting for the database to accept connections.
 await ApplyMigrationsAsync(app);
+await HauntOps.Api.Security.KeyRotation.RunAtStartupAsync(app);
 
 if (profile == "demo")
 {
@@ -130,7 +144,15 @@ if (profile == "demo")
 }
 
 app.UseHttpHardening();
-app.UseExceptionHandler();
+// A body over an endpoint's limit is the client's error (413), wherever the body is read.
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = ex => ex is BadHttpRequestException bad ? bad.StatusCode : StatusCodes.Status500InternalServerError
+});
+// Collectors and SDKs compress request bodies (the OpenTelemetry Collector sends gzip by default). The decompressed size
+// is still held to each endpoint's request size limit, so a small compressed body cannot expand without bound.
+app.UseRequestDecompression();
+app.UseRequestInputGuard();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
@@ -160,6 +182,11 @@ app.MapLogEndpoints();
 app.MapIntegrationEndpoints();
 app.MapIngestionCredentialEndpoints();
 app.MapAlertWebhookEndpoints();
+app.MapAlertReceiverEndpoints();
+app.MapModelEndpoints();
+app.MapStatusEndpoints(profile);
+// For people writing scripts and integrations: /api/openapi/v1.json. It describes the endpoints, never data.
+app.MapOpenApi("/api/openapi/{documentName}.json").RequireAuthorization();
 app.MapDetectionEndpoints();
 app.MapDetectionReadEndpoints();
 app.MapApprovalEndpoints();

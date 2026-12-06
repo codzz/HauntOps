@@ -1,12 +1,23 @@
 <!--
   Pre-restores test packages into the sandbox image (NUGET_PACKAGES=/opt/nuget). The sandbox has no network, so a
   repository's tests can only use packages listed here. Add a PackageReference to support another test stack.
+  The image has the .NET 10 SDK. Restoring for net8.0 and net9.0 as well puts their reference packs in the cache, so
+  repositories that still target those can be built; their tests run on the .NET 10 runtime (DOTNET_ROLL_FORWARD).
 -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFrameworks>net10.0;net9.0;net8.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
+    <!-- An executable with ASP.NET Core, so restore also caches the app host and ASP.NET Core packs that web and console
+         projects need for each target framework. -->
+    <OutputType>Exe</OutputType>
+    <!-- Restore the full dependency graph: the SDK would otherwise skip packages that .NET 10 provides, which net8.0
+         and net9.0 projects still need. -->
+    <RestoreEnablePackagePruning>false</RestoreEnablePackagePruning>
   </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.2" />

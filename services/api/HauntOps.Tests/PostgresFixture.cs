@@ -34,8 +34,11 @@ public sealed class PostgresFixture : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("RateLimit:ActionsPerMinute", "1000");
         builder.UseSetting("HAUNTOPS_ENCRYPTION_KEY", EncryptionKey);
         // Outbound integration calls go to a fake handler; tests never contact real providers.
-        builder.ConfigureTestServices(s => s.AddHttpClient(HauntOps.Api.Integrations.ConnectionTester.HttpClientName)
-            .ConfigurePrimaryHttpMessageHandler(() => Http));
+        builder.ConfigureTestServices(s =>
+        {
+            s.AddHttpClient(HauntOps.Api.Integrations.ConnectionTester.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Http);
+            s.AddHttpClient(HauntOps.Api.Models.ModelConnectionTester.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Http);
+        });
     }
 
     /// <summary>Random per test run. Test value only.</summary>

@@ -65,7 +65,7 @@ def test_archives_cannot_escape_the_work_directory(tmp_path: Path) -> None:
 
 def test_dotnet_and_pytest_summaries_are_parsed() -> None:
     dotnet = ("  Failed Shop.Tests.MapperTests.Falls_back [458 ms]\n"
-              "Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 463 ms - Shop.Tests.dll (net9.0)\n")
+              "Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 463 ms - Shop.Tests.dll (net10.0)\n")
     counts, failed = sandbox.parse_counts("dotnet-test", dotnet)
     assert counts == {"failed": 1, "passed": 1, "skipped": 0, "total": 2} and failed == ["Shop.Tests.MapperTests.Falls_back"]
     normal = ("  Failed Shop.Tests.MapperTests.Falls_back [5 ms]\n  Error Message:\n   System.NullReferenceException\n"

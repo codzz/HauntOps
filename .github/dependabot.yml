@@ -1,0 +1,21 @@
+# Weekly dependency update pull requests. Review each like any other change; CI runs on them.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /services/api
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: uv
+    directory: /services/ai-worker
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directories: [/services/api, /services/ai-worker, /services/sandbox, /apps/web]
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

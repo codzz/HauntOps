@@ -30,13 +30,18 @@ interface OlderPages {
   reachedStart: boolean;
 }
 
-/** The project's append-only audit trail (owners only). Entries cannot be changed or deleted, even in the database. */
-export function AuditCard({ projectId }: { projectId: string }) {
-  const { data, error, loading, reload } = useApi<AuditEntry[]>(`/projects/${projectId}/audit`);
+/**
+ * An append-only audit trail: a project's (owners only), or with `installation` the events outside any project
+ * (administrators only). Entries cannot be changed or deleted, even in the database.
+ */
+export function AuditCard({ projectId, installation = false }: { projectId?: string; installation?: boolean }) {
+  const base = installation ? "/admin/audit" : `/projects/${projectId}/audit`;
+  const scope = projectId ?? "installation";
+  const { data, error, loading, reload } = useApi<AuditEntry[]>(base);
   const [older, setOlder] = useState<OlderPages | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [olderError, setOlderError] = useState<{ projectId: string; message: string } | null>(null);
-  const current = older?.projectId === projectId ? older : null;
+  const current = older?.projectId === scope ? older : null;
 
   // Merged by id, newest first, so a page that overlaps the one before adds no duplicate.
   const byId = new Map<number, AuditEntry>();
@@ -50,14 +55,14 @@ export function AuditCard({ projectId }: { projectId: string }) {
     setLoadingOlder(true);
     setOlderError(null);
     try {
-      const page = await api<AuditEntry[]>(`/projects/${projectId}/audit?beforeId=${smallest}`);
+      const page = await api<AuditEntry[]>(`${base}?beforeId=${smallest}`);
       setOlder((prev) => ({
-        projectId,
-        entries: [...(prev?.projectId === projectId ? prev.entries : []), ...page],
+        projectId: scope,
+        entries: [...(prev?.projectId === scope ? prev.entries : []), ...page],
         reachedStart: page.length < AUDIT_PAGE_SIZE,
       }));
     } catch (e) {
-      setOlderError({ projectId, message: e instanceof Error ? e.message : "Could not load older events." });
+      setOlderError({ projectId: scope, message: e instanceof Error ? e.message : "Could not load older events." });
     } finally {
       setLoadingOlder(false);
     }
@@ -65,15 +70,19 @@ export function AuditCard({ projectId }: { projectId: string }) {
 
   return (
     <Card>
-      <CardHeader><CardTitle>Audit trail</CardTitle></CardHeader>
+      <CardHeader><CardTitle>{installation ? "Installation audit trail" : "Audit trail"}</CardTitle></CardHeader>
       <CardContent className="space-y-3 text-sm">
-        <p className="text-muted-foreground">Approvals, executed actions and credential changes, newest first. This record is append-only.</p>
+        <p className="text-muted-foreground">
+          {installation
+            ? "Sign-ins, users, model settings and deleted projects, newest first. This record is append-only."
+            : "Project changes, members, incidents, investigations, approvals and credential changes, newest first. This record is append-only."}
+        </p>
         {loading && !data && <LoadingBlock rows={1} />}
         {error && <ErrorBlock message={error} onRetry={reload} />}
         {data && entries.length === 0 && <p className="text-muted-foreground">Nothing recorded yet.</p>}
         {data && entries.length > 0 && (
           <div className="rounded-lg border">
-            <ol aria-label="Audit trail" className="divide-y">
+            <ol aria-label={installation ? "Installation audit trail" : "Audit trail"} className="divide-y">
               {entries.map((a) => (
                 <li key={a.id} className="space-y-0.5 p-3">
                   <p>
@@ -96,7 +105,7 @@ export function AuditCard({ projectId }: { projectId: string }) {
             />
           </div>
         )}
-        {olderError?.projectId === projectId && <ErrorBlock message={olderError.message} onRetry={() => void loadOlder()} />}
+        {olderError?.projectId === scope && <ErrorBlock message={olderError.message} onRetry={() => void loadOlder()} />}
       </CardContent>
     </Card>
   );

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json;
+using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Contracts.InvestigationJobPayloadSchema;
 using HauntOps.Domain;
@@ -21,10 +22,6 @@ public static class InvestigationEndpoints
 
     public static void MapInvestigationEndpoints(this WebApplication app)
     {
-        var modelOrigin = (app.Configuration["HAUNTOPS_MODEL_MODE"] ?? "replay").Trim().ToLowerInvariant() == "live"
-            ? DataOrigin.Live
-            : DataOrigin.Recorded;
-
         app.MapPost("/api/v1/incidents/{id:guid}/investigate", async (
             Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, ILoggerFactory loggers, CancellationToken ct) =>
         {
@@ -38,6 +35,10 @@ public static class InvestigationEndpoints
             if (active is not null) return Results.Ok(active);
 
             var now = DateTimeOffset.UtcNow;
+            // The mode at queue time. The worker corrects it when it starts, if the model it actually uses differs.
+            var modelOrigin = await HauntOps.Api.Models.ModelEndpoints.EffectiveModeAsync(db, app.Configuration, ct) == "live"
+                ? DataOrigin.Live
+                : DataOrigin.Recorded;
             var investigation = new Investigation
             {
                 Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id,
@@ -68,6 +69,8 @@ public static class InvestigationEndpoints
             db.InvestigationJobs.Add(job);
             db.IncidentEvents.Add(queued);
             db.OutboxMessages.Add(OutboxMessages.ForEvent(queued, now));
+            Audit.Record(db, principal, incident.ProjectId, "investigation.started", "investigation", investigation.Id,
+                new { incidentId = incident.Id, modelOrigin = modelOrigin.ToString() });
 
             // One SaveChanges call is one database transaction: the investigation, job, event,
             // outbox row and incident status are committed together or not at all.
@@ -107,6 +110,49 @@ public static class InvestigationEndpoints
                 .FirstOrDefaultAsync(ct);
             return row is null ? Results.NotFound() : Results.Ok(ToDto(row.Investigation, row.Job));
         }).RequireAuthorization();
+
+        // Any project member can stop a queued or running investigation, for example one that spends tokens on a model
+        // after the cause is known. The job is marked failed and loses its lease, so the worker stops at its next step:
+        // every stage checks the lease in the same transaction as its writes, so nothing is half written.
+        app.MapPost("/api/v1/investigations/{id:guid}/cancel", async (
+            Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var userId = principal.GetUserId();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            var investigation = await db.Investigations
+                .FromSql($"SELECT * FROM investigations WHERE id = {id} FOR UPDATE")
+                .FirstOrDefaultAsync(ct);
+            if (investigation is null || !await db.AccessibleProjects(userId).AnyAsync(p => p.Id == investigation.ProjectId, ct)) return Results.NotFound();
+            if (investigation.Status is not (InvestigationStatus.Queued or InvestigationStatus.Running))
+                return Results.Problem($"This investigation is already {investigation.Status.ToString().ToLowerInvariant()}.", statusCode: StatusCodes.Status409Conflict);
+
+            var now = DateTimeOffset.UtcNow;
+            var email = principal.FindFirst(ClaimTypes.Email)?.Value ?? "a project member";
+            await db.InvestigationJobs.Where(j => j.InvestigationId == id && (j.Status == JobStatus.Queued || j.Status == JobStatus.Running))
+                .ExecuteUpdateAsync(u => u
+                    .SetProperty(j => j.Status, JobStatus.Failed)
+                    .SetProperty(j => j.LockedBy, (string?)null)
+                    .SetProperty(j => j.LeaseExpiresAt, (DateTimeOffset?)null)
+                    .SetProperty(j => j.LastError, $"Cancelled by {email}.")
+                    .SetProperty(j => j.UpdatedAt, now), ct);
+            investigation.Status = InvestigationStatus.Failed;
+            investigation.CompletedAt = now;
+            await db.Incidents.Where(i => i.Id == investigation.IncidentId && i.Status == IncidentStatus.Investigating)
+                .ExecuteUpdateAsync(u => u.SetProperty(i => i.Status, IncidentStatus.Open), ct);
+            var evt = new IncidentEvent
+            {
+                Id = Guid.NewGuid(), ProjectId = investigation.ProjectId, IncidentId = investigation.IncidentId, InvestigationId = id,
+                Type = "investigation.cancelled", Payload = JsonSerializer.Serialize(new { cancelledBy = userId }),
+                Origin = DataOrigin.Live, CreatedAt = now
+            };
+            db.IncidentEvents.Add(evt);
+            db.OutboxMessages.Add(OutboxMessages.ForEvent(evt, now));
+            Audit.Record(db, principal, investigation.ProjectId, "investigation.cancelled", "investigation", id);
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            var row = await WithJobs(db, db.Investigations.Where(v => v.Id == id)).FirstAsync(ct);
+            return Results.Ok(ToDto(row.Investigation, row.Job));
+        }).RequireAuthorization().RequireRateLimiting("actions");
 
         // Reconnect recovery: clients pass the last sequence they saw and receive everything after it, in order.
         app.MapGet("/api/v1/investigations/{id:guid}/events", async (

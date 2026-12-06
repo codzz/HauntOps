@@ -6,6 +6,7 @@ from hauntops_worker.models.provider import (
     ModelUnavailable,
     RecordingProvider,
     ReplayProvider,
+    UnavailableProvider,
     request_key,
 )
 
@@ -17,5 +18,6 @@ __all__ = [
     "ModelUnavailable",
     "RecordingProvider",
     "ReplayProvider",
+    "UnavailableProvider",
     "request_key",
 ]

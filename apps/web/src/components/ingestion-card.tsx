@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Ban, Check, KeyRound, PowerOff, RefreshCw, Webhook } from "lucide-react";
+import { AlertTokenSection, createAlertToken } from "@/components/alert-token-section";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -51,7 +52,7 @@ function ShowOnce({ label, value, onDone }: { label: string; value: string; onDo
   );
 }
 
-/** Project tokens for log ingestion and the alert webhook signing secret. Owners only. */
+/** Project tokens for log ingestion, the alert webhook signing secret and the alert receiver token. Owners only. */
 export function IngestionCard({ projectId }: { projectId: string }) {
   const [version, setVersion] = useState(0);
   const tokens = useApi<Token[]>(`/projects/${projectId}/tokens`, version);
@@ -178,6 +179,10 @@ export function IngestionCard({ projectId }: { projectId: string }) {
             </div>
           )}
         </section>
+
+        <AlertTokenSection projectId={projectId} version={version} busy={busy}
+                           onCreate={() => void run(() => createAlertToken(projectId), (r) => ({ label: "New alert token", value: r.value }))}
+                           onDelete={() => void run(() => api(`/projects/${projectId}/alert-token`, { method: "DELETE" }))} />
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
       </CardContent>
     </Card>

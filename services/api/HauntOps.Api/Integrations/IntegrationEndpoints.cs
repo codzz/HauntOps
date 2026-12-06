@@ -71,7 +71,16 @@ public static partial class IntegrationEndpoints
             if (existing is null) db.Integrations.Add(integration);
             Audit.Record(db, principal, id, existing is null ? "integration.created" : "integration.updated", "integration", k,
                 new { credentialChanged = !string.IsNullOrWhiteSpace(request.Secret) });
-            await db.SaveChangesAsync(ct);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+            {
+                // Two first saves at once: the other one won. Saving again updates it.
+                return Results.Problem("This integration was saved at the same time from somewhere else. Reload and save again.",
+                    statusCode: StatusCodes.Status409Conflict);
+            }
             return Results.Ok(ToDto(integration));
         }).RequireRateLimiting("actions");
 

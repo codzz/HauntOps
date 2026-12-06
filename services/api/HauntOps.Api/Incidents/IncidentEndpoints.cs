@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json;
+using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Investigations;
 using HauntOps.Domain;
@@ -16,7 +17,8 @@ public record CreateIncidentRequest(
 /// Investigating is set only by starting an investigation. Set ClearService to remove the service link.
 /// </summary>
 public record UpdateIncidentRequest(
-    IncidentStatus? Status, string? ResolutionNote, IncidentSeverity? Severity, Guid? ServiceId, bool ClearService);
+    IncidentStatus? Status, string? ResolutionNote, IncidentSeverity? Severity, Guid? ServiceId, bool ClearService,
+    string? Title = null, string? Description = null);
 
 public record IncidentDto(
     Guid Id, Guid ProjectId, string ProjectName, string Title, string Description, IncidentSeverity Severity,
@@ -76,6 +78,7 @@ public static class IncidentEndpoints
                 CreatedAt = DateTimeOffset.UtcNow
             };
             db.Incidents.Add(incident);
+            Audit.Record(db, principal, incident.ProjectId, "incident.created", "incident", incident.Id, new { incident.Title, severity = incident.Severity.ToString() });
             await db.SaveChangesAsync(ct);
             return Results.Created($"/api/v1/incidents/{incident.Id}", ToDto(new Row(incident, project.Name, serviceName)));
         });
@@ -133,6 +136,10 @@ public static class IncidentEndpoints
                 if (string.IsNullOrWhiteSpace(request.ResolutionNote)) errors["resolutionNote"] = ["A resolution note is required to resolve an incident."];
                 else if (request.ResolutionNote.Length > MaxResolutionNote) errors["resolutionNote"] = [$"The resolution note must be {MaxResolutionNote} characters or fewer."];
             }
+            if (request.Title is not null && string.IsNullOrWhiteSpace(request.Title)) errors["title"] = ["Title is required."];
+            else if (request.Title is { } newTitle && newTitle.Trim().Length > 300) errors["title"] = ["Title must be 300 characters or fewer."];
+            if (request.Description is not null && string.IsNullOrWhiteSpace(request.Description)) errors["description"] = ["Description is required."];
+            else if (request.Description is { Length: > 20000 }) errors["description"] = ["Description must be 20000 characters or fewer."];
             if (request.ServiceId is { } serviceId &&
                 !await db.ProjectServices.AnyAsync(s => s.Id == serviceId && s.ProjectId == incident.ProjectId, ct))
                 errors["serviceId"] = ["The service does not belong to this incident's project."];
@@ -140,6 +147,8 @@ public static class IncidentEndpoints
 
             var now = DateTimeOffset.UtcNow;
             if (request.Severity is { } severity) incident.Severity = severity;
+            if (request.Title is not null) incident.Title = request.Title.Trim();
+            if (request.Description is not null) incident.Description = request.Description.Trim();
             if (request.ClearService) incident.ServiceId = null;
             else if (request.ServiceId is { } newService) incident.ServiceId = newService;
 
@@ -157,7 +166,7 @@ public static class IncidentEndpoints
             {
                 incident.Status = IncidentStatus.Open;
                 incident.ResolvedAt = null;
-                incident.ResolutionNote = null;
+                // The previous note stays stored (and in the incident.resolved event); the next resolve replaces it.
                 eventType = "incident.reopened";
                 eventPayload = new { reopenedBy = userId };
             }
@@ -173,10 +182,77 @@ public static class IncidentEndpoints
                 db.IncidentEvents.Add(evt);
                 db.OutboxMessages.Add(OutboxMessages.ForEvent(evt, now));
             }
+            // Severity and service changes have no incident event, so the audit trail is where they are recorded.
+            db.ChangeTracker.DetectChanges();
+            var changed = db.Entry(incident).Properties.Where(p => p.IsModified).Select(p => p.Metadata.Name).ToList();
+            if (changed.Count > 0)
+                Audit.Record(db, principal, incident.ProjectId, "incident.updated", "incident", incident.Id,
+                    new { changed, status = incident.Status.ToString(), severity = incident.Severity.ToString(), serviceId = incident.ServiceId });
+            // Edits other than resolve and reopen also go into the incident's history, which every member can read.
+            var edited = changed.Where(c => c is nameof(Incident.Severity) or nameof(Incident.ServiceId) or nameof(Incident.Title) or nameof(Incident.Description)).ToList();
+            if (edited.Count > 0)
+            {
+                var updated = new IncidentEvent
+                {
+                    Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id, InvestigationId = null,
+                    Type = "incident.updated", Origin = DataOrigin.Live, CreatedAt = now,
+                    Payload = JsonSerializer.Serialize(new
+                    {
+                        updatedBy = userId, changed = edited.Select(c => char.ToLowerInvariant(c[0]) + c[1..]).ToList(),
+                        severity = incident.Severity.ToString(), serviceId = incident.ServiceId
+                    })
+                };
+                db.IncidentEvents.Add(updated);
+                db.OutboxMessages.Add(OutboxMessages.ForEvent(updated, now));
+            }
             await db.SaveChangesAsync(ct);
 
             var row = await WithNames(db, db.Incidents.Where(i => i.Id == incident.Id)).FirstAsync(ct);
             return Results.Ok(ToDto(row));
+        });
+
+        // Owners delete an incident with everything recorded for it (investigations, evidence, reports, approvals).
+        group.MapDelete("/{id:guid}", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var userId = principal.GetUserId();
+            var incident = await db.Incidents.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId), ct);
+            if (incident is null) return Results.NotFound();
+            var role = await db.ProjectMembers.Where(m => m.ProjectId == incident.ProjectId && m.UserId == userId).Select(m => m.Role).FirstAsync(ct);
+            if (role != ProjectRole.Owner) return Results.Problem("Only project owners can delete incidents.", statusCode: StatusCodes.Status403Forbidden);
+            if (await db.Investigations.AnyAsync(v => v.IncidentId == id && (v.Status == InvestigationStatus.Queued || v.Status == InvestigationStatus.Running), ct))
+                return Results.Problem("An investigation of this incident is still running. Cancel it first.", statusCode: StatusCodes.Status409Conflict);
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await db.Incidents.Where(i => i.Id == id).ExecuteDeleteAsync(ct);
+            Audit.Record(db, principal, incident.ProjectId, "incident.deleted", "incident", id, new { incident.Title });
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.NoContent();
+        }).RequireRateLimiting("actions");
+
+        // The incident's own history for every member: created, edited, resolved, reopened, and each investigation's start
+        // and end. Oldest first.
+        group.MapGet("/{id:guid}/history", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var userId = principal.GetUserId();
+            var incident = await db.Incidents.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId), ct);
+            if (incident is null) return Results.NotFound();
+            string[] lifecycle = ["investigation.queued", "investigation.completed", "investigation.failed", "investigation.cancelled"];
+            var events = await db.IncidentEvents.AsNoTracking()
+                .Where(e => e.IncidentId == id && (e.InvestigationId == null || lifecycle.Contains(e.Type)))
+                .OrderBy(e => e.Sequence).Take(500)
+                .Select(e => new { e.Id, e.Type, e.InvestigationId, e.Payload, e.Origin, e.CreatedAt })
+                .ToListAsync(ct);
+            var actorIds = events.SelectMany(e => ActorIds(e.Payload)).Distinct().ToList();
+            var names = await db.Users.AsNoTracking().Where(u => actorIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
+            var items = new List<object> { new { id = (Guid?)null, type = "incident.created", investigationId = (Guid?)null, actor = (string?)null,
+                source = incident.Source, payload = (JsonElement?)null, origin = incident.Origin, createdAt = incident.CreatedAt } };
+            items.AddRange(events.Select(e =>
+            {
+                var payload = JsonDocument.Parse(e.Payload).RootElement.Clone();
+                var actor = ActorIds(e.Payload).Select(a => names.GetValueOrDefault(a)).FirstOrDefault(n => n is not null);
+                return (object)new { id = (Guid?)e.Id, type = e.Type, e.InvestigationId, actor, source = (string?)null, payload = (JsonElement?)payload, origin = e.Origin, createdAt = e.CreatedAt };
+            }));
+            return Results.Ok(items);
         });
 
         app.MapGet("/api/v1/dashboard", async (ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
@@ -262,11 +338,22 @@ public static class IncidentEndpoints
     private static IncidentDto ToDto(Row r)
     {
         var i = r.Incident;
+        // A reopened incident keeps its last note in the database (and in its history), but only a resolved one shows it.
         return new(i.Id, i.ProjectId, r.ProjectName, i.Title, i.Description, i.Severity, i.Status, i.Source, i.Origin,
-            i.OccurredAt, i.CreatedAt, i.ServiceId, r.ServiceName, i.ResolvedAt, i.ResolutionNote);
+            i.OccurredAt, i.CreatedAt, i.ServiceId, r.ServiceName, i.ResolvedAt, i.Status == IncidentStatus.Resolved ? i.ResolutionNote : null);
     }
 
     private static string EscapeLike(string s) => s.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
+    /// <summary>User ids named in an event payload (resolvedBy, reopenedBy, updatedBy, requestedBy, cancelledBy).</summary>
+    private static IEnumerable<Guid> ActorIds(string payload)
+    {
+        using var doc = JsonDocument.Parse(payload);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object) yield break;
+        foreach (var name in new[] { "resolvedBy", "reopenedBy", "updatedBy", "requestedBy", "cancelledBy" })
+            if (doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String && Guid.TryParse(v.GetString(), out var g))
+                yield return g;
+    }
 
     private static Dictionary<string, string[]> Validate(CreateIncidentRequest r)
     {

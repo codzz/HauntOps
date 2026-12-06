@@ -143,10 +143,10 @@ public static class IngestionCredentials
         });
     }
 
-    private static IResult Forbidden() =>
+    internal static IResult Forbidden() =>
         Results.Problem("Only project owners can manage ingestion credentials.", statusCode: StatusCodes.Status403Forbidden);
 
-    private static Task<ProjectRole?> RoleOf(HauntOpsDbContext db, Guid projectId, Guid userId, CancellationToken ct) =>
+    internal static Task<ProjectRole?> RoleOf(HauntOpsDbContext db, Guid projectId, Guid userId, CancellationToken ct) =>
         db.ProjectMembers.Where(m => m.ProjectId == projectId && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefaultAsync(ct);
 
     private static TokenDto ToDto(ApiToken t) => new(t.Id, t.Name, t.Prefix, t.CreatedAt, t.LastUsedAt, t.RevokedAt);

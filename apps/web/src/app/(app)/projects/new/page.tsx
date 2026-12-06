@@ -66,34 +66,50 @@ export default function NewProjectPage() {
     }
   }
 
-  const isGitHub = /^https:\/\/github\.com\//i.test(repositoryUrl.trim());
-  const readable = project !== null && (project.repositoryKind === "Local" || (project.repositoryKind === "GitHub" && github?.configured === true));
+  // Browser, clone and SSH forms all count: the server normalises them to https://github.com/<owner>/<repo>.
+  const isGitHub = /^(https?:\/\/(www\.)?github\.com\/|git@github\.com:)/i.test(repositoryUrl.trim());
+  const connected = github?.status === "Connected";
+  const readable = project !== null && (project.repositoryKind === "Local" || (project.repositoryKind === "GitHub" && connected));
 
-  // Step 1 -> 2: validate locally only; the project is created with its repository in step 2.
+  // Step 1 -> 2: validate locally; the project is created with its repository in step 2. Coming back after the
+  // project exists saves name and description changes.
   function details(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) { setError(new ApiError(400, "Name is required.", { name: ["Name is required."] })); return; }
-    setError(null);
-    setStep(1);
+    if (!project) { setError(null); setStep(1); return; }
+    void run(async () => {
+      if (name.trim() !== project.name || description.trim() !== (project.description ?? "")) {
+        setProject(await api<Project>(`/projects/${project.id}`, { method: "PATCH", body: JSON.stringify({ name, description }) }));
+      }
+      setStep(1);
+    });
   }
 
-  // Step 2 -> 3: create the project, save the GitHub token if one was given, and start discovery when the repository is readable.
+  // Step 2 -> 3: create the project (or save a corrected URL or branch), save and test the GitHub token if one was
+  // given, and start discovery only when the repository can actually be read. A token that fails its test keeps the
+  // wizard on this step with the reason, so it can be fixed and tried again.
   function repository(e: React.FormEvent) {
     e.preventDefault();
     void run(async () => {
-      const created = project ?? await api<Project>("/projects", {
-        method: "POST", body: JSON.stringify({ name, description, repositoryUrl, defaultBranch }),
-      });
-      setProject(created);
-      let integration: IntegrationItem | null = null;
-      if (created.repositoryKind === "GitHub" && token.trim()) {
-        await api(`/projects/${created.id}/integrations/github`, { method: "PUT", body: JSON.stringify({ secret: token.trim() }) });
-        integration = await api<IntegrationItem>(`/projects/${created.id}/integrations/github/test`, { method: "POST" });
-        setGithub(integration);
-        setToken("");
+      let current = project;
+      if (!current) {
+        current = await api<Project>("/projects", { method: "POST", body: JSON.stringify({ name, description, repositoryUrl, defaultBranch }) });
+      } else if (repositoryUrl.trim() !== (current.repositoryUrl ?? "") || defaultBranch.trim() !== current.defaultBranch) {
+        current = await api<Project>(`/projects/${current.id}`, { method: "PATCH", body: JSON.stringify({ repositoryUrl, defaultBranch }) });
+        setGithub(null);
       }
-      if (created.repositoryKind === "Local" || (created.repositoryKind === "GitHub" && integration)) {
-        await api(`/projects/${created.id}/discover`, { method: "POST" });
+      setProject(current);
+      setRepositoryUrl(current.repositoryUrl ?? "");
+      let check = current.repositoryKind === "GitHub" ? github : null;
+      if (current.repositoryKind === "GitHub" && token.trim()) {
+        await api(`/projects/${current.id}/integrations/github`, { method: "PUT", body: JSON.stringify({ secret: token.trim() }) });
+        setToken("");
+        check = await api<IntegrationItem>(`/projects/${current.id}/integrations/github/test`, { method: "POST" });
+        setGithub(check);
+        if (check.status !== "Connected") return; // stay here: the alert says why, and the token can be entered again
+      }
+      if (current.repositoryKind === "Local" || (current.repositoryKind === "GitHub" && check?.status === "Connected")) {
+        await api(`/projects/${current.id}/discover`, { method: "POST" });
       }
       setStep(2);
     });
@@ -130,12 +146,12 @@ export default function NewProjectPage() {
           </p>
           <div className="space-y-2">
             <Label htmlFor="repositoryUrl">Repository URL (optional)</Label>
-            <Input id="repositoryUrl" value={repositoryUrl} disabled={project !== null} placeholder="https://github.com/owner/repo"
+            <Input id="repositoryUrl" value={repositoryUrl} placeholder="https://github.com/owner/repo"
                    onChange={(e) => setRepositoryUrl(e.target.value)} aria-invalid={!!fieldError(error, "repositoryUrl")} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="defaultBranch">Default branch</Label>
-            <Input id="defaultBranch" value={defaultBranch} disabled={project !== null} onChange={(e) => setDefaultBranch(e.target.value)} />
+            <Input id="defaultBranch" value={defaultBranch} onChange={(e) => setDefaultBranch(e.target.value)} aria-invalid={!!fieldError(error, "defaultBranch")} />
           </div>
           {isGitHub && (
             <Card>
@@ -146,8 +162,17 @@ export default function NewProjectPage() {
                   <strong> Contents: read-only</strong> and <strong>Metadata: read-only</strong>, and nothing else. It is encrypted
                   before it is stored and never shown again. You can also add it later on the Integrations page.
                 </p>
+                {github && github.status !== "Connected" && (
+                  <Alert variant="destructive" role="alert">
+                    <AlertTitle>The token did not work</AlertTitle>
+                    <AlertDescription>{github.lastCheckResult ?? "The connection test failed."} Enter a new token and try again, or continue without one.</AlertDescription>
+                  </Alert>
+                )}
+                {connected && (
+                  <Alert role="status"><AlertTitle>GitHub token connected</AlertTitle><AlertDescription>{github?.lastCheckResult}</AlertDescription></Alert>
+                )}
                 <div className="space-y-2">
-                  <Label htmlFor="github-token">Token (optional now)</Label>
+                  <Label htmlFor="github-token">{github ? "New token" : "Token (optional now)"}</Label>
                   <Input id="github-token" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
                 </div>
               </CardContent>
@@ -158,16 +183,21 @@ export default function NewProjectPage() {
           )}
           <Problem error={error} />
           <div className="flex gap-2">
-            <Button type="button" variant="outline" disabled={busy || project !== null} onClick={() => setStep(0)}>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => { setError(null); setStep(0); }}>
               <ArrowLeft aria-hidden data-icon="inline-start" strokeWidth={1.75} />
               Back
             </Button>
             {/* The icon follows the idle label: Plus for "Create project", a trailing arrow for "Next". */}
             <Button type="submit" disabled={busy}>
               {!project && <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
-              {busy ? "Saving…" : project ? "Next" : "Create project"}
+              {busy ? "Saving…" : !project ? "Create project" : token.trim() ? "Save token and test" : "Next"}
               {project && <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />}
             </Button>
+            {project && github && !connected && !token.trim() && (
+              <Button type="button" variant="ghost" disabled={busy} onClick={() => { setError(null); setStep(2); }}>
+                Continue without a working token
+              </Button>
+            )}
           </div>
         </form>
       )}
@@ -181,8 +211,11 @@ export default function NewProjectPage() {
               <AlertDescription>{github.lastCheckResult}</AlertDescription>
             </Alert>
           )}
-          {project.repositoryKind === "GitHub" && !github && (
-            <p className="text-sm text-muted-foreground">Add a GitHub token on the Integrations page, then run discovery from the project page.</p>
+          {project.repositoryKind === "GitHub" && !connected && (
+            <p className="text-sm text-muted-foreground">
+              Discovery needs a working GitHub token. Go back to add one, or add it later on the{" "}
+              <Link href={`/integrations?projectId=${project.id}`} className="underline underline-offset-2">Integrations page</Link>.
+            </p>
           )}
           {readable && <DiscoveryCard project={project} onServicesChanged={() => undefined} />}
           <Button onClick={() => setStep(3)}>
@@ -232,7 +265,7 @@ export default function NewProjectPage() {
           <CardHeader><CardTitle>{project.name} is ready</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
             <ul aria-label="Setup summary" className="list-disc space-y-1 pl-5">
-              <li>Repository: {project.repositoryUrl ?? "not connected"}{project.repositoryKind === "GitHub" && !github ? " (token not added yet)" : ""}</li>
+              <li>Repository: {project.repositoryUrl ?? "not connected"}{project.repositoryKind === "GitHub" && !connected ? (github ? " (token check failed)" : " (token not added yet)") : ""}</li>
               <li>Discovery: {readable ? "started; results are on the project page" : "not run"}</li>
               <li>Log ingestion: {ingestToken ? "token created" : "not set up"}</li>
             </ul>
@@ -246,7 +279,7 @@ export default function NewProjectPage() {
                 <FolderKanban aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                 Open the project
               </Link>
-              <Link href="/integrations" data-slot="button" className={buttonVariants({ variant: "outline" })}>
+              <Link href={`/integrations?projectId=${project.id}`} data-slot="button" className={buttonVariants({ variant: "outline" })}>
                 <Blocks aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                 Integrations
               </Link>

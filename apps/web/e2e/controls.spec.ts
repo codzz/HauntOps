@@ -737,7 +737,7 @@ test.describe("Part B preservation", () => {
 
     await page.goto("/integrations");
     await one(page.getByLabel("Project", { exact: true }), "Project (integrations)");
-    await expect(button("Save").first()).toBeVisible();
+    await expect(button("Save and test").first()).toBeVisible();
 
     await page.goto("/projects/new");
     await one(button("Next"), "Next");

@@ -1,0 +1,127 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Save, Trash2 } from "lucide-react";
+import { ConfirmButton } from "@/components/confirm-button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ApiError, api, fieldError } from "@/lib/api";
+import type { Project } from "@/lib/types";
+
+/**
+ * Owners change a project's name, description, repository and branch, or delete it. Only changed fields are sent, so
+ * a demo project's local repository reference is never touched by a rename. The server normalises GitHub URLs
+ * (branch and file links, .git, SSH remotes) and shows the stored form after saving.
+ */
+export function ProjectSettingsCard({ project, onSaved }: { project: Project; onSaved: (p: Project) => void }) {
+  const router = useRouter();
+  const [name, setName] = useState(project.name);
+  const [description, setDescription] = useState(project.description ?? "");
+  const [repositoryUrl, setRepositoryUrl] = useState(project.repositoryUrl ?? "");
+  const [defaultBranch, setDefaultBranch] = useState(project.defaultBranch);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState<"save" | "delete" | null>(null);
+  const local = project.repositoryKind === "Local";
+
+  const changes: Record<string, string> = {};
+  if (name.trim() !== project.name) changes.name = name;
+  if (description.trim() !== (project.description ?? "")) changes.description = description;
+  if (!local && repositoryUrl.trim() !== (project.repositoryUrl ?? "")) changes.repositoryUrl = repositoryUrl;
+  if (defaultBranch.trim() !== project.defaultBranch) changes.defaultBranch = defaultBranch;
+  const dirty = Object.keys(changes).length > 0;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy("save");
+    setError(null);
+    setSaved(false);
+    try {
+      const updated = await api<Project>(`/projects/${project.id}`, { method: "PATCH", body: JSON.stringify(changes) });
+      setRepositoryUrl(updated.repositoryUrl ?? "");
+      setName(updated.name);
+      setDescription(updated.description ?? "");
+      setDefaultBranch(updated.defaultBranch);
+      setSaved(true);
+      onSaved(updated);
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not save the project."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function remove() {
+    setBusy("delete");
+    setError(null);
+    try {
+      await api(`/projects/${project.id}`, { method: "DELETE" });
+      router.push("/projects");
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not delete the project."));
+      setBusy(null);
+    }
+  }
+
+  const field = (key: string) => fieldError(error, key);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Project settings</CardTitle>
+        <CardDescription>Only owners see this. Changing the repository asks for a new GitHub connection test.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form className="grid gap-4 sm:grid-cols-2" onSubmit={save} noValidate>
+          <div className="space-y-2">
+            <Label htmlFor="settings-name">Name</Label>
+            <Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!field("name")} />
+            {field("name") && <p className="text-sm text-destructive">{field("name")}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="settings-branch">Default branch</Label>
+            <Input id="settings-branch" value={defaultBranch} onChange={(e) => setDefaultBranch(e.target.value)} aria-invalid={!!field("defaultBranch")} />
+            {field("defaultBranch") && <p className="text-sm text-destructive">{field("defaultBranch")}</p>}
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="settings-repo">Repository URL</Label>
+            <Input id="settings-repo" value={repositoryUrl} disabled={local} placeholder="https://github.com/owner/repo"
+                   onChange={(e) => setRepositoryUrl(e.target.value)} aria-invalid={!!field("repositoryUrl")} />
+            {local
+              ? <p className="text-xs text-muted-foreground">A demo repository set up by the demo profile. It cannot be changed here.</p>
+              : <p className="text-xs text-muted-foreground">Leave empty to disconnect the repository. Branch and file links are accepted.</p>}
+            {field("repositoryUrl") && <p className="text-sm text-destructive">{field("repositoryUrl")}</p>}
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="settings-description">Description</Label>
+            <Textarea id="settings-description" value={description} onChange={(e) => setDescription(e.target.value)} aria-invalid={!!field("description")} />
+            {field("description") && <p className="text-sm text-destructive">{field("description")}</p>}
+          </div>
+          {error && Object.keys(error.fieldErrors).length === 0 && (
+            <Alert variant="destructive" role="alert" className="sm:col-span-2"><AlertDescription>{error.message}</AlertDescription></Alert>
+          )}
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+            <Button type="submit" disabled={!dirty || busy !== null}>
+              <Save aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              {busy === "save" ? "Saving…" : "Save changes"}
+            </Button>
+            <span role="status" aria-live="polite" className="text-sm text-muted-foreground">{saved && !dirty ? "Saved." : ""}</span>
+            <ConfirmButton size="default" className="ml-auto" disabled={busy !== null}
+                           title={`Delete ${project.name}?`}
+                           description="The project and everything in it are deleted for good: incidents, investigations, evidence, reports, logs, tokens and integrations. The audit entry that records the deletion is kept."
+                           confirmLabel="Delete project"
+                           confirmIcon={<Trash2 aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                           onConfirm={() => void remove()}>
+              <Trash2 aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              {busy === "delete" ? "Deleting…" : "Delete project"}
+            </ConfirmButton>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

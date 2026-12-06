@@ -67,7 +67,7 @@ public class OperationsTests(PostgresFixture fixture)
         Assert.Equal(InvestigationStatus.Queued, (await db.Investigations.SingleAsync(v => v.Id == investigationId)).Status);
         Assert.Equal(IncidentStatus.Investigating, (await db.Incidents.SingleAsync(i => i.Id == incidentId)).Status);
         var evt = await db.IncidentEvents.SingleAsync(e => e.InvestigationId == investigationId && e.Type == "investigation.retry_requested");
-        Assert.Single((await db.OutboxMessages.ToListAsync()).Where(o => o.Payload.Contains(evt.Id.ToString())));
+        Assert.Single(await db.OutboxMessages.ToListAsync(), o => o.Payload.Contains(evt.Id.ToString()));
     }
 
     [Fact]

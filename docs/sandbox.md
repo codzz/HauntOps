@@ -22,6 +22,7 @@ The sandbox is its own container (`services/sandbox`), defined in `docker-compos
 - **Archive checks:** at most 50 MB compressed, 300 MB and 20,000 files unpacked. Absolute paths, `..`, links and special files are rejected.
 - **Limits per run:** one run at a time, 240-second wall-clock timeout (`SANDBOX_RUN_TIMEOUT_SECONDS`) after which the whole process group is killed, 2 MB of output kept. Disk use is capped by the tmpfs sizes.
 - **Dependencies:** NuGet sources are cleared, so `dotnet test` can only use packages pre-restored into the image from `services/sandbox/warm/Warm.csproj`. Python has the standard library and pytest only. Add packages there to support other test stacks.
+- **.NET versions:** the image has the .NET 10 SDK and runtime only. Projects that target `net8.0` or `net9.0` still build, because their reference packs are in the image, and their tests run on the .NET 10 runtime (`DOTNET_ROLL_FORWARD=Major`). Both versions are out of support, so a test that depends on behaviour specific to them may differ.
 
 ## Records
 

@@ -34,7 +34,13 @@ class LogRecordInput(BaseModel):
     ]
     level: Level
     service: Annotated[str, Field(max_length=200, min_length=1)]
-    message: Annotated[str, Field(max_length=8000, min_length=1)]
+    message: Annotated[
+        str,
+        Field(
+            description='Messages longer than 8000 characters are cut to 8000 when stored.',
+            min_length=1,
+        ),
+    ]
     requestId: Annotated[str | None, Field(max_length=200)] = None
     traceId: Annotated[str | None, Field(max_length=200)] = None
     attributes: Annotated[

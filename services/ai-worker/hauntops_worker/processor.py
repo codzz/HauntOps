@@ -38,6 +38,7 @@ from hauntops_worker.db import Origin, append_event
 from hauntops_worker.evidence import EvidenceDraft, insert_evidence
 from hauntops_worker.jobs import ClaimedJob, mark_succeeded, record_failure
 from hauntops_worker.models import ModelProvider
+from hauntops_worker.models.stored import mode_of
 from hauntops_worker.repos import open_repository
 from hauntops_worker.sandbox_client import SandboxClient
 from hauntops_worker.secrets import credentials_for, load_key
@@ -128,10 +129,13 @@ def _event(cur: psycopg.Cursor[Any], ctx: Context, event_type: str, payload: dic
 
 
 def start_investigation(conn: psycopg.Connection[Any], ctx: Context, model_mode: str) -> None:
+    # The label follows the model this worker actually uses, which can differ from the mode when the job was queued
+    # (for example after the model settings changed in between).
+    origin = "Recorded" if model_mode == "replay" else "Live"
     with conn.transaction(), conn.cursor() as cur:
         _assert_lease(cur, ctx)
-        cur.execute("UPDATE investigations SET status = 'Running' WHERE id = %s AND status IN ('Queued', 'Running')",
-                    (ctx.investigation_id,))
+        cur.execute("UPDATE investigations SET status = 'Running', model_origin = %s WHERE id = %s AND status IN ('Queued', 'Running')",
+                    (origin, ctx.investigation_id))
         _event(cur, ctx, "investigation.started",
                {"attempt": ctx.job.attempts, "maxAttempts": ctx.job.max_attempts, "modelMode": model_mode})
 
@@ -205,7 +209,15 @@ def run_stage(conn: psycopg.Connection[Any], ctx: Context, agent: str, compute: 
 
 
 def load_log_rows(conn: psycopg.Connection[Any], ctx: Context, start: datetime, end: datetime) -> tuple[list[LogRow], bool, bool]:
-    """Rows inside the window for this project only. Returns (rows, project_has_logs, truncated)."""
+    """
+    Rows inside the window for this project only. Returns (rows, project_has_logs, truncated), oldest first.
+
+    When the window holds more than MAX_LOG_RECORDS, the ones kept are the ones most likely to matter: records of the
+    reported service first, then warnings and worse, then those closest to when the incident started (or to the end of
+    the window when no start time was given). Without that order a busy service's info logs would push out the evidence.
+    """
+    service = ctx.triage_input.reported_service
+    anchor = ctx.triage_input.occurred_at or end
     with conn.transaction(), conn.cursor() as cur:
         cur.execute("SELECT EXISTS (SELECT 1 FROM log_records WHERE project_id = %s) AS has_logs", (ctx.project_id,))
         has_logs = bool(cur.fetchone()["has_logs"])  # type: ignore[index]
@@ -216,15 +228,19 @@ def load_log_rows(conn: psycopg.Connection[Any], ctx: Context, start: datetime, 
             SELECT id, logged_at, level, service, message, request_id, source, source_record_id, origin
             FROM log_records
             WHERE project_id = %s AND logged_at >= %s AND logged_at <= %s
-            ORDER BY logged_at, id
+            ORDER BY (service = %s) DESC NULLS LAST,
+                     (level IN ('Warn', 'Error', 'Fatal')) DESC,
+                     abs(extract(epoch FROM logged_at - %s)) ASC,
+                     id
             LIMIT %s
             """,
-            (ctx.project_id, start, end, MAX_LOG_RECORDS + 1),
+            (ctx.project_id, start, end, service, anchor, MAX_LOG_RECORDS + 1),
         )
         fetched = cur.fetchall()
+    kept = sorted(fetched[:MAX_LOG_RECORDS], key=lambda r: (r["logged_at"], str(r["id"])))
     rows = [LogRow(id=str(r["id"]), logged_at=r["logged_at"], level=r["level"], service=r["service"], message=r["message"],
                    request_id=r["request_id"], source=r["source"], source_record_id=r["source_record_id"], origin=r["origin"])
-            for r in fetched[:MAX_LOG_RECORDS]]
+            for r in kept]
     return rows, True, len(fetched) > MAX_LOG_RECORDS
 
 
@@ -493,7 +509,7 @@ def process_job(conn: psycopg.Connection[Any], job: ClaimedJob, provider: ModelP
 
     try:
         ctx = load_context(conn, job, settings)
-        start_investigation(conn, ctx, settings.model_mode)
+        start_investigation(conn, ctx, mode_of(provider))
         state = build_graph(ctx, conn, provider, settings).invoke(
             {"stages_run": []}, config={"recursion_limit": settings.max_graph_iterations})
         finish(conn, ctx, state["stages_run"])

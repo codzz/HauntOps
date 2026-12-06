@@ -104,7 +104,11 @@ export function IntegrationCard({ projectId, item, canManage, storageAvailable, 
         {canManage && storageAvailable && (
           <form className="space-y-3" noValidate onSubmit={(e) => {
             e.preventDefault();
-            void run("save", () => api(path, { method: "PUT", body: JSON.stringify({ ...values, secret: secret || null }) }));
+            // Saving tests the connection straight away, so a wrong credential shows up now rather than at the first use.
+            void run("save", async () => {
+              await api(path, { method: "PUT", body: JSON.stringify({ ...values, secret: secret || null }) });
+              await api(`${path}/test`, { method: "POST" });
+            });
           }}>
             {spec.fields.map((f) => (
               <div key={f.name} className="space-y-1">
@@ -121,7 +125,7 @@ export function IntegrationCard({ projectId, item, canManage, storageAvailable, 
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={busy !== null}>
                 <Save aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-                {busy === "save" ? "Saving…" : item.configured ? "Save changes" : "Save"}
+                {busy === "save" ? "Saving and testing…" : "Save and test"}
               </Button>
               {item.configured && (
                 <>

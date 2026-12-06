@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Activity, CircleCheck, KeyRound, Settings, UserPlus } from "lucide-react";
+import { Activity, CircleCheck, KeyRound, LogOut, Settings, UserPlus } from "lucide-react";
+import { ConfirmButton } from "@/components/confirm-button";
 import { OriginBadge } from "@/components/badges";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
+import { ModelProviderCard } from "@/components/model-provider-card";
+import { AuditCard } from "@/components/audit-card";
+import { ME_CHANGED } from "@/components/app-shell";
+import { UserActions } from "@/components/user-actions";
+import { SystemStatusCard } from "@/components/system-status-card";
 import { Page } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -21,7 +28,46 @@ import { useApi } from "@/lib/use-api";
 import { useListParams, type ListParams, type ListParamsConfig } from "@/lib/use-list-params";
 import { cn } from "@/lib/utils";
 
-function ChangePasswordCard({ user }: { user: User }) {
+/** The signed-in user's display name, shown to project members and in the audit trail. */
+function DisplayNameForm({ user, onChanged }: { user: User; onChanged: () => void }) {
+  const [name, setName] = useState(user.displayName);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (user.origin === "Demo") return null;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    try {
+      await api("/auth/me", { method: "PATCH", body: JSON.stringify({ displayName: name }) });
+      setSaved(true);
+      onChanged();
+      window.dispatchEvent(new Event(ME_CHANGED));
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not change the name."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="flex max-w-md flex-wrap items-end gap-2 pt-3" onSubmit={save} noValidate>
+      <div className="min-w-48 flex-1 space-y-2">
+        <Label htmlFor="display-name">Display name</Label>
+        <Input id="display-name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!fieldError(error, "displayName")} />
+      </div>
+      <Button type="submit" variant="outline" disabled={busy || name.trim() === user.displayName}>{busy ? "Saving…" : "Save name"}</Button>
+      <p role="status" aria-live="polite" className="w-full text-sm">
+        {fieldError(error, "displayName") ?? (error ? error.message : saved ? "Name saved." : "")}
+      </p>
+    </form>
+  );
+}
+
+function ChangePasswordCard({ user, onChanged }: { user: User; onChanged: () => void }) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -41,6 +87,8 @@ function ChangePasswordCard({ user }: { user: User }) {
     try {
       await api("/auth/password", { method: "POST", body: JSON.stringify({ currentPassword: current, newPassword: next }) });
       setCurrent(""); setNext(""); setConfirm(""); setDone(true);
+      onChanged();
+      window.dispatchEvent(new Event(ME_CHANGED));
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, "Could not change the password."));
     } finally {
@@ -118,7 +166,7 @@ function usersPath(params: ListParams<UserSortKey>): string {
   return `/users?${qs.toString()}`;
 }
 
-function UsersTable({ version }: { version: number }) {
+function UsersTable({ version, meId }: { version: number; meId: string | null }) {
   const params = useListParams(userListConfig);
   const { data, error, loading, reload } = useApi<{ total: number; items: AdminUser[] }>(usersPath(params), version, {
     fetcher: (p) => apiPage<AdminUser>(p),
@@ -133,6 +181,7 @@ function UsersTable({ version }: { version: number }) {
         <SortableHeader label="Role" sortKey="role" params={params} />
         <TableHead>Origin</TableHead>
         <SortableHeader label="Created" sortKey="createdAt" params={params} align="right" className="hidden sm:table-cell" />
+        <TableHead><span className="sr-only">Actions</span></TableHead>
       </TableRow>
     </TableHeader>
   );
@@ -165,10 +214,17 @@ function UsersTable({ version }: { version: number }) {
                 <p className="truncate text-xs leading-4 text-muted-foreground sm:hidden">{u.email}</p>
               </TableCell>
               <TableCell className="hidden max-w-72 truncate text-muted-foreground sm:table-cell">{u.email}</TableCell>
-              <TableCell className="whitespace-nowrap">{u.isAdmin ? "Administrator" : "User"}</TableCell>
+              <TableCell className="whitespace-nowrap">
+                {u.isAdmin ? "Administrator" : "User"}
+                {u.isDisabled && <Badge variant="outline" className="ml-2">Disabled</Badge>}
+                {!u.isDisabled && u.mustChangePassword && <Badge variant="outline" className="ml-2 text-muted-foreground">Password to change</Badge>}
+              </TableCell>
               <TableCell><OriginBadge origin={u.origin} /></TableCell>
               <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
                 <time dateTime={u.createdAt}>{createdDate.format(new Date(u.createdAt))}</time>
+              </TableCell>
+              <TableCell className="w-10 text-right">
+                {u.id !== meId && <UserActions user={u} onChanged={reload} />}
               </TableCell>
             </TableRow>
           ))}
@@ -179,7 +235,7 @@ function UsersTable({ version }: { version: number }) {
   );
 }
 
-function UsersCard() {
+function UsersCard({ meId }: { meId: string | null }) {
   // Bumped after a user is created, so the current page reloads.
   const [version, setVersion] = useState(0);
   const [email, setEmail] = useState("");
@@ -210,7 +266,7 @@ function UsersCard() {
     <Card>
       <CardHeader><CardTitle>Users</CardTitle></CardHeader>
       <CardContent className="space-y-4 text-sm">
-        <UsersTable version={version} />
+        <UsersTable version={version} meId={meId} />
         <form className="grid max-w-xl gap-3 sm:grid-cols-2" onSubmit={create} noValidate>
           <div className="space-y-2">
             <Label htmlFor="new-user-name">Name</Label>
@@ -241,13 +297,14 @@ function UsersCard() {
             </Button>
           </div>
         </form>
-        <p className="text-xs text-muted-foreground">Share the initial password privately. The user can change it in Settings.</p>
+        <p className="text-xs text-muted-foreground">Share the initial password privately. The user must choose their own at the first sign-in.</p>
       </CardContent>
     </Card>
   );
 }
 
 export default function SettingsPage() {
+  const router = useRouter();
   const me = useApi<User>("/auth/me");
   const config = useApi<AppConfig>("/config");
 
@@ -267,18 +324,39 @@ export default function SettingsPage() {
                 {me.data.isAdmin && <Badge variant="outline">Administrator</Badge>}
               </p>
               <p className="text-muted-foreground">{me.data.email}</p>
+              <DisplayNameForm key={me.data.displayName} user={me.data} onChanged={me.reload} />
+              <div className="pt-2">
+                <ConfirmButton size="default" confirmVariant="default"
+                               title="Sign out everywhere?"
+                               description="Every session of this account ends, on every device and browser, including this one. Sign in again afterwards."
+                               confirmLabel="Sign out everywhere"
+                               confirmIcon={<LogOut aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                               onConfirm={() => void api("/auth/logout-everywhere", { method: "POST" }).then(() => router.push("/login"))}>
+                  <LogOut aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                  Sign out everywhere
+                </ConfirmButton>
+              </div>
             </>
           )}
         </CardContent>
       </Card>
 
-      {me.data && <ChangePasswordCard user={me.data} />}
+      {me.data?.mustChangePassword && (
+        <Alert role="alert">
+          <AlertDescription>
+            An administrator chose your current password. Choose your own below before you continue; the rest of HauntOps opens once it is changed.
+          </AlertDescription>
+        </Alert>
+      )}
+      {me.data && <ChangePasswordCard user={me.data} onChanged={me.reload} />}
       {/* The users table keeps its sort and page in the URL (useSearchParams), so it renders inside Suspense. */}
       {me.data?.isAdmin && (
         <Suspense fallback={<LoadingBlock rows={3} />}>
-          <UsersCard />
+          <UsersCard meId={me.data?.id ?? null} />
         </Suspense>
       )}
+      {me.data?.isAdmin && <SystemStatusCard />}
+      {me.data?.isAdmin && <div id="model"><ModelProviderCard /></div>}
       {me.data?.isAdmin && (
         <Card>
           <CardHeader><CardTitle>Operations</CardTitle></CardHeader>
@@ -292,6 +370,8 @@ export default function SettingsPage() {
         </Card>
       )}
 
+      {me.data?.isAdmin && <AuditCard installation />}
+
       <Card>
         <CardHeader><CardTitle>Deployment</CardTitle></CardHeader>
         <CardContent className="space-y-1 text-sm">
@@ -299,7 +379,7 @@ export default function SettingsPage() {
           {config.error && <ErrorBlock message={config.error} onRetry={config.reload} />}
           {config.data && (
             <>
-              <p>Profile: <strong>{config.data.profile}</strong></p>
+              <p>Profile: <strong>{config.data.profile}</strong> · version <strong>{config.data.version}</strong></p>
               {config.data.demoMode && (
                 <p className="text-muted-foreground">The demo profile seeds sample data labelled DEMO DATA. Use the standard profile for real projects.</p>
               )}

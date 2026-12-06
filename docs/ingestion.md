@@ -1,6 +1,6 @@
 # Sending logs and alerts to HauntOps
 
-Project owners manage these credentials on the project page, under "Sending data to this project". Both are shown once, when created.
+Project owners manage these credentials on the project page, under "Sending data to this project". Each is shown once, when created.
 
 ## Project tokens (logs)
 
@@ -20,12 +20,14 @@ The body format is in [log-ingestion.md](log-ingestion.md). Signed-in project me
 
 ```yaml
 exporters:
-  otlphttp/hauntops:
+  otlp_http/hauntops:          # "otlphttp" in older Collector versions
     logs_endpoint: http://hauntops-api:8080/api/v1/projects/<project-id>/otlp/v1/logs
     encoding: json
     headers:
       Authorization: "Bearer ${env:HAUNTOPS_TOKEN}"
 ```
+
+The Collector compresses requests with gzip by default; HauntOps accepts gzip, deflate and Brotli request bodies on every endpoint. The size limit applies to the decompressed body, so a small compressed body that expands past it gets 413.
 
 | OTLP field | Stored as |
 |---|---|
@@ -36,7 +38,36 @@ exporters:
 | `traceId`; attribute `http.request_id`, `request.id` or `request_id` | trace id; request id |
 | other attributes, `spanId`, resource attributes (prefixed `resource.`) | attributes (within the 50-field, 8,000-character limit) |
 
-Each record gets an id derived from its content, so an exporter that retries a batch does not store it twice. The protobuf encoding is not supported (415); set the exporter's encoding to JSON. Bodies up to 8 MB are accepted and stored in batches of 1,000 records.
+Each record gets an id derived from its content, so an exporter that retries a batch does not store it twice. The protobuf encoding is not supported (415); set the exporter's encoding to JSON. Bodies up to 8 MB (decompressed) are accepted and stored in batches of 1,000 records. A record whose timestamp is more than a day in the future or more than 10 years old is not stored, and the response reports it as an OTLP partial success (`partialSuccess.rejectedLogRecords`) instead of refusing the whole export, which the Collector would drop.
+
+## Alertmanager and Grafana
+
+These receivers accept the senders' own webhook payloads, so no relay script is needed. Create an alert token on the project page. It is shown once, only its hash is stored, and it can only deliver alerts.
+
+```yaml
+# alertmanager.yml
+receivers:
+  - name: hauntops
+    webhook_configs:
+      - url: http://hauntops-api:8080/api/v1/webhooks/alerts/<project-id>/alertmanager
+        send_resolved: false
+        http_config:
+          authorization:
+            type: Bearer
+            credentials_file: /etc/alertmanager/hauntops-token
+```
+
+In Grafana, add a **Webhook** contact point with the URL `.../api/v1/webhooks/alerts/<project-id>/grafana`, set the authorization header scheme to `Bearer` and paste the token as its credentials.
+
+- **Incidents:** each firing alert opens one incident, with source `webhook:alertmanager` or `webhook:grafana`. Resolved alerts open nothing and close nothing.
+- **Repeats:** the same alert with the same start time opens no second incident. The same alert firing again later does.
+- **Title:** the `summary` annotation, else the `alertname` label.
+- **Severity:** from the `severity` label. `critical`, `page`, `p1` are Critical; `error`, `high`, `p2` are High; `info`, `low`, `none`, `p4` are Low; anything else is Medium.
+- **Service:** the `service` label, else `job`, linked only when it exactly matches a registered service.
+- **Text:** secret-like values are redacted before the incident is stored.
+- **Response:** `200` with `created`, `duplicates`, `ignored` and `incidentIds`. A wrong or missing token and an unknown project all get 401.
+- **Limits:** 256 KB and 100 alerts per request; the same rate limit as the alert webhook.
+- **Network:** the token is a bearer credential, so use TLS when the sender is on another host.
 
 ## Alert webhook
 

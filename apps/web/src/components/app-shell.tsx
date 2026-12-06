@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   Blocks,
   ChevronDown,
@@ -24,10 +24,13 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { api } from "@/lib/api";
+import { api, apiPage } from "@/lib/api";
+import { readTheme, subscribeTheme, writeTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { AppConfig, Project, User } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -47,23 +50,55 @@ const workspace: Item[] = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
+/** Fired after the signed-in user's own record changed (for example a new password), so every view reloads it. */
+export const ME_CHANGED = "hauntops:me-changed";
+
+/**
+ * Approvals waiting for a decision, for the badge in the navigation. Refreshed when the page changes and every minute;
+ * a failed request just hides the badge.
+ */
+function usePendingApprovals(pathname: string): number {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => apiPage<unknown>("/approvals?status=Pending&take=1")
+      .then((r) => { if (!cancelled) setCount(r.total); })
+      .catch(() => { if (!cancelled) setCount(0); });
+    void load();
+    const timer = setInterval(() => void load(), 60_000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [pathname]);
+  return count;
+}
+
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
-function NavLink({ item, pathname }: { item: Item; pathname: string }) {
+function NavLink({ item, pathname, count }: { item: Item; pathname: string; count?: number }) {
   const active = isActive(pathname, item.href);
   const Icon = item.icon;
+  // The count is the link's description, not part of its name, so "Approvals" stays "Approvals" for screen readers.
+  const descriptionId = count ? `nav-count-${item.href.slice(1) || "home"}` : undefined;
   return (
-    <Link
-      href={item.href}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "flex h-8 items-center gap-2 rounded-lg px-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-        active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent/70",
-      )}
-    >
-      <Icon aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
-      {item.label}
-    </Link>
+    <>
+      <Link
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        aria-describedby={descriptionId}
+        className={cn(
+          "flex h-8 items-center gap-2 rounded-lg px-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+          active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent/70",
+        )}
+      >
+        <Icon aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
+        {item.label}
+        {!!count && (
+          <span aria-hidden className="ml-auto rounded-full bg-primary px-1.5 text-[11px] leading-4 font-semibold text-primary-foreground tabular-nums">
+            {count > 99 ? "99+" : count}
+          </span>
+        )}
+      </Link>
+      {descriptionId && <span id={descriptionId} className="sr-only">{count} waiting</span>}
+    </>
   );
 }
 
@@ -107,6 +142,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
   }
 
+  // A password chosen by an administrator is replaced before anything else: every page leads to Settings until then.
+  const mustChange = me.data?.mustChangePassword === true;
+  // Settings announces a password change, so the frame stops sending the user back there.
+  const reloadMe = me.reload;
+  useEffect(() => {
+    window.addEventListener(ME_CHANGED, reloadMe);
+    return () => window.removeEventListener(ME_CHANGED, reloadMe);
+  }, [reloadMe]);
+  useEffect(() => {
+    if (mustChange && pathname !== "/settings") router.replace("/settings");
+  }, [mustChange, pathname, router]);
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "system" as Theme);
+  const pending = usePendingApprovals(pathname);
+
   const name = me.data?.displayName ?? "";
 
   return (
@@ -149,6 +198,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Settings aria-hidden strokeWidth={1.75} />
                 Settings
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Theme</DropdownMenuLabel>
+                <DropdownMenuRadioGroup value={theme} onValueChange={(v) => writeTheme(v as Theme)}>
+                  <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => void signOut()}>
                 <LogOut aria-hidden strokeWidth={1.75} />
                 Sign out
@@ -170,7 +229,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <nav aria-label="Primary" className="flex gap-1 overflow-x-auto p-2 md:flex-1 md:flex-col md:gap-4 md:overflow-y-auto md:p-3">
             <div className="flex gap-0.5 md:flex-col">
-              {primary.map((i) => <NavLink key={i.href} item={i} pathname={pathname} />)}
+              {primary.map((i) => <NavLink key={i.href} item={i} pathname={pathname} count={i.href === "/approvals" ? pending : undefined} />)}
             </div>
             <div className="flex gap-0.5 md:hidden">
               {workspace.map((i) => <NavLink key={i.href} item={i} pathname={pathname} />)}

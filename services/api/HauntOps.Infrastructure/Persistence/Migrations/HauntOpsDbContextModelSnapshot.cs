@@ -17,7 +17,7 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.4")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -75,6 +75,45 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_agent_runs_project_id");
 
                     b.ToTable("agent_runs", (string)null);
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.AlertToken", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Hint")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("hint");
+
+                    b.Property<DateTimeOffset?>("LastUsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_used_at");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("ProjectId")
+                        .HasName("pk_alert_tokens");
+
+                    b.HasIndex("CreatedBy")
+                        .HasDatabaseName("ix_alert_tokens_created_by");
+
+                    b.ToTable("alert_tokens", (string)null);
                 });
 
             modelBuilder.Entity("HauntOps.Domain.ApiToken", b =>
@@ -1330,6 +1369,85 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                     b.ToTable("log_records", (string)null);
                 });
 
+            modelBuilder.Entity("HauntOps.Domain.ModelSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ApiVersion")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("api_version");
+
+                    b.Property<string>("Endpoint")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("endpoint");
+
+                    b.Property<string>("LastCheckResult")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("last_check_result");
+
+                    b.Property<DateTimeOffset?>("LastCheckedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_checked_at");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("mode");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("model");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("SecretCiphertext")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("secret_ciphertext");
+
+                    b.Property<string>("SecretHint")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("secret_hint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_model_settings");
+
+                    b.HasIndex("UpdatedBy")
+                        .HasDatabaseName("ix_model_settings_updated_by");
+
+                    b.ToTable("model_settings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_model_settings_singleton", "id = 1");
+                        });
+                });
+
             modelBuilder.Entity("HauntOps.Domain.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1712,6 +1830,14 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_admin");
 
+                    b.Property<bool>("IsDisabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_disabled");
+
+                    b.Property<bool>("MustChangePassword")
+                        .HasColumnType("boolean")
+                        .HasColumnName("must_change_password");
+
                     b.Property<string>("Origin")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1780,6 +1906,43 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                     b.ToTable("webhook_secrets", (string)null);
                 });
 
+            modelBuilder.Entity("HauntOps.Domain.WorkerHeartbeat", b =>
+                {
+                    b.Property<string>("WorkerId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("worker_id");
+
+                    b.Property<string>("ModelMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("model_mode");
+
+                    b.Property<bool?>("SandboxReachable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sandbox_reachable");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_at");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("version");
+
+                    b.HasKey("WorkerId")
+                        .HasName("pk_worker_heartbeats");
+
+                    b.ToTable("worker_heartbeats", (string)null);
+                });
+
             modelBuilder.Entity("HauntOps.Domain.AgentRun", b =>
                 {
                     b.HasOne("HauntOps.Domain.Investigation", null)
@@ -1795,6 +1958,22 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_agent_runs_projects_project_id");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.AlertToken", b =>
+                {
+                    b.HasOne("HauntOps.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_alert_tokens_users_created_by");
+
+                    b.HasOne("HauntOps.Domain.Project", null)
+                        .WithOne()
+                        .HasForeignKey("HauntOps.Domain.AlertToken", "ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_alert_tokens_projects_project_id");
                 });
 
             modelBuilder.Entity("HauntOps.Domain.ApiToken", b =>
@@ -2086,6 +2265,15 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_log_records_projects_project_id");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.ModelSettings", b =>
+                {
+                    b.HasOne("HauntOps.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_model_settings_users_updated_by");
                 });
 
             modelBuilder.Entity("HauntOps.Domain.ProjectDiscoveryRecord", b =>

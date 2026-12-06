@@ -33,6 +33,16 @@ export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
       return "Investigation failed";
     case "investigation.retry_requested":
       return "Retry requested by an administrator";
+    case "investigation.cancelled":
+      return "Investigation cancelled";
+    case "incident.created":
+      return "Incident reported";
+    case "incident.updated":
+      return `Incident edited (${Array.isArray(e.payload.changed) ? (e.payload.changed as string[]).join(", ") : "details"})`;
+    case "incident.resolved":
+      return "Incident resolved";
+    case "incident.reopened":
+      return "Incident reopened";
     case "report.generated":
       return "Report generated";
     case "approval.requested":
@@ -81,6 +91,7 @@ export function statusFromEvents(events: IncidentEvent[]): InvestigationStatus |
       case "investigation.completed":
         return "Completed";
       case "investigation.failed":
+      case "investigation.cancelled":
         return "Failed";
       case "investigation.retry_scheduled":
       case "investigation.retry_requested":

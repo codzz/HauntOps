@@ -135,7 +135,7 @@ def test_no_logs_at_all_is_reported_as_unavailable_and_no_logs_in_window_as_a_li
 def test_truncated_scans_are_reported() -> None:
     output, _ = run(scenario(), truncated=True)
     assert output.scanTruncated is True
-    assert any("Only the first" in item.root for item in output.limitations)
+    assert any("most relevant were scanned" in item.root for item in output.limitations)
 
 
 def _run_job(conn: psycopg.Connection[Any], settings: Settings) -> str:

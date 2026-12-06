@@ -13,7 +13,8 @@ export function LoadingBlock({ rows = 3, rowClassName = "h-12 w-full rounded-md"
   return (
     <div role="status" aria-label="Loading" className="space-y-2">
       {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton key={i} className={rowClassName} />
+        // In dark mode bg-muted is almost the card colour, so rows inside a table panel would not show.
+        <Skeleton key={i} className={`dark:bg-accent ${rowClassName}`} />
       ))}
     </div>
   );

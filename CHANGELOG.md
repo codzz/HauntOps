@@ -1,0 +1,69 @@
+# Changelog
+
+## 0.2.0 (2026-12-06)
+
+### Platform
+
+- The API, the contract generator and the test sandbox run on .NET 10 (LTS). .NET 9 went out of support on 10 November 2026. EF Core 10.0.15, Npgsql 10.0.4.
+- The sandbox builds and tests .NET 10 repositories, and still runs the tests of `net8.0` and `net9.0` projects on the .NET 10 runtime.
+- The version is shown in Settings and returned by `/api/v1/config`.
+- OpenAPI description at `/api/openapi/v1.json` (signed-in users).
+- Weekly Dependabot updates and CodeQL scanning on GitHub.
+
+### Models
+
+- Administrators choose the model provider on the Settings page: OpenAI, Anthropic (Messages API), Azure OpenAI, Google Gemini, OpenRouter, Ollama or any OpenAI-compatible server. The key is encrypted, saving tests the model, and the worker picks up changes before each job.
+- Local OpenAI-compatible servers work without a key.
+- Models that refuse `max_tokens` or a fixed temperature are called again with `max_completion_tokens`.
+- An investigation's "Live" or "Replay" label follows the model the worker actually used.
+
+### Projects and setup
+
+- Projects can be edited (name, description, repository, branch) and deleted by owners.
+- GitHub URLs are normalised (branch and file links, `.git`, `www.`, SSH remotes); a github.com URL without a repository is refused up front.
+- The setup wizard keeps a wrong GitHub token on the repository step with the reason, lets you enter a new one, only starts discovery with a working token, and lets you correct the URL and go back.
+- Saving an integration tests it straight away. The Integrations page opens the project from the link you followed.
+
+### Incidents
+
+- Title and description can be corrected; owners can delete incidents.
+- A running investigation can be cancelled.
+- Each incident has a history: reported, edited, resolved, reopened, investigations started and finished.
+- Earlier investigations of an incident can be opened.
+- A resolved Alertmanager or Grafana alert resolves the incident its firing opened.
+- Reopening keeps the previous resolution note in the history.
+- Proposed actions carry the reason the proposer writes.
+
+### Users and access
+
+- Administrators can disable accounts, grant or remove the administrator role, and set a temporary password. Users created or reset by an administrator must choose their own password first.
+- **Sign out everywhere** in Settings ends every session of the account.
+- Owners change members' roles; a project always keeps one owner.
+- Removed members, disabled users and changed passwords no longer receive live updates on connections that were already open.
+- After a session ends, signing in returns to the page you were on; the new incident form keeps a draft.
+
+### Audit and operations
+
+- Many more actions are audited (projects, members, services, incidents, investigations, discovery, job retries, users, sign-ins, model settings). Administrators read the installation audit trail in Settings.
+- System status for administrators: workers, sandbox, model, encryption key, job queue, live updates.
+- Old live-update messages are deleted after a day and stored log records after `HAUNTOPS_LOG_RETENTION_DAYS` (default 30).
+- `HAUNTOPS_ENCRYPTION_KEY` can be replaced: stored credentials are re-encrypted at startup from `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS`.
+
+### Log ingestion
+
+- Compressed request bodies (gzip, deflate, Brotli) are accepted; the OpenTelemetry Collector's default gzip works. Size limits apply after decompression.
+- A JSON log message longer than 8,000 characters is cut instead of refusing the batch.
+- An OTLP record with an impossible timestamp is rejected on its own as a partial success.
+- On busy projects the investigation keeps the most relevant logs: the reported service, then warnings and errors, then records near the start time.
+
+### Web
+
+- A 404 page and error pages in the app's own style.
+- Light, dark or system theme.
+- The Approvals menu item shows how many approvals are waiting.
+
+### Fixes
+
+- NUL characters in input returned 500; they now get 400.
+- Bodies over a webhook's size limit returned 500; they now get 413.
+- Double submits (members, integrations, users, alert tokens) answer 409 instead of 500.

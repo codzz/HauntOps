@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Blocks, Plus } from "lucide-react";
 import { IntegrationCard } from "@/components/integration-card";
 import { Page, Section } from "@/components/page";
@@ -44,9 +46,19 @@ function ProjectIntegrations({ project }: { project: Project }) {
 }
 
 export default function IntegrationsPage() {
+  return (
+    <Suspense fallback={<LoadingBlock rows={2} />}>
+      <IntegrationsContent />
+    </Suspense>
+  );
+}
+
+// ?projectId=<id> opens that project, so links from a project page or the setup wizard land on the right one.
+function IntegrationsContent() {
+  const router = useRouter();
   const projects = useApi<Project[]>("/projects");
   const config = useApi<AppConfig>("/config");
-  const [selected, setSelected] = useState<string>("");
+  const [selected, setSelected] = useState<string>(useSearchParams().get("projectId") ?? "");
   const project = projects.data?.find((p) => p.id === selected) ?? projects.data?.[0] ?? null;
   const projectItems = (projects.data ?? []).map((p) => ({ value: p.id, label: p.name }));
 
@@ -67,9 +79,10 @@ export default function IntegrationsPage() {
             </p>
           ) : config.error ? <ErrorBlock message={config.error} /> : <LoadingBlock rows={1} />}
           <p className="text-muted-foreground">
-            Set in the server&apos;s .env file (HAUNTOPS_MODEL_MODE and the HAUNTOPS_MODEL_* settings), so the key never passes
-            through the browser. Replay mode uses recorded runs only and sends nothing to a provider.
+            Administrators choose the provider (OpenAI, Anthropic, Azure OpenAI, Gemini, OpenRouter, a local Ollama or any
+            OpenAI-compatible server), the model and the key in Settings. Replay mode uses recorded runs only and sends nothing to a provider.
           </p>
+          <Link href="/settings#model" className="inline-block font-medium underline underline-offset-2">Change the model in Settings</Link>
         </CardContent>
       </Card>
 
@@ -85,7 +98,7 @@ export default function IntegrationsPage() {
           action={
             <div className="flex items-center gap-2">
               <Label htmlFor="integration-project" className="text-muted-foreground">Project</Label>
-              <Select items={projectItems} value={project.id} onValueChange={(v) => { if (v) setSelected(v); }}>
+              <Select items={projectItems} value={project.id} onValueChange={(v) => { if (v) { setSelected(v); router.replace(`/integrations?projectId=${v}`, { scroll: false }); } }}>
                 <SelectTrigger id="integration-project" className="w-64 max-w-full">
                   <SelectValue />
                 </SelectTrigger>

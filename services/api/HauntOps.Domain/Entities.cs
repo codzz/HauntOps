@@ -12,6 +12,10 @@ public class User
     public DateTimeOffset CreatedAt { get; set; }
     /// <summary>Copied into the session cookie at sign-in. Changing it (for example on a password change) ends every other session.</summary>
     public string SessionStamp { get; set; } = Guid.NewGuid().ToString("N");
+    /// <summary>A disabled user cannot sign in, and their sessions end. Their history (audit, approvals) stays.</summary>
+    public bool IsDisabled { get; set; }
+    /// <summary>Set when an administrator chose the password (new account or reset); cleared when the user changes it.</summary>
+    public bool MustChangePassword { get; set; }
 }
 
 public class Project
@@ -320,6 +324,17 @@ public class ApiToken
 }
 
 /// <summary>The HMAC signing secret of a project's alert webhook, encrypted with SecretProtector.</summary>
+/// <summary>Bearer token for the Alertmanager and Grafana receivers, one per project. Only its hash is stored.</summary>
+public class AlertToken
+{
+    public Guid ProjectId { get; set; }
+    public string TokenHash { get; set; } = "";
+    public string Hint { get; set; } = "";
+    public Guid? CreatedBy { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? LastUsedAt { get; set; }
+}
+
 public class WebhookSecret
 {
     public Guid ProjectId { get; set; }
@@ -460,4 +475,47 @@ public class OutboxMessage
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? PublishedAt { get; set; }
     public int Attempts { get; set; }
+}
+
+/// <summary>
+/// The installation's model provider, chosen by an administrator in Settings. One row at most (Id 1). When there is no
+/// row, the worker uses the HAUNTOPS_MODEL_* environment settings. The API key is encrypted like integration
+/// credentials and is never returned.
+/// </summary>
+public class ModelSettings
+{
+    public const int SingletonId = 1;
+    public int Id { get; set; } = SingletonId;
+    /// <summary>"replay" or "live".</summary>
+    public string Mode { get; set; } = "replay";
+    /// <summary>"openai-compatible", "anthropic" or "azure-openai".</summary>
+    public string Provider { get; set; } = "openai-compatible";
+    /// <summary>Model name; for Azure OpenAI the deployment name.</summary>
+    public string Model { get; set; } = "";
+    public string? Endpoint { get; set; }
+    /// <summary>Azure OpenAI only.</summary>
+    public string? ApiVersion { get; set; }
+    public string? SecretCiphertext { get; set; }
+    public string? SecretHint { get; set; }
+    public IntegrationStatus Status { get; set; } = IntegrationStatus.NotTested;
+    public string? LastCheckResult { get; set; }
+    public DateTimeOffset? LastCheckedAt { get; set; }
+    public Guid? UpdatedBy { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// The worker's last sign of life, written by the worker every half minute, read by the administrators' status page.
+/// One row per worker process.
+/// </summary>
+public class WorkerHeartbeat
+{
+    public string WorkerId { get; set; } = "";
+    public string Version { get; set; } = "";
+    /// <summary>"live" or "replay": what the worker would use for the next job.</summary>
+    public string ModelMode { get; set; } = "";
+    /// <summary>Null when no sandbox is configured; otherwise whether its health check answered.</summary>
+    public bool? SandboxReachable { get; set; }
+    public DateTimeOffset StartedAt { get; set; }
+    public DateTimeOffset SeenAt { get; set; }
 }

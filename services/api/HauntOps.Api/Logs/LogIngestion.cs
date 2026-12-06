@@ -17,6 +17,7 @@ public record LogIngestResult(int Accepted, int Duplicates);
 public static partial class LogIngestion
 {
     public const int MaxRecordsPerRequest = 1000;
+    public const int MaxMessageLength = 8000;
     private const int MaxAttributesJsonLength = 8000;
     private const int MaxReportedErrors = 20;
 
@@ -60,8 +61,8 @@ public static partial class LogIngestion
                 Add($"{key}.level", "Level must be one of trace, debug, info, warn, error, fatal.");
             if (string.IsNullOrWhiteSpace(r.Service) || r.Service.Length > 200)
                 Add($"{key}.service", "Service is required, at most 200 characters.");
-            if (string.IsNullOrWhiteSpace(r.Message) || r.Message.Length > 8000)
-                Add($"{key}.message", "Message is required, at most 8000 characters.");
+            if (string.IsNullOrWhiteSpace(r.Message))
+                Add($"{key}.message", "Message is required.");
             if (r.RecordId is { Length: > 200 }) Add($"{key}.recordId", "RecordId must be at most 200 characters.");
             if (r.RequestId is { Length: > 200 }) Add($"{key}.requestId", "RequestId must be at most 200 characters.");
             if (r.TraceId is { Length: > 200 }) Add($"{key}.traceId", "TraceId must be at most 200 characters.");
@@ -109,7 +110,8 @@ public static partial class LogIngestion
                 LoggedAt = r.Timestamp.ToUniversalTime(),
                 Level = ToSeverity(r.Level),
                 Service = r.Service.Trim(),
-                Message = r.Message,
+                // Long messages (stack traces) are cut instead of refusing the whole batch, as the OTLP endpoint does.
+                Message = r.Message.Length > MaxMessageLength ? r.Message[..MaxMessageLength] : r.Message,
                 RequestId = string.IsNullOrWhiteSpace(r.RequestId) ? null : r.RequestId,
                 TraceId = string.IsNullOrWhiteSpace(r.TraceId) ? null : r.TraceId,
                 Attributes = r.Attributes is JsonElement { ValueKind: JsonValueKind.Object } a ? a.GetRawText() : "{}",

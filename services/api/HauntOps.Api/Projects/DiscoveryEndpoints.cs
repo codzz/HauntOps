@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json;
+using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
@@ -35,6 +36,7 @@ public static class DiscoveryEndpoints
                 Id = Guid.NewGuid(), ProjectId = id, Status = DiscoveryStatus.Queued, RequestedBy = userId, CreatedAt = DateTimeOffset.UtcNow
             };
             db.ProjectDiscoveryRecords.Add(record);
+            Audit.Record(db, principal, id, "discovery.started", "project", id);
             try
             {
                 await db.SaveChangesAsync(ct);

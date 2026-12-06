@@ -27,7 +27,10 @@ public class AccountTests(PostgresFixture fixture)
         var created = await admin.PostAsJsonAsync("/api/v1/users", new { email = email.ToUpperInvariant(), displayName = "Teammate", password = "teammate-password-1" });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var body = await created.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("password", body, StringComparison.OrdinalIgnoreCase); // no hash or password in responses
+        // No hash or password in responses (the mustChangePassword flag is the only field that mentions one).
+        Assert.DoesNotContain("teammate-password-1", body);
+        Assert.DoesNotContain("passwordHash", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("AQAAAA", body); // the prefix of ASP.NET Core Identity password hashes
 
         Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsJsonAsync("/api/v1/users",
             new { email, displayName = "Again", password = "teammate-password-1" })).StatusCode);

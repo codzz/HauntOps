@@ -11,7 +11,7 @@ HauntOps is one product built from four ecosystems that do not usually share a b
 | Part | Technology | Job |
 |---|---|---|
 | Web UI | Next.js 16, React 19, TypeScript, Tailwind, shadcn/ui | Onboarding, incident workspace, live timeline, approvals |
-| API | ASP.NET Core (.NET 9), EF Core, SignalR | Accounts, project scoping, schema and migrations, job and event creation, approvals, audit |
+| API | ASP.NET Core (.NET 10), EF Core, SignalR | Accounts, project scoping, schema and migrations, job and event creation, approvals, audit |
 | Worker | Python 3.12, LangGraph, Pydantic, Tree-sitter | The investigation: triage, logs, code, tests, hypotheses, report |
 | Sandbox | Python HTTP service in a locked-down container | Runs the repository's own `dotnet test` or `pytest` with no network |
 | Store | PostgreSQL 17 | Data, job queue (`FOR UPDATE SKIP LOCKED`), transactional outbox, event history, full-text search |
@@ -114,7 +114,7 @@ Recent runs: https://github.com/codzz/HauntOps/actions
 - **Integrations are tested against fake HTTP handlers only.** GitHub, Jira and Slack have not been called with real accounts yet. Those checks are listed as open tasks in the specs.
 - **One browser test is timing-sensitive.** The list-filter keyboard test in `apps/web/e2e/controls.spec.ts` sometimes catches an earlier list request instead of the filtered one. It failed once in CI and passed on rerun.
 - **Code analysis covers C#, TypeScript and Python.** Other languages are reported as unsupported limitations. Java, Go and GitLab are out of scope.
-- **.NET 9 instead of the .NET 10 named in the specification**, because only the .NET 9 SDK was available (see `docs/versions.md`).
+- **.NET 10, as named in the specification.** The API was built on .NET 9 first, because only that SDK was installed, and moved to .NET 10 once .NET 9 went out of support (see `docs/versions.md`).
 - Security limits (in-memory rate limits, inline scripts allowed by the content security policy, secrets in environment variables) are listed in [security.md](security.md#known-limits).
 
 ## More detail

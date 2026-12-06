@@ -81,9 +81,9 @@ def test_replay_without_recordings_never_invents_output(tmp_path) -> None:  # no
         provider.complete(ModelRequest(agent="triage", system="s", user="u", output_schema={}, max_output_tokens=10))
 
 
-def test_live_provider_requires_a_key_and_model() -> None:
+def test_live_provider_requires_a_key_for_openai_and_a_model() -> None:
     with pytest.raises(ModelUnavailable, match="API_KEY"):
-        LiveProvider(provider="p", model="m", endpoint="https://x.test", api_key=None, timeout_seconds=1)
+        LiveProvider(provider="p", model="m", endpoint="https://api.openai.com/v1", api_key=None, timeout_seconds=1)
     with pytest.raises(ModelUnavailable, match="MODEL_NAME"):
         LiveProvider(provider="p", model="", endpoint="https://x.test", api_key=SecretStr("k"), timeout_seconds=1)
 

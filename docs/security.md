@@ -21,7 +21,10 @@ Containers run as non-root users. The API, worker and web containers drop all Li
 - Passwords are hashed with the ASP.NET Core Identity password hasher (PBKDF2). They must be at least 12 characters.
 - The first administrator is created on `/setup` with `HAUNTOPS_SETUP_TOKEN`, compared in constant time. Setup closes once an administrator exists.
 - The session cookie `hauntops.auth` is `HttpOnly`, `SameSite=Lax`, and `Secure` when the request is HTTPS or `HAUNTOPS_SECURE_COOKIES=true`. A session lasts 8 hours and renews while it is used.
-- Every request re-checks the session against the database. A session ends when its user is deleted. Changing a password ends every other session of that user; the session that made the change gets a new cookie.
+- Every request re-checks the session against the database. A session ends when its user is deleted or disabled. Changing a password ends every other session of that user; the session that made the change gets a new cookie. An administrator resetting a password, and **Sign out everywhere** in Settings, end every session of the user. Open live-update connections of that user are closed at the same time, and a member removed from a project stops receiving its live events on connections already open.
+- A user created by an administrator, or whose password an administrator reset, must choose a new password before the app shows anything else. Administrators can disable accounts and grant or remove the administrator role; HauntOps always keeps one active administrator, and administrators cannot disable or demote themselves.
+- Ten wrong passwords for one account lock it for 15 minutes for everyone, whatever address they come from (behind the web proxy every browser shares one address). Someone who knows an email address can therefore lock that account; that is the trade-off for stopping password guessing. A disabled account only learns it is disabled after the right password.
+- After a session ends, the sign-in page returns to the page the user was on. It only follows paths on the same site, so a crafted `?next=` link cannot send anyone elsewhere.
 - The `demo` profile adds a passwordless **Explore the demo** sign-in for a demo user whose data is labelled DEMO DATA. Use `HAUNTOPS_PROFILE=standard` for a real installation.
 
 ## Request forgery
@@ -39,13 +42,17 @@ Browsers only reach the API through the web app's origin. Cross-site requests ar
 | `HAUNTOPS_LOGIN_FAILURES_PER_ACCOUNT` | 10 failures, then 15 minutes locked | sign-in | account email |
 | `HAUNTOPS_ACTIONS_RATE_LIMIT_PER_MINUTE` | 60 per minute | starting investigations and discovery, retrying jobs, creating tokens and webhook secrets, saving and testing integrations, proposing and deciding actions, creating users | signed-in user |
 | `RateLimit__IngestPerMinute` | 60 per minute | JSON log and OTLP ingestion | project and client address |
-| `RateLimit__WebhookPerMinute` | 30 per minute | signed alert webhook | project and client address |
+| `RateLimit__WebhookPerMinute` | 30 per minute | signed alert webhook, Alertmanager and Grafana receivers | project and client address |
 
 Browser requests reach the API from the web container, so the per-address sign-in limit is shared by all browser users; the default of 30 leaves room for a team signing in at once. Signing out is never limited. The per-account failure limit is what stops password guessing against one account. A locked account answers 429 with `Retry-After`, and unknown emails get the same answers as real ones, so the lock does not reveal which accounts exist. The lock also means someone who knows a user's email can keep that user from signing in for 15 minutes at a time. Limits are kept in memory and reset when the API restarts.
 
 ## Input limits
 
-- Request bodies are limited to 1 MiB, except JSON log ingestion (2 MiB), OTLP logs (8 MiB) and the alert webhook (256 KiB). The API refuses an oversized body from its `Content-Length` with 413 and closes the connection, so a client that is still sending may see a connection reset instead. Through the web app's `/api` proxy the same request ends as a 500 from the proxy. In every case the API does not process the request.
+Request bodies may be gzip, deflate or Brotli compressed. The size limits below apply to the decompressed body, so a small compressed body that expands past its limit gets 413.
+
+
+- Request bodies are limited to 1 MiB, except JSON log ingestion (2 MiB), OTLP logs (8 MiB) and the alert webhook and receivers (256 KiB). The API refuses an oversized body from its `Content-Length` with 413 and closes the connection, so a client that is still sending may see a connection reset instead. Through the web app's `/api` proxy the same request ends as a 500 from the proxy. In every case the API does not process the request. A body that has no `Content-Length` and turns out too large while being read also gets 413.
+- PostgreSQL cannot store the NUL character (U+0000), so a request with a NUL in its query string, or a JSON body containing `\u0000`, is refused with 400 before any endpoint runs.
 - Every endpoint validates field lengths and formats and answers invalid input with problem details (400). Examples: incident titles up to 300 characters and descriptions up to 20,000; at most 1,000 log records per request and 8,000 characters per message; at most 30 webhook labels.
 - Repository URLs must be http(s). Jira sites must be `https://<site>.atlassian.net`, and Slack webhooks must start with `https://hooks.slack.com/services/`, so the server never sends a credential to an arbitrary address. Outbound calls have a 10-second timeout and do not follow redirects.
 
@@ -63,8 +70,9 @@ API responses have `Content-Security-Policy: default-src 'none'; frame-ancestors
 
 - `.env` is git-ignored. `.env.example` holds only `CHANGE_ME` placeholders.
 - Integration credentials (GitHub, Jira, Slack) and webhook signing secrets are encrypted with AES-256-GCM using `HAUNTOPS_ENCRYPTION_KEY`, bound to their integration or project. They are never returned by the API; the UI shows only the last four characters. See [integrations.md](integrations.md).
-- Project ingestion tokens are shown once and stored as SHA-256 hashes. Webhook signatures are compared in constant time. See [ingestion.md](ingestion.md).
-- The model API key is read by the worker only and is sent only to the configured model endpoint in an `Authorization` header. The API reports the model mode (replay or live), never whether or which key is set.
+- Project ingestion tokens and alert tokens are shown once and stored as SHA-256 hashes. An alert token only delivers alerts and an ingestion token only delivers logs. Webhook signatures are compared in constant time. See [ingestion.md](ingestion.md).
+- A model API key saved on the Settings page is encrypted the same way, never returned (only its last four characters), and removed from any error text a provider echoes back. A key given in `.env` is read by the worker only. Either is sent only to the configured model endpoint (`Authorization`, `x-api-key` or `api-key` header, depending on the provider). Only administrators can set the model endpoint, and the API sends the connection test to it.
+- `HAUNTOPS_ENCRYPTION_KEY` can be replaced without losing stored credentials: see [Changing the encryption key](operations.md#changing-the-encryption-key).
 - The API stores incidents and log records as received. The worker redacts secret-like values (private keys, cloud and GitHub tokens, JWTs, bearer tokens, credentials in URLs, `password=`/`token=` style assignments) before it builds evidence, events, error messages or prompts. Prompts wrap all retrieved text in untrusted-content delimiters, and the system prompt tells the model to treat it as data.
 - The API does not log request bodies or headers.
 
@@ -74,7 +82,8 @@ Nothing, with the default settings (`HAUNTOPS_MODEL_MODE=replay`, no integration
 
 | When | What is sent | Where |
 |---|---|---|
-| `HAUNTOPS_MODEL_MODE=live` | For triage: the incident title and description (redacted, wrapped as untrusted), reported severity, start time and service, and the names of the project's services. | The configured OpenAI-compatible endpoint (`HAUNTOPS_MODEL_ENDPOINT`, default `https://api.openai.com/v1`). |
+| Live model mode (Settings page or `HAUNTOPS_MODEL_MODE=live`) | For triage: the incident title and description (redacted, wrapped as untrusted), reported severity, start time and service, and the names of the project's services. | The configured model endpoint: OpenAI (default `https://api.openai.com/v1`), Anthropic, Azure OpenAI, or the OpenAI-compatible server an administrator entered. |
+| An administrator tests the model on the Settings page | One small request asking for `{"ok": true}`. | The configured model endpoint |
 | `HAUNTOPS_RECORD_RUNS=true` (live mode) | Nothing extra leaves the host. The same requests and responses are also written to `services/ai-worker/recordings` so they can be replayed later. Review recordings before you commit them. | Local disk |
 | A GitHub repository with a token | Read-only API calls for the repository, commits and diffs, and tarball downloads of specific commits. | `api.github.com`, and `codeload.github.com` for tarballs (the token is not sent there) |
 | Testing a Jira or GitHub connection | One read-only request. Slack is never test-called. | The integration's own host |
@@ -86,7 +95,12 @@ Detecting incidents from stored logs sends nothing off the host in any model mod
 
 ## Audit
 
-Proposed actions, decisions and executions, and changes to integrations, ingestion tokens and webhook secrets, are written to `audit_events`, which a database trigger makes append-only (UPDATE, DELETE and TRUNCATE are rejected). See [approvals.md](approvals.md).
+Written to `audit_events`, which a database trigger makes append-only (UPDATE, DELETE and TRUNCATE are rejected):
+
+- per project (owners read it on the project page): project created, changed and deleted; members added, removed, role changed; services; incidents created, edited and deleted; investigations started and cancelled; discovery runs; job retries; integrations; ingestion and alert tokens; webhook secrets; detection settings; proposed actions, decisions and executions;
+- for the installation (administrators read it in Settings): sign-ins and failed sign-ins (the email as typed, never the password), first-run setup, users created and changed, password resets and changes, sign out everywhere, model settings, encryption key rotation, and everything that belonged to a project that was deleted.
+
+See [approvals.md](approvals.md).
 
 ## Known limits
 

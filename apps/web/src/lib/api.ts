@@ -24,8 +24,9 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 
   if (response.status === 401 && !path.startsWith("/auth/login") && !path.startsWith("/auth/demo-login")) {
     // Deliberate full navigation: this helper runs outside React, and a hard load clears client state.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = "/login";
+    // The current page goes along, so signing in again returns to it instead of the overview.
+    const here = window.location.pathname + window.location.search + window.location.hash;
+    window.location.href = here.startsWith("/login") ? "/login" : `/login?next=${encodeURIComponent(here)}`;
     throw new ApiError(401, "Your session has ended. Please sign in again.");
   }
   if (!response.ok) {

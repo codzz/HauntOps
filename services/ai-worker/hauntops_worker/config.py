@@ -52,6 +52,8 @@ class Settings(BaseModel):
     # Kept under the 60 s health-check window: the loop touches the health file between cycles.
     detection_cycle_budget_seconds: float = Field(default=30.0, gt=0, le=55)
     detection_max_new_incidents: int = Field(default=10, ge=1, le=1000)
+    # Stored log records older than this (by ingestion time) are deleted; 0 keeps them forever. Demo records are kept.
+    log_retention_days: int = Field(default=30, ge=0, le=3650)
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -85,7 +87,8 @@ class Settings(BaseModel):
         for field, name in (("detection_cycle_seconds", "HAUNTOPS_DETECTION_CYCLE_SECONDS"),
                             ("detection_max_records", "HAUNTOPS_DETECTION_MAX_RECORDS"),
                             ("detection_cycle_budget_seconds", "HAUNTOPS_DETECTION_CYCLE_BUDGET_SECONDS"),
-                            ("detection_max_new_incidents", "HAUNTOPS_DETECTION_MAX_NEW_INCIDENTS")):
+                            ("detection_max_new_incidents", "HAUNTOPS_DETECTION_MAX_NEW_INCIDENTS"),
+                            ("log_retention_days", "HAUNTOPS_LOG_RETENTION_DAYS")):
             if env.get(name, "").strip():
                 values[field] = env[name].strip()  # validated (and range-checked) by the field definition
         return cls.model_validate(values)

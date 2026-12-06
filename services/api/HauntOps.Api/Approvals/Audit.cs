@@ -44,5 +44,16 @@ public static class Audit
             return Results.Ok(rows.Select(a => new AuditEventDto(a.Id, a.ActorId, a.ActorEmail, a.Action, a.TargetType, a.TargetId,
                 JsonDocument.Parse(a.Details).RootElement.Clone(), a.CreatedAt)));
         }).RequireAuthorization();
+
+        // Administrators read installation events: sign-ins, users, model settings, first-run setup, and everything that
+        // belonged to a project that has since been deleted (including the deletion itself). Newest first, paged by id.
+        app.MapGet("/api/v1/admin/audit", async (long? beforeId, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var query = db.AuditEvents.Where(a => a.ProjectId == null || !db.Projects.Any(p => p.Id == a.ProjectId));
+            if (beforeId is not null) query = query.Where(a => a.Id < beforeId);
+            var rows = await query.OrderByDescending(a => a.Id).Take(100).ToListAsync(ct);
+            return Results.Ok(rows.Select(a => new AuditEventDto(a.Id, a.ActorId, a.ActorEmail, a.Action, a.TargetType, a.TargetId,
+                JsonDocument.Parse(a.Details).RootElement.Clone(), a.CreatedAt)));
+        }).RequireAdmin();
     }
 }

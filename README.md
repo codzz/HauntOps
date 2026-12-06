@@ -90,6 +90,8 @@ These screenshots come from the demo project. All the data in them is simulated 
 
 ## How it works
 
+The agent's rules, current pipeline and roadmap are in [AGENT.md](AGENT.md).
+
 ```mermaid
 flowchart LR
     I[Incident<br/>manual or alert webhook] --> T[Triage]
@@ -129,7 +131,7 @@ The demo is a starting point. To investigate a real service:
      -d '{"source":"app.jsonl","records":[{"timestamp":"2026-03-01T10:00:00Z","level":"error","service":"billing","message":"boom"}]}'
    ```
    See [docs/ingestion.md](docs/ingestion.md) for the OpenTelemetry Collector setup.
-3. **Let alerts open incidents.** Each signed request to the alert webhook becomes an incident. The request uses a small JSON body (title, severity, service) and an HMAC-SHA256 signature, so a short script or relay can forward alerts from Alertmanager, Grafana or a similar tool. [docs/ingestion.md](docs/ingestion.md#alert-webhook) has a curl example. You can also create incidents by hand, or let a project open them from its stored logs when one service logs a burst of matching errors. Log detection is off by default and a project owner turns it on. It then also looks back over the logs already stored, and it calls no model. See [docs/detection.md](docs/detection.md). Starting the investigation takes one click. It doesn't start automatically, because in `live` mode an investigation sends incident details to your model provider, and each one runs your test suite twice. Optional per-project auto-investigation is planned ([#2](https://github.com/codzz/HauntOps/issues/2)).
+3. **Let alerts open incidents.** Each signed request to the alert webhook becomes an incident. The request uses a small JSON body (title, severity, service) and an HMAC-SHA256 signature, and [docs/ingestion.md](docs/ingestion.md#alert-webhook) has a curl example. Alertmanager and Grafana need no relay script: [their own receivers](docs/ingestion.md#alertmanager-and-grafana) take their payloads, authenticated with a per-project alert token. You can also create incidents by hand, or let a project open them from its stored logs when one service logs a burst of matching errors. Log detection is off by default and a project owner turns it on. It then also looks back over the logs already stored, and it calls no model. See [docs/detection.md](docs/detection.md). Starting the investigation takes one click. It doesn't start automatically, because in `live` mode an investigation sends incident details to your model provider, and each one runs your test suite twice. Optional per-project auto-investigation is planned ([#2](https://github.com/codzz/HauntOps/issues/2)).
 4. **Connect Jira and Slack** if you want approved actions to reach them. Credentials are encrypted with AES-256-GCM and never shown again. See [docs/integrations.md](docs/integrations.md).
 
 Code analysis currently covers **C#, TypeScript and Python**. For other languages, the report lists the missing analysis as a limitation and does not guess.
@@ -140,14 +142,14 @@ Every integration is optional and set up per project. Project owners configure G
 
 | Integration | What HauntOps does with it | What you provide | Docs |
 |---|---|---|---|
-| **LLM (any OpenAI-compatible API)** | The triage stage sends the incident to the model and gets back a structured summary, validated against a JSON Schema. Any endpoint that serves OpenAI-style `/chat/completions` with Bearer authentication and JSON mode should work, for example OpenAI itself or a local Ollama or vLLM server. Runs can be recorded and replayed later with no key. | `HAUNTOPS_MODEL_MODE=live`, model name, API key and optional endpoint in `.env` | [recordings](services/ai-worker/recordings/README.md) |
+| **LLM** | The triage stage sends the incident to the model and gets back a structured summary, validated against a JSON Schema. Administrators pick the provider on the Settings page: OpenAI, Anthropic (its own Messages API), Azure OpenAI, Google Gemini, OpenRouter, a local Ollama, or any OpenAI-compatible server such as vLLM or LM Studio. Saving tests it at once, and the next investigation uses it without a restart. Runs can be recorded and replayed later with no key. | Provider, model and key on the Settings page (or the `HAUNTOPS_MODEL_*` settings in `.env`) | [operations.md](docs/operations.md#choosing-the-model) |
 | **GitHub** | Reads the repository for discovery, code mapping, commit history and tests. The connection test warns you if the token can also write. | Fine-grained token with Contents: read and Metadata: read | [repositories.md](docs/repositories.md) |
 | **Jira** | Creates an issue from the investigation report after a project owner approves the exact text. The link to the new issue is recorded with the approval. | Atlassian Cloud site, account email, API token and project key | [integrations.md](docs/integrations.md) |
 | **Slack** | Posts the investigation summary to a channel after a project owner approves the exact text. | Incoming webhook URL | [integrations.md](docs/integrations.md) |
 | **OpenTelemetry** | Accepts logs over OTLP/HTTP (JSON) from the OpenTelemetry Collector or an SDK. | A project ingestion token | [ingestion.md](docs/ingestion.md) |
-| **Monitoring alerts** | Turns HMAC-signed alert webhooks into incidents. Repeated deliveries create no duplicates, and a person still decides when to investigate. | A per-project webhook secret | [ingestion.md](docs/ingestion.md#alert-webhook) |
+| **Monitoring alerts** | Turns Alertmanager, Grafana and HMAC-signed alert webhooks into incidents. Repeated deliveries create no duplicates, and a person still decides when to investigate. | A per-project alert token or webhook secret | [ingestion.md](docs/ingestion.md#alertmanager-and-grafana) |
 
-To use a model, add these lines to `.env` and run `docker compose up -d`:
+To use a model, choose it under **Settings → AI model provider** (administrators). Or, to keep the key out of the database, add these lines to `.env` and run `docker compose up -d`:
 
 ```bash
 HAUNTOPS_MODEL_MODE=live
@@ -161,7 +163,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 93 tests, the worker 104 and the sandbox 11. There are also 13 browser tests that run on a fresh clone with a throwaway stack. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 341 tests, the worker 235 and the sandbox 11. There are also 78 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test
@@ -170,7 +172,10 @@ cd apps/web && npm run lint && npm run e2e          # e2e needs the demo stack r
 powershell -ExecutionPolicy Bypass -File scripts/e2e-fresh-install.ps1          # first-run setup on a throwaway stack
 powershell -ExecutionPolicy Bypass -File scripts/generate-contracts.ps1 -Check  # generated contract types are current
 powershell -ExecutionPolicy Bypass -File scripts/export-schema.ps1 -Check       # database/schema.sql matches the migrations
+powershell -ExecutionPolicy Bypass -File scripts/security-probe.ps1             # black-box security checks on a throwaway stack
 ```
+
+[docs/verification/](docs/verification) lists every requirement in the specs with the test that checks it, and the latest security probe results.
 
 ## Running it for real
 

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json;
+using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Investigations;
 using HauntOps.Api.Lists;
@@ -124,6 +125,7 @@ public static class OperationsEndpoints
             var now = DateTimeOffset.UtcNow;
 
             // The job keeps its id and idempotency key, so stages that already finished are reused, not repeated.
+            var previous = job.Status;
             job.Status = JobStatus.Queued;
             job.Attempts = 0;
             job.AvailableAt = now;
@@ -142,6 +144,7 @@ public static class OperationsEndpoints
             };
             db.IncidentEvents.Add(evt);
             db.OutboxMessages.Add(OutboxMessages.ForEvent(evt, now));
+            Audit.Record(db, principal, job.ProjectId, "job.retried", "investigation", job.InvestigationId, new { jobId = job.Id, previousStatus = previous.ToString() });
 
             try
             {

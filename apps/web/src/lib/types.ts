@@ -8,6 +8,8 @@ export interface User {
   displayName: string;
   origin: DataOrigin;
   isAdmin: boolean;
+  /** An administrator chose the current password; the app asks for a new one before anything else. */
+  mustChangePassword: boolean;
 }
 
 export type ProjectRole = "Owner" | "Member";
@@ -27,6 +29,8 @@ export interface AdminUser {
   isAdmin: boolean;
   origin: DataOrigin;
   createdAt: string;
+  isDisabled: boolean;
+  mustChangePassword: boolean;
 }
 
 export interface SetupStatus {
@@ -37,6 +41,7 @@ export interface AppConfig {
   profile: string;
   demoMode: boolean;
   modelMode: "replay" | "live";
+  version: string;
 }
 
 export type IntegrationKind = "GitHub" | "Jira" | "Slack";
@@ -351,4 +356,25 @@ export interface MatchingLogRecord {
   service: string;
   message: string;
   origin: DataOrigin;
+}
+
+export type ModelProviderKind = "openai-compatible" | "anthropic" | "azure-openai";
+
+/** GET /api/v1/admin/model. Source "database" means saved on the Settings page; "environment" means HAUNTOPS_MODEL_*. */
+export interface ModelSettings {
+  source: "database" | "environment";
+  mode: "replay" | "live";
+  provider: ModelProviderKind | string;
+  model: string | null;
+  endpoint: string | null;
+  apiVersion: string | null;
+  keyConfigured: boolean;
+  keyHint: string | null;
+  status: "NotTested" | "Connected" | "Failed" | null;
+  lastCheckResult: string | null;
+  lastCheckedAt: string | null;
+  updatedAt: string | null;
+  credentialStorageAvailable: boolean;
+  credentialStorageProblem: string | null;
+  environment: { mode: "replay" | "live"; provider: string; model: string | null; endpoint: string | null; keyConfigured: boolean | null };
 }

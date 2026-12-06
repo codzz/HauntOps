@@ -49,6 +49,16 @@ export function MembersCard({ projectId, myRole, myUserId }: { projectId: string
     }
   }
 
+  async function changeRole(userId: string, newRole: ProjectRole) {
+    setError(null);
+    try {
+      await api(`/projects/${projectId}/members/${userId}`, { method: "PATCH", body: JSON.stringify({ role: newRole }) });
+      members.reload();
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not change the role."));
+    }
+  }
+
   async function remove(userId: string) {
     setError(null);
     try {
@@ -84,6 +94,13 @@ export function MembersCard({ projectId, myRole, myUserId }: { projectId: string
                 <span className="flex flex-wrap items-center gap-1.5 pt-0.5">
                   <span className="rounded border px-1.5 text-xs leading-5">{m.role}</span>
                   <OriginBadge origin={m.origin} />
+                  {isOwner && (
+                    <button type="button" className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                            aria-label={`${m.role === "Owner" ? "Make member" : "Make owner"}: ${m.displayName}`}
+                            onClick={() => void changeRole(m.userId, m.role === "Owner" ? "Member" : "Owner")}>
+                      {m.role === "Owner" ? "Make member" : "Make owner"}
+                    </button>
+                  )}
                 </span>
               </span>
               {m.userId === myUserId ? (

@@ -7,6 +7,9 @@ export function proxy(request: NextRequest) {
   const hasSession = request.cookies.has("hauntops.auth");
   if (!hasSession) {
     const url = new URL("/login", request.url);
+    // The requested page goes along, so signing in returns to it. The sign-in page only follows paths on this site.
+    const here = request.nextUrl.pathname + request.nextUrl.search;
+    if (here !== "/") url.searchParams.set("next", here);
     return NextResponse.redirect(url);
   }
   return NextResponse.next();

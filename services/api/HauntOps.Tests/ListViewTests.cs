@@ -662,7 +662,7 @@ public class ListViewTests(PostgresFixture fixture)
     private static readonly string[] AdminJobFields =
         ["jobId", "investigationId", "incidentId", "incidentTitle", "projectId", "projectName", "status", "investigationStatus", "attempts",
          "maxAttempts", "lastError", "createdAt", "updatedAt"];
-    private static readonly string[] AdminUserFields = ["id", "email", "displayName", "isAdmin", "origin", "createdAt"];
+    private static readonly string[] AdminUserFields = ["id", "email", "displayName", "isAdmin", "origin", "createdAt", "isDisabled", "mustChangePassword"];
     private static readonly string[] IncidentHitFields =
         ["id", "projectId", "projectName", "title", "status", "severity", "origin", "occurredAt", "createdAt", "rank", "snippet"];
     private static readonly string[] EvidenceHitFields =

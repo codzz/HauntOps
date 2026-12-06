@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using HauntOps.Api.Approvals;
 using HauntOps.Api.Lists;
+using HauntOps.Api.Realtime;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -12,13 +14,21 @@ namespace HauntOps.Api.Auth;
 public record SetupRequest(string? Token, string? Email, string? DisplayName, string? Password);
 public record CreateUserRequest(string? Email, string? DisplayName, string? Password, bool IsAdmin);
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
-public record AdminUserDto(Guid Id, string Email, string DisplayName, bool IsAdmin, DataOrigin Origin, DateTimeOffset CreatedAt);
+public record AdminUserDto(Guid Id, string Email, string DisplayName, bool IsAdmin, DataOrigin Origin, DateTimeOffset CreatedAt,
+    bool IsDisabled, bool MustChangePassword);
+
+/// <summary>Null fields are left unchanged.</summary>
+public record UpdateUserRequest(string? DisplayName, bool? IsAdmin, bool? Disabled);
+
+public record ResetPasswordRequest(string? Password);
 
 /// <summary>First-run setup, user management (admins) and password changes.</summary>
 public static class AccountEndpoints
 {
     // Arbitrary constant that serialises concurrent setup requests in PostgreSQL.
     private const long SetupLockKey = 0x4841_554E_5453_4554; // "HAUNTSET"
+    // Serialises changes to administrator roles and disabled flags.
+    private const long AdminLockKey = 0x4841_554E_5441_444D; // "HAUNTADM"
 
     private const int MaxUserPageSize = 100;
 
@@ -74,6 +84,7 @@ public static class AccountEndpoints
 
             var admin = NewUser(email!, request.DisplayName!, request.Password!, isAdmin: true, hasher);
             db.Users.Add(admin);
+            Audit.Record(db, null, null, "setup.completed", "user", admin.Id, new { admin.Email });
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
 
@@ -92,12 +103,12 @@ public static class AccountEndpoints
             ListQuery.SetTotal(response, await db.Users.CountAsync(ct));
             var ordered = list.Sort.Order(db.Users, list.Descending).Skip(list.Skip);
             var rows = await (list.Take is { } t ? ordered.Take(t) : ordered)
-                .Select(u => new AdminUserDto(u.Id, u.Email, u.DisplayName, u.IsAdmin, u.Origin, u.CreatedAt))
+                .Select(u => new AdminUserDto(u.Id, u.Email, u.DisplayName, u.IsAdmin, u.Origin, u.CreatedAt, u.IsDisabled, u.MustChangePassword))
                 .ToListAsync(ct);
             return Results.Ok(rows);
         });
 
-        users.MapPost("/", async (CreateUserRequest request, HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct) =>
+        users.MapPost("/", async (CreateUserRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct) =>
         {
             var email = AccountRules.NormalizeEmail(request.Email);
             var errors = new Dictionary<string, string[]>();
@@ -109,14 +120,86 @@ public static class AccountEndpoints
                 return Results.Problem("A user with this email already exists.", statusCode: StatusCodes.Status409Conflict);
 
             var user = NewUser(email!, request.DisplayName!, request.Password!, request.IsAdmin, hasher);
+            // The administrator chose this password, so the user replaces it at the first sign-in.
+            user.MustChangePassword = true;
             db.Users.Add(user);
+            Audit.Record(db, principal, null, "user.created", "user", user.Id, new { user.Email, user.IsAdmin });
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+            {
+                return Results.Problem("A user with this email already exists.", statusCode: StatusCodes.Status409Conflict);
+            }
+            return Results.Created($"/api/v1/users/{user.Id}", ToAdminDto(user));
+        }).RequireRateLimiting("actions");
+
+        users.MapPatch("/{id:guid}", async (Guid id, UpdateUserRequest request, ClaimsPrincipal principal, HauntOpsDbContext db,
+            ConnectionRegistry connections, CancellationToken ct) =>
+        {
+            var callerId = principal.GetUserId();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            // Serialises administrator changes, so two admins cannot demote or disable each other into "no administrator".
+            await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock({0})", [AdminLockKey], ct);
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+            if (user is null) return Results.NotFound();
+
+            var errors = new Dictionary<string, string[]>();
+            if (request.DisplayName is not null && AccountRules.DisplayNameError(request.DisplayName) is { } nameError) errors["displayName"] = [nameError];
+            if (errors.Count > 0) return Results.ValidationProblem(errors);
+            if (id == callerId && (request.IsAdmin == false || request.Disabled == true))
+                return Results.Problem("You cannot remove your own administrator role or disable your own account. Ask another administrator.",
+                    statusCode: StatusCodes.Status409Conflict);
+            var losesAdmin = user.IsAdmin && !user.IsDisabled && (request.IsAdmin == false || request.Disabled == true);
+            if (losesAdmin && !await db.Users.AnyAsync(u => u.Id != id && u.IsAdmin && !u.IsDisabled, ct))
+                return Results.Problem("HauntOps must keep at least one active administrator.", statusCode: StatusCodes.Status409Conflict);
+
+            var changed = new List<string>();
+            if (request.DisplayName is not null && request.DisplayName.Trim() != user.DisplayName) { user.DisplayName = request.DisplayName.Trim(); changed.Add("displayName"); }
+            if (request.IsAdmin is { } admin && admin != user.IsAdmin) { user.IsAdmin = admin; changed.Add(admin ? "madeAdmin" : "adminRemoved"); }
+            var endSessions = false;
+            if (request.Disabled is { } disabled && disabled != user.IsDisabled)
+            {
+                user.IsDisabled = disabled;
+                changed.Add(disabled ? "disabled" : "enabled");
+                if (disabled) { user.SessionStamp = Guid.NewGuid().ToString("N"); endSessions = true; }
+            }
+            if (changed.Count > 0)
+            {
+                Audit.Record(db, principal, null, "user.updated", "user", user.Id, new { user.Email, changed });
+                await db.SaveChangesAsync(ct);
+            }
+            await tx.CommitAsync(ct);
+            if (endSessions) connections.CloseUser(user.Id);
+            return Results.Ok(ToAdminDto(user));
+        }).RequireRateLimiting("actions");
+
+        // For a user who forgot their password: the administrator sets a temporary one, every session of the user ends,
+        // and the user must choose a new password at the next sign-in. Share the temporary password privately.
+        users.MapPost("/{id:guid}/reset-password", async (Guid id, ResetPasswordRequest request, ClaimsPrincipal principal, HauntOpsDbContext db,
+            IPasswordHasher<User> hasher, ConnectionRegistry connections, CancellationToken ct) =>
+        {
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+            if (user is null) return Results.NotFound();
+            if (user.Origin == DataOrigin.Demo)
+                return Results.Problem("The demo account signs in without a password.", statusCode: StatusCodes.Status400BadRequest);
+            if (id == principal.GetUserId())
+                return Results.Problem("Change your own password in Settings, with your current password.", statusCode: StatusCodes.Status409Conflict);
+            if (AccountRules.PasswordError(request.Password) is { } error)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["password"] = [error] });
+            user.PasswordHash = hasher.HashPassword(user, request.Password!);
+            user.MustChangePassword = true;
+            user.SessionStamp = Guid.NewGuid().ToString("N");
+            Audit.Record(db, principal, null, "user.password_reset", "user", user.Id, new { user.Email });
             await db.SaveChangesAsync(ct);
-            return Results.Created($"/api/v1/users/{user.Id}",
-                new AdminUserDto(user.Id, user.Email, user.DisplayName, user.IsAdmin, user.Origin, user.CreatedAt));
+            connections.CloseUser(user.Id);
+            return Results.Ok(ToAdminDto(user));
         }).RequireRateLimiting("actions");
 
         app.MapPost("/api/v1/auth/password", async (
-            ChangePasswordRequest request, ClaimsPrincipal principal, HttpContext http, HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct) =>
+            ChangePasswordRequest request, ClaimsPrincipal principal, HttpContext http, HauntOpsDbContext db, IPasswordHasher<User> hasher,
+            ConnectionRegistry connections, CancellationToken ct) =>
         {
             var user = await db.Users.FirstOrDefaultAsync(u => u.Id == principal.GetUserId(), ct);
             if (user is null) return Results.Unauthorized();
@@ -130,13 +213,20 @@ public static class AccountEndpoints
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["newPassword"] = [error] });
 
             user.PasswordHash = hasher.HashPassword(user, request.NewPassword!);
-            // A new stamp ends every other session of this user; this one gets a fresh cookie.
+            user.MustChangePassword = false;
+            // A new stamp ends every other session of this user; this one gets a fresh cookie. Live connections are
+            // closed too; this browser reconnects with the new cookie.
             user.SessionStamp = Guid.NewGuid().ToString("N");
+            Audit.Record(db, principal, null, "user.password_changed", "user", user.Id);
             await db.SaveChangesAsync(ct);
+            connections.CloseUser(user.Id);
             await AuthEndpoints.SignInAsync(http, user);
             return Results.NoContent();
         }).RequireAuthorization().RequireRateLimiting("auth");
     }
+
+    private static AdminUserDto ToAdminDto(User u) =>
+        new(u.Id, u.Email, u.DisplayName, u.IsAdmin, u.Origin, u.CreatedAt, u.IsDisabled, u.MustChangePassword);
 
     private static User NewUser(string email, string displayName, string password, bool isAdmin, IPasswordHasher<User> hasher)
     {

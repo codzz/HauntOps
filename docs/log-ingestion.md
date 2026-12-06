@@ -36,7 +36,7 @@ Content-Type: application/json
 | `timestamp` | yes | ISO 8601 with an offset. Within the last 10 years and not in the future |
 | `level` | yes | `trace`, `debug`, `info`, `warn`, `error` or `fatal` |
 | `service` | yes | 1-200 characters |
-| `message` | yes | 1-8000 characters |
+| `message` | yes | At least 1 character. Longer than 8000 characters (a stack trace, say) is cut to 8000 when stored; the rest of the batch is unaffected. |
 | `recordId` | no | Up to 200 characters. A record whose id is already stored for the same project and source is skipped, so a batch can be retried safely |
 | `requestId`, `traceId` | no | Up to 200 characters. Used to follow one request across services |
 | `attributes` | no | JSON object, at most 50 properties and 8000 characters |

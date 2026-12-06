@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, RotateCcw } from "lucide-react";
+import { CircleCheck, RotateCcw, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ConfirmButton } from "@/components/confirm-button";
 import { SeverityLabel } from "@/components/badges";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -17,7 +19,8 @@ import { useApi } from "@/lib/use-api";
 const severityItems = (["Critical", "High", "Medium", "Low"] as const).map((s) => ({ value: s, label: s }));
 
 /** Properties panel: severity and service on top, then resolve or reopen. Changes save immediately. */
-export function IncidentControls({ incident, onChanged }: { incident: Incident; onChanged: () => void }) {
+export function IncidentControls({ incident, canDelete = false, onChanged }: { incident: Incident; canDelete?: boolean; onChanged: () => void }) {
+  const router = useRouter();
   const services = useApi<Service[]>(`/projects/${incident.projectId}/services`);
   const [note, setNote] = useState("");
   const [error, setError] = useState<ApiError | null>(null);
@@ -33,6 +36,18 @@ export function IncidentControls({ incident, onChanged }: { incident: Incident; 
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, "Could not update the incident."));
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/incidents/${incident.id}`, { method: "DELETE" });
+      router.push(`/incidents?projectId=${incident.projectId}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not delete the incident."));
       setBusy(false);
     }
   }
@@ -102,6 +117,20 @@ export function IncidentControls({ incident, onChanged }: { incident: Incident; 
           </form>
         )}
 
+        {canDelete && (
+          <>
+            <Separator />
+            <ConfirmButton size="default" className="w-full" disabled={busy}
+                           title="Delete this incident?"
+                           description="The incident and everything recorded for it are deleted for good: investigations, evidence, reports and proposed actions. The audit entry that records the deletion is kept."
+                           confirmLabel="Delete incident"
+                           confirmIcon={<Trash2 aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
+                           onConfirm={() => void remove()}>
+              <Trash2 aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Delete incident
+            </ConfirmButton>
+          </>
+        )}
         {error && !fieldError(error, "resolutionNote") && (
           <Alert variant="destructive" role="alert"><AlertDescription>{error.message}</AlertDescription></Alert>
         )}

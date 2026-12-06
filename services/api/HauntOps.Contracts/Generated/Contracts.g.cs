@@ -2074,10 +2074,12 @@ namespace HauntOps.Contracts.LogIngestRequestSchema
         [System.ComponentModel.DataAnnotations.StringLength(200, MinimumLength = 1)]
         public string Service { get; set; }
 
+        /// <summary>
+        /// Messages longer than 8000 characters are cut to 8000 when stored.
+        /// </summary>
 
         [System.Text.Json.Serialization.JsonPropertyName("message")]
         [System.ComponentModel.DataAnnotations.Required]
-        [System.ComponentModel.DataAnnotations.StringLength(8000, MinimumLength = 1)]
         public string Message { get; set; }
 
 

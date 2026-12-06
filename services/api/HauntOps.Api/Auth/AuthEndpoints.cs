@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using HauntOps.Api.Approvals;
+using HauntOps.Api.Realtime;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using HauntOps.Api.Seed;
@@ -11,7 +13,9 @@ namespace HauntOps.Api.Auth;
 
 public record LoginRequest(string? Email, string? Password);
 
-public record UserDto(Guid Id, string Email, string DisplayName, DataOrigin Origin, bool IsAdmin);
+public record UserDto(Guid Id, string Email, string DisplayName, DataOrigin Origin, bool IsAdmin, bool MustChangePassword);
+
+public record UpdateProfileRequest(string? DisplayName);
 
 public static class AuthEndpoints
 {
@@ -21,8 +25,12 @@ public static class AuthEndpoints
 
         // Anonymous: lets the web app know whether to offer the demo sign-in. Exposes no secrets.
         // modelMode says how investigations call models (replay or live); it never reveals whether or which key is set.
-        var modelMode = (app.Configuration["HAUNTOPS_MODEL_MODE"] ?? "replay").Trim().ToLowerInvariant() == "live" ? "live" : "replay";
-        group.MapGet("/config", () => new { profile, demoMode = profile == "demo", modelMode });
+        // Settings saved by an administrator win over HAUNTOPS_MODEL_MODE (see Models/ModelEndpoints.cs).
+        group.MapGet("/config", async (HauntOps.Infrastructure.Persistence.HauntOpsDbContext db, CancellationToken ct) => new
+        {
+            profile, demoMode = profile == "demo", version = HauntOps.Api.Admin.StatusEndpoints.Version,
+            modelMode = await HauntOps.Api.Models.ModelEndpoints.EffectiveModeAsync(db, app.Configuration, ct)
+        });
 
         var auth = group.MapGroup("/auth").RequireRateLimiting("auth");
 
@@ -48,11 +56,19 @@ public static class AuthEndpoints
             if (user is null || result == PasswordVerificationResult.Failed)
             {
                 throttle.Failed(email);
+                // Installation-wide audit (no project). The email is recorded as typed; the password never is.
+                Audit.Record(db, null, null, "auth.sign_in_failed", "user", user?.Id, new { email });
+                await db.SaveChangesAsync(ct);
                 return Results.Problem("Invalid email or password.", statusCode: StatusCodes.Status401Unauthorized);
             }
 
             throttle.Succeeded(email);
+            // Checked after the password, so only someone who knows it learns that the account exists but is disabled.
+            if (user.IsDisabled)
+                return Results.Problem("This account is disabled. Ask an administrator to enable it.", statusCode: StatusCodes.Status403Forbidden);
             await SignInAsync(http, user);
+            Audit.Record(db, null, null, "auth.signed_in", "user", user.Id, new { user.Email });
+            await db.SaveChangesAsync(ct);
             return Results.Ok(ToDto(user));
         });
 
@@ -81,15 +97,41 @@ public static class AuthEndpoints
             var user = await db.Users.FirstOrDefaultAsync(u => u.Id == principal.GetUserId(), ct);
             return user is null ? Results.Unauthorized() : Results.Ok(ToDto(user));
         }).RequireAuthorization();
+
+        // Ends every session of this user, on every device, including copied cookies, and closes live connections.
+        group.MapPost("/auth/logout-everywhere", async (ClaimsPrincipal principal, HttpContext http, HauntOpsDbContext db,
+            ConnectionRegistry connections, CancellationToken ct) =>
+        {
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == principal.GetUserId(), ct);
+            if (user is null) return Results.Unauthorized();
+            user.SessionStamp = Guid.NewGuid().ToString("N");
+            Audit.Record(db, principal, null, "auth.signed_out_everywhere", "user", user.Id);
+            await db.SaveChangesAsync(ct);
+            connections.CloseUser(user.Id);
+            await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return Results.NoContent();
+        }).RequireAuthorization();
+
+        group.MapPatch("/auth/me", async (UpdateProfileRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == principal.GetUserId(), ct);
+            if (user is null) return Results.Unauthorized();
+            if (user.Origin == DataOrigin.Demo) return Results.Problem("The demo account cannot be changed.", statusCode: StatusCodes.Status400BadRequest);
+            if (AccountRules.DisplayNameError(request.DisplayName) is { } error)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["displayName"] = [error] });
+            user.DisplayName = request.DisplayName!.Trim();
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(ToDto(user));
+        }).RequireAuthorization().RequireRateLimiting("actions");
     }
 
     public const string SessionStampClaim = "hauntops:session-stamp";
 
-    public static UserDto ToDto(User u) => new(u.Id, u.Email, u.DisplayName, u.Origin, u.IsAdmin);
+    public static UserDto ToDto(User u) => new(u.Id, u.Email, u.DisplayName, u.Origin, u.IsAdmin, u.MustChangePassword);
 
     /// <summary>
     /// Runs on every authenticated request: the session ends when the user no longer exists or their stamp changed
-    /// (password change). One primary-key lookup per request.
+    /// (password change or reset, sign out everywhere) or the account was disabled. One primary-key lookup per request.
     /// </summary>
     public static async Task ValidateSessionAsync(CookieValidatePrincipalContext context)
     {
@@ -99,7 +141,7 @@ public static class AuthEndpoints
         if (principal is not null && stamp is not null && Guid.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id))
         {
             var db = context.HttpContext.RequestServices.GetRequiredService<HauntOpsDbContext>();
-            ok = await db.Users.AsNoTracking().AnyAsync(u => u.Id == id && u.SessionStamp == stamp, context.HttpContext.RequestAborted);
+            ok = await db.Users.AsNoTracking().AnyAsync(u => u.Id == id && u.SessionStamp == stamp && !u.IsDisabled, context.HttpContext.RequestAborted);
         }
         if (!ok)
         {

@@ -196,12 +196,17 @@ export function IncidentApprovals({ incidentId, canDecide, refreshKey = 0 }: { i
   const list = useApprovalPages(`/incidents/${incidentId}/approvals`, INCIDENT_PAGE_SIZE, `${refreshKey}:${version}`);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [reason, setReason] = useState("");
 
   async function propose(actionType: string) {
     setBusy(true);
     setError(null);
     try {
-      await api(`/incidents/${incidentId}/approvals`, { method: "POST", body: JSON.stringify({ actionType, reason: "Share the investigation result." }) });
+      // The reason is shown to the owner who decides; without one, a neutral default says what the action is for.
+      await api(`/incidents/${incidentId}/approvals`, {
+        method: "POST", body: JSON.stringify({ actionType, reason: reason.trim() || "Share the investigation result." }),
+      });
+      setReason("");
       setVersion((v) => v + 1);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Could not propose the action.");
@@ -218,6 +223,11 @@ export function IncidentApprovals({ incidentId, canDecide, refreshKey = 0 }: { i
           HauntOps never changes anything outside itself on its own. Propose an action; a project owner sees exactly what
           will be sent and approves or rejects it. Every step is recorded in the project&apos;s audit trail.
         </p>
+        <div className="space-y-1">
+          <Label htmlFor={`reason-${incidentId}`}>Why (optional, shown to the owner who decides)</Label>
+          <Textarea id={`reason-${incidentId}`} rows={2} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)}
+                    placeholder="For example: the payments team needs a ticket for the rollback" />
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={busy} onClick={() => void propose("jira.create_issue")}>
             <Ticket aria-hidden data-icon="inline-start" strokeWidth={1.75} />

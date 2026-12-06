@@ -119,7 +119,8 @@ test("sign in with the demo account, see labelled demo data, create an incident,
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/incidents");
-  await expect(page).toHaveURL(/\/login$/);
+  // The sign-in page remembers where the visitor was going.
+  await expect(page).toHaveURL(/\/login\?next=%2Fincidents/);
 });
 
 test("the integrations page does not claim any integration is connected", async ({ page }) => {
@@ -232,7 +233,7 @@ test("full-text search finds demo incidents by word form and marks the match", a
   await expect(incidents.getByText("DEMO DATA").first()).toBeVisible();
 });
 
-test("an owner saves a Slack webhook, sees that it was not tested, and disconnects it", async ({ page }) => {
+test("an owner saves a Slack webhook, which is tested on save and reported as not testable, and disconnects it", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
   await nav(page).getByRole("link", { name: "Integrations", exact: true }).click();
@@ -241,8 +242,10 @@ test("an owner saves a Slack webhook, sees that it was not tested, and disconnec
   await page.locator("#Slack-secret").fill("https://hooks.slack.com/services/TESTONLY/TESTONLY/notarealwebhook000000");
   await page.locator("#Slack-channelLabel").fill("#e2e-test");
   const slack = page.locator("div[data-slot='card']").filter({ hasText: "Slack (notifications)" });
-  await slack.getByRole("button", { name: "Save", exact: true }).click();
+  await slack.getByRole("button", { name: "Save and test", exact: true }).click();
   await expect(slack.getByText("Saved, not tested")).toBeVisible();
+  // Saving runs the connection test at once; Slack webhooks have no read-only check, and the card says so.
+  await expect(slack.getByText(/Not tested: Slack incoming webhooks have no read-only check/)).toBeVisible();
   // The credential is never shown again, only its last four characters.
   await expect(slack.getByText("••••0000")).toBeVisible();
   await expect(page.getByText("notarealwebhook")).toHaveCount(0);

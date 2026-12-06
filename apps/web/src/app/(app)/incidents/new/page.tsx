@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus, Siren } from "lucide-react";
 import { SeverityLabel } from "@/components/badges";
@@ -19,6 +19,28 @@ import { ApiError, api, fieldError } from "@/lib/api";
 import type { Incident, Project, Service, Severity } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
+const DRAFT_KEY = "hauntops-incident-draft";
+interface Draft { title: string; description: string }
+
+function readDraft(): Draft {
+  if (typeof window === "undefined") return { title: "", description: "" };
+  try {
+    const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as Partial<Draft> | null;
+    return { title: typeof d?.title === "string" ? d.title : "", description: typeof d?.description === "string" ? d.description : "" };
+  } catch {
+    return { title: "", description: "" };
+  }
+}
+
+function writeDraft(d: Draft | null): void {
+  try {
+    if (!d || (!d.title && !d.description)) sessionStorage.removeItem(DRAFT_KEY);
+    else sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+  } catch {
+    // Storage unavailable: no draft, nothing else changes.
+  }
+}
+
 const severityItems = (["Critical", "High", "Medium", "Low"] as const).map((s) => ({ value: s, label: s }));
 
 function NewIncidentForm() {
@@ -26,8 +48,10 @@ function NewIncidentForm() {
   const preselected = useSearchParams().get("projectId") ?? "";
   const projects = useApi<Project[]>("/projects");
   const [projectId, setProjectId] = useState(preselected);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  // A draft survives a reload or an expired session (sign in again returns here), and is cleared once created.
+  const [title, setTitle] = useState(() => readDraft().title);
+  const [description, setDescription] = useState(() => readDraft().description);
+  useEffect(() => { writeDraft({ title, description }); }, [title, description]);
   const [severity, setSeverity] = useState<Severity>("High");
   const [occurredAt, setOccurredAt] = useState("");
   const [occurredAtError, setOccurredAtError] = useState<string | null>(null);
@@ -67,6 +91,7 @@ function NewIncidentForm() {
           occurredAt: occurredAt ? new Date(occurredAt).toISOString() : null,
         }),
       });
+      writeDraft(null);
       router.push(`/incidents/${incident.id}`);
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, "Could not create the incident."));

@@ -47,7 +47,8 @@ public class ApprovalTests(PostgresFixture fixture)
         Assert.Empty(fixture.Http.Requests);
 
         var audit = await owner.GetFromJsonAsync<JsonElement>($"/api/v1/projects/{projectId}/audit");
-        Assert.Equal(["action.not_executed", "approval.approved", "approval.requested"],
+        // Newest first; the project and incident created for this test are recorded before the approval.
+        Assert.Equal(["action.not_executed", "approval.approved", "approval.requested", "incident.created", "project.created"],
             audit.EnumerateArray().Select(a => a.GetProperty("action").GetString()).ToArray());
     }
 

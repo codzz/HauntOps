@@ -27,6 +27,9 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<WebhookSecret> WebhookSecrets => Set<WebhookSecret>();
+    public DbSet<AlertToken> AlertTokens => Set<AlertToken>();
+    public DbSet<ModelSettings> ModelSettings => Set<ModelSettings>();
+    public DbSet<WorkerHeartbeat> WorkerHeartbeats => Set<WorkerHeartbeat>();
     public DbSet<DetectionSettings> DetectionSettings => Set<DetectionSettings>();
     public DbSet<DetectorState> DetectorStates => Set<DetectorState>();
     public DbSet<DetectionRecord> DetectionRecords => Set<DetectionRecord>();
@@ -286,6 +289,42 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => x.TokenHash).IsUnique();
             e.HasIndex(x => x.ProjectId);
+        });
+
+        b.Entity<AlertToken>(e =>
+        {
+            e.ToTable("alert_tokens");
+            e.HasKey(x => x.ProjectId);
+            e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            e.Property(x => x.Hint).HasMaxLength(20).IsRequired();
+            e.HasOne<Project>().WithOne().HasForeignKey<AlertToken>(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<ModelSettings>(e =>
+        {
+            e.ToTable("model_settings", t => t.HasCheckConstraint("ck_model_settings_singleton", "id = 1"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Mode).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Provider).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Model).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Endpoint).HasMaxLength(500);
+            e.Property(x => x.ApiVersion).HasMaxLength(40);
+            e.Property(x => x.SecretCiphertext).HasMaxLength(2000);
+            e.Property(x => x.SecretHint).HasMaxLength(20);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.LastCheckResult).HasMaxLength(1000);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<WorkerHeartbeat>(e =>
+        {
+            e.ToTable("worker_heartbeats");
+            e.HasKey(x => x.WorkerId);
+            e.Property(x => x.WorkerId).HasMaxLength(200);
+            e.Property(x => x.Version).HasMaxLength(40).IsRequired();
+            e.Property(x => x.ModelMode).HasMaxLength(20).IsRequired();
         });
 
         b.Entity<WebhookSecret>(e =>

@@ -36,7 +36,7 @@
         "timestamp": { "type": "string", "format": "date-time", "description": "When the record was written, with a time zone offset." },
         "level": { "type": "string", "enum": ["trace", "debug", "info", "warn", "error", "fatal"] },
         "service": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "message": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "message": { "type": "string", "minLength": 1, "description": "Messages longer than 8000 characters are cut to 8000 when stored." },
         "requestId": { "type": ["string", "null"], "maxLength": 200 },
         "traceId": { "type": ["string", "null"], "maxLength": 200 },
         "attributes": {

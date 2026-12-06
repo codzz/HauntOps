@@ -99,7 +99,7 @@ public class DetectionSettingsAuditTests(PostgresFixture fixture)
         // A deferred constraint trigger fails this project's settings audit insert at COMMIT, after the settings
         // statements have run in the same transaction. Scoped to this project id, removed in finally.
         var name = $"hauntops_test_fail_audit_{Guid.NewGuid():N}";
-#pragma warning disable EF1002 // DDL takes no parameters; the SQL holds only a fresh GUID and constants.
+#pragma warning disable EF1002, EF1003 // DDL takes no parameters; the SQL holds only a fresh GUID and constants.
         await using (var db = fixture.CreateDbContext())
         {
             await db.Database.ExecuteSqlRawAsync(
@@ -128,7 +128,7 @@ public class DetectionSettingsAuditTests(PostgresFixture fixture)
             await db.Database.ExecuteSqlRawAsync($"DROP TRIGGER IF EXISTS {name} ON audit_events;");
             await db.Database.ExecuteSqlRawAsync($"DROP FUNCTION IF EXISTS {name}();");
         }
-#pragma warning restore EF1002
+#pragma warning restore EF1002, EF1003
 
         Check(await SnapshotAsync(projectId) == before, $"{label}: settings changed although the audit write failed");
         Check((await SettingsAuditAsync(owner, projectId)).Count == 0, $"{label}: an audit entry was stored");

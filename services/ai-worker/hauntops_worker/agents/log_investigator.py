@@ -157,7 +157,8 @@ def investigate(
     missing: list[str] = []
     evidence: list[EvidenceDraft] = []
     if truncated:
-        limitations.append(f"Only the first {MAX_RECORDS} records in the window were scanned.")
+        limitations.append(f"The window held more than {MAX_RECORDS} records. The {MAX_RECORDS} most relevant were scanned: the "
+                           "reported service first, then warnings and errors, then those closest to the start time.")
 
     base = {"schemaVersion": 1, "agent": AGENT_NAME, "status": "completed", "errors": [],
             "timeWindow": {"start": window_start, "end": window_end}, "recordsScanned": len(rows), "scanTruncated": truncated}

@@ -13,6 +13,17 @@ import { api } from "@/lib/api";
 import type { AppConfig, SetupStatus } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
+/**
+ * Where to go after signing in: the page the user was on when the session ended (?next=), if it is a path on this site.
+ * Anything else, such as another host or a protocol-relative "//host", goes to the overview, so the link cannot be
+ * used to send someone elsewhere.
+ */
+function returnPath(search: string): string {
+  const next = new URLSearchParams(search).get("next");
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\") || next.startsWith("/login")) return "/";
+  return next;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const config = useApi<AppConfig>("/config");
@@ -27,7 +38,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await api(path, { method: "POST", body: body ? JSON.stringify(body) : undefined });
-      router.push("/");
+      router.push(returnPath(window.location.search));
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign in failed.");

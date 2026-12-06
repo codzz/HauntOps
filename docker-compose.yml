@@ -36,9 +36,17 @@ services:
       ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB:-hauntops};Username=${POSTGRES_USER:-hauntops};Password=${POSTGRES_PASSWORD}
       HAUNTOPS_PROFILE: ${HAUNTOPS_PROFILE:-demo}
       HAUNTOPS_MODEL_MODE: ${HAUNTOPS_MODEL_MODE:-replay}
+      # The GitHub connection test uses the same API address as the worker.
+      Integrations__GitHubApiBase: ${HAUNTOPS_GITHUB_API_BASE:-https://api.github.com}
+      # Shown on the Settings page; the API key itself is only given to the worker.
+      HAUNTOPS_MODEL_PROVIDER: ${HAUNTOPS_MODEL_PROVIDER:-}
+      HAUNTOPS_MODEL_NAME: ${HAUNTOPS_MODEL_NAME:-}
+      HAUNTOPS_MODEL_ENDPOINT: ${HAUNTOPS_MODEL_ENDPOINT:-}
       HAUNTOPS_DEMO_DIR: /demo
       HAUNTOPS_SETUP_TOKEN: ${HAUNTOPS_SETUP_TOKEN:-}
       HAUNTOPS_ENCRYPTION_KEY: ${HAUNTOPS_ENCRYPTION_KEY:-}
+      # Only while changing the key: the old key, so stored credentials are re-encrypted at startup (docs/operations.md).
+      HAUNTOPS_ENCRYPTION_KEY_PREVIOUS: ${HAUNTOPS_ENCRYPTION_KEY_PREVIOUS:-}
       RateLimit__AuthPerMinute: ${HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE:-30}
       RateLimit__LoginFailuresPerAccount: ${HAUNTOPS_LOGIN_FAILURES_PER_ACCOUNT:-10}
       RateLimit__ActionsPerMinute: ${HAUNTOPS_ACTIONS_RATE_LIMIT_PER_MINUTE:-60}
@@ -49,6 +57,10 @@ services:
       - ./demo:/demo:ro
       # Keys that sign session cookies, so upgrades do not sign everyone out. Back them up with the database.
       - hauntops_api_keys:/home/app/.aspnet/DataProtection-Keys
+    # A model served on the host (Ollama, LM Studio) is reachable as host.docker.internal, also on Linux. The API uses it
+    # for the connection test on the Settings page.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     healthcheck:
@@ -79,6 +91,8 @@ services:
       HAUNTOPS_MODEL_API_KEY: ${HAUNTOPS_MODEL_API_KEY:-}
       # Decrypts integration credentials stored by the API (GitHub repository access).
       HAUNTOPS_ENCRYPTION_KEY: ${HAUNTOPS_ENCRYPTION_KEY:-}
+      # The GitHub API address (see .env.example). The API's connection test uses the same one.
+      HAUNTOPS_GITHUB_API_BASE: ${HAUNTOPS_GITHUB_API_BASE:-https://api.github.com}
       # Demo fixture repositories (DEMO DATA) are rebuilt from ./demo/*/history into /app/repos at start.
       HAUNTOPS_DEMO_DIR: /demo
       # The test sandbox, reachable only on the internal "sandbox" network. Set to empty to never run tests.
@@ -88,6 +102,11 @@ services:
       HAUNTOPS_DETECTION_MAX_RECORDS: ${HAUNTOPS_DETECTION_MAX_RECORDS:-20000}
       HAUNTOPS_DETECTION_CYCLE_BUDGET_SECONDS: ${HAUNTOPS_DETECTION_CYCLE_BUDGET_SECONDS:-30}
       HAUNTOPS_DETECTION_MAX_NEW_INCIDENTS: ${HAUNTOPS_DETECTION_MAX_NEW_INCIDENTS:-10}
+      # Stored log records are deleted this many days after they arrived (demo records are kept). 0 keeps them forever.
+      HAUNTOPS_LOG_RETENTION_DAYS: ${HAUNTOPS_LOG_RETENTION_DAYS:-30}
+    # A model served on the host (Ollama, LM Studio) is reachable as host.docker.internal, also on Linux.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - default
       - sandbox

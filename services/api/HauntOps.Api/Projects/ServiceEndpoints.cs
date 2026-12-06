@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
@@ -44,6 +45,7 @@ public static class ServiceEndpoints
                 Language = Blank(request.Language), Framework = Blank(request.Framework), Path = Blank(request.Path)
             };
             db.ProjectServices.Add(service);
+            Audit.Record(db, principal, id, "service.added", "service", service.Id, new { service.Name });
             try
             {
                 await db.SaveChangesAsync(ct);
@@ -64,6 +66,7 @@ public static class ServiceEndpoints
             if (service is null) return Results.NotFound();
             // Incidents linked to the service keep existing; their service link is cleared (ON DELETE SET NULL).
             db.ProjectServices.Remove(service);
+            Audit.Record(db, principal, id, "service.removed", "service", service.Id, new { service.Name });
             await db.SaveChangesAsync(ct);
             return Results.NoContent();
         });

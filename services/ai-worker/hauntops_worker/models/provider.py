@@ -3,7 +3,7 @@ Model provider interface with two implementations:
 
 - ReplayProvider (default): returns output from a stored recording of a real model run. It never calls a
   model and never invents output. If no recording matches the request, it raises ModelUnavailable.
-- LiveProvider: calls an OpenAI-compatible chat completions endpoint. Requires an API key.
+- LiveProvider: calls an OpenAI-compatible, Anthropic or Azure OpenAI endpoint (see the class).
 
 RecordingProvider wraps LiveProvider and saves each call as a recording, which is the only way
 recordings are created. That guarantees a recording matches exactly what the worker sends.
@@ -18,6 +18,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
+from urllib.parse import quote
 
 import httpx
 from pydantic import BaseModel, ConfigDict, SecretStr
@@ -47,6 +48,16 @@ class ModelUnavailable(Exception):
 
 class ModelProvider(Protocol):
     def complete(self, request: ModelRequest) -> ModelResult: ...
+
+
+class UnavailableProvider:
+    """Used when live mode is misconfigured: every agent reports the configuration problem instead of guessing."""
+
+    def __init__(self, reason: str) -> None:
+        self.reason = reason
+
+    def complete(self, request: ModelRequest) -> ModelResult:
+        raise ModelUnavailable(self.reason)
 
 
 def request_key(request: ModelRequest) -> str:
@@ -102,47 +113,125 @@ class ReplayProvider:
         )
 
 
+OPENAI_COMPATIBLE = "openai-compatible"
+ANTHROPIC = "anthropic"
+AZURE_OPENAI = "azure-openai"
+DEFAULT_OPENAI_ENDPOINT = "https://api.openai.com/v1"
+DEFAULT_ANTHROPIC_ENDPOINT = "https://api.anthropic.com"
+
+
+def provider_kind(provider: str) -> str:
+    """The wire protocol for a provider label. Anything not Anthropic or Azure speaks OpenAI-style chat completions."""
+    p = provider.strip().lower()
+    return p if p in (ANTHROPIC, AZURE_OPENAI) else OPENAI_COMPATIBLE
+
+
+def strip_fence(content: str) -> str:
+    """Models without a JSON mode often wrap the object in a Markdown code fence. The API's tester does the same."""
+    text = content.strip()
+    if not text.startswith("```"):
+        return text
+    first = text.find("\n")
+    last = text.rfind("```")
+    return text[first + 1:last].strip() if 0 < first < last else text
+
+
+def _retry_options(body: str) -> dict[str, bool] | None:
+    """Newer reasoning models refuse max_tokens and a fixed temperature; a second attempt adapts (same rule as the API)."""
+    text = body.lower()
+    tokens = "max_tokens" in text and ("unsupported" in text or "max_completion_tokens" in text)
+    temperature = "temperature" in text and "unsupported" in text
+    return {"max_completion_tokens": tokens, "omit_temperature": temperature} if tokens or temperature else None
+
+
 class LiveProvider:
+    """
+    Calls a hosted or local model. Three wire protocols, chosen by `kind` (or the provider label):
+    OpenAI-compatible chat completions (OpenAI, Gemini, OpenRouter, Ollama, vLLM, LM Studio...), Anthropic's Messages API,
+    and Azure OpenAI deployments. A key is optional only for OpenAI-compatible servers other than api.openai.com.
+    `source` names where the settings came from, so configuration errors point at the right place.
+    """
+
     def __init__(
-        self, *, provider: str, model: str, endpoint: str, api_key: SecretStr | None, timeout_seconds: float,
-        transport: httpx.BaseTransport | None = None,
+        self, *, provider: str, model: str, endpoint: str | None, api_key: SecretStr | None, timeout_seconds: float,
+        transport: httpx.BaseTransport | None = None, kind: str | None = None, api_version: str | None = None,
+        source: Literal["environment", "settings"] = "environment",
     ) -> None:
-        if api_key is None or not api_key.get_secret_value():
-            raise ModelUnavailable("Live model mode is configured but HAUNTOPS_MODEL_API_KEY is not set.")
+        self._kind = kind or provider_kind(provider)
+        where = "the model settings (Settings page)" if source == "settings" else "HAUNTOPS_MODEL_NAME"
+        key_where = "the model settings (Settings page)" if source == "settings" else "HAUNTOPS_MODEL_API_KEY"
+        key = api_key.get_secret_value() if api_key is not None else ""
+        if self._kind == ANTHROPIC:
+            base = (endpoint or DEFAULT_ANTHROPIC_ENDPOINT).rstrip("/")
+        elif self._kind == AZURE_OPENAI:
+            base = (endpoint or "").rstrip("/")
+            if not base:
+                raise ModelUnavailable(f"Azure OpenAI needs the resource URL in {where}.")
+            if not api_version:
+                raise ModelUnavailable(f"Azure OpenAI needs an API version in {where}.")
+        else:
+            base = (endpoint or DEFAULT_OPENAI_ENDPOINT).rstrip("/")
+        needs_key = self._kind != OPENAI_COMPATIBLE or httpx.URL(base).host == "api.openai.com"
+        if needs_key and not key:
+            raise ModelUnavailable(f"Live model mode is configured but {key_where} has no API key.")
         if not model:
-            raise ModelUnavailable("Live model mode is configured but HAUNTOPS_MODEL_NAME is not set.")
+            raise ModelUnavailable(f"Live model mode is configured but {where} has no model name.")
         self._provider = provider
         self._model = model
-        self._url = endpoint.rstrip("/") + "/chat/completions"
-        self._client = httpx.Client(
-            timeout=timeout_seconds, transport=transport,
-            headers={"Authorization": f"Bearer {api_key.get_secret_value()}"},
-        )
+        headers: dict[str, str] = {}
+        if self._kind == ANTHROPIC:
+            self._url = f"{base}/v1/messages"
+            headers = {"x-api-key": key, "anthropic-version": "2023-06-01"}
+        elif self._kind == AZURE_OPENAI:
+            self._url = f"{base}/openai/deployments/{quote(model, safe='')}/chat/completions"
+            headers = {"api-key": key}
+        else:
+            self._url = f"{base}/chat/completions"
+            if key:
+                headers = {"Authorization": f"Bearer {key}"}
+        self._params = {"api-version": api_version or ""} if self._kind == AZURE_OPENAI else {}
+        self._client = httpx.Client(timeout=timeout_seconds, transport=transport, headers=headers)
 
-    def complete(self, request: ModelRequest) -> ModelResult:
-        body = {
-            "model": self._model,
-            "temperature": 0,
-            "max_tokens": request.max_output_tokens,
+    def _body(self, request: ModelRequest, options: dict[str, bool]) -> dict[str, Any]:
+        if self._kind == ANTHROPIC:
+            return {"model": self._model, "max_tokens": request.max_output_tokens, "temperature": 0, "system": request.system,
+                    "messages": [{"role": "user", "content": request.user}]}
+        body: dict[str, Any] = {
             "response_format": {"type": "json_object"},
-            "messages": [
-                {"role": "system", "content": request.system},
-                {"role": "user", "content": request.user},
-            ],
+            "messages": [{"role": "system", "content": request.system}, {"role": "user", "content": request.user}],
         }
+        if self._kind != AZURE_OPENAI:
+            body["model"] = self._model
+        body["max_completion_tokens" if options.get("max_completion_tokens") else "max_tokens"] = request.max_output_tokens
+        if not options.get("omit_temperature"):
+            body["temperature"] = 0
+        return body
+
+    def _post(self, request: ModelRequest, options: dict[str, bool]) -> httpx.Response:
         try:
-            response = self._client.post(self._url, json=body)
+            return self._client.post(self._url, params=self._params, json=self._body(request, options))
         except httpx.HTTPError as ex:
             raise ModelUnavailable(f"Model endpoint could not be reached ({type(ex).__name__}).") from None
+
+    def complete(self, request: ModelRequest) -> ModelResult:
+        response = self._post(request, {})
+        if response.status_code == 400 and self._kind != ANTHROPIC and (retry := _retry_options(response.text[:20_000])):
+            response = self._post(request, retry)
         if response.status_code != 200:
             raise ModelUnavailable(f"Model endpoint returned HTTP {response.status_code}.")
         try:
-            content = response.json()["choices"][0]["message"]["content"]
+            data = response.json()
+            if self._kind == ANTHROPIC:
+                content = "".join(b.get("text", "") for b in data["content"] if isinstance(b, dict) and b.get("type") == "text")
+                if not content:
+                    raise KeyError("text")
+            else:
+                content = data["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError):
             raise ModelUnavailable("Model endpoint returned a response without message content.") from None
         if not isinstance(content, str):
             raise ModelUnavailable("Model endpoint returned non-text message content.")
-        return ModelResult(content=content, provider=self._provider, model=self._model, origin="Live")
+        return ModelResult(content=strip_fence(content), provider=self._provider, model=self._model, origin="Live")
 
 
 class RecordingProvider:

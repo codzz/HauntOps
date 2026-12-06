@@ -74,17 +74,26 @@ public static class LogEndpoints
                 {
                     return Results.ValidationProblem(new Dictionary<string, string[]> { [ex.Path] = [ex.Message] });
                 }
-                if (batches.Count == 0) return Results.Ok(new { }); // an empty export is valid
-
                 var now = DateTimeOffset.UtcNow;
-                foreach (var batch in batches)
+                // A record with an impossible timestamp is rejected on its own (OTLP partial success) instead of the
+                // whole export: the Collector treats a 400 as permanent and would drop every other record with it.
+                var (kept, rejected) = OtlpLogs.WithoutOutOfRange(batches, now);
+                var partial = rejected == 0 ? null : new
+                {
+                    rejectedLogRecords = rejected,
+                    errorMessage = $"{rejected} record(s) had a timestamp more than a day in the future or more than 10 years old and were not stored."
+                };
+                if (kept.Count == 0) return Results.Ok(partial is null ? new { } : new { partialSuccess = partial }); // an empty export is valid
+
+                foreach (var batch in kept)
                 {
                     var errors = LogIngestion.Validate(batch, now);
                     if (errors.Count > 0) return Results.ValidationProblem(errors);
                 }
-                var stored = await StoreAsync(db, project, batches, ct);
+                var stored = await StoreAsync(db, project, kept, ct);
+                if (stored is not IStatusCodeHttpResult { StatusCode: 200 }) return stored;
                 // ExportLogsServiceResponse: an empty object means every record was accepted.
-                return stored is IStatusCodeHttpResult { StatusCode: 200 } ? Results.Ok(new { }) : stored;
+                return Results.Ok(partial is null ? new { } : new { partialSuccess = partial });
             })
             .AllowAnonymous()
             .RequireRateLimiting("ingest")

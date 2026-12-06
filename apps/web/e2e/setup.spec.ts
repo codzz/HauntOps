@@ -21,12 +21,12 @@ const run = Date.now().toString(36);
 const admin = { name: "E2E Admin", email: `admin-${run}@example.test`, password: `admin-pw-${run}-long` };
 const teammate = { name: "E2E Teammate", email: `mate-${run}@example.test`, password: `mate-pw-${run}-long`, next: `mate-new-${run}-long` };
 
-async function signIn(page: Page, email: string, password: string) {
+async function signIn(page: Page, email: string, password: string, expectOverview = true) {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  if (expectOverview) await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
 }
 
 async function signOut(page: Page) {
@@ -57,8 +57,14 @@ test("first-run setup, user management, password change and project sharing", as
   await page.goto("/setup");
   await expect(page.getByText("Setup is complete.")).toBeVisible();
 
-  // The admin creates a teammate.
+  // The admin corrects their display name.
   await page.goto("/settings");
+  await page.getByLabel("Display name").fill(`${admin.name} Renamed`);
+  await page.getByRole("button", { name: "Save name" }).click();
+  await expect(page.getByText("Name saved.")).toBeVisible();
+  await expect(page.getByRole("main").getByText(`${admin.name} Renamed`).first()).toBeVisible();
+
+  // The admin creates a teammate.
   await expect(page.getByText("Administrator").first()).toBeVisible();
   await page.getByLabel("Name", { exact: true }).fill(teammate.name);
   await page.getByLabel("Email", { exact: true }).fill(teammate.email);
@@ -89,12 +95,12 @@ test("first-run setup, user management, password change and project sharing", as
   await expect(page.getByRole("list", { name: "Project members" })).toContainText(teammate.email);
   await signOut(page);
 
-  // The teammate sees the shared project and changes their password.
-  await signIn(page, teammate.email, teammate.password);
+  // The teammate signs in with the password the admin chose and is sent to Settings to choose their own first.
+  await signIn(page, teammate.email, teammate.password, false);
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByText(/An administrator chose your current password/)).toBeVisible();
   await nav(page).getByRole("link", { name: "Projects", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
-  await expect(page.getByRole("main").getByText(`Shared ${run}`)).toBeVisible();
-  await page.goto("/settings");
+  await expect(page).toHaveURL(/\/settings$/); // still Settings until the password is changed
   // Wait until the signed-in user has loaded (the password form renders from /auth/me), so the absence checks below
   // test the non-administrator view and not a page that has not rendered yet.
   await expect(page.getByLabel("Current password")).toBeVisible();
@@ -105,7 +111,28 @@ test("first-run setup, user management, password change and project sharing", as
   await page.getByLabel("New password (at least 12 characters)").fill(teammate.next);
   await page.getByLabel("Confirm new password").fill(teammate.next);
   await page.getByRole("button", { name: "Change password" }).click();
-  await expect(page.getByRole("status")).toContainText("Password changed.");
+  await expect(page.getByRole("status").filter({ hasText: "Password changed." })).toBeVisible();
+  await expect(page.getByText(/An administrator chose your current password/)).toHaveCount(0);
+
+  // Now the rest of HauntOps opens, with the shared project.
+  await nav(page).getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText(`Shared ${run}`)).toBeVisible();
   await signOut(page);
   await signIn(page, teammate.email, teammate.next);
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await signOut(page);
+
+  // The admin disables the teammate, who can then no longer sign in, and sees the sign-in in the installation audit.
+  await signIn(page, admin.email, admin.password);
+  await page.goto("/settings");
+  await page.getByRole("button", { name: `Actions for ${teammate.name}` }).click();
+  await page.getByRole("menuitem", { name: "Disable account and sign out" }).click();
+  await expect(page.getByRole("table", { name: "Users" }).getByRole("row").filter({ hasText: teammate.email })).toContainText("Disabled");
+  await expect(page.getByRole("list", { name: "Installation audit trail" })).toContainText("auth.signed_in");
+  await signOut(page);
+  await page.getByLabel("Email").fill(teammate.email);
+  await page.getByLabel("Password").fill(teammate.next);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText(/This account is disabled/)).toBeVisible();
 });

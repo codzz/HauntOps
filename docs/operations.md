@@ -45,9 +45,10 @@ Everything is set in `.env`; `.env.example` documents each value. The important 
 |---|---|---|
 | `POSTGRES_PASSWORD` | Database password | Read by PostgreSQL only when its volume is first created. See [Changing the database password](#changing-the-database-password). |
 | `HAUNTOPS_SETUP_TOKEN` | One-time token for `/setup` | Unused once an administrator exists. |
-| `HAUNTOPS_ENCRYPTION_KEY` | Encrypts stored integration credentials and webhook secrets | 32 random bytes, base64. Back it up with the database. Changing it makes stored credentials unreadable. |
+| `HAUNTOPS_ENCRYPTION_KEY` | Encrypts stored integration credentials, webhook secrets and the model API key | 32 random bytes, base64. Back it up with the database. Changing it makes stored credentials unreadable. |
 | `HAUNTOPS_PROFILE` | `demo` or `standard` | |
-| `HAUNTOPS_MODEL_MODE` | `replay` (default, sends nothing) or `live` | Live mode also needs `HAUNTOPS_MODEL_NAME` and `HAUNTOPS_MODEL_API_KEY`. |
+| `HAUNTOPS_MODEL_MODE` | `replay` (default, sends nothing) or `live` | Live mode also needs `HAUNTOPS_MODEL_NAME` and, except for a local server, `HAUNTOPS_MODEL_API_KEY`. A model chosen on the Settings page replaces these (see [Choosing the model](#choosing-the-model)). |
+| `HAUNTOPS_LOG_RETENTION_DAYS` | Days before stored log records are deleted | Default 30; `0` keeps them forever. See [Data retention](#data-retention). |
 | `HAUNTOPS_SANDBOX_URL` | Where the worker runs repository tests | Set it to an empty value to never run tests. |
 | `HAUNTOPS_SECURE_COOKIES` | Mark the session cookie `Secure` | Set to `true` behind HTTPS. |
 | `POSTGRES_PORT`, `API_PORT`, `WEB_PORT` | Host ports, bound to `127.0.0.1` | Change them if another program already uses 5432, 8080 or 3000. |
@@ -120,6 +121,66 @@ docker compose logs --tail 100 web
 ```
 
 Jobs that failed or used all their attempts are listed for administrators under **Settings → Open operations**, where they can be retried. The worker's error messages there are redacted.
+
+## System status
+
+Administrators see **Settings → System status**: the API version, each worker that reported in the last day (version, model mode, last report), whether the test sandbox answers, the model in use and its last test, whether the encryption key is set, the job queue, and live updates that could not be delivered. A worker reports every 30 seconds between jobs, so during a long investigation it can look silent for a few minutes.
+
+## Choosing the model
+
+Administrators choose the model provider on the Settings page: OpenAI, Anthropic, Azure OpenAI, Google Gemini, OpenRouter, a local Ollama, or any server with an OpenAI-compatible `/chat/completions` endpoint (vLLM, LM Studio). Saving tests the model straight away with one small request. The key is encrypted with `HAUNTOPS_ENCRYPTION_KEY` and never shown again. The worker reads the setting before every job, so a change applies to the next investigation without a restart. **Use environment settings** deletes the saved setting and returns to the `HAUNTOPS_MODEL_*` values in `.env`.
+
+A model running on the host is reachable from the containers as `http://host.docker.internal:<port>`, on Linux too (`docker-compose.yml` maps it). The connection test is sent by the API to the URL an administrator enters; only administrators can set it.
+
+## Data retention
+
+The worker deletes, at most once an hour:
+
+- live-update messages a day after they were delivered (the history itself stays in the incident events), and
+- stored log records `HAUNTOPS_LOG_RETENTION_DAYS` days after they arrived (default 30; `0` keeps them forever). Demo records are never deleted. Evidence keeps its own excerpt of the records it cites, so reports stay readable after the records are gone; the detection evidence panel no longer lists deleted records.
+
+## More than one worker
+
+Workers claim investigations, discovery runs and log detection with `FOR UPDATE SKIP LOCKED`, so several can share the queue:
+
+```bash
+docker compose up -d --scale worker=2
+```
+
+The test sandbox runs one test run at a time. When two investigations reach their test stage together, the second one records "the sandbox is busy" as a limitation instead of waiting.
+
+## Serve over HTTPS
+
+HauntOps publishes plain HTTP on `127.0.0.1`. To reach it from other machines, put a TLS reverse proxy in front of the web container; the web container also forwards `/api/*` (webhooks, log ingestion, OTLP) to the API, so one hostname is enough. With [Caddy](https://caddyserver.com) on the host, which obtains and renews certificates itself:
+
+```
+hauntops.example.com {
+    reverse_proxy 127.0.0.1:3000
+}
+```
+
+Then set `HAUNTOPS_SECURE_COOKIES=true` in `.env` and run `docker compose up -d`, so the session cookie is only sent over HTTPS. Point collectors and alert senders at `https://hauntops.example.com/api/v1/...`. This setup is an example and was not tested as part of the HauntOps test suite.
+
+## Scheduled backups
+
+The backup commands above can run on a schedule. On Linux, a crontab line that keeps one dump per day of the week (adjust the folder):
+
+```bash
+15 2 * * * cd /opt/hauntops && docker compose exec -T postgres sh -c 'pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -Fc -f /tmp/hauntops.dump' && docker compose cp postgres:/tmp/hauntops.dump ./backups/hauntops-$(date +\%a).dump
+```
+
+On Windows, create a Task Scheduler task that runs the same three `docker compose` commands from the HauntOps folder. Copy the dumps and `.env` to another machine; a backup on the same disk does not survive a disk failure. These scheduling examples were not run as part of the test suite.
+
+## Changing the encryption key
+
+To replace `HAUNTOPS_ENCRYPTION_KEY` (for example after it may have leaked) without entering every credential again:
+
+1. Back up the database and `.env`.
+2. In `.env`, move the current value to `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS=` and put a new key (`openssl rand -base64 32`) in `HAUNTOPS_ENCRYPTION_KEY=`.
+3. Run `docker compose up -d`. When the API starts it re-encrypts every stored credential (integration credentials, webhook signing secrets and the model API key) with the new key, and logs how many it moved. The installation audit trail records it as `encryption_key.rotated`.
+4. Remove `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` from `.env` and run `docker compose up -d` again.
+
+Credentials that neither key can read are left as they are and counted in the log; save those again on the Integrations or Settings page.
 
 ## Remove HauntOps
 

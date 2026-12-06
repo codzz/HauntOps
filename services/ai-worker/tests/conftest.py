@@ -35,7 +35,7 @@ CONTRACTS = REPO / "contracts"
 # identical on every machine.
 FIXTURE_HEADS = {
     "inventory-service": "e9663d933bbc4d46f727de279a2276c2bd1f428d",
-    "sample-ecommerce": "e1bc4c6a2ab8d42214b17f00f42cf2653380180a",
+    "sample-ecommerce": "0c2c170d7cbbd8599c8c073fd0aff492f936ab27",
 }
 
 

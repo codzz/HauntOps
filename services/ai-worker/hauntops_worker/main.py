@@ -8,6 +8,7 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -16,23 +17,36 @@ import psycopg
 from hauntops_worker.config import Settings
 from hauntops_worker.db import connect
 from hauntops_worker.detection import DetectionLimits, claim_next_detection, run_cycle
-from hauntops_worker.discovery import claim_next_discovery, fail_exhausted_discoveries, process_discovery
-from hauntops_worker.jobs import ClaimedJob, claim_next, dead_letter_exhausted, renew_lease
-from hauntops_worker.models import LiveProvider, ModelProvider, ModelRequest, ModelResult, ModelUnavailable, RecordingProvider, ReplayProvider
+from hauntops_worker.discovery import (
+    claim_next_discovery,
+    fail_exhausted_discoveries,
+    process_discovery,
+)
+from hauntops_worker.heartbeat import INTERVAL_SECONDS as HEARTBEAT_SECONDS
+from hauntops_worker.heartbeat import beat, sandbox_reachable
+from hauntops_worker.jobs import (
+    ClaimedJob,
+    claim_next,
+    dead_letter_exhausted,
+    renew_lease,
+)
+from hauntops_worker.maintenance import run_maintenance
+from hauntops_worker.models import (
+    LiveProvider,
+    ModelProvider,
+    ModelUnavailable,
+    RecordingProvider,
+    ReplayProvider,
+    UnavailableProvider,
+)
+from hauntops_worker.models.stored import ProviderSource, mode_of
 from hauntops_worker.processor import process_job
 from hauntops_worker.secrets import credentials_for, load_key
 
 log = logging.getLogger("hauntops.worker")
 
-
-class UnavailableProvider:
-    """Used when live mode is misconfigured: every agent reports the configuration problem instead of guessing."""
-
-    def __init__(self, reason: str) -> None:
-        self._reason = reason
-
-    def complete(self, request: ModelRequest) -> ModelResult:
-        raise ModelUnavailable(self._reason)
+# Housekeeping (old live-update messages and log records) runs at most this often.
+MAINTENANCE_INTERVAL_SECONDS = 3600
 
 
 def build_provider(settings: Settings) -> ModelProvider:
@@ -148,13 +162,18 @@ def run_detection_step(conn: psycopg.Connection[Any], settings: Settings, limits
 
 
 def run(settings: Settings, stop: threading.Event) -> None:
-    provider = build_provider(settings)
     key = load_key(settings.encryption_key.get_secret_value() if settings.encryption_key else None)
+    # Settings saved on the Settings page replace the environment's model; read before every job.
+    providers = ProviderSource(environment=build_provider(settings), key=key, recordings_dir=settings.recordings_dir,
+                               timeout_seconds=settings.model_timeout_seconds, record_runs=settings.record_runs)
     if key is None:
         log.warning("HAUNTOPS_ENCRYPTION_KEY is not set: integrations (for example GitHub repositories) cannot be used by this worker.")
     build_demo_repositories(settings)
     limits = detection_limits(settings)
     log.info("Worker %s started.", settings.worker_id)
+    next_maintenance = 0.0
+    next_heartbeat = 0.0
+    started_at = datetime.now(UTC)
     while not stop.is_set():
         try:
             with connect(settings.database_url.get_secret_value()) as conn:
@@ -163,6 +182,13 @@ def run(settings: Settings, stop: threading.Event) -> None:
                     if (n := dead_letter_exhausted(conn)) > 0:
                         log.warning("Dead-lettered %d job(s) whose final attempt timed out.", n)
                     fail_exhausted_discoveries(conn)
+                    if time.monotonic() >= next_heartbeat:
+                        next_heartbeat = time.monotonic() + HEARTBEAT_SECONDS
+                        beat(conn, worker_id=settings.worker_id, started_at=started_at,
+                             model_mode=mode_of(providers.current(conn)), sandbox=sandbox_reachable(settings.sandbox_url))
+                    if time.monotonic() >= next_maintenance:
+                        next_maintenance = time.monotonic() + MAINTENANCE_INTERVAL_SECONDS
+                        run_maintenance(conn, log_retention_days=settings.log_retention_days)
                     job = claim_next(conn, settings.worker_id, settings.lease_seconds)
                     if job is None:
                         discovery = claim_next_discovery(conn, settings.worker_id, settings.lease_seconds)
@@ -177,6 +203,7 @@ def run(settings: Settings, stop: threading.Event) -> None:
                                                    credentials_for(conn, discovery.project_id, key), settings.github_api_base))
                         continue
                     log.info("Claimed job %s (attempt %d of %d).", job.id, job.attempts, job.max_attempts)
+                    provider = providers.current(conn)
                     with Heartbeat(settings, job):
                         outcome = process_job(conn, job, provider, settings)
                     log.info("Job %s finished: %s.", job.id, outcome)

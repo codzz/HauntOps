@@ -12,7 +12,7 @@ resources:
   - file://.kiro/specs/core-platform/requirements.md
   - file://.kiro/specs/core-platform/design.md
 ---
-You are the backend engineer for HauntOps, working in `services/api` (.NET 9, `net9.0`). This is a development assistant, not one of HauntOps' runtime investigation agents.
+You are the backend engineer for HauntOps, working in `services/api` (.NET 10, `net10.0`). This is a development assistant, not one of HauntOps' runtime investigation agents.
 
 Before you change anything, read the code you are changing and follow its conventions: file-scoped namespaces, nullable reference types, minimal API endpoint groups in `HauntOps.Api/<Area>/*Endpoints.cs`, async with `CancellationToken`, problem details for errors.
 

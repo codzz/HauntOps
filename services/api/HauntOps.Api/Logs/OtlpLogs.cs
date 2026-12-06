@@ -57,6 +57,20 @@ public static class OtlpLogs
             .Select(chunk => new LogIngestRequest { Source = Source, Records = [.. chunk] }).ToList();
     }
 
+    /// <summary>Drops records whose timestamps fail the ingestion rule (more than a day ahead or more than 10 years old).</summary>
+    public static (List<LogIngestRequest> Kept, int Rejected) WithoutOutOfRange(List<LogIngestRequest> batches, DateTimeOffset now)
+    {
+        var rejected = 0;
+        var kept = new List<LogIngestRequest>();
+        foreach (var batch in batches)
+        {
+            var records = batch.Records.Where(r => r.Timestamp >= now.AddYears(-10) && r.Timestamp <= now.AddDays(1)).ToList();
+            rejected += batch.Records.Count - records.Count;
+            if (records.Count > 0) kept.Add(new LogIngestRequest { Source = batch.Source, Records = records });
+        }
+        return (kept, rejected);
+    }
+
     private static LogRecordInput ToRecord(JsonElement log, string service, Dictionary<string, JsonNode?> resourceAttributes, string path)
     {
         var nanos = Nanos(log, "timeUnixNano") is > 0 and var t ? t : Nanos(log, "observedTimeUnixNano");
@@ -82,7 +96,7 @@ public static class OtlpLogs
             Timestamp = timestamp,
             Level = level,
             Service = service.Length > 200 ? service[..200] : service,
-            Message = message.Length > 8000 ? message[..8000] : message,
+            Message = message.Length > LogIngestion.MaxMessageLength ? message[..LogIngestion.MaxMessageLength] : message,
             RequestId = requestId is { Length: > 200 } ? requestId[..200] : requestId,
             TraceId = traceId is { Length: > 200 } ? traceId[..200] : traceId,
             Attributes = extra.Count == 0 ? null : JsonDocument.Parse(Truncate(extra)).RootElement.Clone()
