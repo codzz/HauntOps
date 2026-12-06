@@ -1,21 +1,45 @@
-# Weekly dependency update pull requests. Review each like any other change; CI runs on them.
+# Weekly dependency updates. Minor and patch updates arrive as one grouped pull request per ecosystem; major versions
+# are ignored here and done deliberately (they can change runtimes or break the build). Review each pull request like
+# any other change; CI runs on them.
 version: 2
 updates:
   - package-ecosystem: nuget
     directory: /services/api
     schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      nuget-minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: npm
     directory: /apps/web
     schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm-minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: uv
     directory: /services/ai-worker
     schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      python-minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: docker
     directories: [/services/api, /services/ai-worker, /services/sandbox, /apps/web]
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    # Runtime versions (.NET, Python, Node) are chosen on purpose: only patch-level image updates.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    groups:
+      github-actions:
+        patterns: ["*"]
