@@ -103,7 +103,7 @@ export default function PostmortemPage() {
           {(history.data ?? []).map((e, n) => (
             <li key={e.id ?? `h-${n}`} className="grid grid-cols-[11rem_1fr] gap-3">
               <time dateTime={e.createdAt} className="text-muted-foreground tabular-nums">{new Date(e.createdAt).toLocaleString()}</time>
-              <span>{eventLabel({ type: e.type, payload: e.payload ?? {} })}{e.actor ? ` (${e.actor})` : ""}</span>
+              <span>{eventLabel({ type: e.type, payload: e.payload ?? {} })}{e.actor ? ` by ${e.actor}` : ""}</span>
             </li>
           ))}
           {(r?.timeline ?? []).map((t) => (

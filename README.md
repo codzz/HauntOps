@@ -106,7 +106,7 @@ These screenshots come from the demo project. All the data in them is simulated 
   <tr>
     <td width="50%">
       <img src="docs/assets/screenshots/evidence-code.png" alt="Stack frame mapped to source code and to the commit that changed it">
-      <p><b>From stack frame to commit.</b> The stack frame is mapped to the method, the source lines and the commit that changed them 25 minutes before the incident.</p>
+      <p><b>From stack frame to commit.</b> The stack frame is mapped to the method, the source lines and the commit that changed them 20 minutes before the incident.</p>
     </td>
     <td width="50%">
       <img src="docs/assets/screenshots/report.png" alt="Report with what is known, what is unknown and a timeline">
@@ -114,9 +114,23 @@ These screenshots come from the demo project. All the data in them is simulated 
     </td>
   </tr>
   <tr>
-    <td colspan="2">
+    <td width="50%">
       <img src="docs/assets/screenshots/approval.png" alt="Approval screen showing exactly what will be sent to Slack">
-      <p><b>Humans approve every external action.</b> You see exactly what would be sent before you approve it. If Slack is not configured, the result is recorded as "not executed: integration not configured" and never shown as a fake success. Every step goes to an append-only audit trail.</p>
+      <p><b>Humans approve every external action.</b> You see exactly what would be sent before you approve it. If Slack is not configured, the result is recorded as "not executed: integration not configured" and never shown as a fake success. A failed action can be tried again. Every step goes to an append-only audit trail.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/assets/screenshots/teamwork.png" alt="Incident comments and history, including the assignment">
+      <p><b>Work on it as a team.</b> Assign the incident, leave comments, and follow its history: who reported, assigned, edited or resolved it, and every investigation it had.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/screenshots/overview.png" alt="Overview dashboard with incident activity and severity widgets">
+      <p><b>An overview you can arrange.</b> Open and investigating incidents, waiting approvals, activity over time, severity and project breakdowns, and the investigator's accuracy from the team's verdicts. Show or hide each widget.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/assets/screenshots/postmortem.png" alt="Printable postmortem with the confirmed root cause and timeline">
+      <p><b>A postmortem ready to print.</b> One page with the incident, the root cause the team confirmed, the timeline, actions taken, follow-ups and comments. Print it or save it as PDF.</p>
     </td>
   </tr>
 </table>
