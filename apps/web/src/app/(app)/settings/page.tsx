@@ -22,7 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ApiError, api, apiPage, fieldError } from "@/lib/api";
+import { ApiError, api, apiPage, fieldError, markSigningOut } from "@/lib/api";
 import type { AdminUser, AppConfig, User } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { useListParams, type ListParams, type ListParamsConfig } from "@/lib/use-list-params";
@@ -331,7 +331,7 @@ export default function SettingsPage() {
                                description="Every session of this account ends, on every device and browser, including this one. Sign in again afterwards."
                                confirmLabel="Sign out everywhere"
                                confirmIcon={<LogOut aria-hidden data-icon="inline-start" strokeWidth={1.75} />}
-                               onConfirm={() => void api("/auth/logout-everywhere", { method: "POST" }).then(() => router.push("/login"))}>
+                               onConfirm={() => { markSigningOut(); void api("/auth/logout-everywhere", { method: "POST" }).then(() => router.push("/login")); }}>
                   <LogOut aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                   Sign out everywhere
                 </ConfirmButton>

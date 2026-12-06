@@ -29,7 +29,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { api, apiPage } from "@/lib/api";
+import { api, apiPage, markSigningOut } from "@/lib/api";
 import { readTheme, subscribeTheme, writeTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { AppConfig, Project, User } from "@/lib/types";
@@ -132,6 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const projects = useApi<Project[]>("/projects");
 
   async function signOut() {
+    markSigningOut();
     await api("/auth/logout", { method: "POST" });
     router.push("/login");
   }

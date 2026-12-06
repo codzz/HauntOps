@@ -14,6 +14,13 @@ interface ProblemDetails {
   errors?: Record<string, string[]>;
 }
 
+let signingOut = false;
+
+/** Call before signing out, so requests that fail afterwards do not send the user back to the page they left. */
+export function markSigningOut(): void {
+  signingOut = true;
+}
+
 /** Sends the request and turns 401 and error responses into `ApiError`. Returns the successful response unread. */
 async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(`/api/v1${path}`, {
@@ -22,10 +29,14 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
 
+  // A new sign-in starts a new session, so a later expiry returns to the page again.
+  if (response.ok && (path.startsWith("/auth/login") || path.startsWith("/auth/demo-login"))) signingOut = false;
+
   if (response.status === 401 && !path.startsWith("/auth/login") && !path.startsWith("/auth/demo-login")) {
     // Deliberate full navigation: this helper runs outside React, and a hard load clears client state.
     // The current page goes along, so signing in again returns to it instead of the overview.
-    const here = window.location.pathname + window.location.search + window.location.hash;
+    // After signing out on purpose there is nothing to return to (requests still in flight get 401 too).
+    const here = signingOut ? "/login" : window.location.pathname + window.location.search + window.location.hash;
     window.location.href = here.startsWith("/login") ? "/login" : `/login?next=${encodeURIComponent(here)}`;
     throw new ApiError(401, "Your session has ended. Please sign in again.");
   }
