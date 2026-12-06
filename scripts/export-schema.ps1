@@ -13,6 +13,9 @@ $before = Get-Normalized
 
 New-Item -ItemType Directory -Force database | Out-Null
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("schema-" + [guid]::NewGuid().ToString("N") + ".sql")
+# The EF Core 10 tool builds without restoring, so restore first (a fresh clone or CI runner has no obj folders).
+dotnet restore services/api/HauntOps.Api/HauntOps.Api.csproj --verbosity quiet
+if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
 dotnet ef migrations script --idempotent --project services/api/HauntOps.Infrastructure --startup-project services/api/HauntOps.Api --output $tmp
 if ($LASTEXITCODE -ne 0) { throw "dotnet ef migrations script failed." }
 $header = "-- Generated from the API's EF Core migrations by scripts/export-schema.ps1. Do not edit.`n-- Used by worker tests only. The API applies migrations itself at startup.`n"
