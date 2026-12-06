@@ -36,6 +36,8 @@ async function signOut(page: Page) {
 }
 
 test("first-run setup, user management, password change and project sharing", async ({ page }) => {
+  // One long journey (setup, users, sharing, password change, disabling); 30 s is too little on a busy runner.
+  test.setTimeout(120_000);
   await page.goto("/login");
   await page.getByRole("link", { name: "Create the administrator account" }).click();
   await expect(page.getByRole("heading", { name: /Set up HauntOps/ })).toBeVisible();

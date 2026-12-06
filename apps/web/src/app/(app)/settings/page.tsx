@@ -324,7 +324,7 @@ export default function SettingsPage() {
                 {me.data.isAdmin && <Badge variant="outline">Administrator</Badge>}
               </p>
               <p className="text-muted-foreground">{me.data.email}</p>
-              <DisplayNameForm key={me.data.displayName} user={me.data} onChanged={me.reload} />
+              <DisplayNameForm user={me.data} onChanged={me.reload} />
               <div className="pt-2">
                 <ConfirmButton size="default" confirmVariant="default"
                                title="Sign out everywhere?"
