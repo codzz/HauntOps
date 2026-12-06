@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash } from "lucide-react";
+import { Plus, Trash, Pencil } from "lucide-react";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -36,6 +36,20 @@ export function ServicesCard({ projectId, myRole, refreshKey = 0 }: { projectId:
     }
   }
 
+  const [editing, setEditing] = useState<string | null>(null);
+  const [newName, setNewName] = useState("");
+
+  async function rename(id: string) {
+    setError(null);
+    try {
+      await api(`/projects/${projectId}/services/${id}`, { method: "PATCH", body: JSON.stringify({ name: newName }) });
+      setEditing(null);
+      services.reload();
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not rename the service."));
+    }
+  }
+
   async function remove(id: string) {
     setError(null);
     try {
@@ -59,11 +73,25 @@ export function ServicesCard({ projectId, myRole, refreshKey = 0 }: { projectId:
           <ul aria-label="Project services" className="divide-y rounded-lg border">
             {services.data.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-                <span>
-                  <span className="font-medium">{s.name}</span>
-                  {s.language && <span className="text-muted-foreground"> · {s.language}</span>}
-                </span>
-                {isOwner && (
+                {editing === s.id ? (
+                  <form className="flex flex-1 flex-wrap items-center gap-2" noValidate onSubmit={(e) => { e.preventDefault(); void rename(s.id); }}>
+                    <Input aria-label={`New name for ${s.name}`} value={newName} onChange={(e) => setNewName(e.target.value)} className="h-8 max-w-56" autoFocus />
+                    <Button type="submit" size="sm" disabled={!newName.trim()}>Save</Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
+                  </form>
+                ) : (
+                  <span>
+                    <span className="font-medium">{s.name}</span>
+                    {s.language && <span className="text-muted-foreground"> · {s.language}</span>}
+                  </span>
+                )}
+                {isOwner && editing !== s.id && (
+                  <Button variant="ghost" size="sm" className="ml-auto" onClick={() => { setEditing(s.id); setNewName(s.name); }}>
+                    <Pencil aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                    Rename
+                  </Button>
+                )}
+                {isOwner && editing !== s.id && (
                   <ConfirmButton title={`Remove ${s.name}?`}
                                  description={`${s.name} is deleted from this project. Incidents linked to it are kept but no longer show a service.`}
                                  confirmLabel="Remove"

@@ -35,7 +35,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { eventLabel } from "@/lib/event-labels";
 import { partOfDay, timeAgo } from "@/lib/format";
-import type { Incident, IncidentStatus, RecentEvent } from "@/lib/types";
+import type { Accuracy, Incident, IncidentStatus, RecentEvent } from "@/lib/types";
 import { useMinute } from "@/lib/use-clock";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +48,7 @@ export const WIDGETS = [
   { id: "recent", label: "Recent incidents" },
   { id: "activity", label: "Agent activity" },
   { id: "resolved", label: "Recently resolved" },
+  { id: "accuracy", label: "Investigator accuracy" },
 ] as const;
 export type WidgetId = (typeof WIDGETS)[number]["id"];
 
@@ -408,5 +409,34 @@ export function AgentActivity({ events }: { events: RecentEvent[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+/**
+ * How often the investigator's first-ranked hypothesis was the real cause, from people's verdicts on hypotheses. Shown
+ * as plain counts: a percentage of three judged investigations would suggest more certainty than there is.
+ */
+export function InvestigatorAccuracy({ accuracy }: { accuracy: Accuracy | null }) {
+  return (
+    <Widget title="Investigator accuracy" description="From your verdicts on hypotheses">
+      {!accuracy ? (
+        <p className="text-muted-foreground">Could not load.</p>
+      ) : accuracy.judged === 0 ? (
+        <p className="text-muted-foreground">
+          No verdicts yet. On an investigation&apos;s Root cause analysis tab, mark whether a hypothesis was the cause.
+        </p>
+      ) : (
+        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-sm" aria-label="Investigator accuracy">
+          <dt className="text-muted-foreground">Investigations judged</dt>
+          <dd className="text-right font-semibold tabular-nums">{accuracy.judged}</dd>
+          <dt className="text-muted-foreground">Cause ranked first</dt>
+          <dd className="text-right font-semibold tabular-nums">{accuracy.topHypothesisConfirmed}</dd>
+          <dt className="text-muted-foreground">Cause in the top three</dt>
+          <dd className="text-right font-semibold tabular-nums">{accuracy.confirmedInTopThree}</dd>
+          <dt className="text-muted-foreground">No hypothesis was the cause</dt>
+          <dd className="text-right font-semibold tabular-nums">{accuracy.noneConfirmed}</dd>
+        </dl>
+      )}
+    </Widget>
   );
 }

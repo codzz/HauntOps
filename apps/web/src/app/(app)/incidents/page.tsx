@@ -38,7 +38,36 @@ const listConfig: ListParamsConfig<SortKey> = {
   defaultPageSize: 50,
 };
 const API_DEFAULT_TAKE = 50;
-const FILTERS = ["status", "severity", "projectId", "serviceId"] as const;
+const FILTERS = ["status", "severity", "projectId", "serviceId", "source", "assignee"] as const;
+
+const sourceItems: { value: string | null; label: string }[] = [
+  { value: null, label: "Any source" },
+  { value: "manual", label: "Reported by a person" },
+  { value: "alerts", label: "Alerts and webhooks" },
+  { value: "detected", label: "Detected from logs" },
+  { value: "demo", label: "Demo data" },
+];
+const assigneeItems: { value: string | null; label: string }[] = [
+  { value: null, label: "Anyone" },
+  { value: "me", label: "Assigned to me" },
+  { value: "none", label: "Unassigned" },
+];
+const CREATED_HOURS: Record<string, number> = { "24h": 24, "7d": 24 * 7, "30d": 24 * 30 };
+const createdItems: { value: string | null; label: string }[] = [
+  { value: null, label: "Any time" },
+  { value: "24h", label: "Last 24 hours" },
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+];
+
+/** The start of a "last N" range, rounded down to the hour so the request stays the same while the page is open. */
+function createdFrom(range: string): string | null {
+  const hours = CREATED_HOURS[range];
+  if (!hours) return null;
+  const start = new Date(Date.now() - hours * 3_600_000);
+  start.setMinutes(0, 0, 0);
+  return start.toISOString();
+}
 
 const date = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -52,6 +81,8 @@ function apiPath(params: ListParams<SortKey>): string {
     const value = params.get(name);
     if (value) qs.set(name, value);
   }
+  const from = createdFrom(params.get("created"));
+  if (from) qs.set("createdFrom", from);
   if (params.sorted) {
     qs.set("sort", params.sort);
     qs.set("dir", params.dir);
@@ -81,6 +112,9 @@ function IncidentsView() {
   const serviceId = params.get("serviceId");
   const status = params.get("status");
   const severity = params.get("severity");
+  const source = params.get("source");
+  const assignee = params.get("assignee");
+  const created = params.get("created");
 
   // The search box keeps its own text and writes `q` to the URL once typing pauses for 300 ms.
   const [text, setText] = useState(q);
@@ -104,14 +138,14 @@ function IncidentsView() {
   const services = useApi<Service[]>(projectId ? `/projects/${projectId}/services` : null);
   const { data, error, loading, reload } = useApi<IncidentList>(apiPath(params), "", { keepPrevious: true });
 
-  const filtered = Boolean(text.trim() || q || status || severity || projectId || serviceId);
+  const filtered = Boolean(text.trim() || q || status || severity || projectId || serviceId || source || assignee || created);
   const projectItems = [{ value: null as string | null, label: "All projects" }, ...(projects.data ?? []).map((p) => ({ value: p.id as string | null, label: p.name }))];
   const serviceItems = [{ value: null as string | null, label: "All services" }, ...(services.data ?? []).map((s) => ({ value: s.id as string | null, label: s.name }))];
 
   function clear() {
     // Sort and page size stay; filters, search text and page go.
     setText("");
-    update({ q: "", status: "", severity: "", projectId: "", serviceId: "" });
+    update({ q: "", status: "", severity: "", projectId: "", serviceId: "", source: "", assignee: "", created: "" });
   }
 
   const header = (
@@ -183,6 +217,17 @@ function IncidentsView() {
               ))}
             </SelectContent>
           </Select>
+          {([["source", "Filter by source", sourceItems, source], ["assignee", "Filter by assignee", assigneeItems, assignee],
+             ["created", "Filter by creation date", createdItems, created]] as const).map(([name, label, items, value]) => (
+            <Select key={name} items={[...items]} value={value || null} onValueChange={(v) => update({ [name]: v ?? "" })}>
+              <SelectTrigger aria-label={label} className="w-auto min-w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {items.map((i) => <SelectItem key={i.value ?? "any"} value={i.value}>{i.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          ))}
           {filtered && (
             <Button variant="ghost" onClick={clear} className="text-muted-foreground">
               <FunnelX aria-hidden data-icon="inline-start" strokeWidth={1.75} />

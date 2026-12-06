@@ -89,7 +89,8 @@ def test_paths_must_be_repository_relative(repos_root: Path, path: str) -> None:
 
 
 def test_hosts_without_an_adapter_say_why(repos_root: Path) -> None:
-    for kind, url, expected in [("None", None, "No repository"), ("GitHub", "https://github.com/o/r", "GitHub integration"),
+    # GitHub without a token is no longer an error: public repositories are read anonymously (tests/test_github.py).
+    for kind, url, expected in [("None", None, "No repository"),
                                 ("Unsupported", "https://git.example.test/r", "not supported"),
                                 ("Local", "local:inventory-service", "not configured")]:
         with pytest.raises(RepositoryUnavailable, match=expected):
@@ -124,9 +125,10 @@ def test_unreadable_repositories_fail_with_the_reason_and_no_retry(conn: psycopg
     _, record = _queue(conn, "GitHub", "https://github.com/example/repo")
     claimed = claim_next_discovery(conn, "w1", 30)
     assert claimed is not None
-    assert process_discovery(conn, claimed, "w1", repos_root) == "failed"
+    # A closed local port stands in for an unreachable GitHub, so the test never uses the network.
+    assert process_discovery(conn, claimed, "w1", repos_root, github_api_base="http://127.0.0.1:9") == "failed"
     row = one(conn, "SELECT status, error, attempts FROM project_discovery_records WHERE id = %s", record)
-    assert row["status"] == "Failed" and "GitHub integration" in row["error"] and row["attempts"] == 1
+    assert row["status"] == "Failed" and "could not be reached" in row["error"] and row["attempts"] == 1
 
 
 def test_a_worker_that_lost_its_lease_cannot_complete(conn: psycopg.Connection[Any], repos_root: Path) -> None:

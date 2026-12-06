@@ -18,6 +18,7 @@ from hauntops_worker.repos.base import (
 )
 from hauntops_worker.repos.github import GitHubRepository
 from hauntops_worker.repos.local_git import LocalGitRepository
+from hauntops_worker.secrets import IntegrationNotConfigured
 
 __all__ = [
     "CommitInfo", "Credentials", "FileEntry", "FileTree", "GitHubRepository", "LocalGitRepository", "RepositoryAdapter",
@@ -39,13 +40,17 @@ def open_repository(kind: str, url: str | None, repos_root: Path | None, credent
             raise RepositoryUnavailable("Local repository reference must look like 'local:<name>'.")
         return LocalGitRepository(repos_root, url.removeprefix("local:"))
     if kind == "GitHub":
-        if credentials is None:
-            raise RepositoryUnavailable("Reading GitHub repositories is not configured: the GitHub integration is not set up on this installation.")
-        try:
-            token = credentials("GitHub")
-        except RepositoryUnavailable:
-            raise
-        except Exception as ex:  # noqa: BLE001 - SecretUnavailable and friends: their messages never contain the secret
-            raise RepositoryUnavailable(str(ex)) from None
+        # Without a stored token the repository is read anonymously: public repositories need no setup. A token that is
+        # stored but cannot be read is an error, not a reason to fall back.
+        token = None
+        if credentials is not None:
+            try:
+                token = credentials("GitHub")
+            except IntegrationNotConfigured:
+                token = None
+            except RepositoryUnavailable:
+                raise
+            except Exception as ex:  # noqa: BLE001 - SecretUnavailable and friends: their messages never contain the secret
+                raise RepositoryUnavailable(str(ex)) from None
         return GitHubRepository(url, token, api_base=github_api_base)
     raise RepositoryUnavailable("This repository host is not supported yet. Supported: GitHub, and local repositories set up by the demo profile.")

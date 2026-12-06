@@ -131,10 +131,13 @@ def test_unreadable_repository_is_reported_not_guessed(conn: psycopg.Connection[
                      (ids["project"],))
     job = claim_next(conn, settings.worker_id, settings.lease_seconds)
     assert job is not None
-    assert process_job(conn, job, ReplayProvider(settings.recordings_dir), settings) == "succeeded"
+    # Without a token the repository is read anonymously; a closed local port stands in for an unreachable GitHub, so
+    # the test never uses the network.
+    offline = settings.model_copy(update={"github_api_base": "http://127.0.0.1:9"})
+    assert process_job(conn, job, ReplayProvider(settings.recordings_dir), offline) == "succeeded"
     run = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = 'code_investigator'",
               ids["investigation"])
-    assert run["status"] == "Unavailable" and "GitHub integration" in run["output"]["limitations"][0]
+    assert run["status"] == "Unavailable" and "could not be reached" in run["output"]["limitations"][0]
     assert one(conn, "SELECT count(*) AS n FROM evidence WHERE investigation_id = %s AND provider = 'code_investigator'",
                ids["investigation"])["n"] == 0
 

@@ -33,8 +33,10 @@ URL = f"https://github.com/{OWNER}/{NAME}"
 
 
 class FakeGitHub:
-    def __init__(self, local: LocalGitRepository, *, redirect_host: str = "codeload.github.com", status: int = 200) -> None:
+    def __init__(self, local: LocalGitRepository, *, redirect_host: str = "codeload.github.com", status: int = 200,
+                 public: bool = False) -> None:
         self.local = local
+        self.public = public  # a public repository answers requests without a token
         self.redirect_host = redirect_host
         self.status = status
         self.requests: list[httpx.Request] = []
@@ -61,7 +63,8 @@ class FakeGitHub:
         assert url.host == "api.github.com"
         if self.status != 200:
             return httpx.Response(self.status, headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": "1"} if self.status == 403 else {})
-        if request.headers.get("authorization") != f"Bearer {TOKEN}":
+        auth = request.headers.get("authorization")
+        if auth != f"Bearer {TOKEN}" and not (self.public and auth is None):
             return httpx.Response(401)
         prefix = f"/repos/{OWNER}/{NAME}"
         path = url.path.removeprefix(prefix)
@@ -213,3 +216,36 @@ def test_without_the_integration_or_key_the_reason_is_reported(conn: psycopg.Con
     with pytest.raises(RepositoryUnavailable, match="cannot be decrypted"):
         open_repository("GitHub", URL, None, lambda kind: integration_secret(conn, project, kind, bytes(32))[0])
     assert one(conn, "SELECT count(*) AS n FROM integrations WHERE project_id = %s", project)["n"] == 1
+
+
+# ---- Public repositories without a token (no GitHub integration configured) -------------------------------------------
+
+def anonymous(repos_root: Path, **kwargs: Any) -> tuple[GitHubRepository, FakeGitHub]:
+    fake = FakeGitHub(LocalGitRepository(repos_root, "inventory-service"), **kwargs)
+    return GitHubRepository(URL, None, transport=httpx.MockTransport(fake.handler)), fake
+
+
+def test_a_public_repository_is_read_without_a_token(repos_root: Path) -> None:
+    repo, fake = anonymous(repos_root, public=True)
+    head = repo.resolve("main")
+    assert head
+    assert fake.requests and all("authorization" not in r.headers for r in fake.requests)
+
+
+def test_without_a_token_a_missing_or_private_repository_asks_for_a_token(repos_root: Path) -> None:
+    repo, _ = anonymous(repos_root, status=404)
+    with pytest.raises(RepositoryUnavailable, match="If the repository is private, add a read-only token"):
+        repo.resolve("main")
+
+
+def test_open_repository_reads_anonymously_only_when_no_token_is_stored(conn: psycopg.Connection[Any]) -> None:
+    project = uuid.uuid4()
+    with conn.transaction():
+        conn.execute("INSERT INTO projects (id, name, default_branch, origin, created_at) VALUES (%s, 'gh anon', 'main', 'Live', now())", (project,))
+    # No integration: an anonymous adapter, not an error.
+    repo = open_repository("GitHub", URL, None, lambda kind: integration_secret(conn, project, kind, bytes(32))[0])
+    assert isinstance(repo, GitHubRepository)
+    # A stored token that cannot be read is still an error: no silent fallback to anonymous access.
+    add_github_integration(conn, project, bytes(range(32)))
+    with pytest.raises(RepositoryUnavailable, match="cannot be decrypted"):
+        open_repository("GitHub", URL, None, lambda kind: integration_secret(conn, project, kind, bytes(32))[0])

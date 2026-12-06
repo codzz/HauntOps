@@ -27,9 +27,9 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M2a per-project model, fallback, cost | **Not done.** |
 | M2b replay by default | **Partly.** Settings and System status show the mode; the incident page still only lists it as a limitation. |
 | M3 edit and delete projects | **Fixed.** |
-| M4 public repositories without a token | **Not done.** |
+| M4 public repositories without a token | **Fixed** (0.3.0). Checked against `octocat/Hello-World` without a token. |
 | M5 other repository hosts | **Not done.** |
-| M6 rename services | **Not done.** |
+| M6 rename services | **Fixed** (0.3.0). |
 | M7 user administration | **Fixed** (disable, administrator role, temporary password). |
 | M8 forgot password, email | **Partly.** Administrators can reset a password; there is still no email or self-service reset. |
 | M9 members | **Partly.** Roles can be changed; there are no invitations for people without an account. |
@@ -37,9 +37,9 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M11 own name and email | **Partly.** The display name can be changed in Settings; email cannot be changed. |
 | M12 edit and delete incidents | **Fixed.** |
 | M13 cancel investigations | **Fixed.** |
-| M14 assignee and comments | **Not done.** |
+| M14 assignee and comments | **Fixed** (0.3.0). |
 | M15 resolved alerts | **Fixed.** |
-| M16 auto-investigate | **Not done.** |
+| M16 auto-investigate | **Fixed** (0.3.0), per project, off by default. |
 | M17 model-assisted hypotheses | **Not done.** |
 | M18 save and test | **Fixed.** |
 | M19 more action targets | **Not done.** |
@@ -51,12 +51,12 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M25 incident history | **Fixed.** |
 | M26 second approver | **Not done.** |
 | M27 edit the outgoing text | **Not done.** |
-| M28 retry a failed action | **Not done.** |
-| M29 hypothesis feedback | **Not done.** |
-| M30 report formats, postmortem | **Not done.** |
+| M28 retry a failed action | **Fixed** (0.3.0). |
+| M29 hypothesis feedback | **Fixed** (0.3.0): verdicts and an accuracy widget. |
+| M30 report formats, postmortem | **Partly** (0.3.0): a printable postmortem page (print or save as PDF from the browser); the report itself is not editable. |
 | M31 compare investigations | **Not done.** |
 | M32 new incident extras | **Partly.** A draft is kept across reloads and expired sessions; no attachments, no auto-start. |
-| M33 incident list filters | **Not done.** |
+| M33 incident list filters | **Fixed** (0.3.0): source, assignee and creation date. |
 | M34 sandbox dependencies | **Partly.** .NET 8, 9 and 10 test projects run offline; Python packages beyond pytest and Node, Go and Java runners are still missing. |
 | M35 OTLP protobuf and gRPC | **Not done.** |
 | M36 search logs | **Not done.** |

@@ -27,6 +27,10 @@ class SecretUnavailable(Exception):
     """The credential cannot be read. The message is safe to show: it never contains the credential."""
 
 
+class IntegrationNotConfigured(SecretUnavailable):
+    """The project has no credential of this kind at all (as opposed to one that cannot be read)."""
+
+
 def load_key(value: str | None) -> bytes | None:
     if not value or value.startswith("CHANGE_ME"):
         return None
@@ -76,7 +80,7 @@ def integration_secret(conn: psycopg.Connection[Any], project_id: uuid.UUID, kin
                     (project_id, kind))
         row = cur.fetchone()
     if row is None or row["secret_ciphertext"] is None:
-        raise SecretUnavailable(f"The {kind} integration is not set up for this project. Configure it on the Integrations page.")
+        raise IntegrationNotConfigured(f"The {kind} integration is not set up for this project. Configure it on the Integrations page.")
     if key is None:
         raise SecretUnavailable("HAUNTOPS_ENCRYPTION_KEY is not set on the worker, so integration credentials cannot be read.")
     # Same associated data as IntegrationEndpoints.AssociatedData in the API.

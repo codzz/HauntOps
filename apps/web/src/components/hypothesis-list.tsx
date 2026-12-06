@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
+import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { OriginBadge, tone } from "@/components/badges";
 import { CappedNote, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
-import { apiPage } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { ApiError, api, apiPage } from "@/lib/api";
 import type { Hypothesis } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -31,7 +34,52 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function HypothesisCard({ h }: { h: Hypothesis }) {
+/**
+ * "Was this the cause?" Any project member answers; the verdicts build the investigator's accuracy figure on the
+ * overview. Clicking the chosen answer again clears it.
+ */
+function Verdict({ h, onChanged }: { h: Hypothesis; onChanged: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const current = h.feedback?.verdict ?? null;
+
+  async function give(verdict: "Confirmed" | "Rejected") {
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/hypotheses/${h.id}/feedback`, { method: "PUT", body: JSON.stringify({ verdict: current === verdict ? null : verdict }) });
+      onChanged();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not save the verdict.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Verdict on hypothesis ${h.rank}`}>
+      <span className="text-xs text-muted-foreground">Was this the cause?</span>
+      <Button size="xs" variant={current === "Confirmed" ? "default" : "outline"} aria-pressed={current === "Confirmed"} disabled={busy}
+              onClick={() => void give("Confirmed")}>
+        <ThumbsUp aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+        Yes, the cause
+      </Button>
+      <Button size="xs" variant={current === "Rejected" ? "default" : "outline"} aria-pressed={current === "Rejected"} disabled={busy}
+              onClick={() => void give("Rejected")}>
+        <ThumbsDown aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+        Not the cause
+      </Button>
+      {h.feedback && (
+        <span className="text-xs text-muted-foreground">
+          {h.feedback.givenBy ? `by ${h.feedback.givenBy}, ` : ""}{new Date(h.feedback.givenAt).toLocaleDateString()}
+        </span>
+      )}
+      {error && <span role="alert" className="text-xs text-destructive">{error}</span>}
+    </div>
+  );
+}
+
+function HypothesisCard({ h, onChanged }: { h: Hypothesis; onChanged: () => void }) {
   const leading = h.rank === 1;
   return (
     <li className={cn("overflow-hidden rounded-lg border bg-card", leading && "border-primary/40 ring-1 ring-primary/15")}>
@@ -58,6 +106,7 @@ function HypothesisCard({ h }: { h: Hypothesis }) {
             </span>
           </div>
           <p className="leading-6">{h.explanation}</p>
+          <Verdict h={h} onChanged={onChanged} />
           <p className="text-xs text-muted-foreground">
             {h.supportingEvidenceIds.length} supporting, {h.contradictingEvidenceIds.length} contradicting
             {h.affectedServices.length > 0 && <> · Services: {h.affectedServices.join(", ")}</>}
@@ -105,7 +154,7 @@ export function HypothesisList({ investigationId, refreshKey }: { investigationI
       {data && data.length === 0 && (
         <p className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground">No hypotheses yet. They appear when the analyst and critic stage finishes.</p>
       )}
-      {data && data.length > 0 && <ol className="space-y-3">{data.map((h) => <HypothesisCard key={h.id} h={h} />)}</ol>}
+      {data && data.length > 0 && <ol className="space-y-3">{data.map((h) => <HypothesisCard key={h.id} h={h} onChanged={reload} />)}</ol>}
       {page.data && <CappedNote shown={page.data.items.length} total={page.data.total} noun="hypotheses" />}
     </section>
   );

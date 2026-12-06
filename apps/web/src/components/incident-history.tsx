@@ -17,7 +17,7 @@ interface HistoryEntry {
 }
 
 /** Everything that happened to the incident itself, oldest first, for every project member. */
-export function IncidentHistory({ incidentId, refreshKey }: { incidentId: string; refreshKey: number }) {
+export function IncidentHistory({ incidentId, refreshKey }: { incidentId: string; refreshKey: string }) {
   const history = useApi<HistoryEntry[]>(`/incidents/${incidentId}/history`, refreshKey);
   return (
     <Card>

@@ -18,12 +18,13 @@ public record CreateIncidentRequest(
 /// </summary>
 public record UpdateIncidentRequest(
     IncidentStatus? Status, string? ResolutionNote, IncidentSeverity? Severity, Guid? ServiceId, bool ClearService,
-    string? Title = null, string? Description = null);
+    string? Title = null, string? Description = null, Guid? AssigneeId = null, bool ClearAssignee = false);
 
 public record IncidentDto(
     Guid Id, Guid ProjectId, string ProjectName, string Title, string Description, IncidentSeverity Severity,
     IncidentStatus Status, string Source, DataOrigin Origin, DateTimeOffset? OccurredAt, DateTimeOffset CreatedAt,
-    Guid? ServiceId, string? ServiceName, DateTimeOffset? ResolvedAt, string? ResolutionNote);
+    Guid? ServiceId, string? ServiceName, DateTimeOffset? ResolvedAt, string? ResolutionNote,
+    Guid? AssigneeId = null, string? AssigneeName = null);
 
 public record IncidentListDto(int Total, IReadOnlyList<IncidentDto> Items);
 
@@ -34,13 +35,14 @@ public static class IncidentEndpoints
     private const int TrendDays = 30;
     private const int TopProjects = 6;
 
-    private sealed record Row(Incident Incident, string ProjectName, string? ServiceName);
+    private sealed record Row(Incident Incident, string ProjectName, string? ServiceName, string? AssigneeName = null);
 
     private static IQueryable<Row> WithNames(HauntOpsDbContext db, IQueryable<Incident> incidents) =>
         incidents.Select(i => new Row(
             i,
             db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First(),
-            db.ProjectServices.Where(s => s.Id == i.ServiceId).Select(s => s.Name).FirstOrDefault()));
+            db.ProjectServices.Where(s => s.Id == i.ServiceId).Select(s => s.Name).FirstOrDefault(),
+            db.Users.Where(u => u.Id == i.AssigneeId).Select(u => u.DisplayName).FirstOrDefault()));
 
     public static void MapIncidentEndpoints(this WebApplication app)
     {
@@ -86,8 +88,16 @@ public static class IncidentEndpoints
         group.MapGet("/", async (
             ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct,
             Guid? projectId, Guid? serviceId, IncidentStatus? status, IncidentSeverity? severity, string? q, int? skip, int? take,
-            string? sort, string? dir) =>
+            string? sort, string? dir, string? source, string? assignee, DateTimeOffset? createdFrom, DateTimeOffset? createdTo) =>
         {
+            var filterErrors = new Dictionary<string, string[]>();
+            if (source is not (null or "" or "manual" or "alerts" or "detected" or "demo"))
+                filterErrors["source"] = ["Source must be manual, alerts, detected or demo."];
+            if (assignee is not (null or "" or "me" or "none") && !Guid.TryParse(assignee, out _))
+                filterErrors["assignee"] = ["Assignee must be me, none or a user id."];
+            if (createdFrom is not null && createdTo is not null && createdFrom > createdTo)
+                filterErrors["createdFrom"] = ["The start of the date range is after its end."];
+            if (filterErrors.Count > 0) return Results.ValidationProblem(filterErrors);
             var sorts = IncidentListSort.Options(db);
             if (!Lists.ListQuery.TryParse(skip, take, sort, dir, defaultTake: 50, maxTake: MaxPageSize, sorts, sorts[0], out var list, out var problem))
                 return problem!;
@@ -99,6 +109,20 @@ public static class IncidentEndpoints
             if (serviceId is not null) query = query.Where(i => i.ServiceId == serviceId);
             if (status is not null) query = query.Where(i => i.Status == status);
             if (severity is not null) query = query.Where(i => i.Severity == severity);
+            query = source switch
+            {
+                "manual" => query.Where(i => i.Source == "manual"),
+                // Alertmanager, Grafana and the signed webhook all store "webhook" or "webhook:<sender>".
+                "alerts" => query.Where(i => i.Source.StartsWith("webhook")),
+                "detected" => query.Where(i => i.Source == "auto:logs"),
+                "demo" => query.Where(i => i.Source == "demo"),
+                _ => query
+            };
+            if (assignee == "me") query = query.Where(i => i.AssigneeId == userId);
+            else if (assignee == "none") query = query.Where(i => i.AssigneeId == null);
+            else if (Guid.TryParse(assignee, out var assigneeId)) query = query.Where(i => i.AssigneeId == assigneeId);
+            if (createdFrom is not null) query = query.Where(i => i.CreatedAt >= createdFrom);
+            if (createdTo is not null) query = query.Where(i => i.CreatedAt <= createdTo);
             if (!string.IsNullOrWhiteSpace(q))
             {
                 var pattern = "%" + EscapeLike(q.Trim()[..Math.Min(q.Trim().Length, 200)]) + "%";
@@ -140,6 +164,9 @@ public static class IncidentEndpoints
             else if (request.Title is { } newTitle && newTitle.Trim().Length > 300) errors["title"] = ["Title must be 300 characters or fewer."];
             if (request.Description is not null && string.IsNullOrWhiteSpace(request.Description)) errors["description"] = ["Description is required."];
             else if (request.Description is { Length: > 20000 }) errors["description"] = ["Description must be 20000 characters or fewer."];
+            if (request.AssigneeId is { } assignee &&
+                !await db.ProjectMembers.AnyAsync(m => m.ProjectId == incident.ProjectId && m.UserId == assignee, ct))
+                errors["assigneeId"] = ["The assignee must be a member of this incident's project."];
             if (request.ServiceId is { } serviceId &&
                 !await db.ProjectServices.AnyAsync(s => s.Id == serviceId && s.ProjectId == incident.ProjectId, ct))
                 errors["serviceId"] = ["The service does not belong to this incident's project."];
@@ -148,6 +175,9 @@ public static class IncidentEndpoints
             var now = DateTimeOffset.UtcNow;
             if (request.Severity is { } severity) incident.Severity = severity;
             if (request.Title is not null) incident.Title = request.Title.Trim();
+            var previousAssignee = incident.AssigneeId;
+            if (request.ClearAssignee) incident.AssigneeId = null;
+            else if (request.AssigneeId is { } newAssignee) incident.AssigneeId = newAssignee;
             if (request.Description is not null) incident.Description = request.Description.Trim();
             if (request.ClearService) incident.ServiceId = null;
             else if (request.ServiceId is { } newService) incident.ServiceId = newService;
@@ -189,6 +219,22 @@ public static class IncidentEndpoints
                 Audit.Record(db, principal, incident.ProjectId, "incident.updated", "incident", incident.Id,
                     new { changed, status = incident.Status.ToString(), severity = incident.Severity.ToString(), serviceId = incident.ServiceId });
             // Edits other than resolve and reopen also go into the incident's history, which every member can read.
+            if (incident.AssigneeId != previousAssignee)
+            {
+                var assigned = new IncidentEvent
+                {
+                    Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id, InvestigationId = null,
+                    Type = "incident.assigned", Origin = DataOrigin.Live, CreatedAt = now,
+                    // The name is copied in, so the history still reads correctly if the user is renamed or deleted.
+                    Payload = JsonSerializer.Serialize(new
+                    {
+                        assignedBy = userId, assignedTo = incident.AssigneeId,
+                        assignedToName = incident.AssigneeId is { } a ? await db.Users.Where(u => u.Id == a).Select(u => u.DisplayName).FirstOrDefaultAsync(ct) : null
+                    })
+                };
+                db.IncidentEvents.Add(assigned);
+                db.OutboxMessages.Add(OutboxMessages.ForEvent(assigned, now));
+            }
             var edited = changed.Where(c => c is nameof(Incident.Severity) or nameof(Incident.ServiceId) or nameof(Incident.Title) or nameof(Incident.Description)).ToList();
             if (edited.Count > 0)
             {
@@ -340,7 +386,8 @@ public static class IncidentEndpoints
         var i = r.Incident;
         // A reopened incident keeps its last note in the database (and in its history), but only a resolved one shows it.
         return new(i.Id, i.ProjectId, r.ProjectName, i.Title, i.Description, i.Severity, i.Status, i.Source, i.Origin,
-            i.OccurredAt, i.CreatedAt, i.ServiceId, r.ServiceName, i.ResolvedAt, i.Status == IncidentStatus.Resolved ? i.ResolutionNote : null);
+            i.OccurredAt, i.CreatedAt, i.ServiceId, r.ServiceName, i.ResolvedAt, i.Status == IncidentStatus.Resolved ? i.ResolutionNote : null,
+            i.AssigneeId, r.AssigneeName);
     }
 
     private static string EscapeLike(string s) => s.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
@@ -350,7 +397,7 @@ public static class IncidentEndpoints
     {
         using var doc = JsonDocument.Parse(payload);
         if (doc.RootElement.ValueKind != JsonValueKind.Object) yield break;
-        foreach (var name in new[] { "resolvedBy", "reopenedBy", "updatedBy", "requestedBy", "cancelledBy" })
+        foreach (var name in new[] { "resolvedBy", "reopenedBy", "updatedBy", "requestedBy", "cancelledBy", "assignedBy" })
             if (doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String && Guid.TryParse(v.GetString(), out var g))
                 yield return g;
     }

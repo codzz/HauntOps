@@ -69,7 +69,9 @@ export default function NewProjectPage() {
   // Browser, clone and SSH forms all count: the server normalises them to https://github.com/<owner>/<repo>.
   const isGitHub = /^(https?:\/\/(www\.)?github\.com\/|git@github\.com:)/i.test(repositoryUrl.trim());
   const connected = github?.status === "Connected";
-  const readable = project !== null && (project.repositoryKind === "Local" || (project.repositoryKind === "GitHub" && connected));
+  // Without a token a GitHub repository is read anonymously, which works for public repositories. Only a token that
+  // was entered and failed its test holds discovery back.
+  const readable = project !== null && (project.repositoryKind === "Local" || (project.repositoryKind === "GitHub" && (connected || github === null)));
 
   // Step 1 -> 2: validate locally; the project is created with its repository in step 2. Coming back after the
   // project exists saves name and description changes.
@@ -108,7 +110,7 @@ export default function NewProjectPage() {
         setGithub(check);
         if (check.status !== "Connected") return; // stay here: the alert says why, and the token can be entered again
       }
-      if (current.repositoryKind === "Local" || (current.repositoryKind === "GitHub" && check?.status === "Connected")) {
+      if (current.repositoryKind === "Local" || (current.repositoryKind === "GitHub" && (check === null || check.status === "Connected"))) {
         await api(`/projects/${current.id}/discover`, { method: "POST" });
       }
       setStep(2);
@@ -211,9 +213,16 @@ export default function NewProjectPage() {
               <AlertDescription>{github.lastCheckResult}</AlertDescription>
             </Alert>
           )}
-          {project.repositoryKind === "GitHub" && !connected && (
+          {project.repositoryKind === "GitHub" && github === null && (
             <p className="text-sm text-muted-foreground">
-              Discovery needs a working GitHub token. Go back to add one, or add it later on the{" "}
+              Reading the repository without a token: this works for public repositories. If it is private, discovery says so;
+              then add a read-only token on the{" "}
+              <Link href={`/integrations?projectId=${project.id}`} className="underline underline-offset-2">Integrations page</Link>.
+            </p>
+          )}
+          {project.repositoryKind === "GitHub" && github !== null && !connected && (
+            <p className="text-sm text-muted-foreground">
+              Discovery waits for a working GitHub token. Go back to add one, or add it later on the{" "}
               <Link href={`/integrations?projectId=${project.id}`} className="underline underline-offset-2">Integrations page</Link>.
             </p>
           )}
@@ -265,7 +274,7 @@ export default function NewProjectPage() {
           <CardHeader><CardTitle>{project.name} is ready</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
             <ul aria-label="Setup summary" className="list-disc space-y-1 pl-5">
-              <li>Repository: {project.repositoryUrl ?? "not connected"}{project.repositoryKind === "GitHub" && !connected ? (github ? " (token check failed)" : " (token not added yet)") : ""}</li>
+              <li>Repository: {project.repositoryUrl ?? "not connected"}{project.repositoryKind === "GitHub" && !connected ? (github ? " (token check failed)" : " (read without a token)") : ""}</li>
               <li>Discovery: {readable ? "started; results are on the project page" : "not run"}</li>
               <li>Log ingestion: {ingestToken ? "token created" : "not set up"}</li>
             </ul>

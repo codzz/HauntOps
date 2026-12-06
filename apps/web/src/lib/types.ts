@@ -77,6 +77,8 @@ export interface Project {
   myRole: ProjectRole | null;
   /** Language names from the latest completed discovery, most files first. */
   languages: string[];
+  /** New incidents start an investigation by themselves. */
+  autoInvestigate: boolean;
 }
 
 export type RepositoryKind = "None" | "Local" | "GitHub" | "Unsupported";
@@ -135,6 +137,8 @@ export interface Incident {
   serviceName: string | null;
   resolvedAt: string | null;
   resolutionNote: string | null;
+  assigneeId: string | null;
+  assigneeName: string | null;
 }
 
 export interface Service {
@@ -250,6 +254,16 @@ export interface Hypothesis {
   supportingEvidenceIds: string[];
   contradictingEvidenceIds: string[];
   origin: DataOrigin;
+  /** A person's verdict: "Confirmed" (this was the cause) or "Rejected". */
+  feedback: { verdict: "Confirmed" | "Rejected"; note: string | null; givenBy: string | null; givenAt: string } | null;
+}
+
+/** GET /api/v1/insights/accuracy */
+export interface Accuracy {
+  judged: number;
+  topHypothesisConfirmed: number;
+  confirmedInTopThree: number;
+  noneConfirmed: number;
 }
 export interface Approval {
   id: string;
@@ -377,4 +391,13 @@ export interface ModelSettings {
   credentialStorageAvailable: boolean;
   credentialStorageProblem: string | null;
   environment: { mode: "replay" | "live"; provider: string; model: string | null; endpoint: string | null; keyConfigured: boolean | null };
+}
+
+export interface IncidentComment {
+  id: string;
+  authorId: string | null;
+  authorName: string | null;
+  body: string;
+  createdAt: string;
+  canDelete: boolean;
 }

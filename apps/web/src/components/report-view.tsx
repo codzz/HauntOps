@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import type { DataOrigin } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 /** Mirrors contracts/incident-report.schema.json (the parts shown here). */
-interface ReportContent {
+export interface ReportContent {
   origin: DataOrigin;
   generatedAt: string;
   headline: string;
@@ -21,7 +21,7 @@ interface ReportContent {
   limitations: string[];
 }
 
-interface Report {
+export interface Report {
   id: string;
   origin: DataOrigin;
   createdAt: string;
@@ -65,6 +65,12 @@ export function ReportView({ incidentId, investigationId, refreshKey }: { incide
             <Download aria-hidden data-icon="inline-start" strokeWidth={1.75} />
             Download Markdown
           </a>
+        )}
+        {data && (
+          <Link href={`/print/incidents/${incidentId}`} data-slot="button" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Printer aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+            Postmortem (print or PDF)
+          </Link>
         )}
       </div>
       {loading && !data && <LoadingBlock rows={3} />}

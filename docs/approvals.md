@@ -20,6 +20,8 @@ HauntOps never changes anything outside itself on its own. Anything that leaves 
 | `NotExecuted` | Nothing was sent: the integration is not configured, the key is missing, or the credential cannot be decrypted. The result starts with `not executed:`. |
 | `Rejected` | An owner rejected it; nothing was sent. |
 
+A project owner can **Try again** on an action that failed or was not executed (for example after fixing the integration): exactly the same payload is sent once more, recorded as `action.retried` in the audit trail. An action that was executed cannot run again.
+
 No outcome is ever simulated. Each step writes an event to the incident timeline (`approval.requested`, `approval.approved`, `approval.rejected`, `action.executed`, `action.failed`, `action.not_executed`).
 
 ## Audit trail

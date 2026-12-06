@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, MessageSquare, Send, Ticket, X } from "lucide-react";
+import { ChevronRight, MessageSquare, Send, Ticket, X, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { OriginBadge, tone } from "@/components/badges";
@@ -46,11 +46,11 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
     : `${String(payload.summary ?? "")}\n\n${String(payload.description ?? "")}`;
   const status = statusText[approval.status];
 
-  async function decide(kind: "approve" | "reject") {
+  async function decide(kind: "approve" | "reject" | "retry") {
     setBusy(true);
     setError(null);
     try {
-      await api(`/approvals/${approval.id}/${kind}`, { method: "POST", body: JSON.stringify({ note: note || null }) });
+      await api(`/approvals/${approval.id}/${kind}`, { method: "POST", body: kind === "retry" ? undefined : JSON.stringify({ note: note || null }) });
       onChanged();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Something went wrong.");
@@ -121,6 +121,15 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
           </div>
         )}
         {approval.status === "Pending" && !canDecide && <p className="text-muted-foreground">A project owner must approve this action.</p>}
+        {(approval.status === "ExecutionFailed" || approval.status === "NotExecuted") && canDecide && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" disabled={busy} onClick={() => void decide("retry")}>
+              <RotateCcw aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              {busy ? "Trying again…" : "Try again"}
+            </Button>
+            <span className="text-xs text-muted-foreground">Sends exactly the same payload once more. Check the integration first if it was not set up.</span>
+          </div>
+        )}
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
       </div>
     </li>

@@ -57,6 +57,41 @@ public static class ServiceEndpoints
             return Results.Created($"/api/v1/projects/{id}/services/{service.Id}", ToDto(service));
         });
 
+        // Owners rename a service or change its language, framework or path. Null fields stay as they are.
+        group.MapPatch("/{serviceId:guid}", async (Guid id, Guid serviceId, CreateServiceRequest request, ClaimsPrincipal principal,
+            HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var role = await RoleOf(db, id, principal.GetUserId(), ct);
+            if (role is null) return Results.NotFound();
+            if (role != ProjectRole.Owner) return Results.Problem("Only project owners can manage services.", statusCode: StatusCodes.Status403Forbidden);
+            var service = await db.ProjectServices.FirstOrDefaultAsync(s => s.Id == serviceId && s.ProjectId == id, ct);
+            if (service is null) return Results.NotFound();
+
+            var errors = new Dictionary<string, string[]>();
+            if (request.Name is not null && string.IsNullOrWhiteSpace(request.Name)) errors["name"] = ["Name is required."];
+            else if (request.Name is { } n && n.Trim().Length > 200) errors["name"] = ["Name must be 200 characters or fewer."];
+            if (request.Language is { Length: > 100 }) errors["language"] = ["Language must be 100 characters or fewer."];
+            if (request.Framework is { Length: > 100 }) errors["framework"] = ["Framework must be 100 characters or fewer."];
+            if (request.Path is { Length: > 500 }) errors["path"] = ["Path must be 500 characters or fewer."];
+            if (errors.Count > 0) return Results.ValidationProblem(errors);
+
+            var oldName = service.Name;
+            if (request.Name is not null) service.Name = request.Name.Trim();
+            if (request.Language is not null) service.Language = Blank(request.Language);
+            if (request.Framework is not null) service.Framework = Blank(request.Framework);
+            if (request.Path is not null) service.Path = Blank(request.Path);
+            Audit.Record(db, principal, id, "service.updated", "service", service.Id, new { oldName, service.Name, service.Language, service.Path });
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                return Results.Problem("This project already has a service with that name.", statusCode: StatusCodes.Status409Conflict);
+            }
+            return Results.Ok(ToDto(service));
+        }).RequireRateLimiting("actions");
+
         group.MapDelete("/{serviceId:guid}", async (Guid id, Guid serviceId, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
         {
             var role = await RoleOf(db, id, principal.GetUserId(), ct);

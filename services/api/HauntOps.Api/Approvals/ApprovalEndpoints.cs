@@ -153,23 +153,25 @@ public static partial class ApprovalEndpoints
             AddEvent(db, approval, "approval.approved", new { approvalId = approval.Id, actionType = approval.ActionType }, now);
             Audit.Record(db, principal, approval.ProjectId, "approval.approved", "approval", approval.Id, new { note = request?.Note });
             await db.SaveChangesAsync(ct);
+            return Results.Ok(await ExecuteAndRecordAsync(db, executor, principal, approval, ct));
+        }).RequireAuthorization().RequireRateLimiting("actions");
 
-            var outcome = await executor.ExecuteAsync(approval, ct);
-            approval.Status = outcome.Status;
-            approval.ExecutionResult = outcome.Result;
-            approval.ExternalUrl = outcome.ExternalUrl;
-            approval.ExecutedAt = DateTimeOffset.UtcNow;
-            var action = outcome.Status switch
-            {
-                ApprovalStatus.Executed => "action.executed",
-                ApprovalStatus.NotExecuted => "action.not_executed",
-                _ => "action.failed"
-            };
-            AddEvent(db, approval, action, new { approvalId = approval.Id, actionType = approval.ActionType, result = outcome.Result, externalUrl = outcome.ExternalUrl }, approval.ExecutedAt.Value);
-            Audit.Record(db, principal, approval.ProjectId, action, "approval", approval.Id,
-                new { approval.ActionType, approval.Destination, result = outcome.Result, externalUrl = outcome.ExternalUrl });
-            await db.SaveChangesAsync(CancellationToken.None); // record the outcome even if the client went away
-            return Results.Ok(await DtoAsync(db, approval, ct));
+        // An approved action that failed (the provider was down, a token expired) or was not executed (no integration then)
+        // runs again with exactly the same payload, after an owner asks for it. The original approval stands.
+        app.MapPost("/api/v1/approvals/{id:guid}/retry", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, ActionExecutor executor,
+            CancellationToken ct) =>
+        {
+            var (approval, denied) = await ForOwnerAsync(db, principal, id, ct);
+            if (approval is null) return denied!;
+            var claimed = await db.Approvals
+                .Where(a => a.Id == id && (a.Status == ApprovalStatus.ExecutionFailed || a.Status == ApprovalStatus.NotExecuted))
+                .ExecuteUpdateAsync(s => s.SetProperty(a => a.Status, ApprovalStatus.Approved), ct);
+            if (claimed == 0)
+                return Results.Problem("Only an action that failed or was not executed can be tried again.", statusCode: StatusCodes.Status409Conflict);
+            await db.Entry(approval).ReloadAsync(ct);
+            Audit.Record(db, principal, approval.ProjectId, "action.retried", "approval", approval.Id, new { approval.ActionType });
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(await ExecuteAndRecordAsync(db, executor, principal, approval, ct));
         }).RequireAuthorization().RequireRateLimiting("actions");
 
         app.MapPost("/api/v1/approvals/{id:guid}/reject", async (Guid id, DecideRequest? request, ClaimsPrincipal principal,
@@ -191,6 +193,28 @@ public static partial class ApprovalEndpoints
             await db.SaveChangesAsync(ct);
             return Results.Ok(await DtoAsync(db, approval, ct));
         }).RequireAuthorization().RequireRateLimiting("actions");
+    }
+
+    /// <summary>Runs an approved action once and records the outcome (event and audit entry), even if the client went away.</summary>
+    private static async Task<ApprovalDto> ExecuteAndRecordAsync(HauntOpsDbContext db, ActionExecutor executor, ClaimsPrincipal principal,
+        Approval approval, CancellationToken ct)
+    {
+        var outcome = await executor.ExecuteAsync(approval, ct);
+        approval.Status = outcome.Status;
+        approval.ExecutionResult = outcome.Result;
+        approval.ExternalUrl = outcome.ExternalUrl;
+        approval.ExecutedAt = DateTimeOffset.UtcNow;
+        var action = outcome.Status switch
+        {
+            ApprovalStatus.Executed => "action.executed",
+            ApprovalStatus.NotExecuted => "action.not_executed",
+            _ => "action.failed"
+        };
+        AddEvent(db, approval, action, new { approvalId = approval.Id, actionType = approval.ActionType, result = outcome.Result, externalUrl = outcome.ExternalUrl }, approval.ExecutedAt.Value);
+        Audit.Record(db, principal, approval.ProjectId, action, "approval", approval.Id,
+            new { approval.ActionType, approval.Destination, result = outcome.Result, externalUrl = outcome.ExternalUrl });
+        await db.SaveChangesAsync(CancellationToken.None);
+        return await DtoAsync(db, approval, ct);
     }
 
     private static async Task<(Approval? Approval, IResult? Denied)> ForOwnerAsync(HauntOpsDbContext db, ClaimsPrincipal principal, Guid id, CancellationToken ct)

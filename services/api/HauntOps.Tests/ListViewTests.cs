@@ -655,7 +655,7 @@ public class ListViewTests(PostgresFixture fixture)
 
     private static readonly string[] IncidentFields =
         ["id", "projectId", "projectName", "title", "description", "severity", "status", "source", "origin", "occurredAt", "createdAt",
-         "serviceId", "serviceName", "resolvedAt", "resolutionNote"];
+         "serviceId", "serviceName", "resolvedAt", "resolutionNote", "assigneeId", "assigneeName"];
     private static readonly string[] ApprovalFields =
         ["id", "projectId", "incidentId", "incidentTitle", "investigationId", "actionType", "destination", "reason", "risk", "payload", "status",
          "requestedBy", "requestedAt", "decidedBy", "decidedAt", "decisionNote", "executionResult", "externalUrl", "executedAt", "origin"];

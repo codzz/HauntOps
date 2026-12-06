@@ -43,6 +43,8 @@ export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
       return "Incident resolved";
     case "incident.reopened":
       return "Incident reopened";
+    case "incident.assigned":
+      return typeof e.payload.assignedToName === "string" ? `Assigned to ${e.payload.assignedToName}` : "Unassigned";
     case "report.generated":
       return "Report generated";
     case "approval.requested":

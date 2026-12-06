@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api, fieldError } from "@/lib/api";
-import type { Incident, Service, Severity } from "@/lib/types";
+import type { Incident, Member, Service, Severity } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 const severityItems = (["Critical", "High", "Medium", "Low"] as const).map((s) => ({ value: s, label: s }));
@@ -22,6 +22,7 @@ const severityItems = (["Critical", "High", "Medium", "Low"] as const).map((s) =
 export function IncidentControls({ incident, canDelete = false, onChanged }: { incident: Incident; canDelete?: boolean; onChanged: () => void }) {
   const router = useRouter();
   const services = useApi<Service[]>(`/projects/${incident.projectId}/services`);
+  const members = useApi<Member[]>(`/projects/${incident.projectId}/members`);
   const [note, setNote] = useState("");
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,6 +54,7 @@ export function IncidentControls({ incident, canDelete = false, onChanged }: { i
   }
 
   const resolved = incident.status === "Resolved";
+  const memberItems = [{ value: null as string | null, label: "Nobody" }, ...(members.data ?? []).map((m) => ({ value: m.userId as string | null, label: m.displayName }))];
   const serviceItems = [{ value: null as string | null, label: "Not set" }, ...(services.data ?? []).map((s) => ({ value: s.id as string | null, label: s.name }))];
 
   return (
@@ -72,6 +74,18 @@ export function IncidentControls({ incident, canDelete = false, onChanged }: { i
               {severityItems.map((i) => (
                 <SelectItem key={i.value} value={i.value}><SeverityLabel severity={i.value} /></SelectItem>
               ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="edit-assignee">Assignee</Label>
+          <Select items={memberItems} value={incident.assigneeId ?? null} disabled={busy || !members.data}
+            onValueChange={(v) => void patch(v ? { assigneeId: v } : { clearAssignee: true })}>
+            <SelectTrigger id="edit-assignee">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {memberItems.map((i) => <SelectItem key={i.value ?? "none"} value={i.value}>{i.label}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>

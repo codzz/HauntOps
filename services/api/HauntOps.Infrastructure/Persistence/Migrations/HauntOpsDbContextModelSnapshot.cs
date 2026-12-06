@@ -853,12 +853,64 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                     b.ToTable("hypothesis_evidence", (string)null);
                 });
 
+            modelBuilder.Entity("HauntOps.Domain.HypothesisFeedback", b =>
+                {
+                    b.Property<Guid>("HypothesisId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hypothesis_id");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<Guid?>("GivenBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("given_by");
+
+                    b.Property<Guid>("InvestigationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("investigation_id");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("verdict");
+
+                    b.HasKey("HypothesisId")
+                        .HasName("pk_hypothesis_feedback");
+
+                    b.HasIndex("GivenBy")
+                        .HasDatabaseName("ix_hypothesis_feedback_given_by");
+
+                    b.HasIndex("ProjectId", "InvestigationId")
+                        .HasDatabaseName("ix_hypothesis_feedback_project_id_investigation_id");
+
+                    b.ToTable("hypothesis_feedback", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_hypothesis_feedback_verdict", "verdict IN ('Confirmed', 'Rejected')");
+                        });
+                });
+
             modelBuilder.Entity("HauntOps.Domain.Incident", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<Guid?>("AssigneeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assignee_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -929,8 +981,14 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_incidents");
 
+                    b.HasIndex("AssigneeId")
+                        .HasDatabaseName("ix_incidents_assignee_id");
+
                     b.HasIndex("ServiceId")
                         .HasDatabaseName("ix_incidents_service_id");
+
+                    b.HasIndex("ProjectId", "AssigneeId")
+                        .HasDatabaseName("ix_incidents_project_id_assignee_id");
 
                     b.HasIndex("ProjectId", "CreatedAt")
                         .HasDatabaseName("ix_incidents_project_id_created_at");
@@ -950,6 +1008,50 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_incidents_project_id_status");
 
                     b.ToTable("incidents", (string)null);
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.IncidentComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(10000)
+                        .HasColumnType("character varying(10000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("IncidentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("incident_id");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_incident_comments");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_incident_comments_author_id");
+
+                    b.HasIndex("ProjectId")
+                        .HasDatabaseName("ix_incident_comments_project_id");
+
+                    b.HasIndex("IncidentId", "CreatedAt")
+                        .HasDatabaseName("ix_incident_comments_incident_id_created_at");
+
+                    b.ToTable("incident_comments", (string)null);
                 });
 
             modelBuilder.Entity("HauntOps.Domain.IncidentEvent", b =>
@@ -1499,6 +1601,18 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AutoInvestigate")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_investigate");
+
+                    b.Property<Guid?>("AutoInvestigateBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("auto_investigate_by");
+
+                    b.Property<DateTimeOffset?>("AutoInvestigateSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("auto_investigate_since");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -1545,6 +1659,9 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_projects");
+
+                    b.HasIndex("AutoInvestigateBy")
+                        .HasDatabaseName("ix_projects_auto_investigate_by");
 
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_projects_created_at");
@@ -2144,8 +2261,37 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_hypothesis_evidence_hypotheses_hypothesis_id");
                 });
 
+            modelBuilder.Entity("HauntOps.Domain.HypothesisFeedback", b =>
+                {
+                    b.HasOne("HauntOps.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("GivenBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_hypothesis_feedback_users_given_by");
+
+                    b.HasOne("HauntOps.Domain.Hypothesis", null)
+                        .WithOne()
+                        .HasForeignKey("HauntOps.Domain.HypothesisFeedback", "HypothesisId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_hypothesis_feedback_hypotheses_hypothesis_id");
+
+                    b.HasOne("HauntOps.Domain.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_hypothesis_feedback_projects_project_id");
+                });
+
             modelBuilder.Entity("HauntOps.Domain.Incident", b =>
                 {
+                    b.HasOne("HauntOps.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("AssigneeId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_incidents_users_assignee_id");
+
                     b.HasOne("HauntOps.Domain.Project", null)
                         .WithMany()
                         .HasForeignKey("ProjectId")
@@ -2158,6 +2304,29 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ServiceId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_incidents_project_services_service_id");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.IncidentComment", b =>
+                {
+                    b.HasOne("HauntOps.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_incident_comments_users_author_id");
+
+                    b.HasOne("HauntOps.Domain.Incident", null)
+                        .WithMany()
+                        .HasForeignKey("IncidentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_incident_comments_incidents_incident_id");
+
+                    b.HasOne("HauntOps.Domain.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_incident_comments_projects_project_id");
                 });
 
             modelBuilder.Entity("HauntOps.Domain.IncidentEvent", b =>
@@ -2274,6 +2443,15 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UpdatedBy")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_model_settings_users_updated_by");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.Project", b =>
+                {
+                    b.HasOne("HauntOps.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("AutoInvestigateBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_projects_users_auto_investigate_by");
                 });
 
             modelBuilder.Entity("HauntOps.Domain.ProjectDiscoveryRecord", b =>

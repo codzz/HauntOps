@@ -35,6 +35,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton<HauntOps.Api.Realtime.ConnectionRegistry>();
+builder.Services.AddHostedService<HauntOps.Api.Investigations.AutoInvestigator>();
 builder.Services.AddSignalR()
     .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton<IEventBroadcaster, SignalREventBroadcaster>();
@@ -172,6 +173,7 @@ app.MapOperationsEndpoints();
 app.MapProjectEndpoints();
 app.MapDiscoveryEndpoints();
 app.MapIncidentEndpoints();
+app.MapCommentEndpoints();
 app.MapInvestigationEndpoints();
 app.MapEvidenceEndpoints();
 app.MapTestRunEndpoints();

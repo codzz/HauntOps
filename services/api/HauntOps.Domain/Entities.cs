@@ -30,6 +30,12 @@ public class Project
     public DataOrigin Origin { get; set; } = DataOrigin.Live;
     public DateTimeOffset? LastDiscoveryAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
+    /// <summary>New incidents start an investigation by themselves. Off by default: in live mode that sends incident text to the model.</summary>
+    public bool AutoInvestigate { get; set; }
+    /// <summary>When auto-investigate was turned on: only incidents created after it are picked up.</summary>
+    public DateTimeOffset? AutoInvestigateSince { get; set; }
+    /// <summary>The owner who turned it on; recorded as the requester of automatic investigations.</summary>
+    public Guid? AutoInvestigateBy { get; set; }
 }
 
 /// <summary>Grants a user access to a project. Every project-scoped query goes through this.</summary>
@@ -55,6 +61,8 @@ public class Incident
     public Guid Id { get; set; }
     public Guid ProjectId { get; set; }
     public Guid? ServiceId { get; set; }
+    /// <summary>The project member working on the incident, if anyone.</summary>
+    public Guid? AssigneeId { get; set; }
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
     public IncidentSeverity Severity { get; set; }
@@ -518,4 +526,31 @@ public class WorkerHeartbeat
     public bool? SandboxReachable { get; set; }
     public DateTimeOffset StartedAt { get; set; }
     public DateTimeOffset SeenAt { get; set; }
+}
+
+/// <summary>
+/// A person's verdict on a hypothesis: it was the cause, or it was not. One verdict per hypothesis (the latest wins).
+/// Kept apart from the worker's hypotheses so the investigation output itself never changes. Feeds the accuracy figure.
+/// </summary>
+public class HypothesisFeedback
+{
+    public Guid HypothesisId { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid InvestigationId { get; set; }
+    /// <summary>"Confirmed" (this was the cause) or "Rejected" (it was not).</summary>
+    public string Verdict { get; set; } = "";
+    public string? Note { get; set; }
+    public Guid? GivenBy { get; set; }
+    public DateTimeOffset GivenAt { get; set; }
+}
+
+/// <summary>A note on an incident by a project member: what was tried, who was told, what is next.</summary>
+public class IncidentComment
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid IncidentId { get; set; }
+    public Guid? AuthorId { get; set; }
+    public string Body { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; }
 }

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // Test data only: projects created here are named "(test data)" and deleted by the last test.
 
-test("the wizard stores a pasted branch link as the repository and does not start discovery without a working token", async ({ page }) => {
+test("the wizard stores a pasted branch link as the repository and reads it without a token", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
@@ -13,13 +13,14 @@ test("the wizard stores a pasted branch link as the repository and does not star
   // A link to a branch, pasted from the browser, is stored as the repository URL the worker can read.
   await page.getByLabel("Repository URL (optional)").fill("https://github.com/example/shop/tree/main/src");
   await page.getByRole("button", { name: "Create project" }).click();
-  await expect(page.getByText(/Discovery needs a working GitHub token/)).toBeVisible();
+  // No token: the repository is read anonymously, which works for public repositories.
+  await expect(page.getByText(/Reading the repository without a token/)).toBeVisible();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Skip for now" }).click();
 
   const summary = page.getByRole("list", { name: "Setup summary" });
-  await expect(summary).toContainText("Repository: https://github.com/example/shop (token not added yet)");
-  await expect(summary).toContainText("Discovery: not run");
+  await expect(summary).toContainText("Repository: https://github.com/example/shop (read without a token)");
+  await expect(summary).toContainText("Discovery: started");
   await expect(page.getByRole("main").getByRole("link", { name: "Integrations" })).toHaveAttribute("href", /\/integrations\?projectId=[0-9a-f-]{36}/);
 });
 
@@ -49,8 +50,35 @@ test("an owner edits a project and then deletes it", async ({ page }) => {
   await card.getByRole("button", { name: "Save changes" }).click();
   await expect(card.getByText(/Use a GitHub repository URL such as/)).toBeVisible();
 
+  // Auto-investigate is a switch that saves at once.
+  const auto = card.getByRole("checkbox", { name: "Investigate new incidents automatically" });
+  await expect(auto).not.toBeChecked();
+  await auto.click();
+  await expect(auto).toBeChecked();
+  await page.reload();
+  await expect(page.locator("[data-slot=card]").filter({ hasText: "Project settings" })
+    .getByRole("checkbox", { name: "Investigate new incidents automatically" })).toBeChecked();
+
   await card.getByRole("button", { name: "Delete project" }).click();
   await page.getByRole("alertdialog", { name: `Delete ${name}?` }).getByRole("button", { name: "Delete project" }).click();
   await expect(page).toHaveURL(/\/projects$/);
   expect((await page.request.get(`/api/v1/projects/${id}`)).status()).toBe(404);
+});
+
+test("an owner renames a service", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  const created = await page.request.post("/api/v1/projects", { data: { name: `Services ${Date.now()} (test data)` } });
+  const { id } = (await created.json()) as { id: string };
+  await page.request.post(`/api/v1/projects/${id}/services`, { data: { name: "billing" } });
+
+  await page.goto(`/projects/${id}`);
+  const list = page.getByRole("list", { name: "Project services" });
+  await list.getByRole("button", { name: "Rename" }).click();
+  await page.getByLabel("New name for billing").fill("payments");
+  await list.getByRole("button", { name: "Save" }).click();
+  await expect(list).toContainText("payments");
+  await expect(list).not.toContainText("billing");
+  await page.request.delete(`/api/v1/projects/${id}`);
 });

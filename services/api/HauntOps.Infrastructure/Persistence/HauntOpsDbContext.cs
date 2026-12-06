@@ -30,6 +30,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<AlertToken> AlertTokens => Set<AlertToken>();
     public DbSet<ModelSettings> ModelSettings => Set<ModelSettings>();
     public DbSet<WorkerHeartbeat> WorkerHeartbeats => Set<WorkerHeartbeat>();
+    public DbSet<HypothesisFeedback> HypothesisFeedback => Set<HypothesisFeedback>();
+    public DbSet<IncidentComment> IncidentComments => Set<IncidentComment>();
     public DbSet<DetectionSettings> DetectionSettings => Set<DetectionSettings>();
     public DbSet<DetectorState> DetectorStates => Set<DetectorState>();
     public DbSet<DetectionRecord> DetectionRecords => Set<DetectionRecord>();
@@ -62,6 +64,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.RepositoryKind).HasConversion<string>().HasMaxLength(20).HasDefaultValue(RepositoryKind.None);
             e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.CreatedAt);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.AutoInvestigateBy).OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<ProjectMember>(e =>
@@ -97,6 +100,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.ResolutionNote).HasMaxLength(4000);
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<ProjectService>().WithMany().HasForeignKey(x => x.ServiceId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.AssigneeId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => new { x.ProjectId, x.AssigneeId });
             e.HasIndex(x => new { x.ProjectId, x.ResolvedAt });
             e.HasIndex(x => new { x.ProjectId, x.Status });
             e.HasIndex(x => new { x.ProjectId, x.Severity });
@@ -325,6 +330,29 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.WorkerId).HasMaxLength(200);
             e.Property(x => x.Version).HasMaxLength(40).IsRequired();
             e.Property(x => x.ModelMode).HasMaxLength(20).IsRequired();
+        });
+
+        b.Entity<HypothesisFeedback>(e =>
+        {
+            e.ToTable("hypothesis_feedback", t => t.HasCheckConstraint("ck_hypothesis_feedback_verdict", "verdict IN ('Confirmed', 'Rejected')"));
+            e.HasKey(x => x.HypothesisId);
+            e.Property(x => x.Verdict).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Note).HasMaxLength(2000);
+            e.HasIndex(x => new { x.ProjectId, x.InvestigationId });
+            e.HasOne<Hypothesis>().WithOne().HasForeignKey<HypothesisFeedback>(x => x.HypothesisId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.GivenBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<IncidentComment>(e =>
+        {
+            e.ToTable("incident_comments");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Body).HasMaxLength(10000).IsRequired();
+            e.HasIndex(x => new { x.IncidentId, x.CreatedAt });
+            e.HasOne<Incident>().WithMany().HasForeignKey(x => x.IncidentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.AuthorId).OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<WebhookSecret>(e =>

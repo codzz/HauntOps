@@ -32,3 +32,6 @@ pgdata/
 *.dump
 
 # NOTE: .kiro/ is intentionally NOT ignored. It is part of the project and the hackathon submission.
+
+# Test output
+**/TestResults/

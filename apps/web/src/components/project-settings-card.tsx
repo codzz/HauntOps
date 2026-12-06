@@ -6,6 +6,7 @@ import { Save, Trash2 } from "lucide-react";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +29,20 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState<"save" | "delete" | null>(null);
   const local = project.repositoryKind === "Local";
+  const [autoBusy, setAutoBusy] = useState(false);
+
+  // Saved at once, apart from the form: it is a switch, not a field to edit.
+  async function setAuto(on: boolean) {
+    setAutoBusy(true);
+    setError(null);
+    try {
+      onSaved(await api<Project>(`/projects/${project.id}`, { method: "PATCH", body: JSON.stringify({ autoInvestigate: on }) }));
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not change auto-investigate."));
+    } finally {
+      setAutoBusy(false);
+    }
+  }
 
   const changes: Record<string, string> = {};
   if (name.trim() !== project.name) changes.name = name;
@@ -100,6 +115,17 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
             <Label htmlFor="settings-description">Description</Label>
             <Textarea id="settings-description" value={description} onChange={(e) => setDescription(e.target.value)} aria-invalid={!!field("description")} />
             {field("description") && <p className="text-sm text-destructive">{field("description")}</p>}
+          </div>
+          <div className="space-y-1 rounded-md border p-3 sm:col-span-2">
+            <label className="flex items-center gap-2 font-medium">
+              <Checkbox checked={project.autoInvestigate} disabled={autoBusy} onCheckedChange={(v) => void setAuto(v === true)} />
+              Investigate new incidents automatically
+            </label>
+            <p className="text-xs text-muted-foreground">
+              Every new incident, from any source, starts an investigation within about 15 seconds, recorded as requested by you.
+              In live model mode that sends each incident&apos;s text (secrets redacted) to the model, and every investigation runs
+              the repository&apos;s tests.
+            </p>
           </div>
           {error && Object.keys(error.fieldErrors).length === 0 && (
             <Alert variant="destructive" role="alert" className="sm:col-span-2"><AlertDescription>{error.message}</AlertDescription></Alert>

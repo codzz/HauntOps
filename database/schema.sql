@@ -1435,3 +1435,172 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206093738_HypothesisFeedback') THEN
+    CREATE TABLE hypothesis_feedback (
+        hypothesis_id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        investigation_id uuid NOT NULL,
+        verdict character varying(20) NOT NULL,
+        note character varying(2000),
+        given_by uuid,
+        given_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_hypothesis_feedback PRIMARY KEY (hypothesis_id),
+        CONSTRAINT ck_hypothesis_feedback_verdict CHECK (verdict IN ('Confirmed', 'Rejected')),
+        CONSTRAINT fk_hypothesis_feedback_hypotheses_hypothesis_id FOREIGN KEY (hypothesis_id) REFERENCES hypotheses (id) ON DELETE CASCADE,
+        CONSTRAINT fk_hypothesis_feedback_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_hypothesis_feedback_users_given_by FOREIGN KEY (given_by) REFERENCES users (id) ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206093738_HypothesisFeedback') THEN
+    CREATE INDEX ix_hypothesis_feedback_given_by ON hypothesis_feedback (given_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206093738_HypothesisFeedback') THEN
+    CREATE INDEX ix_hypothesis_feedback_project_id_investigation_id ON hypothesis_feedback (project_id, investigation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206093738_HypothesisFeedback') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261206093738_HypothesisFeedback', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206094700_IncidentAssigneeAndComments') THEN
+    ALTER TABLE incidents ADD assignee_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206094700_IncidentAssigneeAndComments') THEN
+    CREATE TABLE incident_comments (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        incident_id uuid NOT NULL,
+        author_id uuid,
+        body character varying(10000) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_incident_comments PRIMARY KEY (id),
+        CONSTRAINT fk_incident_comments_incidents_incident_id FOREIGN KEY (incident_id) REFERENCES incidents (id) ON DELETE CASCADE,
+        CONSTRAINT fk_incident_comments_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_incident_comments_users_author_id FOREIGN KEY (author_id) REFERENCES users (id) ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206094700_IncidentAssigneeAndComments') THEN
+    CREATE INDEX ix_incidents_assignee_id ON incidents (assignee_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206094700_IncidentAssigneeAndComments') THEN
+    CREATE INDEX ix_incidents_project_id_assignee_id ON incidents (project_id, assignee_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206094700_IncidentAssigneeAndComments') THEN
+    CREATE INDEX ix_incident_comments_author_id ON incident_comments (author_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206094700_IncidentAssigneeAndComments') THEN
+    CREATE INDEX ix_incident_comments_incident_id_created_at ON incident_comments (incident_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206094700_IncidentAssigneeAndComments') THEN
+    CREATE INDEX ix_incident_comments_project_id ON incident_comments (project_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206094700_IncidentAssigneeAndComments') THEN
+    ALTER TABLE incidents ADD CONSTRAINT fk_incidents_users_assignee_id FOREIGN KEY (assignee_id) REFERENCES users (id) ON DELETE SET NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206094700_IncidentAssigneeAndComments') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261206094700_IncidentAssigneeAndComments', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206100432_AutoInvestigate') THEN
+    ALTER TABLE projects ADD auto_investigate boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206100432_AutoInvestigate') THEN
+    ALTER TABLE projects ADD auto_investigate_by uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206100432_AutoInvestigate') THEN
+    ALTER TABLE projects ADD auto_investigate_since timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206100432_AutoInvestigate') THEN
+    CREATE INDEX ix_projects_auto_investigate_by ON projects (auto_investigate_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206100432_AutoInvestigate') THEN
+    ALTER TABLE projects ADD CONSTRAINT fk_projects_users_auto_investigate_by FOREIGN KEY (auto_investigate_by) REFERENCES users (id) ON DELETE SET NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206100432_AutoInvestigate') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261206100432_AutoInvestigate', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

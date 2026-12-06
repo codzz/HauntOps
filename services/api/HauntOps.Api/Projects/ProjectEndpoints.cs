@@ -12,12 +12,12 @@ namespace HauntOps.Api.Projects;
 public record CreateProjectRequest(string? Name, string? Description, string? RepositoryUrl, string? DefaultBranch);
 
 /// <summary>A null field is left unchanged. An empty repository URL disconnects the repository.</summary>
-public record UpdateProjectRequest(string? Name, string? Description, string? RepositoryUrl, string? DefaultBranch);
+public record UpdateProjectRequest(string? Name, string? Description, string? RepositoryUrl, string? DefaultBranch, bool? AutoInvestigate = null);
 
 public record ProjectDto(
     Guid Id, string Name, string? Description, string? RepositoryUrl, RepositoryKind RepositoryKind, string DefaultBranch,
     DataOrigin Origin, DateTimeOffset? LastDiscoveryAt, DateTimeOffset CreatedAt, int OpenIncidents, ProjectRole? MyRole,
-    IReadOnlyList<string> Languages);
+    IReadOnlyList<string> Languages, bool AutoInvestigate = false);
 
 public static class ProjectEndpoints
 {
@@ -120,6 +120,13 @@ public static class ProjectEndpoints
                 project.DefaultBranch = request.DefaultBranch.Trim();
                 changed.Add("defaultBranch");
             }
+            if (request.AutoInvestigate is { } auto && auto != project.AutoInvestigate)
+            {
+                project.AutoInvestigate = auto;
+                project.AutoInvestigateSince = auto ? DateTimeOffset.UtcNow : null;
+                project.AutoInvestigateBy = auto ? userId : null;
+                changed.Add(auto ? "autoInvestigateOn" : "autoInvestigateOff");
+            }
             if (request.RepositoryUrl is not null && url != project.RepositoryUrl)
             {
                 project.RepositoryUrl = url;
@@ -164,7 +171,7 @@ public static class ProjectEndpoints
 
     private static ProjectDto ToDto(Project p, int open, ProjectRole? role, string? discoveryResult) =>
         new(p.Id, p.Name, p.Description, p.RepositoryUrl, p.RepositoryKind, p.DefaultBranch, p.Origin, p.LastDiscoveryAt, p.CreatedAt,
-            open, role, LanguagesOf(discoveryResult));
+            open, role, LanguagesOf(discoveryResult), p.AutoInvestigate);
 
     private static Task<ProjectRole?> RoleOf(HauntOpsDbContext db, Guid projectId, Guid userId, CancellationToken ct) =>
         db.ProjectMembers.Where(m => m.ProjectId == projectId && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefaultAsync(ct);

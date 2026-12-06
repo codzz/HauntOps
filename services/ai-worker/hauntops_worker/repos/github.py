@@ -36,7 +36,7 @@ def parse_repository_url(url: str) -> tuple[str, str]:
 
 
 class GitHubRepository:
-    def __init__(self, url: str, token: SecretStr, api_base: str = "https://api.github.com",
+    def __init__(self, url: str, token: SecretStr | None, api_base: str = "https://api.github.com",
                  transport: httpx.BaseTransport | None = None) -> None:
         self._owner, self._repo = parse_repository_url(url)
         self._api = api_base.rstrip("/")
@@ -54,7 +54,9 @@ class GitHubRepository:
     def _get(self, path: str, accept: str = "application/vnd.github+json", params: dict[str, str] | None = None,
              max_bytes: int = 5_000_000) -> tuple[httpx.Response, bytes, bool]:
         url = f"{self._api}/repos/{self._owner}/{self._repo}{path}"
-        headers = {"Accept": accept, "Authorization": f"Bearer {self._token.get_secret_value()}"}
+        headers = {"Accept": accept}
+        if self._token is not None:
+            headers["Authorization"] = f"Bearer {self._token.get_secret_value()}"
         try:
             with self._client.stream("GET", url, headers=headers, params=params) as response:
                 body, truncated = _read_capped(response, max_bytes)
@@ -70,9 +72,15 @@ class GitHubRepository:
         if response.status_code in (403, 429):
             reset = response.headers.get("x-ratelimit-reset")
             if response.headers.get("x-ratelimit-remaining") == "0":
+                if self._token is None:
+                    raise RepositoryUnavailable(f"GitHub's limit for reading without a token (60 requests an hour) is used up (resets at Unix "
+                                                f"time {reset}). Add a read-only token on the Integrations page for a higher limit.")
                 raise RepositoryUnavailable(f"The GitHub API rate limit is exhausted (resets at Unix time {reset}).")
             raise RepositoryUnavailable(f"GitHub refused access to {what} (HTTP {response.status_code}).")
         if response.status_code in (404, 422):
+            if self._token is None:
+                raise RepositoryUnavailable(f"GitHub has no {what} in {self._owner}/{self._repo} that can be read without a token. If the "
+                                            "repository is private, add a read-only token on the Integrations page.")
             raise RepositoryUnavailable(f"GitHub has no {what} in {self._owner}/{self._repo}, or the token cannot see it.")
         raise RepositoryUnavailable(f"GitHub answered HTTP {response.status_code} for {what}.")
 

@@ -39,36 +39,7 @@ public static class InvestigationEndpoints
             var modelOrigin = await HauntOps.Api.Models.ModelEndpoints.EffectiveModeAsync(db, app.Configuration, ct) == "live"
                 ? DataOrigin.Live
                 : DataOrigin.Recorded;
-            var investigation = new Investigation
-            {
-                Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id,
-                Status = InvestigationStatus.Queued, ModelOrigin = modelOrigin, CreatedAt = now
-            };
-            var payload = new InvestigationJobPayload
-            {
-                SchemaVersion = 1, InvestigationId = investigation.Id, IncidentId = incident.Id,
-                ProjectId = incident.ProjectId, RequestedBy = userId, RequestedAt = now
-            };
-            var job = new InvestigationJob
-            {
-                Id = Guid.NewGuid(), ProjectId = incident.ProjectId, InvestigationId = investigation.Id,
-                Status = JobStatus.Queued, AvailableAt = now, CreatedAt = now, UpdatedAt = now,
-                IdempotencyKey = $"investigation:{investigation.Id}",
-                Payload = JsonSerializer.Serialize(payload)
-            };
-            var queued = new IncidentEvent
-            {
-                Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id,
-                InvestigationId = investigation.Id, Type = QueuedEventType, Origin = DataOrigin.Live, CreatedAt = now,
-                Payload = JsonSerializer.Serialize(new { investigationId = investigation.Id, jobId = job.Id })
-            };
-            // A resolved incident stays resolved when it is investigated again; reopening is an explicit action.
-            if (incident.Status != IncidentStatus.Resolved) incident.Status = IncidentStatus.Investigating;
-
-            db.Investigations.Add(investigation);
-            db.InvestigationJobs.Add(job);
-            db.IncidentEvents.Add(queued);
-            db.OutboxMessages.Add(OutboxMessages.ForEvent(queued, now));
+            var (investigation, job) = Enqueue(db, incident, userId, modelOrigin, now);
             Audit.Record(db, principal, incident.ProjectId, "investigation.started", "investigation", investigation.Id,
                 new { incidentId = incident.Id, modelOrigin = modelOrigin.ToString() });
 
@@ -169,6 +140,45 @@ public static class InvestigationEndpoints
                 .ToListAsync(ct);
             return Results.Ok(events.Select(EventMessages.ToMessage));
         }).RequireAuthorization();
+    }
+
+    /// <summary>
+    /// Adds an investigation, its job, the queued event and its outbox row to the unit of work, and marks the incident as
+    /// being investigated. The caller saves (one transaction). Used by the investigate endpoint and by auto-investigate.
+    /// </summary>
+    public static (Investigation Investigation, InvestigationJob Job) Enqueue(HauntOpsDbContext db, Incident incident, Guid requestedBy,
+        DataOrigin modelOrigin, DateTimeOffset now)
+    {
+        var investigation = new Investigation
+        {
+            Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id,
+            Status = InvestigationStatus.Queued, ModelOrigin = modelOrigin, CreatedAt = now
+        };
+        var payload = new InvestigationJobPayload
+        {
+            SchemaVersion = 1, InvestigationId = investigation.Id, IncidentId = incident.Id,
+            ProjectId = incident.ProjectId, RequestedBy = requestedBy, RequestedAt = now
+        };
+        var job = new InvestigationJob
+        {
+            Id = Guid.NewGuid(), ProjectId = incident.ProjectId, InvestigationId = investigation.Id,
+            Status = JobStatus.Queued, AvailableAt = now, CreatedAt = now, UpdatedAt = now,
+            IdempotencyKey = $"investigation:{investigation.Id}",
+            Payload = JsonSerializer.Serialize(payload)
+        };
+        var queued = new IncidentEvent
+        {
+            Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id,
+            InvestigationId = investigation.Id, Type = QueuedEventType, Origin = DataOrigin.Live, CreatedAt = now,
+            Payload = JsonSerializer.Serialize(new { investigationId = investigation.Id, jobId = job.Id })
+        };
+        // A resolved incident stays resolved when it is investigated again; reopening is an explicit action.
+        if (incident.Status != IncidentStatus.Resolved) incident.Status = IncidentStatus.Investigating;
+        db.Investigations.Add(investigation);
+        db.InvestigationJobs.Add(job);
+        db.IncidentEvents.Add(queued);
+        db.OutboxMessages.Add(OutboxMessages.ForEvent(queued, now));
+        return (investigation, job);
     }
 
     private sealed record InvestigationWithJob(Investigation Investigation, InvestigationJob? Job);

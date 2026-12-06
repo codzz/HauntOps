@@ -9,6 +9,7 @@ import { HypothesisList } from "@/components/hypothesis-list";
 import { ConfirmButton } from "@/components/confirm-button";
 import { IncidentControls } from "@/components/incident-controls";
 import { IncidentDetails } from "@/components/incident-details";
+import { IncidentComments } from "@/components/incident-comments";
 import { IncidentHistory } from "@/components/incident-history";
 import { StatusNote, Timeline } from "@/components/investigation-panel";
 import { ReportView } from "@/components/report-view";
@@ -81,7 +82,7 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
   // Evidence, hypotheses, reports and approvals are written in the same transaction as an event, so each new event refetches.
   const refreshKey = events.length;
   // The history follows incident edits (the incident record) and investigation events.
-  const historyKey = refreshKey + incident.title.length + incident.description.length + (incident.status === "Resolved" ? 1000 : 0) + incident.severity.length;
+  const historyKey = [refreshKey, incident.title, incident.description, incident.status, incident.severity, incident.assigneeId, incident.serviceId].join("|");
 
   async function cancel() {
     setStartError(null);
@@ -171,6 +172,7 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
               </Card>
               <IncidentControls incident={incident} canDelete={canDecide} onChanged={onIncidentChanged} />
             </div>
+            <IncidentComments incidentId={incident.id} />
             <IncidentHistory incidentId={incident.id} refreshKey={historyKey} />
             {/* Only incidents the log detector opened have detection records; others make no request. */}
             {isDetectedFromLogs(incident.source) && <DetectionEvidence incidentId={incident.id} />}

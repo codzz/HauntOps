@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { choose } from "./controls";
 
 // Test data only: the incident is created and deleted by this test.
 test("an incident is edited, its investigation cancelled, its history shown, and then deleted", async ({ page }) => {
@@ -30,6 +31,14 @@ test("an incident is edited, its investigation cancelled, its history shown, and
   await page.reload();
   await expect(page.getByText(/Latest investigation: Failed/)).toBeVisible();
   await expect(page.getByRole("list", { name: "Incident history" })).toContainText("Investigation cancelled");
+
+  // Assign it to yourself and leave a comment.
+  const me = (await (await page.request.get("/api/v1/auth/me")).json()) as { displayName: string };
+  await choose(page, page.getByLabel("Assignee"), me.displayName);
+  await expect(page.getByRole("list", { name: "Incident history" })).toContainText(`Assigned to ${me.displayName}`);
+  await page.getByLabel("Add a comment").fill("Rolled back the release (test data)");
+  await page.getByRole("button", { name: "Add comment" }).click();
+  await expect(page.getByRole("list", { name: "Comments" })).toContainText("Rolled back the release (test data)");
 
   // Owners can delete it.
   await page.getByRole("button", { name: "Delete incident" }).click();

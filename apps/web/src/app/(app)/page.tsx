@@ -8,6 +8,7 @@ import {
   Greeting,
   HomeSkeleton,
   IncidentList,
+  InvestigatorAccuracy,
   ManageWidgets,
   NeedsAttention,
   RecentIncidents,
@@ -17,7 +18,7 @@ import {
 } from "@/components/home-widgets";
 import { EmptyBlock, ErrorBlock } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import type { Approval, Dashboard, User } from "@/lib/types";
+import type { Accuracy, Approval, Dashboard, User } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { useHiddenWidgets } from "@/lib/use-hidden-widgets";
 
@@ -25,6 +26,7 @@ export default function OverviewPage() {
   const dashboard = useApi<Dashboard>("/dashboard");
   const me = useApi<User>("/auth/me");
   const approvals = useApi<Approval[]>("/approvals?status=Pending");
+  const accuracy = useApi<Accuracy>("/insights/accuracy");
   const { hidden, setVisible, showAll } = useHiddenWidgets();
 
   const data = dashboard.data;
@@ -53,6 +55,7 @@ export default function OverviewPage() {
         <AgentActivity events={data.recentEvents} />
       </Widget>
     ),
+    show("accuracy") && <InvestigatorAccuracy key="accuracy" accuracy={accuracy.error ? null : accuracy.data ?? { judged: 0, topHypothesisConfirmed: 0, confirmedInTopThree: 0, noneConfirmed: 0 }} />,
   ].filter(Boolean);
 
   return (

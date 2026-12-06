@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (2026-12-06)
+
+- **Public GitHub repositories need no token.** They are read anonymously; private ones still need a read-only token. Checked against a real public repository.
+- **Verdicts on hypotheses.** On the Root cause analysis tab, anyone in the project marks whether a hypothesis was the cause. The Overview shows the investigator's accuracy from those verdicts (cause ranked first, cause in the top three).
+- **Assignee and comments on incidents.** Assign an incident to a project member; leave notes for the team. Both appear in the incident's history.
+- **Auto-investigate.** A project owner can let every new incident start an investigation by itself, from any source, recorded as requested by that owner.
+- **Try again** on an approved action that failed or was not executed.
+- **Rename services.**
+- **More incident list filters:** source (person, alerts and webhooks, detected from logs), assignee (me, unassigned) and creation date.
+- **Printable postmortem.** From the Report tab, a plain page with the incident, root cause, timeline, findings, actions taken, follow-ups and team notes, ready to print or save as PDF.
+
 ## 0.2.0 (2026-12-06)
 
 ### Platform
