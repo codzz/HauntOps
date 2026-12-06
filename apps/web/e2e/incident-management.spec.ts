@@ -21,12 +21,14 @@ test("an incident is edited, its investigation cancelled, its history shown, and
   const history = page.getByRole("list", { name: "Incident history" });
   await expect(history).toContainText("Incident edited (title)");
 
-  // Start an investigation and cancel it straight away.
-  await page.getByRole("button", { name: "Investigate", exact: true }).click();
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await page.getByRole("alertdialog", { name: "Cancel this investigation?" }).getByRole("button", { name: "Cancel investigation" }).click();
+  // Start an investigation and cancel it at once. Through the API, back to back: a demo investigation can finish within
+  // seconds, and a click could arrive after that (the cancel is then refused, correctly).
+  const started = await page.request.post(`/api/v1/incidents/${id}/investigate`);
+  const { id: investigationId } = (await started.json()) as { id: string };
+  expect((await page.request.post(`/api/v1/investigations/${investigationId}/cancel`)).ok()).toBeTruthy();
+  // Same address with a hash would not reload the page, so reload it.
+  await page.reload();
   await expect(page.getByText(/Latest investigation: Failed/)).toBeVisible();
-  await page.goto(`/incidents/${id}#summary`);
   await expect(page.getByRole("list", { name: "Incident history" })).toContainText("Investigation cancelled");
 
   // Owners can delete it.
