@@ -358,7 +358,7 @@ test("the project setup wizard creates a project, offers an ingestion token, and
   await expect(page.getByRole("combobox", { name: "Project" })).toHaveText(name);
 });
 
-test("pages and API answers carry security headers, and oversized bodies are refused", async ({ page, request }) => {
+test("pages and API answers carry security headers, and oversized bodies are refused", async ({ page, request, playwright }) => {
   const response = await page.goto("/login");
   const headers = response!.headers();
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
@@ -385,9 +385,15 @@ test("pages and API answers carry security headers, and oversized bodies are ref
     data: JSON.stringify({ title, description: "x".repeat(2 * 1024 * 1024), severity: "Low" }),
   }).then((r) => r.status(), (e: Error) => e.message);
   expect(String(outcome)).toMatch(/^413$|ECONNRESET|EPIPE/);
-  const stored = await request.get(`${api}/api/v1/incidents?q=${encodeURIComponent(title)}`);
-  expect((await stored.json()).items).toHaveLength(0);
-  expect((await request.get(`${api}/health`)).headers()["server"]).toBeUndefined();
+  // The API closed that connection, so later requests use a new context instead of a pooled socket that may be dead.
+  const fresh = await playwright.request.newContext({ storageState: await request.storageState() });
+  try {
+    const stored = await fresh.get(`${api}/api/v1/incidents?q=${encodeURIComponent(title)}`);
+    expect((await stored.json()).items).toHaveLength(0);
+    expect((await fresh.get(`${api}/health`)).headers()["server"]).toBeUndefined();
+  } finally {
+    await fresh.dispose();
+  }
 });
 
 test("the home page greets the user, shows real counts, and remembers which widgets are hidden", async ({ page }) => {
