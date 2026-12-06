@@ -86,7 +86,7 @@ Each burst is written in one transaction. The detection record is unique per pro
   | fatal | Critical |
 
 - **Start time:** the earliest record of the burst.
-- **Service:** linked when the service name exactly matches a service registered in the project. Otherwise the description says that the service is not registered, and no service is added.
+- **Service:** linked when the service name exactly matches the name of a service registered in the project, or a previous name of a renamed service (a current name wins). Otherwise the description says that the service is not registered, and no service is added.
 - **Source:** `auto:logs`, shown in the web app as "Detected from logs".
 - **Origin:** Live only when the project is Live and every record of the burst is Live. Otherwise Demo, shown as DEMO DATA. The detection record and the event get the same origin. A linked burst takes the origin of the incident it is linked to.
 
@@ -130,13 +130,13 @@ Installation-wide caps, read by the worker from the environment (`.env.example`)
 
 ## In the web app
 
-- **Project page:** the card "Detect incidents from logs". Owners edit the settings; turning detection on asks for confirmation and says that stored logs from the look-back period will be scanned, that incidents may be opened and that no investigation starts automatically. Other members see the values read-only. The status shows last run, last success, next run, records scanned, incidents opened, bursts linked, bursts not opened, records pending, the last error and the look-back state and period, all as stored by the worker. Before the first cycle it shows "Detection has not run yet".
+- **Project page:** the card "Detect incidents from logs". Owners edit the settings; turning detection on asks for confirmation and says that stored logs from the look-back period will be scanned, that incidents may be opened and that no investigation starts automatically (or, when auto-investigate is on for the project, that each one also starts an investigation). Other members see the values read-only. The status shows last run, last success, next run, records scanned, incidents opened, bursts linked, bursts not opened, records pending, the last error and the look-back state and period, all as stored by the worker. Before the first cycle it shows "Detection has not run yet".
 - **Incident list and detail:** the source reads "Detected from logs".
 - **Detection evidence:** on the Summary tab of a detected incident, each detection record with its outcome, window, count and pattern, and the matching log records (time, level, service, redacted message, record id), 50 at a time with the total. Starting an investigation works as for any other incident.
 
 ## Data and privacy
 
 - **Nothing leaves the host.** The detector talks only to PostgreSQL. It makes no outbound network call and sends nothing to a model provider, in replay and in live model mode.
-- **No investigation is started.** The detector creates no investigation and no job. Investigating stays a human decision.
+- **No investigation is started.** The detector creates no investigation and no job. Investigating stays a human decision, unless a project owner has turned on auto-investigate for the project: then the incident is picked up like any other new incident (see [Auto-investigate](ingestion.md#auto-investigate)).
 - **Redaction:** text taken from log records (pattern, title, description excerpts, stored errors) is redacted before it is stored. Log records themselves stay as received; the matching-records endpoint redacts each message when it is read.
 - **Project scoping:** every query of the detector and of the endpoints above is filtered by project, and the endpoints check membership.

@@ -36,6 +36,8 @@ class TriageInput:
     received_at: datetime
     service_names: list[str]
     reported_service: str | None
+    # Names the reported service had before it was renamed; logs stored under them belong to it too.
+    reported_service_previous_names: tuple[str, ...] = ()
 
 
 class TriageModelResponse(BaseModel):

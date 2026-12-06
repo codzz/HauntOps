@@ -98,6 +98,8 @@ public static class HypothesisEndpoints
         app.MapGet("/api/v1/insights/accuracy", async (Guid? projectId, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
         {
             var userId = principal.GetUserId();
+            // A project the caller cannot see is not found, as in search, rather than answering with zeros.
+            if (projectId is { } asked && !await db.AccessibleProjects(userId).AnyAsync(p => p.Id == asked, ct)) return Results.NotFound();
             var judged = db.HypothesisFeedback.AsNoTracking().Where(f => db.AccessibleProjects(userId).Any(p => p.Id == f.ProjectId));
             if (projectId is { } pid) judged = judged.Where(f => f.ProjectId == pid);
             var rows = await judged.Join(db.Hypotheses, f => f.HypothesisId, h => h.Id, (f, h) => new { f.InvestigationId, f.Verdict, h.Rank }).ToListAsync(ct);

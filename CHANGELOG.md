@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Removing someone from a project unassigns their incidents, and each incident's history says why.
+- Only active members can be assigned; disabled accounts cannot.
+- Auto-investigate starts nothing while the owner who turned it on is disabled, and switches itself off (audited) when that owner leaves or stops being an owner.
+- Auto-investigate is documented in `docs/ingestion.md`; the detection card and docs no longer say incidents are never investigated automatically.
+- A renamed service keeps answering to its old names: alerts, log detection and investigations still match logs and alerts sent under them. The services list shows them.
+- `GET /api/v1/insights/accuracy` answers 404 for a project the caller cannot see.
+- The postmortem timeline reads "by <name>" instead of repeating the name in brackets.
+
 ## 0.3.0 (2026-12-06)
 
 - **Public GitHub repositories need no token.** They are read anonymously; private ones still need a read-only token. Checked against a real public repository.

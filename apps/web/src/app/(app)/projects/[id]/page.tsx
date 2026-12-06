@@ -69,7 +69,7 @@ export default function ProjectDetailPage() {
             </Section>
             <DiscoveryCard project={p} onServicesChanged={() => setServicesVersion((v) => v + 1)} />
             <ServicesCard projectId={p.id} myRole={p.myRole} refreshKey={servicesVersion} />
-            <DetectionCard projectId={p.id} myRole={p.myRole} projectOrigin={p.origin} />
+            <DetectionCard projectId={p.id} myRole={p.myRole} projectOrigin={p.origin} autoInvestigate={p.autoInvestigate} />
             {p.myRole === "Owner" && <IngestionCard projectId={p.id} />}
             {p.myRole === "Owner" && <ProjectSettingsCard key={p.id} project={p} onSaved={() => project.reload()} />}
             {p.myRole === "Owner" && <AuditCard projectId={p.id} />}

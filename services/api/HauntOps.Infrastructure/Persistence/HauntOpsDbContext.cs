@@ -82,6 +82,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.ToTable("project_services");
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            e.Property(x => x.PreviousNames).HasDefaultValueSql("'{}'::text[]").IsRequired();
             e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.ProjectId, x.Name }).IsUnique();
         });

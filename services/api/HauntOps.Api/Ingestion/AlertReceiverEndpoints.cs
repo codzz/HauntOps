@@ -109,7 +109,7 @@ public static class AlertReceiverEndpoints
     private static Incident ToIncident(string sender, Project project, List<ProjectService> services, SenderAlert alert)
     {
         var serviceName = AlertPayload.ServiceName(alert);
-        var service = services.FirstOrDefault(s => s.Name == serviceName);
+        var service = services.FirstOrDefault(s => s.Name == serviceName) ?? services.FirstOrDefault(s => s.Answers(serviceName));
         return new Incident
         {
             Id = Guid.NewGuid(), ProjectId = project.Id, ServiceId = service?.Id,

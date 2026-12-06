@@ -68,6 +68,23 @@ public class AlertReceiverTests(PostgresFixture fixture)
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
+    [Fact]
+    public async Task An_alert_naming_a_service_by_its_old_name_is_linked_to_the_renamed_service()
+    {
+        var (owner, projectId, token) = await SetupAsync();
+        var services = await owner.GetFromJsonAsync<JsonElement>($"/api/v1/projects/{projectId}/services");
+        var billing = services.EnumerateArray().Single().GetProperty("id").GetGuid();
+        var renamed = await (await owner.PatchAsJsonAsync($"/api/v1/projects/{projectId}/services/{billing}", new { name = "payments" }))
+            .Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(["billing"], renamed.GetProperty("previousNames").EnumerateArray().Select(n => n.GetString()!).ToArray());
+
+        await Json(await Send(projectId, token, Payload(Alert(fingerprint: "renamed"))));
+
+        await using var db = fixture.CreateDbContext();
+        var incident = await db.Incidents.SingleAsync(i => i.ProjectId == projectId);
+        Assert.Equal(billing, incident.ServiceId);
+    }
+
     [Theory]
     [InlineData("alertmanager")]
     [InlineData("grafana")]

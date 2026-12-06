@@ -76,7 +76,8 @@ public static class AlertWebhookEndpoints
 
                 var serviceName = request.Service?.Trim();
                 var service = string.IsNullOrEmpty(serviceName) ? null
-                    : await db.ProjectServices.FirstOrDefaultAsync(s => s.ProjectId == projectId && s.Name == serviceName, ct);
+                    : await db.ProjectServices.Where(s => s.ProjectId == projectId && (s.Name == serviceName || s.PreviousNames.Contains(serviceName)))
+                        .OrderBy(s => s.Name == serviceName ? 0 : 1).FirstOrDefaultAsync(ct);
                 var description = request.Description?.Trim() ?? "";
                 if (serviceName is { Length: > 0 } && service is null) description += $"\n\nReported service (not registered in the project): {serviceName}";
                 if (request.Labels is { Count: > 0 })

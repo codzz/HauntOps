@@ -133,7 +133,9 @@ function StatusView({ status, enabled }: { status: DetectorStatus; enabled: bool
  * Settings and status of the log detector for one project. Every member sees them; owners can change them. Turning
  * detection on asks first, because it scans stored logs and may open incidents. Values come from the API only.
  */
-export function DetectionCard({ projectId, myRole, projectOrigin }: { projectId: string; myRole: ProjectRole | null; projectOrigin: DataOrigin }) {
+export function DetectionCard({ projectId, myRole, projectOrigin, autoInvestigate = false }: {
+  projectId: string; myRole: ProjectRole | null; projectOrigin: DataOrigin; autoInvestigate?: boolean;
+}) {
   const [tick, setTick] = useState(0);
   const overview = useApi<DetectionOverview>(`/projects/${projectId}/detection/settings`, tick);
   // The PUT response, shown while the re-read it triggered is in flight, so the form does not flash the old values.
@@ -187,9 +189,12 @@ export function DetectionCard({ projectId, myRole, projectOrigin }: { projectId:
   }
 
   const lookBack = form ? Number(form.lookBackHours) : 0;
+  const afterwards = autoInvestigate
+    ? "Auto-investigate is on for this project, so each incident opened this way also starts an investigation."
+    : "No investigation starts automatically. A person decides when to investigate.";
   const enableDescription = lookBack > 0
-    ? `HauntOps scans the log records stored in the last ${lookBack.toLocaleString()} hours and may open incidents for the bursts it finds. New log records are then checked in the background and may open incidents too. No investigation starts automatically. A person decides when to investigate.`
-    : "The look-back is 0 hours, so logs already stored are not scanned. New log records are checked in the background and may open incidents. No investigation starts automatically. A person decides when to investigate.";
+    ? `HauntOps scans the log records stored in the last ${lookBack.toLocaleString()} hours and may open incidents for the bursts it finds. New log records are then checked in the background and may open incidents too. ${afterwards}`
+    : `The look-back is 0 hours, so logs already stored are not scanned. New log records are checked in the background and may open incidents. ${afterwards}`;
 
   // API errors that do not belong to one of the form fields, for example a malformed body or a 403.
   const formFields = ["enabled", "minimumLevel", ...numberFields.map((f) => f.key)];

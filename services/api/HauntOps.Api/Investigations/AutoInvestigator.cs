@@ -42,8 +42,10 @@ public sealed class AutoInvestigator(IServiceScopeFactory scopes, IConfiguration
             .Join(db.Projects.Where(p => p.AutoInvestigate && p.AutoInvestigateBy != null), i => i.ProjectId, p => p.Id, (i, p) => new { Incident = i, Project = p })
             .Where(x => x.Incident.CreatedAt >= x.Project.AutoInvestigateSince && x.Incident.Status != IncidentStatus.Resolved
                         && !db.Investigations.Any(v => v.IncidentId == x.Incident.Id)
-                        // The requester must still be an owner; if not, nothing starts until an owner turns it on again.
-                        && db.ProjectMembers.Any(m => m.ProjectId == x.Project.Id && m.UserId == x.Project.AutoInvestigateBy && m.Role == ProjectRole.Owner))
+                        // The requester must still be an owner with an enabled account; if not, nothing starts until an owner
+                        // turns it on again (or the account is enabled again).
+                        && db.ProjectMembers.Any(m => m.ProjectId == x.Project.Id && m.UserId == x.Project.AutoInvestigateBy && m.Role == ProjectRole.Owner)
+                        && db.Users.Any(u => u.Id == x.Project.AutoInvestigateBy && !u.IsDisabled))
             .OrderBy(x => x.Incident.CreatedAt).Take(BatchSize)
             .Select(x => new { IncidentId = x.Incident.Id, RequestedBy = x.Project.AutoInvestigateBy!.Value })
             .ToListAsync(ct);

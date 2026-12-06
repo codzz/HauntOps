@@ -165,8 +165,9 @@ public static class IncidentEndpoints
             if (request.Description is not null && string.IsNullOrWhiteSpace(request.Description)) errors["description"] = ["Description is required."];
             else if (request.Description is { Length: > 20000 }) errors["description"] = ["Description must be 20000 characters or fewer."];
             if (request.AssigneeId is { } assignee &&
-                !await db.ProjectMembers.AnyAsync(m => m.ProjectId == incident.ProjectId && m.UserId == assignee, ct))
-                errors["assigneeId"] = ["The assignee must be a member of this incident's project."];
+                !await db.ProjectMembers.AnyAsync(m => m.ProjectId == incident.ProjectId && m.UserId == assignee
+                    && db.Users.Any(u => u.Id == assignee && !u.IsDisabled), ct))
+                errors["assigneeId"] = ["The assignee must be an active member of this incident's project."];
             if (request.ServiceId is { } serviceId &&
                 !await db.ProjectServices.AnyAsync(s => s.Id == serviceId && s.ProjectId == incident.ProjectId, ct))
                 errors["serviceId"] = ["The service does not belong to this incident's project."];

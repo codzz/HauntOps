@@ -769,11 +769,16 @@ def _check(cycle: _Cycle) -> _Halt:
 
 def _registered_services(cycle: _Cycle) -> dict[str, uuid.UUID]:
     with cycle.conn.transaction(), cycle.conn.cursor() as cur:
-        cur.execute("SELECT id, name FROM project_services WHERE project_id = %s ORDER BY name, id",
+        cur.execute("SELECT id, name, previous_names FROM project_services WHERE project_id = %s ORDER BY name, id",
                     (cycle.claimed.project_id,))
+        rows = cur.fetchall()
         services: dict[str, uuid.UUID] = {}
-        for row in cur.fetchall():
+        for row in rows:
             services.setdefault(row["name"], row["id"])  # exact name; the first of duplicate names wins
+        # A renamed service still answers to its old names, unless another service now has that name.
+        for row in rows:
+            for old in row["previous_names"] or ():
+                services.setdefault(old, row["id"])
         return services
 
 

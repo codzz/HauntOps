@@ -63,7 +63,7 @@ In Grafana, add a **Webhook** contact point with the URL `.../api/v1/webhooks/al
 - **Repeats:** the same alert with the same start time opens no second incident. The same alert firing again later does.
 - **Title:** the `summary` annotation, else the `alertname` label.
 - **Severity:** from the `severity` label. `critical`, `page`, `p1` are Critical; `error`, `high`, `p2` are High; `info`, `low`, `none`, `p4` are Low; anything else is Medium.
-- **Service:** the `service` label, else `job`, linked only when it exactly matches a registered service.
+- **Service:** the `service` label, else `job`, linked only when it exactly matches a registered service's name or one of its previous names (kept when a service is renamed).
 - **Text:** secret-like values are redacted before the incident is stored.
 - **Response:** `200` with `created`, `duplicates`, `ignored` and `incidentIds`. A wrong or missing token and an unknown project all get 401.
 - **Limits:** 256 KB and 100 alerts per request; the same rate limit as the alert webhook.
@@ -88,10 +88,19 @@ curl -X POST "http://127.0.0.1:8080/api/v1/webhooks/alerts/$PROJECT_ID" -H "Cont
 
 - **Replays:** timestamps more than five minutes from the server clock are rejected. A repeated `idempotencyKey` (or `X-HauntOps-Delivery` header) returns the existing incident with `"duplicate": true` instead of creating another.
 - **Errors:** a missing or wrong signature, a stale timestamp and an unknown project all get the same 401, so the endpoint does not reveal which projects exist. A correctly signed but invalid body gets 400 with the failing fields.
-- **Services:** `service` is matched against the project's registered services. Unknown names are written into the description, not added as services. `labels` are appended to the description.
+- **Services:** `service` is matched against the project's registered services, by name or by a previous name of a renamed service. Unknown names are written into the description, not added as services. `labels` are appended to the description.
 - **Limits:** 256 KB per request; 30 requests per minute per project and client address (`RateLimit__WebhookPerMinute`).
 - **Rotation:** rotating the secret invalidates the old one immediately. The secret is stored encrypted with `HAUNTOPS_ENCRYPTION_KEY`, because verifying a signature needs it.
 
-Webhook incidents are not investigated automatically; investigating stays a human decision.
+Webhook incidents are not investigated automatically unless a project owner turns on **Investigate new incidents automatically** in the project settings (see [Auto-investigate](#auto-investigate)); otherwise investigating stays a human decision.
 
 HauntOps can also open incidents from the log records a project already stores, without a webhook. See [detection.md](detection.md).
+
+## Auto-investigate
+
+By default a person starts every investigation. A project owner can turn on **Investigate new incidents automatically** in the project settings. Then every incident opened in that project after the switch was turned on, from any source (a person, the alert webhook, Alertmanager, Grafana or log detection), starts one investigation within about 15 seconds.
+
+- **Off by default.** In `live` model mode each investigation sends the incident's text (secrets redacted) to the model provider, and each one runs the repository's tests twice.
+- **Requester.** The investigation is recorded as requested by the owner who turned the switch on, and its audit entry says `automatic: true`.
+- **Only new, open incidents.** Incidents that existed before the switch was turned on, resolved incidents and incidents that already have an investigation are left alone. An investigation that fails is not retried automatically.
+- **Pauses with its owner.** It only runs while that owner is still an owner of the project and their account is enabled. If they leave the project or are made a member, auto-investigate is switched off and the change is audited; another owner can turn it on again. While their account is disabled, nothing starts.

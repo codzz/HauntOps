@@ -78,7 +78,9 @@ test("an owner renames a service", async ({ page }) => {
   await list.getByRole("button", { name: "Rename" }).click();
   await page.getByLabel("New name for billing").fill("payments");
   await list.getByRole("button", { name: "Save" }).click();
-  await expect(list).toContainText("payments");
-  await expect(list).not.toContainText("billing");
+  await expect(list.getByText("payments", { exact: true })).toBeVisible();
+  await expect(list.getByText("billing", { exact: true })).toHaveCount(0);
+  // The old name still matches logs and alerts, and the list says so.
+  await expect(list).toContainText("Also matches logs and alerts sent as billing");
   await page.request.delete(`/api/v1/projects/${id}`);
 });

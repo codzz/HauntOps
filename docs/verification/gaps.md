@@ -70,7 +70,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M44 project list paging, shortcuts, languages | **Not done.** |
 | M45 HTTPS | **Partly.** A Caddy guide in `docs/operations.md`, not tested. |
 | M46 images, releases, Helm | **Not done.** |
-| M47 CI scanning | **Partly.** Dependabot and CodeQL added (they run on GitHub, not checked here); ruff and a type checker are still not in CI. |
+| M47 CI scanning | **Partly.** Dependabot and CodeQL run on GitHub and pass (checked 2026-12-06); ruff and a type checker are still not in CI. |
 | M48 scheduled backups | **Partly.** Examples in `docs/operations.md`, not tested. |
 | M49 OpenAPI | **Fixed.** |
 | R2 undeliverable live updates | **Partly.** Logged by the worker and shown on System status; not retried. |
@@ -95,7 +95,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | R23 system status | **Fixed.** |
 | R24 version and changelog | **Fixed** (`CHANGELOG.md`, version 0.2.0 in API, worker and web). Migrations still run on start without an automatic backup. |
 | R25 demo shows no AI output | **Not done.** Needs a model key to record runs. |
-| R26 open spec tasks | **Not done.** Needs real GitHub, Jira and Slack accounts and the GitHub CI run. |
+| R26 open spec tasks | **Partly.** The GitHub CI run passes (2026-12-06), and reading a real public GitHub repository without a token was checked; Jira, Slack and a private GitHub repository still need real accounts. |
 | R27 stale versions doc | **Fixed** for .NET. |
 
 ## Bugs
@@ -295,6 +295,22 @@ Ten passes, each from a different angle. Every finding was checked in the code, 
 | R25 | **P1** | 10 | **The demo never shows any AI output.** There are no recordings in `services/ai-worker/recordings` (0 files), and the default mode is replay, so triage, the only stage that uses a model, always reports "could not use a model" in the demo. The docs say so honestly, but the out-of-the-box experience has no model output at all. The spec task "Record real model runs for the demo incidents" is still open. | `services/ai-worker/recordings/`, `.kiro/specs/investigation-engine/tasks.md:10` |
 | R26 | P2 | 10 | Open spec tasks: real-account checks for GitHub, Jira and Slack; the CI run on GitHub; the final checkpoints of auto-incidents (task 7) and list views (tasks 4, 4.11, 4.12, 5). The list-views conditions now hold (see `requirements.md`), but the boxes are unticked. | `.kiro/specs/*/tasks.md` |
 | R27 | P3 | 10 | `docs/versions.md` is stale (Python 3.14 locally while the worker pins 3.12; the .NET note above). | `docs/versions.md` |
+
+## Pass after 0.3.0 (security and edge cases)
+
+A grey-box review of what 0.3.0 added (comments, assignees, verdicts and accuracy, auto-investigate, retrying actions, editing services, list filters, the postmortem page, reading GitHub without a token): the code of every new endpoint, a test per suspected gap written before the fix, and the docs against the code.
+
+**Checked and holding:** every new endpoint checks project membership; strangers get 404 on comments, verdicts and services, members get 403 where owners are required; a service id from another project is not found through this project's URL; retrying claims the action in one update, so it cannot be sent twice; comments and verdicts are deleted with their incident or project; comments never reach the worker or the model; the postmortem and comments render text, not HTML.
+
+| ID | P | Finding | Status |
+|---|---|---|---|
+| G1 | P2 | Removing a member left incidents assigned to them, shown as the assignee of a project they no longer belong to. | **Fixed.** They are unassigned in the same transaction, each incident's history says "Unassigned: the assignee left the project", and the audit entry counts them. Test: `MembershipEdgeTests`. |
+| G2 | P2 | A disabled account could be made the assignee of an incident. | **Fixed.** Only active members can be assigned (400 otherwise). |
+| G3 | P2 | Auto-investigate kept starting investigations in the name of an owner whose account was disabled. | **Fixed.** Nothing starts while that account is disabled. |
+| G4 | P2 | When the owner who turned auto-investigate on left the project or was made a member, nothing ran any more, but the setting still showed it as on. | **Fixed.** It is switched off and audited; another owner can turn it on again. |
+| G5 | P2 | The docs and the detection card said no investigation ever starts automatically, which is wrong when auto-investigate is on, and auto-investigate itself had no documentation. | **Fixed.** `docs/ingestion.md#auto-investigate`; the detection card says what happens for the project's setting. |
+| G6 | P3 | Renaming a service broke the link to logs and alerts that still use the old name: alerts were no longer linked to it, detection stopped linking bursts, and investigations no longer put its logs first. | **Fixed.** A service keeps its previous names (up to 20); alerts, log detection and investigations match them, a current name always wins over another service's old name, and the services list shows them. Tests: `MembershipEdgeTests`, `AlertReceiverTests`, worker `test_detection_renamed_service.py`. |
+| G7 | P3 | `GET /api/v1/insights/accuracy?projectId=` with a project the caller cannot see returned zeros, where search returns 404. | **Fixed.** 404, as in search. |
 
 ## Improvements
 

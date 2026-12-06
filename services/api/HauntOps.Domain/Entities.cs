@@ -54,6 +54,11 @@ public class ProjectService
     public string? Language { get; set; }
     public string? Framework { get; set; }
     public string? Path { get; set; }
+    /// <summary>Names the service had before it was renamed, newest last. Logs and alerts stored under them still match it.</summary>
+    public List<string> PreviousNames { get; set; } = [];
+
+    /// <summary>True when the name is the service's name or one it had before.</summary>
+    public bool Answers(string? name) => name is { Length: > 0 } && (Name == name || PreviousNames.Contains(name));
 }
 
 public class Incident

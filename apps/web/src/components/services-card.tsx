@@ -83,6 +83,9 @@ export function ServicesCard({ projectId, myRole, refreshKey = 0 }: { projectId:
                   <span>
                     <span className="font-medium">{s.name}</span>
                     {s.language && <span className="text-muted-foreground"> · {s.language}</span>}
+                    {s.previousNames.length > 0 && (
+                      <span className="block text-xs text-muted-foreground">Also matches logs and alerts sent as {s.previousNames.join(", ")}</span>
+                    )}
                   </span>
                 )}
                 {isOwner && editing !== s.id && (

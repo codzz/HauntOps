@@ -88,7 +88,8 @@ def load_context(conn: psycopg.Connection[Any], job: ClaimedJob, settings: Setti
         # Scoped by project as well as id: a job can only ever read its own project's incident.
         cur.execute(
             """
-            SELECT i.title, i.description, i.severity, i.occurred_at, i.created_at, s.name AS service_name
+            SELECT i.title, i.description, i.severity, i.occurred_at, i.created_at, s.name AS service_name,
+                   s.previous_names AS service_previous_names
             FROM incidents i
             JOIN investigations v ON v.incident_id = i.id AND v.project_id = i.project_id
             LEFT JOIN project_services s ON s.id = i.service_id AND s.project_id = i.project_id
@@ -109,6 +110,7 @@ def load_context(conn: psycopg.Connection[Any], job: ClaimedJob, settings: Setti
             title=incident["title"], description=incident["description"], severity=incident["severity"],
             occurred_at=incident["occurred_at"], received_at=incident["created_at"],
             service_names=services, reported_service=incident["service_name"],
+            reported_service_previous_names=tuple(incident["service_previous_names"] or ()),
         ),
         deadline=time.monotonic() + settings.job_timeout_seconds,
     )
@@ -216,7 +218,8 @@ def load_log_rows(conn: psycopg.Connection[Any], ctx: Context, start: datetime, 
     reported service first, then warnings and worse, then those closest to when the incident started (or to the end of
     the window when no start time was given). Without that order a busy service's info logs would push out the evidence.
     """
-    service = ctx.triage_input.reported_service
+    reported = ctx.triage_input.reported_service
+    service_names = [reported, *ctx.triage_input.reported_service_previous_names] if reported else []
     anchor = ctx.triage_input.occurred_at or end
     with conn.transaction(), conn.cursor() as cur:
         cur.execute("SELECT EXISTS (SELECT 1 FROM log_records WHERE project_id = %s) AS has_logs", (ctx.project_id,))
@@ -228,13 +231,13 @@ def load_log_rows(conn: psycopg.Connection[Any], ctx: Context, start: datetime, 
             SELECT id, logged_at, level, service, message, request_id, source, source_record_id, origin
             FROM log_records
             WHERE project_id = %s AND logged_at >= %s AND logged_at <= %s
-            ORDER BY (service = %s) DESC NULLS LAST,
+            ORDER BY (service = ANY(%s)) DESC NULLS LAST,
                      (level IN ('Warn', 'Error', 'Fatal')) DESC,
                      abs(extract(epoch FROM logged_at - %s)) ASC,
                      id
             LIMIT %s
             """,
-            (ctx.project_id, start, end, service, anchor, MAX_LOG_RECORDS + 1),
+            (ctx.project_id, start, end, service_names, anchor, MAX_LOG_RECORDS + 1),
         )
         fetched = cur.fetchall()
     kept = sorted(fetched[:MAX_LOG_RECORDS], key=lambda r: (r["logged_at"], str(r["id"])))

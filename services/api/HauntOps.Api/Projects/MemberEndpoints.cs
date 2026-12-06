@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using System.Text.Json;
 using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
+using HauntOps.Api.Investigations;
 using HauntOps.Api.Realtime;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
@@ -83,7 +85,10 @@ public static class MemberEndpoints
                 return Results.Problem("A project must keep at least one owner. Add another owner first.", statusCode: StatusCodes.Status409Conflict);
 
             db.ProjectMembers.Remove(member);
-            Audit.Record(db, principal, id, userId == callerId ? "member.left" : "member.removed", "user", userId, new { role = member.Role.ToString() });
+            var unassigned = await UnassignAsync(db, id, userId, callerId, ct);
+            await TurnOffAutoInvestigateOfAsync(db, principal, id, userId, ct);
+            Audit.Record(db, principal, id, userId == callerId ? "member.left" : "member.removed", "user", userId,
+                new { role = member.Role.ToString(), unassignedIncidents = unassigned });
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             // Live updates for this project's investigations stop on the removed user's open connections.
@@ -114,6 +119,7 @@ public static class MemberEndpoints
             var previous = member.Role;
             member.Role = newRole;
             Audit.Record(db, principal, id, "member.role_changed", "user", userId, new { from = previous.ToString(), to = newRole.ToString() });
+            if (newRole != ProjectRole.Owner) await TurnOffAutoInvestigateOfAsync(db, principal, id, userId, ct);
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             return Results.Ok(await DtoAsync(db, member, ct));
@@ -128,4 +134,41 @@ public static class MemberEndpoints
 
     private static Task<ProjectRole?> RoleOf(HauntOpsDbContext db, Guid projectId, Guid userId, CancellationToken ct) =>
         db.ProjectMembers.Where(m => m.ProjectId == projectId && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefaultAsync(ct);
+
+    /// <summary>
+    /// A person who leaves a project stops being the assignee of its incidents, and each incident's history says so. Saved
+    /// with the caller's changes. Returns how many incidents were unassigned.
+    /// </summary>
+    /// <summary>
+    /// Auto-investigate runs in the name of the owner who turned it on. When that person leaves or stops being an owner,
+    /// it is switched off (and audited) instead of staying on in the settings while nothing runs.
+    /// </summary>
+    private static async Task TurnOffAutoInvestigateOfAsync(HauntOpsDbContext db, ClaimsPrincipal principal, Guid projectId, Guid userId, CancellationToken ct)
+    {
+        var project = await db.Projects.FirstOrDefaultAsync(p => p.Id == projectId && p.AutoInvestigate && p.AutoInvestigateBy == userId, ct);
+        if (project is null) return;
+        project.AutoInvestigate = false;
+        project.AutoInvestigateSince = null;
+        project.AutoInvestigateBy = null;
+        Audit.Record(db, principal, projectId, "project.updated", "project", projectId, new { autoInvestigate = false, reason = "owner_no_longer_owner" });
+    }
+
+    private static async Task<int> UnassignAsync(HauntOpsDbContext db, Guid projectId, Guid userId, Guid removedBy, CancellationToken ct)
+    {
+        var incidents = await db.Incidents.Where(i => i.ProjectId == projectId && i.AssigneeId == userId).ToListAsync(ct);
+        var now = DateTimeOffset.UtcNow;
+        foreach (var incident in incidents)
+        {
+            incident.AssigneeId = null;
+            var evt = new IncidentEvent
+            {
+                Id = Guid.NewGuid(), ProjectId = projectId, IncidentId = incident.Id, InvestigationId = null,
+                Type = "incident.assigned", Origin = DataOrigin.Live, CreatedAt = now,
+                Payload = JsonSerializer.Serialize(new { assignedBy = removedBy, assignedTo = (Guid?)null, assignedToName = (string?)null, reason = "member_removed" })
+            };
+            db.IncidentEvents.Add(evt);
+            db.OutboxMessages.Add(OutboxMessages.ForEvent(evt, now));
+        }
+        return incidents.Count;
+    }
 }

@@ -9,11 +9,13 @@ using Npgsql;
 namespace HauntOps.Api.Projects;
 
 public record CreateServiceRequest(string? Name, string? Language, string? Framework, string? Path);
-public record ServiceDto(Guid Id, Guid ProjectId, string Name, string? Language, string? Framework, string? Path);
+public record ServiceDto(Guid Id, Guid ProjectId, string Name, string? Language, string? Framework, string? Path, IReadOnlyList<string> PreviousNames);
 
 /// <summary>Services that make up a project. Members can list them; owners add and remove them.</summary>
 public static class ServiceEndpoints
 {
+    private const int MaxPreviousNames = 20;
+
     public static void MapServiceEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/v1/projects/{id:guid}/services").RequireAuthorization();
@@ -45,6 +47,9 @@ public static class ServiceEndpoints
                 Language = Blank(request.Language), Framework = Blank(request.Framework), Path = Blank(request.Path)
             };
             db.ProjectServices.Add(service);
+            // A new service with an old name of another service takes that name over.
+            var previous = await db.ProjectServices.Where(s => s.ProjectId == id && s.PreviousNames.Contains(service.Name)).ToListAsync(ct);
+            foreach (var other in previous) other.PreviousNames = [.. other.PreviousNames.Where(n => n != service.Name)];
             Audit.Record(db, principal, id, "service.added", "service", service.Id, new { service.Name });
             try
             {
@@ -76,7 +81,17 @@ public static class ServiceEndpoints
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
             var oldName = service.Name;
-            if (request.Name is not null) service.Name = request.Name.Trim();
+            if (request.Name is not null && request.Name.Trim() != service.Name)
+            {
+                // The old name keeps matching logs and alerts already sent under it.
+                var newName = request.Name.Trim();
+                service.PreviousNames = [.. service.PreviousNames.Where(n => n != oldName && n != newName), oldName];
+                if (service.PreviousNames.Count > MaxPreviousNames) service.PreviousNames = service.PreviousNames[^MaxPreviousNames..];
+                service.Name = newName;
+                // A name now in use by this service no longer points at another one.
+                var others = await db.ProjectServices.Where(s => s.ProjectId == id && s.Id != serviceId && s.PreviousNames.Contains(newName)).ToListAsync(ct);
+                foreach (var other in others) other.PreviousNames = [.. other.PreviousNames.Where(n => n != newName)];
+            }
             if (request.Language is not null) service.Language = Blank(request.Language);
             if (request.Framework is not null) service.Framework = Blank(request.Framework);
             if (request.Path is not null) service.Path = Blank(request.Path);
@@ -109,7 +124,7 @@ public static class ServiceEndpoints
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
-    private static ServiceDto ToDto(ProjectService s) => new(s.Id, s.ProjectId, s.Name, s.Language, s.Framework, s.Path);
+    private static ServiceDto ToDto(ProjectService s) => new(s.Id, s.ProjectId, s.Name, s.Language, s.Framework, s.Path, s.PreviousNames);
 
     private static Task<ProjectRole?> RoleOf(HauntOpsDbContext db, Guid projectId, Guid userId, CancellationToken ct) =>
         db.ProjectMembers.Where(m => m.ProjectId == projectId && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefaultAsync(ct);

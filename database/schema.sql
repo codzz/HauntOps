@@ -1604,3 +1604,21 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206154720_ServicePreviousNames') THEN
+    ALTER TABLE project_services ADD previous_names text[] NOT NULL DEFAULT ('{}'::text[]);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261206154720_ServicePreviousNames') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261206154720_ServicePreviousNames', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

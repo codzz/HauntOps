@@ -148,6 +148,8 @@ export interface Service {
   language: string | null;
   framework: string | null;
   path: string | null;
+  /** Names it had before a rename; logs and alerts sent under them still match it. */
+  previousNames: string[];
 }
 
 export interface IncidentList {
