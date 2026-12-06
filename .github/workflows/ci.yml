@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - run: pwsh -File scripts/generate-contracts.ps1 -Check
       - run: dotnet tool install --global dotnet-ef --version 10.0.15
       - run: pwsh -File scripts/export-schema.ps1 -Check
@@ -30,7 +30,7 @@ jobs:
         working-directory: services/ai-worker
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       # Testcontainers starts PostgreSQL in Docker and applies database/schema.sql.
       - run: uv run pytest -q
 
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - run: uv run --no-project --python 3.12 --with pytest python -m pytest services/sandbox/tests -q -p no:cacheprovider
   api:
     name: API build and integration tests
