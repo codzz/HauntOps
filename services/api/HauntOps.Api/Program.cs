@@ -4,6 +4,7 @@ using HauntOps.Api.Admin;
 using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Detection;
+using HauntOps.Api.Exports;
 using HauntOps.Api.Incidents;
 using HauntOps.Api.Ingestion;
 using HauntOps.Api.Integrations;
@@ -93,7 +94,9 @@ var oidcSettings = OidcSettings.FromConfiguration(builder.Configuration);
 builder.Services.AddSingleton(oidcSettings);
 
 var authentication = builder.Services
-    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    // The session cookie, or a personal API key when the request sends "Bearer hok_…".
+    .AddAuthentication(ApiKeyAuthentication.SelectorScheme)
+    .AddApiKeys()
     .AddCookie(o =>
     {
         o.Cookie.Name = HttpHardening.SessionCookie;
@@ -143,6 +146,11 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("actions", http => RateLimitPartition.GetFixedWindowLimiter(
         http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? $"ip:{http.Connection.RemoteIpAddress}",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = actionsLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // Exports read up to Exports:MaxRows rows each: limit per user (sessions and API keys alike).
+    var exportsLimit = builder.Configuration.GetValue("RateLimit:ExportsPerMinute", 10);
+    o.AddPolicy("exports", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? $"ip:{http.Connection.RemoteIpAddress}",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = exportsLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     // Alert webhook: anonymous until the signature is checked, so limit per project and per client address.
     var webhookLimit = builder.Configuration.GetValue("RateLimit:WebhookPerMinute", 30);
     o.AddPolicy("webhook", http => RateLimitPartition.GetFixedWindowLimiter(
@@ -183,6 +191,7 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 app.UseRequestDecompression();
 app.UseRequestInputGuard();
 app.UseAuthentication();
+app.UseApiKeyRules();
 app.UseRateLimiter();
 app.UseAuthorization();
 
@@ -199,6 +208,7 @@ app.MapRecoveryEndpoints();
 app.MapInvitationEndpoints();
 app.MapEmailChangeEndpoints();
 app.MapMfaEndpoints();
+app.MapApiKeyEndpoints();
 app.MapOidcEndpoints(oidcSettings);
 app.MapMemberEndpoints();
 app.MapServiceEndpoints();
@@ -229,6 +239,7 @@ app.MapDetectionEndpoints();
 app.MapDetectionReadEndpoints();
 app.MapApprovalEndpoints();
 app.MapAuditEndpoints();
+app.MapExportEndpoints();
 app.MapHub<InvestigationHub>(InvestigationHub.Path);
 
 app.Run();

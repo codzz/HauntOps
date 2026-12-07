@@ -204,6 +204,7 @@ public static class AccountEndpoints
             user.SessionStamp = Guid.NewGuid().ToString("N");
             Audit.Record(db, principal, null, "user.password_reset", "user", user.Id, new { user.Email });
             await db.SaveChangesAsync(ct);
+            await ApiKeyEndpoints.RevokeAllAsync(db, user.Id, ct);
             connections.CloseUser(user.Id);
             return Results.Ok(ToAdminDto(user));
         }).RequireRateLimiting("actions");
@@ -230,6 +231,7 @@ public static class AccountEndpoints
             user.SessionStamp = Guid.NewGuid().ToString("N");
             Audit.Record(db, principal, null, "user.password_changed", "user", user.Id);
             await db.SaveChangesAsync(ct);
+            await ApiKeyEndpoints.RevokeAllAsync(db, user.Id, ct);
             connections.CloseUser(user.Id);
             await AuthEndpoints.SignInAsync(http, user);
             return Results.NoContent();

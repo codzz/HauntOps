@@ -211,6 +211,19 @@ public class IncidentReport
     public DateTimeOffset CreatedAt { get; set; }
 }
 
+/// <summary>An edit of a report's Markdown. The report's own Markdown and Content stay as the worker generated them.</summary>
+public class ReportRevision
+{
+    public Guid Id { get; set; }
+    public Guid ReportId { get; set; }
+    public Guid ProjectId { get; set; }
+    public string Markdown { get; set; } = "";
+    public Guid? EditedBy { get; set; }
+    /// <summary>The editor's name at the time, so the history stays readable after the account changes.</summary>
+    public string EditedByName { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
 public class Approval
 {
     public Guid Id { get; set; }
@@ -660,4 +673,29 @@ public class IncidentComment
     public Guid? AuthorId { get; set; }
     public string Body { get; set; } = "";
     public DateTimeOffset CreatedAt { get; set; }
+}
+
+/// <summary>
+/// A personal API key ("hok_…"). Only the SHA-256 hash is stored. It authenticates as its owner with the owner's project
+/// access; Scope "read" allows GET and HEAD only.
+/// </summary>
+public class ApiKey
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public string Name { get; set; } = "";
+    /// <summary>The first 8 characters after "hok_", to recognise the key in the list.</summary>
+    public string Prefix { get; set; } = "";
+    public string TokenHash { get; set; } = "";
+    public string Scope { get; set; } = ApiKeyScopes.Read;
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? LastUsedAt { get; set; }
+    public DateTimeOffset? ExpiresAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
+}
+
+public static class ApiKeyScopes
+{
+    public const string Read = "read";
+    public const string Write = "write";
 }

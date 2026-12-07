@@ -1923,3 +1923,91 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207180028_ApiKeys') THEN
+    CREATE TABLE api_keys (
+        id uuid NOT NULL,
+        user_id uuid NOT NULL,
+        name character varying(100) NOT NULL,
+        prefix character varying(8) NOT NULL,
+        token_hash character varying(64) NOT NULL,
+        scope character varying(10) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        last_used_at timestamp with time zone,
+        expires_at timestamp with time zone,
+        revoked_at timestamp with time zone,
+        CONSTRAINT pk_api_keys PRIMARY KEY (id),
+        CONSTRAINT fk_api_keys_users_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207180028_ApiKeys') THEN
+    CREATE UNIQUE INDEX ix_api_keys_token_hash ON api_keys (token_hash);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207180028_ApiKeys') THEN
+    CREATE INDEX ix_api_keys_user_id ON api_keys (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207180028_ApiKeys') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207180028_ApiKeys', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207182026_ReportRevisions') THEN
+    CREATE TABLE report_revisions (
+        id uuid NOT NULL,
+        report_id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        markdown text NOT NULL,
+        edited_by uuid,
+        edited_by_name character varying(200) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_report_revisions PRIMARY KEY (id),
+        CONSTRAINT fk_report_revisions_incident_reports_report_id FOREIGN KEY (report_id) REFERENCES incident_reports (id) ON DELETE CASCADE,
+        CONSTRAINT fk_report_revisions_users_edited_by FOREIGN KEY (edited_by) REFERENCES users (id) ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207182026_ReportRevisions') THEN
+    CREATE INDEX ix_report_revisions_edited_by ON report_revisions (edited_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207182026_ReportRevisions') THEN
+    CREATE INDEX ix_report_revisions_report_id_created_at ON report_revisions (report_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207182026_ReportRevisions') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207182026_ReportRevisions', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

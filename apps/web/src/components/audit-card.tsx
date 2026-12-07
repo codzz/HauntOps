@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ExportLinks } from "@/components/export-links";
 import { LoadMoreFooter } from "@/components/list-controls";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,7 +71,12 @@ export function AuditCard({ projectId, installation = false }: { projectId?: str
 
   return (
     <Card>
-      <CardHeader><CardTitle>{installation ? "Installation audit trail" : "Audit trail"}</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle className="flex flex-wrap items-center gap-2">
+          {installation ? "Installation audit trail" : "Audit trail"}
+          <span className="ml-auto"><ExportLinks what={installation ? "installation audit trail" : "audit trail"} href={(f) => `/api/v1${base}/export?format=${f}`} /></span>
+        </CardTitle>
+      </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p className="text-muted-foreground">
           {installation

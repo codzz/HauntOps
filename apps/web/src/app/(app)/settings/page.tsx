@@ -7,6 +7,7 @@ import { Activity, CircleCheck, KeyRound, LogOut, Settings, UserPlus } from "luc
 import { ConfirmButton } from "@/components/confirm-button";
 import { OriginBadge } from "@/components/badges";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
+import { ApiKeysCard } from "@/components/api-keys-card";
 import { ModelProfilesCard } from "@/components/model-profiles-card";
 import { ModelProviderCard } from "@/components/model-provider-card";
 import { ModelUsageCard } from "@/components/model-usage-card";
@@ -367,6 +368,7 @@ export default function SettingsPage() {
       )}
       {me.data && <SecurityCard user={me.data} onChanged={me.reload} />}
       {me.data && <EmailCard user={me.data} onChanged={me.reload} />}
+      {me.data && <ApiKeysCard />}
       {/* The users table keeps its sort and page in the URL (useSearchParams), so it renders inside Suspense. */}
       {me.data?.isAdmin && (
         <Suspense fallback={<LoadingBlock rows={3} />}>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { FunnelX, Plus, Search, Siren } from "lucide-react";
 import { OriginBadge, SeverityBadge, SeverityLabel, SourceLabel, StatusBadge, StatusLabel } from "@/components/badges";
+import { ExportLinks } from "@/components/export-links";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
 import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
@@ -93,6 +94,21 @@ function apiPath(params: ListParams<SortKey>): string {
   return `/incidents${s ? `?${s}` : ""}`;
 }
 
+/** The export download for the current filters (not the sort or page: an export is every matching incident, newest first). */
+function exportPath(params: ListParams<SortKey>, format: "csv" | "json"): string {
+  const qs = new URLSearchParams({ format });
+  const q = params.get("q").trim();
+  if (q) qs.set("q", q);
+  for (const name of FILTERS) {
+    if (name === "serviceId" && !params.get("projectId")) continue;
+    const value = params.get(name);
+    if (value) qs.set(name, value);
+  }
+  const from = createdFrom(params.get("created"));
+  if (from) qs.set("createdFrom", from);
+  return `/api/v1/incidents/export?${qs.toString()}`;
+}
+
 function CreateIncidentLink() {
   return (
     <Link href="/incidents/new" data-slot="button" className={buttonVariants({ className: "px-3" })}>
@@ -165,7 +181,7 @@ function IncidentsView() {
     <Page
       crumbs={crumbs}
       extra={data && <span className="ml-1 rounded bg-secondary px-1.5 text-xs font-medium text-muted-foreground tabular-nums">{data.total}</span>}
-      actions={<CreateIncidentLink />}
+      actions={<span className="flex items-center gap-2"><ExportLinks what="incidents" href={(f) => exportPath(params, f)} /><CreateIncidentLink /></span>}
     >
       <div className="space-y-4">
         {/* Filter toolbar: every control is 32px high so the row reads as one line. */}

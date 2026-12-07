@@ -13,6 +13,9 @@
 - **Email.** With SMTP configured: password reset from the sign-in page, invitations, and confirming a new email address. Without it, administrators copy reset and invitation links from Settings.
 - **Invitations.** Administrators invite people by email or link; the invited person picks a name and password.
 - **Administrators see every project**, can make themselves (or anyone) an owner of a project whose owners left, and can delete projects. Owners see these actions in their audit trail.
+- **Personal API keys.** Create read-only or read-and-write keys in Settings for scripts. A key acts as you in your projects, is stored only as a hash, and never reaches sign-in, account or administration pages. See docs/api.md.
+- **CSV and JSON exports.** The incidents list (with its filters) and both audit trails download as CSV or JSON, up to 10 000 rows. CSV cells that a spreadsheet would run as formulas are neutralised.
+- **Editing reports.** Project members edit an incident report's text. Every version is kept with who saved it and when, the generated version can be restored, and concurrent edits are refused rather than overwritten.
 - **Amazon Bedrock and Google Vertex AI.** Bedrock with a Bedrock API key (Converse API) and Vertex AI with a service account key, both without their SDKs. Token counts are now read from every provider's answer.
 - **Model profiles and fallbacks.** Administrators add named models with their own key and prices, and choose up to five fallbacks that triage tries in order when a model cannot answer. The triage output records which models were tried and why. See docs/models.md.
 - **A project's own model.** Project owners choose the installation model or one of the profiles, by name. Audited.

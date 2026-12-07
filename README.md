@@ -60,6 +60,7 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
 - **Logs and metrics where they already are.** Investigations read Grafana Loki, Elastic and Azure Monitor for the incident's window, and run your Prometheus queries to see which metrics rose when it started.
 
 ### Security and operations
+- **Scripts and exports.** Personal API keys (read-only or read-and-write), CSV and JSON exports of incidents and audit trails, and report text you can edit with every version kept ([docs/api.md](docs/api.md)).
 - **Logs stay data.** Log text is treated as untrusted. Prompt injection inside a log stays evidence and never becomes an instruction to the model.
 - **Project isolation and roles.** Every read and write is checked against project membership. Projects have owners and members, and administrators manage the installation.
 - **Account protection.** Accounts lock after repeated failed sign-ins. Users can sign out everywhere, and administrators can disable accounts or force a password change.
@@ -221,7 +222,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 594 tests, the worker 466 and the sandbox 71 (the Node, Go and Java runs need the sandbox image; CI runs them inside it). There are also 114 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 624 tests, the worker 466 and the sandbox 71 (the Node, Go and Java runs need the sandbox image; CI runs them inside it). There are also 117 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test

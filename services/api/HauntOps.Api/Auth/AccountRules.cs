@@ -47,6 +47,9 @@ public static class AccountRules
         return builder.AddEndpointFilter(async (context, next) =>
         {
             var http = context.HttpContext;
+            // Administration is for signed-in sessions only, never for API keys (even an administrator's).
+            if (http.User.IsApiKey())
+                return Results.Problem("API keys cannot be used here; sign in to HauntOps instead.", statusCode: StatusCodes.Status403Forbidden);
             var db = http.RequestServices.GetRequiredService<HauntOpsDbContext>();
             var userId = http.User.GetUserId();
             var isAdmin = await db.Users.AnyAsync(u => u.Id == userId && u.IsAdmin, http.RequestAborted);

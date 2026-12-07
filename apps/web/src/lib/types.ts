@@ -495,3 +495,28 @@ export interface IncidentComment {
   createdAt: string;
   canDelete: boolean;
 }
+
+/** GET /api/v1/account/api-keys. The key itself is only in CreatedApiKey, once. */
+export interface ApiKey {
+  id: string;
+  name: string;
+  /** The first 8 characters after "hok_". */
+  prefix: string;
+  scope: "read" | "write";
+  createdAt: string;
+  lastUsedAt: string | null;
+  expiresAt: string | null;
+}
+
+export interface CreatedApiKey {
+  key: ApiKey;
+  token: string;
+}
+
+/** GET /api/v1/incidents/{id}/report/revisions: edits newest first, then the generated version (id null). */
+export interface ReportRevision {
+  id: string | null;
+  editedBy: string | null;
+  editedAt: string;
+  length: number;
+}

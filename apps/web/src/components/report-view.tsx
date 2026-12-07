@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Download, Printer } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
+import { ReportText } from "@/components/report-text";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button";
 import type { DataOrigin } from "@/lib/types";
@@ -26,6 +27,12 @@ export interface Report {
   origin: DataOrigin;
   createdAt: string;
   content: ReportContent;
+  /** The current text: the latest edit, or the generated Markdown (revisionId null). */
+  markdown: string;
+  revisionId: string | null;
+  editedBy: string | null;
+  editedAt: string | null;
+  revisionCount: number;
 }
 
 const time = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -63,7 +70,7 @@ export function ReportView({ incidentId, investigationId, refreshKey }: { incide
           // A plain link: the API serves the Markdown as a download, so it is never rendered as HTML.
           <a href={`/api/v1/incidents/${incidentId}/report.md?${query}`} download data-slot="button" className={buttonVariants({ variant: "outline", size: "sm" })} role="button">
             <Download aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-            Download Markdown
+            {data.revisionId ? "Download text (edited)" : "Download Markdown"}
           </a>
         )}
         {data && (
@@ -139,6 +146,7 @@ export function ReportView({ incidentId, investigationId, refreshKey }: { incide
           </div>
         </article>
       )}
+      {data && <ReportText key={data.revisionId ?? data.id} incidentId={incidentId} investigationId={investigationId} report={data} onSaved={reload} />}
     </section>
   );
 }

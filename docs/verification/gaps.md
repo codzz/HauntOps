@@ -46,7 +46,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M20, R1 data retention | **Fixed** (logs after `HAUNTOPS_LOG_RETENTION_DAYS`, default 30; published live-update messages after a day; demo data kept). |
 | M21 log browser | **Not done.** |
 | M22 metrics and alerts on failures | **Partly.** System status shows workers, queue and undeliverable live updates; there are no Prometheus metrics or notifications. |
-| M23 exports and API keys | **Partly.** OpenAPI description added; no CSV or JSON exports, no API keys. |
+| M23 exports and API keys | **Fixed.** Personal API keys (read or read-write, hashed, kept out of account and admin routes), CSV and JSON exports of incidents and audit trails, and report text editing with a revision history (docs/api.md). No project-scoped keys or OAuth clients. |
 | M24 audit coverage | **Fixed.** Projects, members, services, incidents, investigations, discovery, job retries, users, sign-ins, model settings and key rotation are recorded; administrators read the installation trail. |
 | M25 incident history | **Fixed.** |
 | M26 second approver | **Not done.** |

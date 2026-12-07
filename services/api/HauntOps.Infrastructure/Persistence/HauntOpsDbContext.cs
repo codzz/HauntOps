@@ -29,6 +29,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
     public DbSet<ModelProfile> ModelProfiles => Set<ModelProfile>();
     public DbSet<ModelUsage> ModelUsage => Set<ModelUsage>();
+    public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
+    public DbSet<ReportRevision> ReportRevisions => Set<ReportRevision>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<WebhookSecret> WebhookSecrets => Set<WebhookSecret>();
     public DbSet<AlertToken> AlertTokens => Set<AlertToken>();
@@ -307,6 +309,29 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.LastCheckResult).HasMaxLength(1000);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<ReportRevision>(e =>
+        {
+            e.ToTable("report_revisions");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.EditedByName).HasMaxLength(200).IsRequired();
+            e.HasIndex(x => new { x.ReportId, x.CreatedAt });
+            e.HasOne<IncidentReport>().WithMany().HasForeignKey(x => x.ReportId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.EditedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<ApiKey>(e =>
+        {
+            e.ToTable("api_keys");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Name).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Prefix).HasMaxLength(8).IsRequired();
+            e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            e.Property(x => x.Scope).HasMaxLength(10).IsRequired();
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => x.UserId);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<ModelUsage>(e =>

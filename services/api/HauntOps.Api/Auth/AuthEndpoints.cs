@@ -119,6 +119,7 @@ public static class AuthEndpoints
             user.SessionStamp = Guid.NewGuid().ToString("N");
             Audit.Record(db, principal, null, "auth.signed_out_everywhere", "user", user.Id);
             await db.SaveChangesAsync(ct);
+            await ApiKeyEndpoints.RevokeAllAsync(db, user.Id, ct);
             connections.CloseUser(user.Id);
             await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return Results.NoContent();

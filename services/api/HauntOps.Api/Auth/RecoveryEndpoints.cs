@@ -54,6 +54,7 @@ public static class RecoveryEndpoints
             user.SessionStamp = Guid.NewGuid().ToString("N");
             Audit.Record(db, null, null, "user.password_reset_completed", "user", user.Id, new { user.Email });
             await db.SaveChangesAsync(ct);
+            await ApiKeyEndpoints.RevokeAllAsync(db, user.Id, ct);
             connections.CloseUser(user.Id);
             return Results.NoContent();
         });

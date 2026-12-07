@@ -110,6 +110,7 @@ public static class MfaEndpoints
             user.SessionStamp = Guid.NewGuid().ToString("N");
             Audit.Record(db, principal, null, "user.mfa_enabled", "user", user.Id, new { user.Email });
             await db.SaveChangesAsync(ct);
+            await ApiKeyEndpoints.RevokeAllAsync(db, user.Id, ct);
             connections.CloseUser(user.Id);
             await AuthEndpoints.SignInAsync(http, user);
             return Results.Ok(new { recoveryCodes = codes });

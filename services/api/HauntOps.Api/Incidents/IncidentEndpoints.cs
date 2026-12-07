@@ -35,9 +35,9 @@ public static class IncidentEndpoints
     private const int TrendDays = 30;
     private const int TopProjects = 6;
 
-    private sealed record Row(Incident Incident, string ProjectName, string? ServiceName, string? AssigneeName = null);
+    internal sealed record Row(Incident Incident, string ProjectName, string? ServiceName, string? AssigneeName = null);
 
-    private static IQueryable<Row> WithNames(HauntOpsDbContext db, IQueryable<Incident> incidents) =>
+    internal static IQueryable<Row> WithNames(HauntOpsDbContext db, IQueryable<Incident> incidents) =>
         incidents.Select(i => new Row(
             i,
             db.Projects.Where(p => p.Id == i.ProjectId).Select(p => p.Name).First(),
@@ -85,51 +85,16 @@ public static class IncidentEndpoints
             return Results.Created($"/api/v1/incidents/{incident.Id}", ToDto(new Row(incident, project.Name, serviceName)));
         });
 
-        group.MapGet("/", async (
-            ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct,
-            Guid? projectId, Guid? serviceId, IncidentStatus? status, IncidentSeverity? severity, string? q, int? skip, int? take,
-            string? sort, string? dir, string? source, string? assignee, DateTimeOffset? createdFrom, DateTimeOffset? createdTo) =>
+        group.MapGet("/", async (ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct, [AsParameters] IncidentFilters f,
+            int? skip, int? take, string? sort, string? dir) =>
         {
-            var filterErrors = new Dictionary<string, string[]>();
-            if (source is not (null or "" or "manual" or "alerts" or "detected" or "demo"))
-                filterErrors["source"] = ["Source must be manual, alerts, detected or demo."];
-            if (assignee is not (null or "" or "me" or "none") && !Guid.TryParse(assignee, out _))
-                filterErrors["assignee"] = ["Assignee must be me, none or a user id."];
-            if (createdFrom is not null && createdTo is not null && createdFrom > createdTo)
-                filterErrors["createdFrom"] = ["The start of the date range is after its end."];
-            if (filterErrors.Count > 0) return Results.ValidationProblem(filterErrors);
+            var (query, filterProblem) = Filter(db, principal.GetUserId(), f);
+            if (filterProblem is not null) return filterProblem;
             var sorts = IncidentListSort.Options(db);
             if (!Lists.ListQuery.TryParse(skip, take, sort, dir, defaultTake: 50, maxTake: MaxPageSize, sorts, sorts[0], out var list, out var problem))
                 return problem!;
 
-            var userId = principal.GetUserId();
-            var query = db.Incidents.Where(i => db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId));
-
-            if (projectId is not null) query = query.Where(i => i.ProjectId == projectId);
-            if (serviceId is not null) query = query.Where(i => i.ServiceId == serviceId);
-            if (status is not null) query = query.Where(i => i.Status == status);
-            if (severity is not null) query = query.Where(i => i.Severity == severity);
-            query = source switch
-            {
-                "manual" => query.Where(i => i.Source == "manual"),
-                // Alertmanager, Grafana and the signed webhook all store "webhook" or "webhook:<sender>".
-                "alerts" => query.Where(i => i.Source.StartsWith("webhook")),
-                "detected" => query.Where(i => i.Source == "auto:logs"),
-                "demo" => query.Where(i => i.Source == "demo"),
-                _ => query
-            };
-            if (assignee == "me") query = query.Where(i => i.AssigneeId == userId);
-            else if (assignee == "none") query = query.Where(i => i.AssigneeId == null);
-            else if (Guid.TryParse(assignee, out var assigneeId)) query = query.Where(i => i.AssigneeId == assigneeId);
-            if (createdFrom is not null) query = query.Where(i => i.CreatedAt >= createdFrom);
-            if (createdTo is not null) query = query.Where(i => i.CreatedAt <= createdTo);
-            if (!string.IsNullOrWhiteSpace(q))
-            {
-                var pattern = "%" + EscapeLike(q.Trim()[..Math.Min(q.Trim().Length, 200)]) + "%";
-                query = query.Where(i => EF.Functions.ILike(i.Title, pattern, "\\") || EF.Functions.ILike(i.Description, pattern, "\\"));
-            }
-
-            var total = await query.CountAsync(ct);
+            var total = await query!.CountAsync(ct);
             var rows = await WithNames(db, list.Sort.Order(query, list.Descending)
                     .Skip(list.Skip)
                     .Take(list.Take ?? MaxPageSize))
@@ -389,6 +354,50 @@ public static class IncidentEndpoints
         return new(i.Id, i.ProjectId, r.ProjectName, i.Title, i.Description, i.Severity, i.Status, i.Source, i.Origin,
             i.OccurredAt, i.CreatedAt, i.ServiceId, r.ServiceName, i.ResolvedAt, i.Status == IncidentStatus.Resolved ? i.ResolutionNote : null,
             i.AssigneeId, r.AssigneeName);
+    }
+
+    /// <summary>The incidents list filters, shared by the list and its export.</summary>
+    public record IncidentFilters(Guid? ProjectId, Guid? ServiceId, IncidentStatus? Status, IncidentSeverity? Severity, string? Q,
+        string? Source, string? Assignee, DateTimeOffset? CreatedFrom, DateTimeOffset? CreatedTo);
+
+    /// <summary>The caller's incidents matching the filters, or a validation problem.</summary>
+    internal static (IQueryable<Incident>? Query, IResult? Problem) Filter(HauntOpsDbContext db, Guid userId, IncidentFilters f)
+    {
+        var filterErrors = new Dictionary<string, string[]>();
+        if (f.Source is not (null or "" or "manual" or "alerts" or "detected" or "demo"))
+            filterErrors["source"] = ["Source must be manual, alerts, detected or demo."];
+        if (f.Assignee is not (null or "" or "me" or "none") && !Guid.TryParse(f.Assignee, out _))
+            filterErrors["assignee"] = ["Assignee must be me, none or a user id."];
+        if (f.CreatedFrom is not null && f.CreatedTo is not null && f.CreatedFrom > f.CreatedTo)
+            filterErrors["createdFrom"] = ["The start of the date range is after its end."];
+        if (filterErrors.Count > 0) return (null, Results.ValidationProblem(filterErrors));
+
+        var query = db.Incidents.Where(i => db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId));
+        if (f.ProjectId is { } projectId) query = query.Where(i => i.ProjectId == projectId);
+        if (f.ServiceId is { } serviceId) query = query.Where(i => i.ServiceId == serviceId);
+        if (f.Status is { } status) query = query.Where(i => i.Status == status);
+        if (f.Severity is { } severity) query = query.Where(i => i.Severity == severity);
+        query = f.Source switch
+        {
+            "manual" => query.Where(i => i.Source == "manual"),
+            // Alertmanager, Grafana and the signed webhook all store "webhook" or "webhook:<sender>".
+            "alerts" => query.Where(i => i.Source.StartsWith("webhook")),
+            "detected" => query.Where(i => i.Source == "auto:logs"),
+            "demo" => query.Where(i => i.Source == "demo"),
+            _ => query
+        };
+        if (f.Assignee == "me") query = query.Where(i => i.AssigneeId == userId);
+        else if (f.Assignee == "none") query = query.Where(i => i.AssigneeId == null);
+        else if (Guid.TryParse(f.Assignee, out var assigneeId)) query = query.Where(i => i.AssigneeId == assigneeId);
+        if (f.CreatedFrom is { } from) query = query.Where(i => i.CreatedAt >= from);
+        if (f.CreatedTo is { } to) query = query.Where(i => i.CreatedAt <= to);
+        if (!string.IsNullOrWhiteSpace(f.Q))
+        {
+            var q = f.Q.Trim();
+            var pattern = "%" + EscapeLike(q[..Math.Min(q.Length, 200)]) + "%";
+            query = query.Where(i => EF.Functions.ILike(i.Title, pattern, "\\") || EF.Functions.ILike(i.Description, pattern, "\\"));
+        }
+        return (query, null);
     }
 
     private static string EscapeLike(string s) => s.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
