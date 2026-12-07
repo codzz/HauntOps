@@ -50,6 +50,7 @@ Everything is set in `.env`; `.env.example` documents each value. The important 
 | `HAUNTOPS_MODEL_MODE` | `replay` (default, sends nothing) or `live` | Live mode also needs `HAUNTOPS_MODEL_NAME` and, except for a local server, `HAUNTOPS_MODEL_API_KEY`. A model chosen on the Settings page replaces these (see [Choosing the model](#choosing-the-model)). |
 | `HAUNTOPS_LOG_RETENTION_DAYS` | Days before stored log records are deleted | Default 30; `0` keeps them forever. See [Data retention](#data-retention). |
 | `HAUNTOPS_SANDBOX_URL` | Where the worker runs repository tests | Set it to an empty value to never run tests. |
+| `SANDBOX_MAX_CONCURRENT` | Test runs the sandbox executes at once | 1 to 8, default 1. Concurrent runs share one user and network; raise the sandbox's memory limit with it ([sandbox.md](sandbox.md#running-several-at-once)). |
 | `HAUNTOPS_SECURE_COOKIES` | Mark the session cookie `Secure` | Set to `true` behind HTTPS. |
 | `POSTGRES_PORT`, `API_PORT`, `WEB_PORT` | Host ports, bound to `127.0.0.1` | Change them if another program already uses 5432, 8080 or 3000. |
 

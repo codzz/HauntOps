@@ -2756,7 +2756,7 @@ namespace HauntOps.Contracts.SandboxRunRequestSchema
         public SandboxRunRequestRunner Runner { get; set; }
 
         /// <summary>
-        /// Repository-relative path: a test project file for dotnet-test, a directory or file for pytest. Empty means the repository root.
+        /// Repository-relative path: a test project file for dotnet-test, a directory or file for pytest, the project directory (package.json, go.mod, pom.xml or settings.gradle) for the other runners. Empty means the repository root.
         /// </summary>
 
         [System.Text.Json.Serialization.JsonPropertyName("target")]
@@ -2787,6 +2787,30 @@ namespace HauntOps.Contracts.SandboxRunRequestSchema
 
         [System.Runtime.Serialization.EnumMember(Value = @"pytest")]
         Pytest = 1,
+
+
+        [System.Runtime.Serialization.EnumMember(Value = @"jest")]
+        Jest = 2,
+
+
+        [System.Runtime.Serialization.EnumMember(Value = @"vitest")]
+        Vitest = 3,
+
+
+        [System.Runtime.Serialization.EnumMember(Value = @"mocha")]
+        Mocha = 4,
+
+
+        [System.Runtime.Serialization.EnumMember(Value = @"go-test")]
+        GoTest = 5,
+
+
+        [System.Runtime.Serialization.EnumMember(Value = @"maven-test")]
+        MavenTest = 6,
+
+
+        [System.Runtime.Serialization.EnumMember(Value = @"gradle-test")]
+        GradleTest = 7,
 
 
     }

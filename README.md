@@ -39,7 +39,7 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
 - **One-click investigation.** It reads your logs and metrics, maps stack frames to source code and to the commits that changed them, runs your tests before and after the suspect commit, and writes a report. You can also let it start by itself (see Incidents below).
 - **A live timeline.** Each stage appears in the UI as soon as it is stored. The timeline recovers from stored history if the connection drops, and you can cancel a running investigation.
 - **Competing hypotheses, each one challenged.** A critic stage tests every explanation. The investigative score is arithmetic over evidence you can open, never presented as a probability.
-- **Your own tests in a sandbox.** `dotnet test` or `pytest` runs at the suspect commit and at its parent, in a locked-down container with no internet and no credentials.
+- **Your own tests in a sandbox.** .NET, pytest, Jest, Vitest, Mocha, Go, Maven or Gradle tests run at the suspect commit and at its parent, in a locked-down container with no internet and no credentials. Dependencies come from offline caches built into the image.
 - **Evidence for every claim.** The report cites stored evidence (E1, E2, …) and lists what is still unknown. You can download it as Markdown or open a printable postmortem to print or save as PDF.
 - **Verdicts on hypotheses.** People mark which hypothesis was the real cause. The Overview tracks the investigator's accuracy: how often the cause was ranked first or in the top three.
 - **Works with no model.** Only triage uses a model, and the other stages are deterministic. The offline demo replays recorded runs.
@@ -165,7 +165,7 @@ The **investigative score** of a hypothesis is the reliability of its supporting
 | Web | Next.js 16, React 19, TypeScript, Tailwind, shadcn/ui | Onboarding wizard, incident workspace, live timeline, approvals |
 | API | ASP.NET Core 10, EF Core 10, SignalR | Accounts, project isolation, schema and migrations, jobs, approvals, audit |
 | Worker | Python 3.12, LangGraph, Pydantic, Tree-sitter | The investigation stages |
-| Sandbox | Locked-down container on an internal network | Runs your `dotnet test` or `pytest` with no internet and no credentials |
+| Sandbox | Locked-down container on an internal network | Runs your .NET, Python, Node, Go or Java tests with no internet and no credentials |
 | Store | PostgreSQL 17 | Data, job queue (`FOR UPDATE SKIP LOCKED`), transactional outbox, full-text search |
 
 The parts share a set of JSON Schema contracts in [`contracts/`](contracts). C# and Pydantic types are generated from those schemas, and CI fails if the generated code is stale. PostgreSQL is the only infrastructure. There is no Redis, no vector database and no message broker.
@@ -220,7 +220,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 502 tests, the worker 409 and the sandbox 11. There are also 103 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 502 tests, the worker 435 and the sandbox 71 (the Node, Go and Java runs need the sandbox image; CI runs them inside it). There are also 103 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test

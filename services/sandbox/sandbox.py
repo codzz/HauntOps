@@ -7,7 +7,7 @@ internal network with no internet access, so tests cannot download anything or c
 Rules enforced here (contracts/sandbox-run-request.schema.json and docs/sandbox.md):
 - Only allowlisted runners. The runner id selects a fixed argument list; callers never send a command line.
 - The archive is a gzip tar of one commit. Absolute paths, '..', links and special files are rejected.
-- One run at a time, a wall-clock timeout that kills the whole process group, capped archive and output sizes.
+- SANDBOX_MAX_CONCURRENT runs at a time (default 1), a wall-clock timeout that kills the whole process group, capped archive and output sizes.
 - The child gets a minimal environment with no credentials (there are none in this container).
 
 Standard library only, so the image needs nothing beyond the test toolchains.
@@ -32,7 +32,13 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import deps  # noqa: E402
+import parsers  # noqa: E402
 
 MAX_BODY_BYTES = 72 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
@@ -45,7 +51,27 @@ QUEUE_WAIT_SECONDS = 300
 WORK_ROOT = Path(os.environ.get("SANDBOX_WORK_DIR", tempfile.gettempdir()))
 
 _TARGET = re.compile(r"^(?!/)(?!.*\.\.)(?!-)[A-Za-z0-9_./ -]*$")
-_LOCK = threading.Semaphore(1)
+DEFAULT_CONCURRENT = 1  # runs share one user and network namespace; raising this is the operator's choice (docs/sandbox.md)
+MAX_CONCURRENT = 8
+
+
+def max_concurrent(env: Mapping[str, str]) -> int:
+    """SANDBOX_MAX_CONCURRENT: how many runs may execute at once (1 to 8). Anything else falls back to 1."""
+    raw = env.get("SANDBOX_MAX_CONCURRENT")
+    if raw is None or raw.strip() == "":
+        return DEFAULT_CONCURRENT
+    try:
+        value = int(raw)
+    except ValueError:
+        value = 0
+    if not 1 <= value <= MAX_CONCURRENT:
+        print(f"SANDBOX_MAX_CONCURRENT={raw[:20]!r} is not a whole number from 1 to {MAX_CONCURRENT}; using {DEFAULT_CONCURRENT}.",
+              flush=True)
+        return DEFAULT_CONCURRENT
+    return value
+
+
+_LOCK = threading.BoundedSemaphore(max_concurrent(os.environ))
 
 # NuGet sources are cleared so restore can only use packages already in the image.
 NUGET_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
@@ -54,16 +80,211 @@ NUGET_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
 </configuration>
 """
 
-RUNNERS: dict[str, dict[str, Any]] = {
-    "dotnet-test": {
-        "argv": lambda target: ["dotnet", "test", *( [target] if target else [] ), "--nologo",
-                                "--logger", "console;verbosity=normal", "-p:TreatWarningsAsErrors=false"],
-        "limitation": "Only packages pre-restored in the sandbox image are available; the sandbox has no network.",
-    },
-    "pytest": {
-        "argv": lambda target: [sys.executable, "-m", "pytest", "-q", "-rf", "-p", "no:cacheprovider", *([target] if target else [])],
-        "limitation": "Only the Python standard library and pytest are installed; the sandbox has no network.",
-    },
+
+@dataclass
+class Context:
+    """One run's working state. Each run has its own directory, home and environment; nothing is shared."""
+
+    workdir: Path
+    target: str
+    home: Path
+    env: dict[str, str]
+    deadline: float
+
+    @property
+    def project(self) -> Path:
+        return self.workdir / self.target if self.target else self.workdir
+
+    def remaining(self) -> float:
+        return max(1.0, self.deadline - time.monotonic())
+
+
+@dataclass(frozen=True)
+class Runner:
+    """An allowlisted runner: an optional offline dependency step, a fixed command and a result parser."""
+
+    id: str
+    argv: Callable[[Context], list[str]]
+    parse: Callable[[str], parsers.Parsed]
+    limitation: str
+    prepare: Callable[[Context], list[str]] | None = None
+    in_project: bool = False  # run in the target directory instead of the repository root
+
+
+def _prepare_dotnet(ctx: Context) -> list[str]:
+    (ctx.workdir / "NuGet.Config").write_text(NUGET_CONFIG, encoding="utf-8")
+    return []
+
+
+PIP_RESERVE_SECONDS = 60  # stop retrying single packages once less than this is left for the tests
+
+
+def _prepare_pytest(ctx: Context) -> list[str]:
+    """Install the repository's Python dependencies from the offline wheelhouse into the run's home."""
+    notes: list[str] = []
+    paths = [str(ctx.workdir), str(ctx.workdir / "src")]
+    wheelhouse = Path(os.environ.get("SANDBOX_WHEELHOUSE", "/opt/wheels"))
+    specs = deps.python_specs(ctx.workdir, ctx.target, notes)
+    if specs and wheelhouse.is_dir():
+        site = ctx.home / "site"
+        env = {**ctx.env, "PIP_BREAK_SYSTEM_PACKAGES": "1", "PIP_NO_CACHE_DIR": "1"}
+
+        def pip(batch: list[str]) -> bool:
+            if ctx.deadline - time.monotonic() < PIP_RESERVE_SECONDS:
+                return False
+            code, _, _ = run_process(
+                [sys.executable, "-m", "pip", "install", "--no-index", "--only-binary=:all:", "--find-links", str(wheelhouse),
+                 "--target", str(site), "--disable-pip-version-check", "--no-input", "--no-warn-script-location",
+                 "--quiet", *batch], ctx.workdir, env, max(1.0, ctx.deadline - time.monotonic() - PIP_RESERVE_SECONDS))
+            return code == 0
+
+        notes += deps.install_python(specs, pip)
+        paths.insert(0, str(site))
+    ctx.env["PYTHONPATH"] = os.pathsep.join(paths)
+    return notes
+
+
+# ---- Node, Go and Java ----------------------------------------------------------------------------------------
+
+INSTALL_RESERVE_SECONDS = 90  # time kept back for the tests when a dependency install runs long
+NODE_LOCKS = ("yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb")
+
+
+def _opt(name: str, default: str) -> Path:
+    return Path(os.environ.get(name, default))
+
+
+_NPM_MISSING = re.compile(r"registry\.npmjs\.org/(@?[A-Za-z0-9._~-]+(?:%2[fF][A-Za-z0-9._~-]+)?)")
+
+
+def _npm_missing(output: str) -> list[str]:
+    found = (m.replace("%2f", "/").replace("%2F", "/") for m in _NPM_MISSING.findall(output[-200_000:]))
+    return list(dict.fromkeys(found))[:20]
+
+
+def _first_error(output: str) -> str:
+    for line in output.splitlines():
+        text = line.strip()
+        if text.lower().startswith(("npm error", "npm err!")) and "complete log" not in text and len(text) > 10:
+            return text[:300]
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    return lines[-1][:300] if lines else "no output"
+
+
+def _prepare_node(ctx: Context) -> list[str]:
+    """Install the project's packages from the offline npm cache; without them, fall back to the sandbox's test tools."""
+    project = ctx.project
+    if (project / "node_modules").is_dir():
+        return ["The node_modules folder committed to the repository was used as is."]
+    notes: list[str] = []
+    lock = project / "package-lock.json"
+    others = [name for name in NODE_LOCKS if (project / name).is_file()]
+    if others and not lock.is_file():
+        notes.append(f"The repository uses {others[0]}; npm installed from package.json without it, so package versions may differ.")
+    env = {**ctx.env, "npm_config_cache": str(_opt("SANDBOX_NPM_CACHE", "/opt/npm-cache")),
+           "npm_config_logs_dir": str(ctx.home / "npm-logs"), "npm_config_update_notifier": "false"}
+    argv = (["npm", "ci"] if lock.is_file() else ["npm", "install", "--no-package-lock"]) + [
+        "--offline", "--ignore-scripts", "--no-audit", "--no-fund"]
+    code, _, output = run_process(argv, project, env, max(1.0, ctx.remaining() - INSTALL_RESERVE_SECONDS))
+    if code == 0:
+        return [*notes, "Node packages came from the sandbox's offline npm cache; package install scripts were not run."]
+    shutil.rmtree(project / "node_modules", ignore_errors=True)
+    ctx.env["NODE_PATH"] = str(_opt("SANDBOX_NODE_TOOLS", "/opt/node-tools") / "node_modules")
+    missing = _npm_missing(output)
+    reason = f"not in the offline npm cache: {', '.join(missing)}" if missing else _first_error(output)
+    return [*notes, f"The repository's Node packages could not be installed offline ({reason}). The tests ran with "
+                    "the sandbox's own test tools only, so tests that import other packages fail."]
+
+
+def _node_bin(ctx: Context, name: str) -> str:
+    for candidate in (ctx.project / "node_modules" / ".bin" / name,
+                      _opt("SANDBOX_NODE_TOOLS", "/opt/node-tools") / "node_modules" / ".bin" / name):
+        if candidate.exists():
+            return str(candidate)
+    return name
+
+
+def _prepare_go(ctx: Context) -> list[str]:
+    vendored = (ctx.project / "vendor" / "modules.txt").is_file()
+    if not (ctx.project / "go.work").is_file():  # workspace mode refuses -mod
+        ctx.env["GOFLAGS"] = "-mod=vendor" if vendored else "-mod=mod"
+    ctx.env.update({
+        "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local", "GOTELEMETRY": "off",
+        "GOMODCACHE": str(_opt("SANDBOX_GOMODCACHE", "/opt/gomod")), "GOCACHE": str(ctx.home / "gocache"),
+        "GOPATH": str(ctx.home / "go"), "CGO_ENABLED": "0",
+    })
+    return ["The repository's vendor folder was used for Go modules."] if vendored else []
+
+
+def _wrapper_note(ctx: Context, name: str, tool: str) -> list[str]:
+    if (ctx.project / name).is_file():
+        return [f"The repository's {name} was not run, because it downloads {tool}; the sandbox's own {tool} was used, so the "
+                "version may differ."]
+    return []
+
+
+def _prepare_maven(ctx: Context) -> list[str]:
+    ctx.env["MAVEN_OPTS"] = "-Xmx768m"
+    ctx.env["JAVA_TOOL_OPTIONS"] = f"-Djava.io.tmpdir={ctx.home / 'tmp'}"  # forked test JVMs too; /tmp is shared
+    return _wrapper_note(ctx, "mvnw", "Maven")
+
+
+def _maven_argv(ctx: Context) -> list[str]:
+    argv = ["mvn", "-o", "-B", "-fae", "-Dstyle.color=never", "-DtrimStackTrace=true", f"-Dmaven.repo.local={ctx.home / 'm2'}"]
+    tail = _opt("SANDBOX_MAVEN_REPO", "/opt/m2")
+    if tail.is_dir():
+        argv.append(f"-Dmaven.repo.local.tail={tail}")
+    return [*argv, "test"]
+
+
+def _prepare_gradle(ctx: Context) -> list[str]:
+    ctx.env.update({"GRADLE_USER_HOME": str(ctx.home / "gradle"), "GRADLE_RO_DEP_CACHE": str(_opt("SANDBOX_GRADLE_RO_CACHE", "/opt/gradle-ro")),
+                    "GRADLE_OPTS": "-Xmx384m", "JAVA_TOOL_OPTIONS": f"-Djava.io.tmpdir={ctx.home / 'tmp'}"})
+    return _wrapper_note(ctx, "gradlew", "Gradle")
+
+
+def _gradle_argv(ctx: Context) -> list[str]:
+    argv = ["gradle", "test", "--offline", "--no-daemon", "--continue", "--console=plain", "-Dorg.gradle.jvmargs=-Xmx768m"]
+    init = _opt("SANDBOX_GRADLE_INIT", "/opt/hauntops/init.gradle")
+    return [*argv, "-I", str(init)] if init.is_file() else argv
+
+
+NODE_LIMITATION = ("Node packages come only from the sandbox's offline npm cache (docs/sandbox.md); the sandbox has no network.")
+
+
+RUNNERS: dict[str, Runner] = {
+    "dotnet-test": Runner(
+        id="dotnet-test",
+        argv=lambda ctx: ["dotnet", "test", *([ctx.target] if ctx.target else []), "--nologo",
+                          "--logger", "console;verbosity=normal", "-p:TreatWarningsAsErrors=false"],
+        parse=parsers.dotnet, prepare=_prepare_dotnet,
+        limitation="Only packages pre-restored in the sandbox image are available; the sandbox has no network.",
+    ),
+    "pytest": Runner(
+        id="pytest",
+        argv=lambda ctx: [sys.executable, "-m", "pytest", "-q", "-rf", "-p", "no:cacheprovider", *([ctx.target] if ctx.target else [])],
+        parse=parsers.pytest, prepare=_prepare_pytest,
+        limitation="Python packages come only from the sandbox's offline package set (docs/sandbox.md); the sandbox has no network.",
+    ),
+    "jest": Runner(id="jest", argv=lambda ctx: [_node_bin(ctx, "jest"), "--ci", "--watchAll=false"], parse=parsers.jest,
+                   prepare=_prepare_node, in_project=True, limitation=NODE_LIMITATION),
+    "vitest": Runner(id="vitest", argv=lambda ctx: [_node_bin(ctx, "vitest"), "run"], parse=parsers.vitest,
+                     prepare=_prepare_node, in_project=True, limitation=NODE_LIMITATION),
+    "mocha": Runner(id="mocha", argv=lambda ctx: [_node_bin(ctx, "mocha")], parse=parsers.mocha,
+                    prepare=_prepare_node, in_project=True, limitation=NODE_LIMITATION),
+    "go-test": Runner(
+        id="go-test", argv=lambda ctx: ["go", "test", "-v", "-count=1", "./..."], parse=parsers.go, prepare=_prepare_go,
+        in_project=True,
+        limitation="Go modules come only from the repository's vendor folder or the sandbox's offline module cache; the sandbox has no network.",
+    ),
+    "maven-test": Runner(
+        id="maven-test", argv=_maven_argv, parse=parsers.maven, prepare=_prepare_maven, in_project=True,
+        limitation="Maven runs offline: artifacts come only from the sandbox's pre-filled repository; the sandbox has no network.",
+    ),
+    "gradle-test": Runner(
+        id="gradle-test", argv=_gradle_argv, parse=parsers.gradle, prepare=_prepare_gradle, in_project=True,
+        limitation="Gradle runs offline: dependencies come only from the sandbox's pre-filled cache; the sandbox has no network.",
+    ),
 }
 
 
@@ -136,59 +357,17 @@ def extract(archive: bytes, dest: Path) -> int:
 
 # ---- result parsing -----------------------------------------------------------------------------------------
 
-_DOTNET_SUMMARY = re.compile(r"(?:Passed|Failed)!\s+-\s+Failed:\s+(\d+),\s+Passed:\s+(\d+),\s+Skipped:\s+(\d+),\s+Total:\s+(\d+)")
-# Normal verbosity prints a block per test project: "Total tests: 2", then "Passed: 1", "Failed: 1", "Skipped: 0" lines.
-_DOTNET_TOTAL = re.compile(r"^Total tests: (\d+)\s*$", re.MULTILINE)
-_DOTNET_COUNT = re.compile(r"^\s+(Passed|Failed|Skipped): (\d+)\s*$")
-_DOTNET_FAILED = re.compile(r"^\s+Failed (\S+) \[", re.MULTILINE)
-_PYTEST_SUMMARY = re.compile(r"^=*\s*((?:\d+ \w+(?:, )?)+) in [\d.]+s", re.MULTILINE)
-_PYTEST_FAILED = re.compile(r"^FAILED (\S+)", re.MULTILINE)
-
 
 def parse_counts(runner: str, output: str) -> tuple[dict[str, int] | None, list[str]]:
-    if runner == "dotnet-test":
-        totals = [0, 0, 0, 0]
-        found = False
-        for m in _DOTNET_SUMMARY.finditer(output):  # one line per test project
-            found = True
-            for i in range(4):
-                totals[i] += int(m.group(i + 1))
-        if not found:  # normal verbosity
-            for m in _DOTNET_TOTAL.finditer(output):
-                found = True
-                parts: dict[str, str] = {}
-                for line in output[m.end():].lstrip("\n").splitlines()[:3]:
-                    count = _DOTNET_COUNT.match(line)
-                    if not count:
-                        break
-                    parts[count.group(1)] = count.group(2)
-                totals[0] += int(parts.get("Failed", 0))
-                totals[1] += int(parts.get("Passed", 0))
-                totals[2] += int(parts.get("Skipped", 0))
-                totals[3] += int(m.group(1))
-        failed_names = sorted(set(_DOTNET_FAILED.findall(output)))[:50]
-        if not found:
-            return None, failed_names
-        return {"failed": totals[0], "passed": totals[1], "skipped": totals[2], "total": totals[3]}, failed_names
-    summaries = _PYTEST_SUMMARY.findall(output)
-    failed_names = sorted(set(_PYTEST_FAILED.findall(output)))[:50]
-    if not summaries:
-        return None, failed_names
-    counts = {"passed": 0, "failed": 0, "skipped": 0}
-    for part in summaries[-1].split(", "):
-        n, word = part.split(" ", 1)
-        key = {"passed": "passed", "failed": "failed", "skipped": "skipped", "error": "failed", "errors": "failed",
-               "xfailed": "skipped", "xpassed": "passed"}.get(word.strip())
-        if key:
-            counts[key] += int(n)
-    return {**counts, "total": counts["passed"] + counts["failed"] + counts["skipped"]}, failed_names
+    counts, failed, _ = RUNNERS[runner].parse(output)
+    return counts, failed
 
 
 def classify(exit_code: int | None, timed_out: bool, tests: dict[str, int] | None) -> str:
     if timed_out:
         return "timed_out"
-    if tests is None:
-        return "error" if exit_code != 0 else ("passed" if exit_code == 0 else "error")
+    if tests is None:  # no summary (or no tests ran): never a pass, whatever the exit code
+        return "error"
     if tests["failed"] > 0:
         return "failed"
     return "passed" if exit_code == 0 else "error"
@@ -206,38 +385,38 @@ def _limits() -> None:  # runs in the child before exec (POSIX only)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 
-def execute(runner: str, target: str, workdir: Path) -> tuple[int | None, bool, str, int]:
-    (workdir / "NuGet.Config").write_text(NUGET_CONFIG, encoding="utf-8")
-    home = workdir / ".sandbox-home"
-    home.mkdir(exist_ok=True)
-    env = {
-        "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"), "HOME": str(home), "DOTNET_CLI_HOME": str(home),
-        "DOTNET_NOLOGO": "1", "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
-        "NUGET_PACKAGES": os.environ.get("NUGET_PACKAGES", str(home / "nuget")), "PYTHONDONTWRITEBYTECODE": "1",
-        "LANG": "C.UTF-8", "CI": "true",
-        # No long-lived build servers: every process of a run must end with the run.
-        "MSBUILDDISABLENODEREUSE": "1", "DOTNET_CLI_USE_MSBUILD_SERVER": "0", "UseSharedCompilation": "false",
-    }
-    argv = RUNNERS[runner]["argv"](target)
-    started = time.monotonic()
-    proc = subprocess.Popen(argv, cwd=workdir, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, preexec_fn=_limits if os.name == "posix" else None)  # noqa: PLW1509
-    chunks: list[bytes] = []
+def run_process(argv: list[str], cwd: Path, env: dict[str, str], timeout: float) -> tuple[int | None, bool, str]:
+    """Run one process in its own process group. Returns (exit code or None on timeout, timed out, output)."""
+    try:
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, preexec_fn=_limits if os.name == "posix" else None)  # noqa: PLW1509
+    except OSError as ex:  # the tool is not installed in this image
+        return 127, False, f"{argv[0]} could not be started ({type(ex).__name__})."
+    head = bytearray()
+    tail = bytearray()
+    head_limit = MAX_OUTPUT_BYTES * 3 // 4  # result summaries come at the end: keep the start and a rolling end
+    tail_limit = MAX_OUTPUT_BYTES - head_limit
     size = 0
 
     def pump() -> None:
-        nonlocal size
+        nonlocal size, tail
         assert proc.stdout is not None
-        for line in proc.stdout:
-            size += len(line)
-            if size <= MAX_OUTPUT_BYTES:
-                chunks.append(line)
+        for block in iter(lambda: proc.stdout.read1(65536), b""):  # type: ignore[union-attr]
+            size += len(block)
+            room = head_limit - len(head)
+            if room > 0:
+                head.extend(block[:room])
+                block = block[room:]
+            if block:
+                tail.extend(block)
+                if len(tail) > tail_limit * 2:
+                    tail = tail[-tail_limit:]
 
     reader = threading.Thread(target=pump, daemon=True)
     reader.start()
     timed_out = False
     try:
-        proc.wait(timeout=RUN_TIMEOUT_SECONDS)
+        proc.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         timed_out = True
         if os.name == "posix":
@@ -251,21 +430,47 @@ def execute(runner: str, target: str, workdir: Path) -> tuple[int | None, bool, 
         except (ProcessLookupError, PermissionError):
             pass
     reader.join(timeout=5)
-    output = b"".join(chunks).decode("utf-8", "replace")
     if size > MAX_OUTPUT_BYTES:
-        output += f"\n[output truncated after {MAX_OUTPUT_BYTES} bytes]"
-    return (None if timed_out else proc.returncode), timed_out, output, int((time.monotonic() - started) * 1000)
+        kept = bytes(tail[-tail_limit:])
+        output = (bytes(head).decode("utf-8", "replace")
+                  + f"\n[output truncated: {size - len(head) - len(kept)} bytes left out of the middle]\n"
+                  + kept.decode("utf-8", "replace"))
+    else:
+        output = (bytes(head) + bytes(tail)).decode("utf-8", "replace")
+    return (None if timed_out else proc.returncode), timed_out, output
+
+
+def base_env(home: Path) -> dict[str, str]:
+    return {
+        "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"), "HOME": str(home), "DOTNET_CLI_HOME": str(home),
+        "DOTNET_NOLOGO": "1", "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+        "NUGET_PACKAGES": os.environ.get("NUGET_PACKAGES", str(home / "nuget")), "PYTHONDONTWRITEBYTECODE": "1",
+        "LANG": "C.UTF-8", "CI": "true", "NO_COLOR": "1", "FORCE_COLOR": "0", "TMPDIR": str(home / "tmp"),
+        # No long-lived build servers: every process of a run must end with the run.
+        "MSBUILDDISABLENODEREUSE": "1", "DOTNET_CLI_USE_MSBUILD_SERVER": "0", "UseSharedCompilation": "false",
+        **({"SYSTEMROOT": os.environ["SYSTEMROOT"]} if "SYSTEMROOT" in os.environ else {}),  # Windows hosts (tests)
+    }
+
+
+def execute(runner: Runner, ctx: Context) -> tuple[int | None, bool, str, list[str]]:
+    """Prepare dependencies, then run the tests. Returns (exit code, timed out, output, limitations)."""
+    limitations = runner.prepare(ctx) if runner.prepare else []
+    if time.monotonic() >= ctx.deadline:
+        return None, True, "", limitations
+    cwd = ctx.project if runner.in_project else ctx.workdir
+    exit_code, timed_out, output = run_process(runner.argv(ctx), cwd, ctx.env, ctx.remaining())
+    return exit_code, timed_out, output, limitations
 
 
 def run(body: dict[str, Any]) -> dict[str, Any]:
     started = time.monotonic()
     run_id = str(body.get("runId", "")) if isinstance(body, dict) else ""
     try:
-        run_id, runner, target, archive = validate(body)
+        run_id, runner_id, target, archive = validate(body)
     except Rejected as ex:
         return result(run_id or "00000000-0000-0000-0000-000000000000", "rejected", None, started, None, [], "", [str(ex)])
     if not _LOCK.acquire(timeout=QUEUE_WAIT_SECONDS):
-        return result(run_id, "rejected", None, started, None, [], "", ["The sandbox is busy with another run."])
+        return result(run_id, "rejected", None, started, None, [], "", ["The sandbox is busy with other runs."])
     workdir = Path(tempfile.mkdtemp(prefix=f"run-{run_id}-", dir=WORK_ROOT))
     try:
         try:
@@ -274,9 +479,16 @@ def run(body: dict[str, Any]) -> dict[str, Any]:
             return result(run_id, "rejected", None, started, None, [], "", [str(ex)])
         if target and not (workdir / target).exists():
             return result(run_id, "rejected", None, started, None, [], "", [f"Target {target!r} does not exist at this commit."])
-        exit_code, timed_out, output, _ = execute(runner, target, workdir)
-        tests, failed = parse_counts(runner, output)
-        limitations = [RUNNERS[runner]["limitation"]]
+        runner = RUNNERS[runner_id]
+        if target and runner.in_project and not (workdir / target).is_dir():
+            return result(run_id, "rejected", None, started, None, [], "", [f"Target {target!r} must be a folder for {runner_id}."])
+        home = workdir / ".sandbox-home"
+        (home / "tmp").mkdir(parents=True, exist_ok=True)
+        # The time limit starts once the run has a slot and its files, not while it waits in the queue.
+        ctx = Context(workdir=workdir, target=target, home=home, env=base_env(home), deadline=time.monotonic() + RUN_TIMEOUT_SECONDS)
+        exit_code, timed_out, output, prepared = execute(runner, ctx)
+        tests, failed, notes = runner.parse(output)
+        limitations = [runner.limitation, *prepared, *notes]
         if timed_out:
             limitations.append(f"The run was stopped after {RUN_TIMEOUT_SECONDS} seconds.")
         if tests is None and not timed_out:

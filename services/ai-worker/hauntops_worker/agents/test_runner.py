@@ -108,6 +108,8 @@ def investigate(
     if parent is None:
         limitations.append("The suspect commit has no parent, so there is no earlier version to compare against.")
 
+    # The suspect and parent runs go one after the other: run at the same time, two copies of one repository's tests
+    # would collide on fixed ports and temporary files, and a spurious failure would read as a regression.
     records: list[RunRecord] = []
     for role, sha in [("suspect", suspect_sha), ("parent", parent)]:
         if sha is None:

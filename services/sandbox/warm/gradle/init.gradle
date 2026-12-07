@@ -1,0 +1,15 @@
+// Applied by the sandbox to every Gradle run (-I). Prints each test result and one summary line per test task, which
+// the sandbox parses (services/sandbox/parsers.py). It changes nothing else about the build.
+allprojects {
+    tasks.withType(Test).configureEach {
+        testLogging {
+            events "passed", "skipped", "failed"
+            exceptionFormat "short"
+        }
+        afterSuite { desc, result ->
+            if (desc.parent == null) {
+                println "HAUNTOPS-SUMMARY tests=${result.testCount} passed=${result.successfulTestCount} failed=${result.failedTestCount} skipped=${result.skippedTestCount}"
+            }
+        }
+    }
+}

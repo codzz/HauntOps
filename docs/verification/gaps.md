@@ -57,12 +57,12 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M31 compare investigations | **Not done.** |
 | M32 new incident extras | **Partly.** A draft is kept across reloads and expired sessions; no attachments, no auto-start. |
 | M33 incident list filters | **Fixed** (0.3.0): source, assignee and creation date. |
-| M34 sandbox dependencies | **Partly.** .NET 8, 9 and 10 test projects run offline; Python packages beyond pytest and Node, Go and Java runners are still missing. |
+| M34 sandbox dependencies | **Fixed (Phase 4).** Python dependencies install from an offline wheelhouse; Jest, Vitest, Mocha, Go, Maven and Gradle runners use offline caches built into the image. Packages outside those sets are named in the run's limitations (docs/sandbox.md). |
 | M35 OTLP protobuf and gRPC | **Not done.** |
 | M36 search logs | **Not done.** |
 | M37 pull-based log sources | **Fixed** (Phase 2): Grafana Loki, Elastic and Azure Monitor are read at investigation time, and Prometheus metrics have their own stage. Tested against fake APIs; not yet checked against real accounts. CloudWatch is still not supported. |
 | CI/CD deployment records | **Fixed** (Phase 3): GitHub Actions, GitLab CI, Azure Pipelines and Jenkins runs are read at investigation time and weighed by the analyst. Tested against fake APIs; not yet checked against real accounts. |
-| M38 worker concurrency | **Partly.** Several workers are safe and documented (`--scale worker=2`); the sandbox still runs one test at a time. |
+| M38 worker concurrency | **Fixed (Phase 4).** Several workers are safe and documented (`--scale worker=2`); the sandbox can run up to `SANDBOX_MAX_CONCURRENT` tests at once (default 1, because concurrent runs share one user and network; docs/sandbox.md explains the trade-off). |
 | M39 change the password at first sign-in | **Fixed.** |
 | M40 administrators and projects | **Partly.** The installation audit trail keeps deleted projects' history; administrators still cannot manage projects they are not members of. |
 | M41 limit project creation | **Not done.** |
@@ -206,7 +206,7 @@ A second, deeper read of the incident pages, sign-in, audit, log ingestion, the 
 
 | # | P | Gap |
 |---|---|---|
-| M34 | P1 | **Tests of most real repositories cannot run.** Python gets only the standard library and pytest, so any project with dependencies fails at import. .NET can only use packages built into the sandbox image. There is no runner for Node (Jest, Vitest), Go or Java. In practice "HauntOps runs your tests" works for the demo repositories. Options: install dependencies from a lock file through a vetted mirror or cache, or let the owner build a per-project sandbox image. |
+| M34 | ~~P1~~ **Fixed (Phase 4)** | **Tests of most real repositories cannot run.** Python gets only the standard library and pytest, so any project with dependencies fails at import. .NET can only use packages built into the sandbox image. There is no runner for Node (Jest, Vitest), Go or Java. In practice "HauntOps runs your tests" works for the demo repositories. Options: install dependencies from a lock file through a vetted mirror or cache, or let the owner build a per-project sandbox image. |
 
 ### Logs and search
 

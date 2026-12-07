@@ -19,6 +19,9 @@ MAX_INDEXED_FILES = 3000
 MAX_FILE_BYTES = 256_000
 MAX_TOTAL_BYTES = 40_000_000
 _BATCH = 200
+# Languages whose frame paths are rebuilt from the package (Java prints only the file name): the whole package path
+# must match, or a library's Orders.java would be pinned to an unrelated repository file with the same name.
+_PACKAGE_PATH_LANGUAGES = frozenset({"Java"})
 
 
 @dataclass
@@ -65,6 +68,8 @@ class SymbolIndex:
         same_language = [s for s in self.symbols if s.language == frame.language]
         if frame.path:
             paths = self.resolve_path(frame.path)
+            if frame.language in _PACKAGE_PATH_LANGUAGES:
+                paths = [p for p in paths if p == frame.path or p.endswith("/" + frame.path)]
             if len(paths) == 1 and frame.line:
                 enclosing = [s for s in self._by_path[paths[0]] if s.startLine <= frame.line <= s.endLine]
                 if enclosing:

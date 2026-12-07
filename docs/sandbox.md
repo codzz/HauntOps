@@ -4,12 +4,45 @@ The test runner stage runs a repository's own tests at the suspect commit (the m
 
 ## What runs
 
-| Runner id | Command (fixed) | Selected when discovery finds |
-|---|---|---|
-| `dotnet-test` | `dotnet test <test project> --nologo` | xUnit, NUnit or MSTest in a project file |
-| `pytest` | `python3 -m pytest -q -rf -p no:cacheprovider [<dir>]` | pytest in `pyproject.toml`, `pytest.ini` or `conftest.py` |
+| Runner id | Command (fixed) | Selected when discovery finds | Runs in |
+|---|---|---|---|
+| `dotnet-test` | `dotnet test <test project> --nologo` | xUnit, NUnit or MSTest in a project file | repository root |
+| `pytest` | `python3 -m pytest -q -rf -p no:cacheprovider [<dir>]` | pytest in `pyproject.toml`, `pytest.ini`, `conftest.py` or a requirements file | repository root |
+| `jest` | `jest --ci --watchAll=false` | `jest` in a `package.json` | the `package.json` folder |
+| `vitest` | `vitest run` | `vitest` in a `package.json` | the `package.json` folder |
+| `mocha` | `mocha` | `mocha` in a `package.json` | the `package.json` folder |
+| `go-test` | `go test -v -count=1 ./...` | `_test.go` files inside a `go.mod` module | the `go.mod` folder |
+| `maven-test` | `mvn -o -B -fae test` | JUnit or TestNG in a `pom.xml` | the top-level `pom.xml` folder |
+| `gradle-test` | `gradle test --offline --no-daemon --continue` | JUnit or TestNG in a `build.gradle(.kts)` | the `settings.gradle(.kts)` folder, or the build file's folder |
 
-The worker sends a runner id and a repository-relative target; it can never send a command line. Other test frameworks (Jest, Vitest and so on) are reported as "the sandbox has no runner for ...".
+The worker sends a runner id and a repository-relative target; it can never send a command line. Frameworks with no runner (Cypress, Playwright and so on) are reported as "the sandbox has no runner for ...".
+
+Tests run only when the code investigator has mapped a stack frame to code. HauntOps reads C#, Python, TypeScript, JavaScript, Go and Java source; stack traces in other languages leave the test stage with nothing to run.
+
+The suspect and parent runs go one after the other, so two copies of the same tests never compete for a port or a temporary file.
+
+## Dependencies without network
+
+The sandbox has no network at run time. Each toolchain's dependencies are cached in the image while it is built, and at run time those caches are read-only. A dependency outside them is named in the run's limitations.
+
+| Toolchain | How a repository's dependencies are found | Cached in the image (`services/sandbox/warm/`) |
+|---|---|---|
+| .NET | `dotnet restore` with all NuGet sources cleared | `Warm.csproj`: Microsoft.NET.Test.Sdk, xUnit and the .NET 8, 9 and 10 reference packs |
+| Python | `pip install --no-index` from the wheelhouse, for `requirements*.txt` (root and target folder) and `pyproject.toml` (dependencies plus the `test`, `tests`, `testing` and `dev` groups) | `python-requirements.txt`: pytest, pytest-asyncio, pytest-mock, pytest-cov, hypothesis, requests, httpx, respx, responses, pydantic, fastapi, starlette, flask, django, sqlalchemy, attrs, python-dateutil, pyyaml, freezegun, anyio, and their dependencies |
+| Node | `npm ci --offline --ignore-scripts` (or `npm install` without a `package-lock.json`) from the npm cache. A committed `node_modules` is used as is | `node/package.json`: the latest jest, ts-jest, babel-jest, Babel presets, typescript, vitest, mocha, chai, sinon, supertest and their type packages; `node-old/`: jest 29 and vitest 3 |
+| Go | the repository's `vendor/` folder, else the module cache (`GOPROXY=off`); a `go.work` workspace is left in workspace mode | `go/go.mod`: testify v1.10.0 and go-cmp v0.7.0 |
+| Maven | `-o` with `/opt/m2` as a read-only tail of a per-run repository | `maven/`: junit-jupiter 5.11.4, junit 4.13.2, assertj 3.27.3, mockito 5.15.2, Maven's default plugin versions and surefire 3.5.2, compiler 3.13.0, resources 3.3.1 |
+| Gradle | `--offline` with `/opt/gradle-ro` as `GRADLE_RO_DEP_CACHE` | `gradle/build.gradle`: the same test libraries and the JUnit platform launcher |
+
+What happens when something is missing:
+
+- **Python:** packages are installed one by one, so the rest still install. When the requested version is missing but another is cached, the cached one is used, and the limitation names both. Missing packages are listed.
+- **Node:** if the offline install fails, the tests run with the image's own Jest, Vitest or Mocha (`/opt/node-tools`). Tests that import other packages then fail. The limitation names the packages missing from the cache, or quotes npm's error when it names none. ES-module tests cannot use the fallback tools' packages.
+- **Go, Maven and Gradle:** the build stops, and the limitation names the missing module or artifact.
+
+To support another stack, add it to the warm files and rebuild the image (`docker compose build sandbox`).
+
+Not followed: Yarn, pnpm and Bun lock files (npm installs from `package.json` without them, and says so); package install scripts (`--ignore-scripts`); the repository's `mvnw` and `gradlew` (they download a build tool, so the image's Maven 3.9 and Gradle 8.14 run instead, and the run says so). A `go.mod` that needs a newer Go than the image's 1.26 cannot build; the limitation says which version it needs.
 
 ## Isolation
 
@@ -17,12 +50,23 @@ The sandbox is its own container (`services/sandbox`), defined in `docker-compos
 
 - **Network:** only on the `sandbox` network, which is `internal: true`. It has no route to the internet or the host, and no published ports. Only the worker can reach it.
 - **No credentials:** nothing is mounted and no secrets are set. The worker sends a `git archive` of one commit, not the repository.
-- **Container:** read-only image, all Linux capabilities dropped, `no-new-privileges`, non-root user, 2 GB memory, 2 CPUs, 512 processes.
-- **Scratch space:** `/work` and `/tmp` are size-limited tmpfs mounts. Each run unpacks into its own directory, which is deleted afterwards.
+- **Container:** read-only image, all Linux capabilities dropped, `no-new-privileges`, non-root user, 4 GB memory, 2 CPUs, 1,024 processes.
+- **Scratch space:** `/work` (2 GB) and `/tmp` (1 GB) are tmpfs mounts. Each run unpacks into its own directory and has its own home folder (package installs, Go build cache, Maven and Gradle caches, npm logs), which is deleted afterwards.
 - **Archive checks:** at most 50 MB compressed, 300 MB and 20,000 files unpacked. Absolute paths, `..`, links and special files are rejected.
-- **Limits per run:** one run at a time, 240-second wall-clock timeout (`SANDBOX_RUN_TIMEOUT_SECONDS`) after which the whole process group is killed, 2 MB of output kept. Disk use is capped by the tmpfs sizes.
-- **Dependencies:** NuGet sources are cleared, so `dotnet test` can only use packages pre-restored into the image from `services/sandbox/warm/Warm.csproj`. Python has the standard library and pytest only. Add packages there to support other test stacks.
+- **Limits per run:** a 240-second wall-clock timeout (`SANDBOX_RUN_TIMEOUT_SECONDS`) covers installing dependencies and running the tests. After it, the whole process group is killed. 2 MB of output is kept: the first 1.5 MB and the last 512 KB, because result summaries come at the end. Java build tools get `-Xmx768m`.
 - **.NET versions:** the image has the .NET 10 SDK and runtime only. Projects that target `net8.0` or `net9.0` still build, because their reference packs are in the image, and their tests run on the .NET 10 runtime (`DOTNET_ROLL_FORWARD=Major`). Both versions are out of support, so a test that depends on behaviour specific to them may differ.
+- **Image size:** about 4 GB, because it holds six toolchains and their caches.
+
+## Running several at once
+
+`SANDBOX_MAX_CONCURRENT` (in `.env`, default 1, allowed 1 to 8) is how many runs execute at the same time. Further requests wait up to 5 minutes, then are rejected as busy. The 240-second limit starts when a run gets its slot, not while it waits. Several workers (`docker compose up --scale worker=2`) share one sandbox.
+
+Before you raise it, know what concurrent runs share. Each run has its own folder, home, caches and environment, but all runs execute as the same user in the same container:
+
+- **Ports and `/tmp`.** Tests from two repositories that bind the same fixed port, or write the same fixed path under `/tmp`, can make each other fail. Java gets a temporary folder per run; other tools follow `TMPDIR`, which is per run, unless the tests hard-code `/tmp`.
+- **Untrusted code.** A repository's tests run with the sandbox user's rights, so a hostile test could read or disturb another run that is executing at that moment. With the default of 1 there is no other run.
+
+Keep the default if the sandbox runs tests from repositories you do not trust. A Java or Node run can use about 1.5 GB of memory, so when you raise it, raise the sandbox's `mem_limit` and `cpus` in `docker-compose.yml` as well.
 
 ## Records
 
@@ -34,6 +78,8 @@ Every execution is stored in `test_runs` (commit, role, runner, target, status, 
 | fails at both | 0.80 | The failures predate the suspect commit. |
 | passes at both | 0.70 | The existing tests do not cover the failure. |
 
+A run whose tool printed no result summary (a build failure, a suite that could not load, zero tests) has no counts and the status `error`, even when the tool exited with 0. It is never read as "passed".
+
 ## Turning it off
 
 Set `HAUNTOPS_SANDBOX_URL=` (empty) in `.env`. The stage then reports "Not executed: HAUNTOPS_SANDBOX_URL is not set" and nothing runs. You can also remove the `sandbox` service from the Compose file.
@@ -41,3 +87,8 @@ Set `HAUNTOPS_SANDBOX_URL=` (empty) in `.env`. The stage then reports "Not execu
 ## Approvals
 
 Running tests in the sandbox has no effect outside it, so it needs no approval. Actions that reach external systems (Jira, Slack) need a recorded approval first.
+
+## Known limits
+
+- **Checked only against small test projects.** Each runner is tested inside the image, with no network, on a small project. None has been tried on a large real repository yet.
+- Kotlin, Scala and Groovy sources are not read, so their stack traces do not lead to a test run.

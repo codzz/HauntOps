@@ -80,6 +80,7 @@ def test_dotnet_and_pytest_summaries_are_parsed() -> None:
     assert counts == {"passed": 1, "failed": 2, "skipped": 1, "total": 4} and failed == ["tests/test_x.py::test_a"]
     assert sandbox.parse_counts("pytest", "ImportError while loading conftest")[0] is None
     assert sandbox.classify(2, False, None) == "error"
+    assert sandbox.classify(0, False, None) == "error"  # exit 0 without a summary is not a pass
     assert sandbox.classify(None, True, None) == "timed_out"
 
 
@@ -101,6 +102,72 @@ def test_a_real_pytest_run_reports_passes_and_failures() -> None:
     assert failed["tests"]["failed"] == 1 and failed["failedTests"] == ["tests/test_ops.py::test_add_negative"]
 
 
+@pytest.mark.parametrize("env, expected", [
+    ({"SANDBOX_MAX_CONCURRENT": "3"}, 3), ({"SANDBOX_MAX_CONCURRENT": "8"}, 8), ({"SANDBOX_MAX_CONCURRENT": "1"}, 1),
+    ({"SANDBOX_MAX_CONCURRENT": "0"}, 1), ({"SANDBOX_MAX_CONCURRENT": "9"}, 1), ({"SANDBOX_MAX_CONCURRENT": "x"}, 1), ({}, 1),
+])
+def test_the_number_of_runs_at_once_is_configurable_within_bounds(env: dict[str, str], expected: int) -> None:
+    assert sandbox.max_concurrent(env) == expected
+
+
+SLOW = {"tests/test_slow.py": "import time\n\ndef test_slow():\n    time.sleep(1.5)\n"}
+
+
+def test_two_runs_proceed_at_the_same_time_in_their_own_directories(monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+    import time
+
+    monkeypatch.setattr(sandbox, "_LOCK", threading.BoundedSemaphore(2))
+    seen: list[Path] = []
+    real_execute = sandbox.execute
+
+    def spy(runner: object, ctx: object) -> object:
+        seen.append(ctx.workdir)  # type: ignore[attr-defined]
+        return real_execute(runner, ctx)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(sandbox, "execute", spy)
+    results: list[dict[str, object]] = []
+    started = time.monotonic()
+    threads = [threading.Thread(target=lambda: results.append(sandbox.run(request(data=archive(SLOW))))) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    elapsed = time.monotonic() - started
+    assert [r["status"] for r in results] == ["passed", "passed"], [r["outputTail"] for r in results]
+    assert len(set(seen)) == 2
+    single = min(int(r["durationMs"]) for r in results) / 1000  # type: ignore[call-overload]
+    assert elapsed < single * 1.8
+
+
 def test_a_missing_target_is_rejected() -> None:
     result = sandbox.run(request(target="no/such/dir", data=archive(PROJECT)))
     assert result["status"] == "rejected" and "does not exist" in result["limitations"][0]
+
+
+def test_the_run_time_limit_starts_after_waiting_for_a_slot(monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+
+    lock = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(sandbox, "_LOCK", lock)
+    monkeypatch.setattr(sandbox, "RUN_TIMEOUT_SECONDS", 3)
+    lock.acquire()
+    threading.Timer(2.0, lock.release).start()  # another run holds the only slot for 2 s
+    slow = {"tests/test_slow.py": "import time\n\ndef test_slow():\n    time.sleep(1.5)\n"}
+    result = sandbox.run(request(data=archive(slow)))
+    assert result["status"] == "passed", result["limitations"]
+
+
+def test_a_target_that_is_a_file_is_rejected_for_runners_that_run_in_a_folder() -> None:
+    result = sandbox.run(request(runner="jest", target="package.json", data=archive({"package.json": "{}"})))
+    assert result["status"] == "rejected" and "folder" in result["limitations"][0]
+
+
+def test_long_output_keeps_its_end_where_summaries_are(monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+
+    monkeypatch.setattr(sandbox, "MAX_OUTPUT_BYTES", 200_000)
+    code = "for _ in range(4000): print('y' * 99)\nprint('THE-END')\n"
+    _, _, output = sandbox.run_process([sys.executable, "-c", code], Path.cwd(), dict(os.environ), 60)
+    assert output.rstrip().endswith("THE-END")
+    assert "[output truncated" in output

@@ -7,6 +7,8 @@
 - **Logs from Grafana Loki, Elastic and Azure Monitor.** Investigations read the incident's window from a connected source, so logs no longer have to be pushed first. Pulled records are analysed like pushed ones, never trigger detection, and a source that cannot be read becomes a limitation.
 - **Prometheus metrics.** A new metrics stage runs each project's PromQL queries over the window and reports series that rose after the incident started, as Metric evidence and on the report timeline.
 - **CI/CD history.** GitHub Actions, GitLab CI, Azure Pipelines and Jenkins runs from the day before an incident become Deployment evidence. The analyst's deployment hypothesis now rests on those records, links a run that shipped the suspect commit to the code-change hypothesis, and is contradicted when CI/CD shows no deployment that day.
+- **More test runners.** The sandbox runs Jest, Vitest, Mocha, Go, Maven and Gradle tests, and installs Python test dependencies, all from offline caches built into its image. A dependency outside them is named in the run's limitations. Stack traces from Go, Java and plain JavaScript are now mapped to code, so those tests actually run.
+- **Several test runs at once, if you choose.** `SANDBOX_MAX_CONCURRENT` (default 1; concurrent runs share one user and network, see docs/sandbox.md). The time limit now starts when a run gets its slot. A run with no result summary is an error, never a pass. The sandbox now has 4 GB of memory.
 
 - Removing someone from a project unassigns their incidents, and each incident's history says why.
 - Only active members can be assigned; disabled accounts cannot.

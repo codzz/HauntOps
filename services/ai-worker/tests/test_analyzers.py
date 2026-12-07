@@ -168,19 +168,19 @@ def _git_repo(root: Path, name: str, files: dict[str, str]) -> LocalGitRepositor
 def test_ambiguous_paths_and_unsupported_languages_are_limitations(tmp_path: Path) -> None:
     repo = _git_repo(tmp_path, "mixed", {
         "a/handler.py": "def run():\n    return 1\n", "b/handler.py": "def run():\n    return 2\n",
-        "cmd/main.go": "package main\nfunc main() {}\n", "broken.py": "def oops(:\n",
+        "src/main.rs": "fn main() {}\n", "broken.py": "def oops(:\n",
     })
     tree = repo.list_files("main", 100)
     index = build_index(repo, tree.commit, tree.files, ANALYZERS)
     match = index.match(extract_frames('File "/srv/handler.py", line 2, in run')[0])
     assert match.symbol is None and match.candidates == 2 and "ambiguous" in match.note
-    assert any("Go file(s) were not indexed: no code analyzer for Go" in limit for limit in index.limitations)
+    assert any("Rust file(s) were not indexed: no code analyzer for Rust" in limit for limit in index.limitations)
     assert any(limit.startswith("broken.py could not be parsed") for limit in index.limitations)
 
     result = discover(repo, "main")
     support = {s.language: s for s in result.analysisSupport}
     assert support["Python"].supported and "python-ast" in support["Python"].note
-    assert not support["Go"].supported
+    assert not support["Rust"].supported
 
 
 def test_code_analysis_contract_matches_the_schema(repos_root: Path) -> None:

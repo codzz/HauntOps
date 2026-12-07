@@ -11,6 +11,12 @@ from pydantic import BaseModel, ConfigDict, Field
 class Runner(Enum):
     dotnet_test = 'dotnet-test'
     pytest = 'pytest'
+    jest = 'jest'
+    vitest = 'vitest'
+    mocha = 'mocha'
+    go_test = 'go-test'
+    maven_test = 'maven-test'
+    gradle_test = 'gradle-test'
 
 
 class SandboxRunRequest(BaseModel):
@@ -24,7 +30,7 @@ class SandboxRunRequest(BaseModel):
     target: Annotated[
         str,
         Field(
-            description='Repository-relative path: a test project file for dotnet-test, a directory or file for pytest. Empty means the repository root.',
+            description='Repository-relative path: a test project file for dotnet-test, a directory or file for pytest, the project directory (package.json, go.mod, pom.xml or settings.gradle) for the other runners. Empty means the repository root.',
             max_length=500,
             pattern='^(?!/)(?!.*\\.\\.)(?!-)[A-Za-z0-9_./ -]*$',
         ),

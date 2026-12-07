@@ -132,16 +132,18 @@ services:
     restart: unless-stopped
     networks:
       - sandbox
+    environment:
+      SANDBOX_MAX_CONCURRENT: ${SANDBOX_MAX_CONCURRENT:-1}
     read_only: true
     tmpfs:
-      - /work:exec,mode=1777,size=1g
-      - /tmp:exec,mode=1777,size=512m
+      - /work:exec,mode=1777,size=2g
+      - /tmp:exec,mode=1777,size=1g
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
-    pids_limit: 512
-    mem_limit: 2g
+    pids_limit: 1024
+    mem_limit: 4g
     cpus: 2
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3).status == 200 else 1)"]

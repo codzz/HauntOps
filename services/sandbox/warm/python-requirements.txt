@@ -1,0 +1,23 @@
+# Python packages pre-downloaded into the sandbox image's offline wheelhouse (/opt/wheels). The sandbox has no
+# network, so a repository's tests can only use packages listed here (plus their dependencies). Add a line and
+# rebuild the image to support another test stack. See docs/sandbox.md.
+pytest
+pytest-asyncio
+pytest-mock
+pytest-cov
+hypothesis
+requests
+httpx
+respx
+responses
+pydantic
+fastapi
+starlette
+flask
+django
+sqlalchemy
+attrs
+python-dateutil
+pyyaml
+freezegun
+anyio

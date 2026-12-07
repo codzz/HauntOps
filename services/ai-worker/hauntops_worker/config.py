@@ -42,7 +42,8 @@ class Settings(BaseModel):
     demo_dir: Path | None = None
     # Test sandbox base URL on the internal network. Unset means no tests are ever run.
     sandbox_url: str | None = None
-    sandbox_timeout_seconds: float = Field(default=330.0, gt=0)
+    # Longer than the sandbox's queue wait (300 s) plus its run limit (240 s), so a queued run is not reported as unreachable.
+    sandbox_timeout_seconds: float = Field(default=600.0, gt=0)
     # Same key as the API; decrypts integration credentials (GitHub). None means integrations cannot be used.
     encryption_key: SecretStr | None = None
     github_api_base: str = "https://api.github.com"

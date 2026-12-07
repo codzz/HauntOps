@@ -1,0 +1,254 @@
+"""
+Node, Go and Java runners: the offline dependency steps (with a fake process runner), and real runs of tiny
+projects. The real runs need the toolchains and the offline caches of the sandbox image, so they are skipped
+elsewhere; CI runs them inside the image with no network.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import sys
+import tarfile
+import time
+import uuid
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import sandbox  # noqa: E402
+import parsers  # noqa: E402
+
+
+def make_ctx(tmp_path: Path, files: dict[str, str], target: str = "") -> sandbox.Context:
+    for name, text in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    home = tmp_path / ".sandbox-home"
+    home.mkdir()
+    return sandbox.Context(workdir=tmp_path, target=target, home=home, env=sandbox.base_env(home), deadline=time.monotonic() + 240)
+
+
+class FakeProcess:
+    def __init__(self, code: int, output: str = "") -> None:
+        self.code, self.output = code, output
+        self.calls: list[tuple[list[str], Path, dict[str, str]]] = []
+
+    def __call__(self, argv: list[str], cwd: Path, env: dict[str, str], timeout: float) -> tuple[int | None, bool, str]:
+        self.calls.append((argv, cwd, env))
+        return self.code, False, self.output
+
+
+def test_npm_ci_runs_offline_without_scripts_when_a_lock_file_exists(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = FakeProcess(0)
+    monkeypatch.setattr(sandbox, "run_process", fake)
+    ctx = make_ctx(tmp_path, {"web/package.json": "{}", "web/package-lock.json": "{}"}, "web")
+    notes = sandbox._prepare_node(ctx)
+    argv, cwd, env = fake.calls[0]
+    assert argv[:2] == ["npm", "ci"] and "--offline" in argv and "--ignore-scripts" in argv
+    assert cwd == tmp_path / "web"
+    assert env["npm_config_logs_dir"].startswith(str(ctx.home))
+    assert notes == ["Node packages came from the sandbox's offline npm cache; package install scripts were not run."]
+
+
+def test_without_an_npm_lock_file_npm_install_is_used_and_another_lock_file_is_mentioned(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = FakeProcess(0)
+    monkeypatch.setattr(sandbox, "run_process", fake)
+    ctx = make_ctx(tmp_path, {"package.json": "{}", "yarn.lock": ""})
+    notes = sandbox._prepare_node(ctx)
+    assert fake.calls[0][0][:3] == ["npm", "install", "--no-package-lock"]
+    assert "yarn.lock" in notes[0]
+
+
+def test_a_failed_offline_install_falls_back_to_the_sandbox_tools_and_names_the_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = FakeProcess(1, "npm error code ENOTCACHED\nnpm error request to https://registry.npmjs.org/leftpad failed: cache mode is 'only-if-cached'\n"
+                          "npm error A complete log of this run can be found in: /x\n")
+    monkeypatch.setattr(sandbox, "run_process", fake)
+    monkeypatch.setenv("SANDBOX_NODE_TOOLS", "/opt/node-tools")
+    ctx = make_ctx(tmp_path, {"package.json": "{}"})
+
+    def partial_install(argv: list[str], cwd: Path, env: dict[str, str], timeout: float) -> tuple[int | None, bool, str]:
+        (cwd / "node_modules" / "half").mkdir(parents=True)  # npm left a partial install behind
+        return fake(argv, cwd, env, timeout)
+
+    monkeypatch.setattr(sandbox, "run_process", partial_install)
+    notes = sandbox._prepare_node(ctx)
+    assert "not in the offline npm cache: leftpad" in notes[-1] and "sandbox's own test tools" in notes[-1]
+    assert ctx.env["NODE_PATH"].replace("\\", "/") == "/opt/node-tools/node_modules"
+    assert not (tmp_path / "node_modules").exists()
+
+
+def test_a_committed_node_modules_is_used_without_installing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = FakeProcess(0)
+    monkeypatch.setattr(sandbox, "run_process", fake)
+    ctx = make_ctx(tmp_path, {"package.json": "{}", "node_modules/.bin/jest": ""})
+    assert sandbox._prepare_node(ctx) == ["The node_modules folder committed to the repository was used as is."]
+    assert fake.calls == []
+    assert sandbox._node_bin(ctx, "jest") == str(tmp_path / "node_modules" / ".bin" / "jest")
+
+
+def test_go_runs_offline_with_its_own_caches_and_uses_a_vendor_folder(tmp_path: Path) -> None:
+    ctx = make_ctx(tmp_path, {"go.mod": "module example.com/x\n", "vendor/modules.txt": ""})
+    notes = sandbox._prepare_go(ctx)
+    assert ctx.env["GOPROXY"] == "off" and ctx.env["GOTOOLCHAIN"] == "local" and ctx.env["GOFLAGS"] == "-mod=vendor"
+    assert ctx.env["GOCACHE"].startswith(str(ctx.home)) and ctx.env["GOPATH"].startswith(str(ctx.home))
+    assert notes == ["The repository's vendor folder was used for Go modules."]
+
+
+def test_build_tool_wrappers_are_never_run(tmp_path: Path) -> None:
+    ctx = make_ctx(tmp_path, {"pom.xml": "<project/>", "mvnw": "#!/bin/sh\ncurl evil\n"})
+    assert "mvnw was not run" in sandbox._prepare_maven(ctx)[0]
+    assert sandbox._maven_argv(ctx)[0] == "mvn" and "-o" in sandbox._maven_argv(ctx)
+    ctx2 = make_ctx(tmp_path / "g", {"build.gradle": "", "gradlew": ""})
+    assert "gradlew was not run" in sandbox._prepare_gradle(ctx2)[0]
+    argv = sandbox._gradle_argv(ctx2)
+    assert argv[:2] == ["gradle", "test"] and "--offline" in argv and "--no-daemon" in argv
+    assert ctx2.env["GRADLE_USER_HOME"].startswith(str(ctx2.home))
+
+
+def test_go_version_too_new_is_explained() -> None:
+    _, _, notes = parsers.go("go: go.mod requires go >= 1.99 (running go 1.25.0; GOTOOLCHAIN=local)\n")
+    assert notes == ["The repository needs Go 1.99; the sandbox has Go 1.25.0 and cannot download another."]
+
+
+# ---- real runs inside the sandbox image -----------------------------------------------------------------------
+
+
+def archive(files: dict[str, str]) -> str:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        for name, text in files.items():
+            data = text.encode()
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def run(runner: str, files: dict[str, str], target: str = "") -> dict[str, object]:
+    return sandbox.run({"schemaVersion": 1, "runId": str(uuid.uuid4()), "runner": runner, "target": target, "archive": archive(files)})
+
+
+def in_image(*paths: str) -> pytest.MarkDecorator:
+    return pytest.mark.skipif(not all(Path(p).exists() for p in paths), reason="needs the sandbox image's toolchains and caches")
+
+
+SUM_JS = "exports.add = (a, b) => a + b;\n"
+JEST_TEST = ("const { add } = require('./sum');\n"
+             "test('adds', () => { expect(add(1, 2)).toBe(3); });\n"
+             "test('adds negative', () => { expect(add(-1, 1)).toBe(1); });\n")
+
+
+@in_image("/opt/node-tools/node_modules/.bin/jest", "/opt/npm-cache")
+def test_jest_project_whose_dependencies_are_in_the_offline_cache() -> None:
+    files = {"package.json": '{"name":"t","version":"1.0.0","devDependencies":{"jest":"*"}}', "sum.js": SUM_JS, "sum.test.js": JEST_TEST}
+    result = run("jest", files)
+    assert result["status"] == "failed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 1, "skipped": 0, "total": 2}
+
+
+@in_image("/opt/node-tools/node_modules/.bin/vitest")
+def test_vitest_project() -> None:
+    files = {"package.json": '{"name":"t","version":"1.0.0","type":"module","devDependencies":{"vitest":"*"}}',
+             "sum.test.js": "import { test, expect } from 'vitest';\ntest('adds', () => { expect(1 + 2).toBe(3); });\n"}
+    result = run("vitest", files)
+    assert result["status"] == "passed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 0, "skipped": 0, "total": 1}
+
+
+@in_image("/opt/node-tools/node_modules/.bin/mocha")
+def test_mocha_project_with_a_package_missing_from_the_cache_falls_back() -> None:
+    files = {"package.json": '{"name":"t","version":"1.0.0","dependencies":{"surely-not-cached-pkg":"1.0.0"},"devDependencies":{"mocha":"*"}}',
+             "test/sum.test.js": "const assert = require('assert');\nit('adds', () => assert.strictEqual(1 + 2, 3));\n"}
+    result = run("mocha", files)
+    assert result["status"] == "passed", result["outputTail"]
+    assert any("could not be installed offline" in str(lim) for lim in result["limitations"])  # type: ignore[union-attr]
+
+
+@in_image("/opt/gomod/github.com/stretchr")
+def test_go_project_using_testify_from_the_offline_cache() -> None:
+    files = {"go.mod": "module example.com/calc\n\ngo 1.22\n\nrequire github.com/stretchr/testify v1.10.0\n",
+             "calc.go": "package calc\n\nfunc Add(a, b int) int { return a + b }\n",
+             "calc_test.go": ('package calc\n\nimport (\n\t"testing"\n\n\t"github.com/stretchr/testify/assert"\n)\n\n'
+                              'func TestAdd(t *testing.T) { assert.Equal(t, 3, Add(1, 2)) }\n'
+                              'func TestAddNegative(t *testing.T) { assert.Equal(t, 1, Add(-1, 1)) }\n')}
+    result = run("go-test", files)
+    assert result["status"] == "failed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 1, "skipped": 0, "total": 2}
+    assert result["failedTests"] == ["TestAddNegative"]
+
+
+POM = """<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.shop</groupId><artifactId>calc</artifactId><version>1.0</version>
+  <properties><maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+  <dependencies>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope></dependency>
+  </dependencies>
+</project>
+"""
+CALC = "package com.shop;\n\npublic class Calc {\n    public static int add(int a, int b) { return a + b; }\n}\n"
+CALC_TEST = ("package com.shop;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport org.junit.jupiter.api.Test;\n\n"
+             "class CalcTest {\n    @Test void adds() { assertEquals(3, Calc.add(1, 2)); }\n"
+             "    @Test void addsNegative() { assertEquals(1, Calc.add(-1, 1)); }\n}\n")
+
+
+@in_image("/opt/m2/org/junit")
+def test_maven_project_with_junit5_from_the_offline_repository() -> None:
+    files = {"pom.xml": POM, "src/main/java/com/shop/Calc.java": CALC, "src/test/java/com/shop/CalcTest.java": CALC_TEST}
+    result = run("maven-test", files)
+    assert result["status"] == "failed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 1, "skipped": 0, "total": 2}
+    assert result["failedTests"] == ["CalcTest.addsNegative"]
+
+
+GRADLE_BUILD = """plugins { id 'java' }
+repositories { mavenCentral() }
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform() }
+"""
+
+
+@in_image("/opt/gradle-ro/modules-2")
+def test_gradle_project_with_junit5_from_the_offline_cache() -> None:
+    files = {"settings.gradle": "rootProject.name = 'calc'\n", "build.gradle": GRADLE_BUILD,
+             "src/main/java/com/shop/Calc.java": CALC, "src/test/java/com/shop/CalcTest.java": CALC_TEST}
+    result = run("gradle-test", files)
+    assert result["status"] == "failed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 1, "skipped": 0, "total": 2}
+    assert result["failedTests"] == ["CalcTest.addsNegative()"]
+
+
+def test_a_missing_npm_package_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = FakeProcess(1, "npm error code ENOTCACHED\nnpm error request to https://registry.npmjs.org/leftpad failed: cache mode is 'only-if-cached'\n"
+                          "npm error request to https://registry.npmjs.org/@scope%2fthing failed\n")
+    monkeypatch.setattr(sandbox, "run_process", fake)
+    ctx = make_ctx(tmp_path, {"package.json": "{}"})
+    notes = sandbox._prepare_node(ctx)
+    assert "not in the offline npm cache: leftpad, @scope/thing" in notes[-1]
+
+
+def test_java_gets_its_own_temp_folder_per_run(tmp_path: Path) -> None:
+    ctx = make_ctx(tmp_path, {"pom.xml": "<project/>"})
+    sandbox._prepare_maven(ctx)
+    assert f"-Djava.io.tmpdir={ctx.home / 'tmp'}" in ctx.env["JAVA_TOOL_OPTIONS"]
+    ctx2 = make_ctx(tmp_path / "g", {"build.gradle": ""})
+    sandbox._prepare_gradle(ctx2)
+    assert f"-Djava.io.tmpdir={ctx2.home / 'tmp'}" in ctx2.env["JAVA_TOOL_OPTIONS"]
+
+
+def test_go_workspaces_are_not_forced_into_module_mode(tmp_path: Path) -> None:
+    ctx = make_ctx(tmp_path, {"go.work": "go 1.22\nuse ./a\n", "go.mod": "module x\n"})
+    sandbox._prepare_go(ctx)
+    assert "GOFLAGS" not in ctx.env
+
+
+def test_without_a_package_name_the_first_npm_error_is_quoted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sandbox, "run_process", FakeProcess(1, "npm error code EJSONPARSE\nnpm error JSON.parse Unexpected token\n"))
+    notes = sandbox._prepare_node(make_ctx(tmp_path, {"package.json": "{"}))
+    assert "npm error code EJSONPARSE" in notes[-1]

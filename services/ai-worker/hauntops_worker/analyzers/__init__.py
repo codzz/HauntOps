@@ -8,10 +8,17 @@ from __future__ import annotations
 from hauntops_worker.analyzers.base import Analyzer
 from hauntops_worker.analyzers.index import SymbolIndex, build_index
 from hauntops_worker.analyzers.python_ast import PythonAnalyzer
-from hauntops_worker.analyzers.treesitter import CSharpAnalyzer, TypeScriptAnalyzer
+from hauntops_worker.analyzers.treesitter import (
+    CSharpAnalyzer,
+    GoAnalyzer,
+    JavaAnalyzer,
+    JavaScriptAnalyzer,
+    TypeScriptAnalyzer,
+)
 from hauntops_worker.contracts.generated.code_analysis_schema import StackFrame
 
-ANALYZERS: list[Analyzer] = [CSharpAnalyzer(), PythonAnalyzer(), TypeScriptAnalyzer()]
+ANALYZERS: list[Analyzer] = [CSharpAnalyzer(), PythonAnalyzer(), TypeScriptAnalyzer(), JavaScriptAnalyzer(), GoAnalyzer(),
+                             JavaAnalyzer()]
 
 
 def analyzers_for(languages: list[str]) -> list[Analyzer]:

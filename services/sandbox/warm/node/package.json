@@ -1,0 +1,23 @@
+{
+  "name": "hauntops-sandbox-node-tools",
+  "private": true,
+  "description": "Node test tools pre-installed into the sandbox image (/opt/node-tools) and its offline npm cache (/opt/npm-cache). The sandbox has no network: a repository's packages install only if they are in the cache. Add a package and rebuild the image to support another test stack. See docs/sandbox.md.",
+  "devDependencies": {
+    "jest": "latest",
+    "ts-jest": "latest",
+    "babel-jest": "latest",
+    "@babel/core": "latest",
+    "@babel/preset-env": "latest",
+    "@babel/preset-typescript": "latest",
+    "typescript": "latest",
+    "vitest": "latest",
+    "mocha": "latest",
+    "chai": "latest",
+    "sinon": "latest",
+    "supertest": "latest",
+    "@types/jest": "latest",
+    "@types/node": "latest",
+    "@types/mocha": "latest",
+    "@types/chai": "latest"
+  }
+}

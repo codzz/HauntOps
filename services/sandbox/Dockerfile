@@ -1,30 +1,86 @@
 # HauntOps test sandbox: runs a repository's own tests for one commit, without network access.
-# Toolchains: .NET SDK 10 (dotnet test) and Python 3 with pytest. See docs/sandbox.md.
+# Toolchains: .NET SDK 10, Python 3, Node 22, Go, OpenJDK 21 with Maven and Gradle. Each toolchain's dependencies are
+# pre-cached here while the build still has network access; at run time the caches are read-only and the container
+# has no network. See docs/sandbox.md for the cached sets and how to add to them.
 FROM mcr.microsoft.com/dotnet/sdk:10.0
 
+ARG NODE_MAJOR=22
+ARG GO_VERSION=1.26.0
+ARG MAVEN_VERSION=3.9.9
+ARG GRADLE_VERSION=8.14.3
+
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-pytest \
+    && apt-get install -y --no-install-recommends python3 python3-pytest python3-pip openjdk-21-jdk-headless unzip xz-utils ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Only the .NET 10 runtime is installed (8 and 9 are out of support): DOTNET_ROLL_FORWARD lets the tests of net8.0 and
-# net9.0 projects run on it.
-ENV NUGET_PACKAGES=/opt/nuget \
+# Node, Go, Maven and Gradle come from their official downloads, each checked against its published checksum.
+RUN set -eu; arch="$(dpkg --print-architecture)"; \
+    case "$arch" in amd64) node_arch=x64; go_arch=amd64 ;; arm64) node_arch=arm64; go_arch=arm64 ;; *) echo "unsupported $arch"; exit 1 ;; esac; \
+    cd /tmp; \
+    base="https://nodejs.org/dist/latest-v${NODE_MAJOR}.x"; \
+    file="$(curl -fsSL "$base/SHASUMS256.txt" | grep -E " node-v[0-9.]+-linux-${node_arch}\.tar\.xz$" | awk '{print $2}')"; \
+    curl -fsSLO "$base/$file"; curl -fsSL "$base/SHASUMS256.txt" | grep " $file\$" | sha256sum -c -; \
+    tar -xJf "$file" -C /usr/local --strip-components=1 --exclude='*/CHANGELOG.md' --exclude='*/README.md'; rm "$file"; \
+    go_file="go${GO_VERSION}.linux-${go_arch}.tar.gz"; \
+    curl -fsSLO "https://dl.google.com/go/$go_file"; echo "$(curl -fsSL "https://dl.google.com/go/$go_file.sha256")  $go_file" | sha256sum -c -; \
+    tar -xzf "$go_file" -C /usr/local; rm "$go_file"; \
+    mvn_file="apache-maven-${MAVEN_VERSION}-bin.tar.gz"; mvn_url="https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/$mvn_file"; \
+    curl -fsSLO "$mvn_url"; echo "$(curl -fsSL "$mvn_url.sha512")  $mvn_file" | sha512sum -c -; \
+    tar -xzf "$mvn_file" -C /opt; mv "/opt/apache-maven-${MAVEN_VERSION}" /opt/maven; rm "$mvn_file"; \
+    gradle_file="gradle-${GRADLE_VERSION}-bin.zip"; \
+    curl -fsSLO "https://services.gradle.org/distributions/$gradle_file"; \
+    echo "$(curl -fsSL "https://services.gradle.org/distributions/$gradle_file.sha256")  $gradle_file" | sha256sum -c -; \
+    unzip -q "$gradle_file" -d /opt; mv "/opt/gradle-${GRADLE_VERSION}" /opt/gradle; rm "$gradle_file"
+
+ENV PATH=/usr/local/go/bin:/opt/maven/bin:/opt/gradle/bin:$PATH \
+    NUGET_PACKAGES=/opt/nuget \
     DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1 \
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
     DOTNET_ROLL_FORWARD=Major
 
-# Test packages are restored at build time, while the build still has network access. At run time the
-# sandbox clears all NuGet sources, so restore can only use these.
-COPY warm/ /tmp/warm/
-RUN dotnet restore /tmp/warm/Warm.csproj \
-    && rm -rf /tmp/warm /root/.nuget/v3-cache /root/.local/share/NuGet \
-    && chmod -R a+rX /opt/nuget
+# .NET: test packages restored into /opt/nuget. At run time the sandbox clears all NuGet sources, so restore can only
+# use these. Only the .NET 10 runtime is installed; DOTNET_ROLL_FORWARD lets net8.0 and net9.0 test projects run on it.
+COPY warm/Warm.csproj /tmp/warm/dotnet/
+RUN dotnet restore /tmp/warm/dotnet/Warm.csproj \
+    && rm -rf /tmp/warm /root/.nuget/v3-cache /root/.local/share/NuGet
+
+# Python: an offline wheelhouse that the sandbox installs a repository's requirements from.
+COPY warm/python-requirements.txt /tmp/warm/
+RUN PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip download --no-cache-dir --only-binary=:all: --dest /opt/wheels \
+        -r /tmp/warm/python-requirements.txt \
+    && rm -rf /tmp/warm
+
+# Node: test tools in /opt/node-tools, and every package they and the older majors need in /opt/npm-cache.
+COPY warm/node/ /opt/node-tools/
+COPY warm/node-old/ /tmp/warm/node-old/
+RUN cd /opt/node-tools && npm install --cache /opt/npm-cache --no-audit --no-fund --ignore-scripts \
+    && for d in /tmp/warm/node-old/*/; do (cd "$d" && npm install --cache /opt/npm-cache --no-audit --no-fund --ignore-scripts); done \
+    && rm -rf /tmp/warm /root/.npm /opt/npm-cache/_logs /opt/npm-cache/_update-notifier-last-checked
+
+# Go: modules in /opt/gomod; the standard library's test dependencies build at run time into each run's own cache.
+COPY warm/go/ /tmp/warm/go/
+RUN cd /tmp/warm/go && GOMODCACHE=/opt/gomod GOFLAGS=-mod=mod go mod tidy && GOMODCACHE=/opt/gomod go mod download all \
+    && rm -rf /tmp/warm /root/.cache /root/go
+
+# Java: Maven artifacts in /opt/m2 (read through -Dmaven.repo.local.tail) and Gradle modules in /opt/gradle-ro
+# (GRADLE_RO_DEP_CACHE). Running the warm projects' tests also caches the test providers and plugin dependencies.
+COPY warm/maven/ /tmp/warm/maven/
+COPY warm/gradle/ /tmp/warm/gradle/
+RUN for p in junit5 junit4 pinned; do mvn -B -q -Dmaven.repo.local=/opt/m2 -f "/tmp/warm/maven/$p/pom.xml" test; done \
+    && cd /tmp/warm/gradle && GRADLE_USER_HOME=/tmp/gradle-home gradle test --no-daemon --console=plain -q \
+    && mkdir -p /opt/gradle-ro /opt/hauntops && cp -r /tmp/gradle-home/caches/modules-2 /opt/gradle-ro/ \
+    && find /opt/gradle-ro -name '*.lock' -delete && rm -f /opt/gradle-ro/modules-2/gc.properties \
+    && cp /tmp/warm/gradle/init.gradle /opt/hauntops/init.gradle \
+    && rm -rf /tmp/warm /tmp/gradle-home /root/.m2 /root/.gradle
+
+RUN chmod -R a+rX /opt/nuget /opt/wheels /opt/node-tools /opt/npm-cache /opt/gomod /opt/m2 /opt/gradle-ro /opt/hauntops
 
 RUN useradd --system --uid 10002 --home /work sandbox \
     && mkdir -p /work \
     && chown sandbox /work
-COPY sandbox.py /app/sandbox.py
+COPY *.py /app/
+COPY tests/ /app/tests/
 
 ENV SANDBOX_WORK_DIR=/work \
     SANDBOX_PORT=8090

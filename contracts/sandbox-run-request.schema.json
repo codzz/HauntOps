@@ -9,12 +9,12 @@
   "properties": {
     "schemaVersion": { "type": "integer", "const": 1 },
     "runId": { "type": "string", "format": "uuid" },
-    "runner": { "type": "string", "enum": ["dotnet-test", "pytest"] },
+    "runner": { "type": "string", "enum": ["dotnet-test", "pytest", "jest", "vitest", "mocha", "go-test", "maven-test", "gradle-test"] },
     "target": {
       "type": "string",
       "maxLength": 500,
       "pattern": "^(?!/)(?!.*\\.\\.)(?!-)[A-Za-z0-9_./ -]*$",
-      "description": "Repository-relative path: a test project file for dotnet-test, a directory or file for pytest. Empty means the repository root."
+      "description": "Repository-relative path: a test project file for dotnet-test, a directory or file for pytest, the project directory (package.json, go.mod, pom.xml or settings.gradle) for the other runners. Empty means the repository root."
     },
     "archive": { "type": "string", "maxLength": 70000000, "description": "Base64 of a gzip-compressed tar of one commit (git archive)." }
   }
