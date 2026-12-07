@@ -28,14 +28,14 @@ public enum EvidenceRelation { Supporting, Contradicting }
 public enum ApprovalStatus { Pending, Approved, Rejected, Executed, ExecutionFailed, NotExecuted }
 
 /// <summary>Where a project's repository lives. Local repositories are only set up by the demo profile.</summary>
-public enum RepositoryKind { None, Local, GitHub, Unsupported }
+public enum RepositoryKind { None, Local, GitHub, Unsupported, GitLab, AzureDevOps, GitHubEnterprise }
 
 public enum DiscoveryStatus { Queued, Running, Completed, Failed }
 
 /// <summary>Outcome of one sandbox test run. Unreachable: the sandbox did not answer, so nothing ran.</summary>
 public enum TestRunStatus { Passed, Failed, Error, TimedOut, Rejected, Unreachable }
 
-public enum IntegrationKind { GitHub, Jira, Slack }
+public enum IntegrationKind { GitHub, Jira, Slack, GitLab, AzureDevOps }
 
 /// <summary>Connected: the last test call succeeded. Failed: it did not. NotTested: saved but never checked.</summary>
 public enum IntegrationStatus { NotTested, Connected, Failed }

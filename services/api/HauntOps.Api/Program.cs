@@ -49,6 +49,7 @@ builder.Services.AddRequestDecompression();
 // OpenAPI description of the API, generated from the endpoints (signed-in users only; see MapOpenApi below).
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<ConnectionTester>();
+builder.Services.AddSingleton<HauntOps.Api.Security.OutboundGuard>();
 builder.Services.AddScoped<HauntOps.Api.Models.ModelConnectionTester>();
 // Model connection tests: local models can take a while to load, so a longer timeout; no redirects.
 builder.Services.AddHttpClient(HauntOps.Api.Models.ModelConnectionTester.HttpClientName, c =>
@@ -64,7 +65,9 @@ builder.Services.AddHttpClient(ConnectionTester.HttpClientName, c =>
         c.Timeout = TimeSpan.FromSeconds(10);
         c.DefaultRequestHeaders.UserAgent.ParseAdd("HauntOps/0.1 (+self-hosted)");
     })
-    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+    // Connection tests reach hosts that owners type in; every connection is checked against private addresses.
+    .ConfigurePrimaryHttpMessageHandler(sp => HauntOps.Api.Security.OutboundGuard.CreateGuardedHandler(
+        sp.GetRequiredService<HauntOps.Api.Security.OutboundGuard>().AllowsPrivate));
 
 // Endpoints that accept larger bodies (log ingestion, OTLP) raise this with their own RequestSizeLimit metadata.
 builder.WebHost.ConfigureKestrel(o =>

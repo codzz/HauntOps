@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Blocks, FolderKanban, KeyRound, Plus } from "lucide-react";
 import { DiscoveryCard } from "@/components/discovery-card";
+import { ServerChoice } from "@/components/server-choice";
 import { Page } from "@/components/page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api, fieldError } from "@/lib/api";
+import { hostInfo, kindOfUrl, needsServerChoice, type SelfHostedServer } from "@/lib/repository-hosts";
 import type { IntegrationItem, Project } from "@/lib/types";
 
 const STEPS = ["Project details", "Repository", "Discovery", "Logs (optional)", "Summary"] as const;
@@ -41,12 +43,22 @@ function Problem({ error }: { error: ApiError | null }) {
  * Guided project setup: details, repository, discovery, optional log ingestion, summary. Every step after the first
  * works on the saved project, so leaving half way still leaves a usable project. Nothing here is required except a name.
  */
+// How the summary describes the repository: the host (except plain GitHub, kept short) and how it is read.
+function repositoryNote(kind: Project["repositoryKind"], connected: boolean, hasToken: boolean): string {
+  const host = hostInfo(kind);
+  if (!host) return "";
+  const access = connected ? null : hasToken ? "token check failed" : "read without a token";
+  const parts = [kind === "GitHub" ? null : host.label, access].filter(Boolean);
+  return parts.length ? ` (${parts.join(", ")})` : "";
+}
+
 export default function NewProjectPage() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [repositoryUrl, setRepositoryUrl] = useState("");
   const [defaultBranch, setDefaultBranch] = useState("main");
+  const [server, setServer] = useState<SelfHostedServer>("");
   const [token, setToken] = useState("");
   const [project, setProject] = useState<Project | null>(null);
   const [github, setGithub] = useState<IntegrationItem | null>(null);
@@ -66,12 +78,13 @@ export default function NewProjectPage() {
     }
   }
 
-  // Browser, clone and SSH forms all count: the server normalises them to https://github.com/<owner>/<repo>.
-  const isGitHub = /^(https?:\/\/(www\.)?github\.com\/|git@github\.com:)/i.test(repositoryUrl.trim());
+  // Browser, clone and SSH forms all count: the server normalises them to the form the worker reads.
+  const typed = hostInfo(kindOfUrl(repositoryUrl, server));
+  const saved = hostInfo(project?.repositoryKind);
   const connected = github?.status === "Connected";
-  // Without a token a GitHub repository is read anonymously, which works for public repositories. Only a token that
+  // Without a token a hosted repository is read anonymously, which works for public repositories. Only a token that
   // was entered and failed its test holds discovery back.
-  const readable = project !== null && (project.repositoryKind === "Local" || (project.repositoryKind === "GitHub" && (connected || github === null)));
+  const readable = project !== null && (project.repositoryKind === "Local" || (saved !== null && (connected || github === null)));
 
   // Step 1 -> 2: validate locally; the project is created with its repository in step 2. Coming back after the
   // project exists saves name and description changes.
@@ -95,22 +108,25 @@ export default function NewProjectPage() {
     void run(async () => {
       let current = project;
       if (!current) {
-        current = await api<Project>("/projects", { method: "POST", body: JSON.stringify({ name, description, repositoryUrl, defaultBranch }) });
-      } else if (repositoryUrl.trim() !== (current.repositoryUrl ?? "") || defaultBranch.trim() !== current.defaultBranch) {
-        current = await api<Project>(`/projects/${current.id}`, { method: "PATCH", body: JSON.stringify({ repositoryUrl, defaultBranch }) });
+        current = await api<Project>("/projects", { method: "POST", body: JSON.stringify({ name, description, repositoryUrl, defaultBranch, repositoryHost: server || null }) });
+      } else if (repositoryUrl.trim() !== (current.repositoryUrl ?? "") || defaultBranch.trim() !== current.defaultBranch
+                 || kindOfUrl(repositoryUrl, server) !== current.repositoryKind) {
+        current = await api<Project>(`/projects/${current.id}`, { method: "PATCH", body: JSON.stringify({ repositoryUrl, defaultBranch, repositoryHost: server || null }) });
         setGithub(null);
       }
       setProject(current);
       setRepositoryUrl(current.repositoryUrl ?? "");
-      let check = current.repositoryKind === "GitHub" ? github : null;
-      if (current.repositoryKind === "GitHub" && token.trim()) {
-        await api(`/projects/${current.id}/integrations/github`, { method: "PUT", body: JSON.stringify({ secret: token.trim() }) });
+      const host = hostInfo(current.repositoryKind);
+      let check = host ? github : null;
+      if (host && token.trim()) {
+        const path = `/projects/${current.id}/integrations/${host.integration.toLowerCase()}`;
+        await api(path, { method: "PUT", body: JSON.stringify({ secret: token.trim() }) });
         setToken("");
-        check = await api<IntegrationItem>(`/projects/${current.id}/integrations/github/test`, { method: "POST" });
+        check = await api<IntegrationItem>(`${path}/test`, { method: "POST" });
         setGithub(check);
         if (check.status !== "Connected") return; // stay here: the alert says why, and the token can be entered again
       }
-      if (current.repositoryKind === "Local" || (current.repositoryKind === "GitHub" && (check === null || check.status === "Connected"))) {
+      if (current.repositoryKind === "Local" || (host && (check === null || check.status === "Connected"))) {
         await api(`/projects/${current.id}/discover`, { method: "POST" });
       }
       setStep(2);
@@ -148,21 +164,22 @@ export default function NewProjectPage() {
           </p>
           <div className="space-y-2">
             <Label htmlFor="repositoryUrl">Repository URL (optional)</Label>
-            <Input id="repositoryUrl" value={repositoryUrl} placeholder="https://github.com/owner/repo"
+            <Input id="repositoryUrl" value={repositoryUrl} placeholder="https://github.com/owner/repo or https://gitlab.com/group/project"
                    onChange={(e) => setRepositoryUrl(e.target.value)} aria-invalid={!!fieldError(error, "repositoryUrl")} />
+            <p className="text-xs text-muted-foreground">GitHub, GitHub Enterprise, GitLab (gitlab.com or self-hosted) and Azure DevOps.</p>
           </div>
+          {needsServerChoice(repositoryUrl) && <ServerChoice name="wizard-server" value={server} onChange={setServer} />}
           <div className="space-y-2">
             <Label htmlFor="defaultBranch">Default branch</Label>
             <Input id="defaultBranch" value={defaultBranch} onChange={(e) => setDefaultBranch(e.target.value)} aria-invalid={!!fieldError(error, "defaultBranch")} />
           </div>
-          {isGitHub && (
+          {typed && (
             <Card>
-              <CardHeader><CardTitle className="text-base">GitHub access</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base">{typed.label} access</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <p>
-                  HauntOps only reads the repository. Create a fine-grained personal access token for this repository with
-                  <strong> Contents: read-only</strong> and <strong>Metadata: read-only</strong>, and nothing else. It is encrypted
-                  before it is stored and never shown again. You can also add it later on the Integrations page.
+                  HauntOps only reads the repository. {typed.tokenHelp} It is encrypted before it is stored and never shown again.
+                  Public repositories need no token. You can also add it later on the Integrations page.
                 </p>
                 {github && github.status !== "Connected" && (
                   <Alert variant="destructive" role="alert">
@@ -171,7 +188,7 @@ export default function NewProjectPage() {
                   </Alert>
                 )}
                 {connected && (
-                  <Alert role="status"><AlertTitle>GitHub token connected</AlertTitle><AlertDescription>{github?.lastCheckResult}</AlertDescription></Alert>
+                  <Alert role="status"><AlertTitle>{typed.label} token connected</AlertTitle><AlertDescription>{github?.lastCheckResult}</AlertDescription></Alert>
                 )}
                 <div className="space-y-2">
                   <Label htmlFor="github-token">{github ? "New token" : "Token (optional now)"}</Label>
@@ -180,8 +197,8 @@ export default function NewProjectPage() {
               </CardContent>
             </Card>
           )}
-          {repositoryUrl.trim() && !isGitHub && (
-            <p className="text-sm text-muted-foreground">Only GitHub repositories can be read today. The URL is saved, and discovery will say it is not supported.</p>
+          {repositoryUrl.trim() && !typed && !needsServerChoice(repositoryUrl) && (
+            <p className="text-sm text-muted-foreground">This address is not a repository HauntOps can read. It is saved, and discovery will say so.</p>
           )}
           <Problem error={error} />
           <div className="flex gap-2">
@@ -207,22 +224,22 @@ export default function NewProjectPage() {
       {step === 2 && project && (
         <div className="space-y-4">
           {project.repositoryKind === "None" && <p className="text-sm text-muted-foreground">No repository connected, so there is nothing to discover yet.</p>}
-          {project.repositoryKind === "GitHub" && github && (
+          {saved && github && (
             <Alert role="status">
-              <AlertTitle>GitHub token: {github.status === "Connected" ? "connected" : github.status === "Failed" ? "check failed" : "saved"}</AlertTitle>
+              <AlertTitle>{saved.label} token: {github.status === "Connected" ? "connected" : github.status === "Failed" ? "check failed" : "saved"}</AlertTitle>
               <AlertDescription>{github.lastCheckResult}</AlertDescription>
             </Alert>
           )}
-          {project.repositoryKind === "GitHub" && github === null && (
+          {saved && github === null && (
             <p className="text-sm text-muted-foreground">
               Reading the repository without a token: this works for public repositories. If it is private, discovery says so;
               then add a read-only token on the{" "}
               <Link href={`/integrations?projectId=${project.id}`} className="underline underline-offset-2">Integrations page</Link>.
             </p>
           )}
-          {project.repositoryKind === "GitHub" && github !== null && !connected && (
+          {saved && github !== null && !connected && (
             <p className="text-sm text-muted-foreground">
-              Discovery waits for a working GitHub token. Go back to add one, or add it later on the{" "}
+              Discovery waits for a working {saved.label} token. Go back to add one, or add it later on the{" "}
               <Link href={`/integrations?projectId=${project.id}`} className="underline underline-offset-2">Integrations page</Link>.
             </p>
           )}
@@ -274,7 +291,7 @@ export default function NewProjectPage() {
           <CardHeader><CardTitle>{project.name} is ready</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
             <ul aria-label="Setup summary" className="list-disc space-y-1 pl-5">
-              <li>Repository: {project.repositoryUrl ?? "not connected"}{project.repositoryKind === "GitHub" && !connected ? (github ? " (token check failed)" : " (read without a token)") : ""}</li>
+              <li>Repository: {project.repositoryUrl ?? "not connected"}{repositoryNote(project.repositoryKind, connected, github !== null)}</li>
               <li>Discovery: {readable ? "started; results are on the project page" : "not run"}</li>
               <li>Log ingestion: {ingestToken ? "token created" : "not set up"}</li>
             </ul>

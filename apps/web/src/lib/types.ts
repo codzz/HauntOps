@@ -44,7 +44,7 @@ export interface AppConfig {
   version: string;
 }
 
-export type IntegrationKind = "GitHub" | "Jira" | "Slack";
+export type IntegrationKind = "GitHub" | "Jira" | "Slack" | "GitLab" | "AzureDevOps";
 
 export interface IntegrationItem {
   kind: IntegrationKind;
@@ -81,7 +81,7 @@ export interface Project {
   autoInvestigate: boolean;
 }
 
-export type RepositoryKind = "None" | "Local" | "GitHub" | "Unsupported";
+export type RepositoryKind = "None" | "Local" | "GitHub" | "Unsupported" | "GitLab" | "AzureDevOps" | "GitHubEnterprise";
 export type DiscoveryStatus = "Queued" | "Running" | "Completed" | "Failed";
 
 export interface Detection {

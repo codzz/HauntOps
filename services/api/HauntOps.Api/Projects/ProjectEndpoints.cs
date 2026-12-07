@@ -3,16 +3,19 @@ using System.Text.Json;
 using HauntOps.Api.Approvals;
 using HauntOps.Api.Auth;
 using HauntOps.Api.Integrations;
+using HauntOps.Api.Security;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace HauntOps.Api.Projects;
 
-public record CreateProjectRequest(string? Name, string? Description, string? RepositoryUrl, string? DefaultBranch);
+/// <summary>RepositoryHost says what a self-hosted server runs ("GitLab" or "GitHubEnterprise"); other hosts need none.</summary>
+public record CreateProjectRequest(string? Name, string? Description, string? RepositoryUrl, string? DefaultBranch, string? RepositoryHost = null);
 
 /// <summary>A null field is left unchanged. An empty repository URL disconnects the repository.</summary>
-public record UpdateProjectRequest(string? Name, string? Description, string? RepositoryUrl, string? DefaultBranch, bool? AutoInvestigate = null);
+public record UpdateProjectRequest(string? Name, string? Description, string? RepositoryUrl, string? DefaultBranch, bool? AutoInvestigate = null,
+    string? RepositoryHost = null);
 
 public record ProjectDto(
     Guid Id, string Name, string? Description, string? RepositoryUrl, RepositoryKind RepositoryKind, string DefaultBranch,
@@ -25,13 +28,13 @@ public static class ProjectEndpoints
     {
         var group = app.MapGroup("/api/v1/projects").RequireAuthorization();
 
-        group.MapPost("/", async (CreateProjectRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        group.MapPost("/", async (CreateProjectRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, OutboundGuard guard, CancellationToken ct) =>
         {
             var errors = new Dictionary<string, string[]>();
             ValidateName(request.Name, errors);
             ValidateDescription(request.Description, errors);
             ValidateBranch(request.DefaultBranch, errors);
-            var (url, urlError) = RepositoryUrls.Normalize(request.RepositoryUrl);
+            var (url, kind, urlError) = await CheckRepositoryAsync(request.RepositoryUrl, request.RepositoryHost, guard, ct);
             if (urlError is not null) errors["repositoryUrl"] = [urlError];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
@@ -41,7 +44,7 @@ public static class ProjectEndpoints
                 Name = request.Name!.Trim(),
                 Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
                 RepositoryUrl = url,
-                RepositoryKind = RepositoryUrls.KindOf(url),
+                RepositoryKind = kind,
                 DefaultBranch = string.IsNullOrWhiteSpace(request.DefaultBranch) ? "main" : request.DefaultBranch.Trim(),
                 Origin = DataOrigin.Live,
                 CreatedAt = DateTimeOffset.UtcNow
@@ -91,7 +94,8 @@ public static class ProjectEndpoints
             return row is null ? Results.NotFound() : Results.Ok(ToDto(row.Project, row.Open, row.Role, row.Discovery));
         });
 
-        group.MapPatch("/{id:guid}", async (Guid id, UpdateProjectRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        group.MapPatch("/{id:guid}", async (Guid id, UpdateProjectRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, OutboundGuard guard,
+            CancellationToken ct) =>
         {
             var userId = principal.GetUserId();
             var role = await RoleOf(db, id, userId, ct);
@@ -103,7 +107,7 @@ public static class ProjectEndpoints
             ValidateDescription(request.Description, errors);
             if (request.DefaultBranch is not null && string.IsNullOrWhiteSpace(request.DefaultBranch)) errors["defaultBranch"] = ["Branch name cannot be empty."];
             ValidateBranch(request.DefaultBranch, errors);
-            var (url, urlError) = RepositoryUrls.Normalize(request.RepositoryUrl);
+            var (url, kind, urlError) = await CheckRepositoryAsync(request.RepositoryUrl, request.RepositoryHost, guard, ct);
             if (urlError is not null) errors["repositoryUrl"] = [urlError];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
@@ -127,17 +131,19 @@ public static class ProjectEndpoints
                 project.AutoInvestigateBy = auto ? userId : null;
                 changed.Add(auto ? "autoInvestigateOn" : "autoInvestigateOff");
             }
-            if (request.RepositoryUrl is not null && url != project.RepositoryUrl)
+            List<string> removedIntegrations = [];
+            if (request.RepositoryUrl is not null && (url != project.RepositoryUrl || kind != project.RepositoryKind))
             {
+                var previousUrl = project.RepositoryUrl;
                 project.RepositoryUrl = url;
-                project.RepositoryKind = RepositoryUrls.KindOf(url);
+                project.RepositoryKind = kind;
                 changed.Add("repositoryUrl");
-                await ReconcileGitHubAsync(db, project, ct);
+                removedIntegrations = await ReconcileRepositoryIntegrationsAsync(db, project, previousUrl, ct);
             }
             if (changed.Count > 0)
             {
                 Audit.Record(db, principal, id, "project.updated", "project", id,
-                    new { changed, project.Name, project.RepositoryUrl, project.DefaultBranch });
+                    new { changed, project.Name, project.RepositoryUrl, project.DefaultBranch, removedIntegrations });
                 await db.SaveChangesAsync(ct);
             }
 
@@ -180,20 +186,65 @@ public static class ProjectEndpoints
     /// The GitHub integration reads the project's repository. When the repository changes it follows the new one and
     /// must be tested again; when the project no longer uses GitHub its stored token is removed.
     /// </summary>
-    private static async Task ReconcileGitHubAsync(HauntOpsDbContext db, Project project, CancellationToken ct)
+    /// <summary>Normalises the URL and, for a host the owner typed in, checks that it may be reached.</summary>
+    private static async Task<(string? Url, RepositoryKind Kind, string? Error)> CheckRepositoryAsync(string? input, string? host,
+        OutboundGuard guard, CancellationToken ct)
     {
-        var github = await db.Integrations.FirstOrDefaultAsync(i => i.ProjectId == project.Id && i.Kind == IntegrationKind.GitHub, ct);
-        if (github is null) return;
-        if (ConnectionTester.ParseGitHubRepository(project.RepositoryUrl) is not var (owner, repo))
+        var (url, kind, error) = RepositoryUrls.Normalize(input, host);
+        if (error is null && url is not null && RepositoryUrls.IsSelfHosted(url, kind) && await guard.CheckAsync(new Uri(url), ct) is { } refused)
+            return (null, RepositoryKind.None, refused);
+        return (url, kind, error);
+    }
+
+    /// <summary>
+    /// After the repository changes, a credential stays and follows the new repository only when the repository is still on
+    /// the same server (scheme, host and port). Otherwise it is removed: a token must never be sent to a server other than the
+    /// one it was entered for. Returns the kinds removed, for the audit trail.
+    /// </summary>
+    private static async Task<List<string>> ReconcileRepositoryIntegrationsAsync(HauntOpsDbContext db, Project project, string? previousUrl,
+        CancellationToken ct)
+    {
+        var removed = new List<string>();
+        var sameServer = Origin(previousUrl) is { } before && before == Origin(project.RepositoryUrl);
+        var rows = await db.Integrations.Where(i => i.ProjectId == project.Id &&
+            (i.Kind == IntegrationKind.GitHub || i.Kind == IntegrationKind.GitLab || i.Kind == IntegrationKind.AzureDevOps)).ToListAsync(ct);
+        foreach (var row in rows)
         {
-            db.Integrations.Remove(github);
-            return;
+            object? config = row.Kind switch
+            {
+                IntegrationKind.GitHub when ConnectionTester.ParseGitHubRepository(project.RepositoryUrl, project.RepositoryKind) is var (owner, repo)
+                    => new { repository = $"{owner}/{repo}", apiBase = SameHostApiBase(row.Config, project) },
+                IntegrationKind.GitLab when project.RepositoryKind == RepositoryKind.GitLab && ConnectionTester.ParseGitLabRepository(project.RepositoryUrl) is var (baseUrl, path)
+                    => new { repository = path, baseUrl },
+                IntegrationKind.AzureDevOps when project.RepositoryKind == RepositoryKind.AzureDevOps && ConnectionTester.ParseAzureRepository(project.RepositoryUrl) is var (org, p, repo)
+                    => new { organization = org, project = p, repository = repo },
+                _ => null
+            };
+            if (config is null || !sameServer)
+            {
+                db.Integrations.Remove(row);
+                removed.Add(row.Kind.ToString());
+                continue;
+            }
+            row.Config = JsonSerializer.Serialize(config);
+            row.Status = IntegrationStatus.NotTested;
+            row.LastCheckedAt = null;
+            row.LastCheckResult = null;
+            row.UpdatedAt = DateTimeOffset.UtcNow;
         }
-        github.Config = JsonSerializer.Serialize(new { repository = $"{owner}/{repo}" });
-        github.Status = IntegrationStatus.NotTested;
-        github.LastCheckedAt = null;
-        github.LastCheckResult = null;
-        github.UpdatedAt = DateTimeOffset.UtcNow;
+        return removed;
+    }
+
+    private static string? Origin(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) ? u.GetLeftPart(UriPartial.Authority).ToLowerInvariant() : null;
+
+    // A GitHub Enterprise API address stays only while the repository is on the same server.
+    private static string? SameHostApiBase(string config, Project project)
+    {
+        if (project.RepositoryKind != RepositoryKind.GitHubEnterprise) return null;
+        using var doc = JsonDocument.Parse(config);
+        if (!doc.RootElement.TryGetProperty("apiBase", out var api) || api.GetString() is not { Length: > 0 } apiBase) return null;
+        return Uri.TryCreate(apiBase, UriKind.Absolute, out var a) && a.Host == new Uri(project.RepositoryUrl!).Host ? apiBase : null;
     }
 
     private static IReadOnlyList<string> LanguagesOf(string? discoveryResult)

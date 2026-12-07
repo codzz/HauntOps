@@ -46,6 +46,7 @@ class Settings(BaseModel):
     # Same key as the API; decrypts integration credentials (GitHub). None means integrations cannot be used.
     encryption_key: SecretStr | None = None
     github_api_base: str = "https://api.github.com"
+    allow_private_hosts: bool = False
     # Log detector (incidents from stored logs). Per-project settings live in the database; these are installation caps.
     detection_cycle_seconds: int = Field(default=60, ge=1, le=3600)
     detection_max_records: int = Field(default=20_000, ge=1, le=1_000_000)
@@ -80,6 +81,8 @@ class Settings(BaseModel):
             values["encryption_key"] = env["HAUNTOPS_ENCRYPTION_KEY"]
         if env.get("HAUNTOPS_GITHUB_API_BASE"):
             values["github_api_base"] = env["HAUNTOPS_GITHUB_API_BASE"].rstrip("/")
+        if env.get("HAUNTOPS_ALLOW_PRIVATE_HOSTS"):
+            values["allow_private_hosts"] = env["HAUNTOPS_ALLOW_PRIVATE_HOSTS"].strip().lower() == "true"
         if env.get("HAUNTOPS_SANDBOX_URL"):
             values["sandbox_url"] = env["HAUNTOPS_SANDBOX_URL"].strip()
         if env.get("HAUNTOPS_DEMO_DIR"):

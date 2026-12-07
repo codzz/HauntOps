@@ -10,40 +10,60 @@ Read-only GitHub adapter (REST API v3).
 
 from __future__ import annotations
 
-import io
 import re
-import tarfile
-from collections import OrderedDict
 from datetime import datetime
 from urllib.parse import quote, urlsplit
 
 import httpx
 from pydantic import SecretStr
 
-from hauntops_worker.repos.base import CommitInfo, FileEntry, FileTree, RepositoryUnavailable, check_path, check_ref
+from hauntops_worker.net.guard import OutboundRefused, check_url, guarded_transport
+from hauntops_worker.repos.archive import MAX_ARCHIVE_BYTES, TreeCache, file_tree, pack_tar, read_capped, texts, unpack_tar
+from hauntops_worker.repos.base import CommitInfo, FileTree, RepositoryUnavailable, check_ref
 
-_REPO_URL = re.compile(r"^https://github\.com/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))/([A-Za-z0-9._-]{1,100}?)(?:\.git)?/?$")
+_REPO_URL = re.compile(r"^https://([A-Za-z0-9.:\[\]-]+)/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))/([A-Za-z0-9._-]{1,100}?)(?:\.git)?/?$")
+_PUBLIC_HOST = "github.com"
+_PUBLIC_API = "https://api.github.com"
 _DOWNLOAD_HOST = "codeload.github.com"
-MAX_TARBALL_BYTES = 50 * 1024 * 1024
+MAX_TARBALL_BYTES = MAX_ARCHIVE_BYTES
 _TIMEOUT = httpx.Timeout(20.0, connect=10.0)
 
 
-def parse_repository_url(url: str) -> tuple[str, str]:
+def parse_repository_url(url: str, enterprise: bool = False) -> tuple[str, str]:
+    return _parse(url, enterprise)[1:]
+
+
+def _parse(url: str, enterprise: bool) -> tuple[str, str, str]:
+    """(host, owner, repo). Only github.com unless the repository is on GitHub Enterprise Server."""
     m = _REPO_URL.fullmatch(url.strip())
-    if not m:
+    if not m or (not enterprise and m.group(1).lower() != _PUBLIC_HOST):
         raise RepositoryUnavailable("The repository URL is not a github.com repository (https://github.com/<owner>/<repo>).")
-    return m.group(1), m.group(2)
+    return m.group(1).lower(), m.group(2), m.group(3)
 
 
 class GitHubRepository:
-    def __init__(self, url: str, token: SecretStr | None, api_base: str = "https://api.github.com",
-                 transport: httpx.BaseTransport | None = None) -> None:
-        self._owner, self._repo = parse_repository_url(url)
-        self._api = api_base.rstrip("/")
+    def __init__(self, url: str, token: SecretStr | None, api_base: str = _PUBLIC_API,
+                 transport: httpx.BaseTransport | None = None, allow_private: bool = False) -> None:
+        host = urlsplit(url.strip()).netloc.lower()
+        self._host, self._owner, self._repo = _parse(url, enterprise=host != _PUBLIC_HOST)
+        enterprise = self._host != _PUBLIC_HOST
+        # GitHub Enterprise Server answers its API under https://{host}/api/v3 unless its settings say otherwise.
+        self._api = (f"https://{self._host}/api/v3" if enterprise and api_base.rstrip("/") == _PUBLIC_API else api_base).rstrip("/")
+        # Downloads may be redirected to GitHub's download host, or on Enterprise to the server itself.
+        self._download_hosts = {_DOWNLOAD_HOST} | ({urlsplit(self._api).hostname or "", self._host.split(":")[0]} if enterprise else set())
+        if enterprise:
+            for address in {f"https://{self._host}", self._api}:
+                try:
+                    check_url(address, allow_private)
+                except OutboundRefused as ex:
+                    raise RepositoryUnavailable(str(ex)) from None
         self._token = token
+        # GitHub Enterprise is re-checked on every connection, so DNS that changes after the check above cannot redirect it.
+        if transport is None and enterprise:
+            transport = guarded_transport(allow_private)
         self._client = httpx.Client(timeout=_TIMEOUT, follow_redirects=False, transport=transport,
                                     headers={"User-Agent": "HauntOps/0.1 (+self-hosted)", "X-GitHub-Api-Version": "2022-11-28"})
-        self._trees: OrderedDict[str, dict[str, bytes]] = OrderedDict()
+        self._trees = TreeCache(self._download)
 
     @property
     def display_name(self) -> str:
@@ -59,7 +79,7 @@ class GitHubRepository:
             headers["Authorization"] = f"Bearer {self._token.get_secret_value()}"
         try:
             with self._client.stream("GET", url, headers=headers, params=params) as response:
-                body, truncated = _read_capped(response, max_bytes)
+                body, truncated = read_capped(response, max_bytes)
         except httpx.HTTPError as ex:
             raise RepositoryUnavailable(f"GitHub could not be reached ({type(ex).__name__}).") from None
         return response, body, truncated
@@ -96,67 +116,39 @@ class GitHubRepository:
         return sha
 
     def _tree(self, sha: str) -> dict[str, bytes]:
-        if sha in self._trees:
-            self._trees.move_to_end(sha)
-            return self._trees[sha]
+        return self._trees.get(sha)
+
+    def _download(self, sha: str) -> dict[str, bytes]:
         response, _, _ = self._get(f"/tarball/{sha}", max_bytes=0)
         self._check(response, f"commit {sha[:10]}")
         location = response.headers.get("location", "")
         target = urlsplit(location)
-        if response.status_code != 302 or target.scheme != "https" or target.hostname != _DOWNLOAD_HOST:
-            raise RepositoryUnavailable("GitHub did not redirect the download to codeload.github.com, so it was not followed.")
+        if response.status_code != 302 or target.scheme != "https" or target.hostname not in self._download_hosts:
+            raise RepositoryUnavailable("GitHub did not redirect the download to its own download host, so it was not followed.")
         try:
             # The redirect URL carries its own grant; the API token is deliberately not sent to the download host.
             with self._client.stream("GET", location) as download:
                 if download.status_code != 200:
                     raise RepositoryUnavailable(f"Downloading commit {sha[:10]} failed (HTTP {download.status_code}).")
-                data, truncated = _read_capped(download, MAX_TARBALL_BYTES)
+                data, truncated = read_capped(download, MAX_TARBALL_BYTES)
         except httpx.HTTPError as ex:
             raise RepositoryUnavailable(f"Downloading commit {sha[:10]} failed ({type(ex).__name__}).") from None
         if truncated:
             raise RepositoryUnavailable(f"The repository at {sha[:10]} is larger than {MAX_TARBALL_BYTES // (1024 * 1024)} MB compressed.")
-        files = _unpack(data)
-        self._trees[sha] = files
-        while len(self._trees) > 2:
-            self._trees.popitem(last=False)
-        return files
+        return unpack_tar(data)
 
     def list_files(self, commit: str, max_files: int) -> FileTree:
         sha = self.resolve(commit)
-        files = self._tree(sha)
-        entries = tuple(FileEntry(p, len(b)) for p, b in sorted(files.items())[:max_files])
-        return FileTree(sha, entries, len(files) > max_files)
+        return file_tree(sha, self._tree(sha), max_files)
 
     def read_file(self, commit: str, path: str, max_bytes: int) -> str | None:
         return self.read_files(commit, [path], max_bytes)[path]
 
     def read_files(self, commit: str, paths: list[str], max_bytes: int) -> dict[str, str | None]:
-        files = self._tree(self.resolve(commit))
-        result: dict[str, str | None] = {}
-        for original in paths:
-            data = files.get(check_path(original))
-            if data is None or len(data) > max_bytes or b"\0" in data[:8000]:
-                result[original] = None
-                continue
-            try:
-                result[original] = data.decode("utf-8")
-            except UnicodeDecodeError:
-                result[original] = None
-        return result
+        return texts(self._tree(self.resolve(commit)), paths, max_bytes)
 
     def archive(self, commit: str, max_bytes: int) -> bytes:
-        files = self._tree(self.resolve(commit))
-        buffer = io.BytesIO()
-        with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
-            for path, data in sorted(files.items()):
-                info = tarfile.TarInfo(path)
-                info.size = len(data)
-                info.mode = 0o644
-                tar.addfile(info, io.BytesIO(data))
-        out = buffer.getvalue()
-        if len(out) > max_bytes:
-            raise RepositoryUnavailable(f"The repository is larger than {max_bytes // (1024 * 1024)} MB compressed.")
-        return out
+        return pack_tar(self._tree(self.resolve(commit)), max_bytes)
 
     def commits(self, ref: str, since: datetime | None, until: datetime | None, limit: int) -> list[CommitInfo]:
         sha = self.resolve(ref)
@@ -190,43 +182,3 @@ class GitHubRepository:
         self._check(response, f"the diff of {sha[:10]}")
         return body.decode("utf-8", "replace"), truncated
 
-
-def _read_capped(response: httpx.Response, max_bytes: int) -> tuple[bytes, bool]:
-    chunks: list[bytes] = []
-    size = 0
-    for chunk in response.iter_bytes():
-        size += len(chunk)
-        if size > max_bytes:
-            remaining = max_bytes - (size - len(chunk))
-            if remaining > 0:
-                chunks.append(chunk[:remaining])
-            return b"".join(chunks), True
-        chunks.append(chunk)
-    return b"".join(chunks), False
-
-
-def _unpack(data: bytes) -> dict[str, bytes]:
-    """Regular files of a GitHub tarball, without the "<owner>-<repo>-<sha>/" top folder. Links are skipped."""
-    files: dict[str, bytes] = {}
-    total = 0
-    try:
-        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
-            for member in tar:
-                if not member.isfile():
-                    continue
-                parts = member.name.split("/", 1)
-                if len(parts) != 2 or not parts[1]:
-                    continue
-                try:
-                    path = check_path(parts[1])
-                except RepositoryUnavailable:
-                    continue
-                total += member.size
-                if len(files) >= 50_000 or total > 400 * 1024 * 1024:
-                    raise RepositoryUnavailable("The repository has too many files or is too large once unpacked.")
-                source = tar.extractfile(member)
-                if source is not None:
-                    files[path] = source.read()
-    except (tarfile.TarError, EOFError) as ex:
-        raise RepositoryUnavailable(f"The downloaded repository archive could not be read ({type(ex).__name__}).") from None
-    return files

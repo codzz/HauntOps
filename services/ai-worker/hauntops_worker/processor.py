@@ -41,7 +41,7 @@ from hauntops_worker.models import ModelProvider
 from hauntops_worker.models.stored import mode_of
 from hauntops_worker.repos import open_repository
 from hauntops_worker.sandbox_client import SandboxClient
-from hauntops_worker.secrets import credentials_for, load_key
+from hauntops_worker.secrets import config_for, credentials_for, load_key
 from hauntops_worker.safety import redact, truncate
 
 # Stages from the investigation plan that this worker version does not run yet. Reported, not hidden.
@@ -414,7 +414,8 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
             project = load_repository(conn, ctx)
             output, evidence = investigate_code(
                 lambda: open_repository(project["repository_kind"], project["repository_url"], settings.repos_root,
-                                        credentials_for(conn, ctx.project_id, key), settings.github_api_base),
+                                        credentials_for(conn, ctx.project_id, key), settings.github_api_base,
+                                        settings.allow_private_hosts, config_for(conn, ctx.project_id)),
                 branch=project["default_branch"], incident_at=incident_at, window_end=datetime.fromisoformat(window["end"]),
                 logs=load_log_sources(conn, ctx), project_origin=project["origin"])
             demo = any(e.origin == "Demo" for e in evidence)
@@ -429,7 +430,8 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
             sandbox = SandboxClient(settings.sandbox_url, settings.sandbox_timeout_seconds) if settings.sandbox_url else None
             output, evidence = run_tests(
                 lambda: open_repository(project["repository_kind"], project["repository_url"], settings.repos_root,
-                                        credentials_for(conn, ctx.project_id, key), settings.github_api_base),
+                                        credentials_for(conn, ctx.project_id, key), settings.github_api_base,
+                                        settings.allow_private_hosts, config_for(conn, ctx.project_id)),
                 code_output=state.get("code_output") or {}, run_sandbox=sandbox.run if sandbox else None,
                 store_run=lambda record, origin: store_test_run(conn, ctx, record, origin), project_origin=project["origin"])
             demo = any(e.origin == "Demo" for e in evidence)

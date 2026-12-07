@@ -12,15 +12,22 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { AppConfig, IntegrationList, Project } from "@/lib/types";
+import type { AppConfig, IntegrationKind, IntegrationList, Project, RepositoryKind } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 // Providers without an implementation. Listed so users know they are planned; never shown as available.
 const notYet = [
-  { name: "Source control", providers: ["GitLab", "Azure DevOps"] },
   { name: "Logs and observability", providers: ["Prometheus", "Grafana Loki", "Elastic", "Azure Monitor"] },
   { name: "CI/CD", providers: ["GitHub Actions", "GitLab CI", "Azure Pipelines", "Jenkins"] },
 ];
+
+// Only the source-control integration of the project's repository host is shown; GitHub also when no repository is set.
+function shownFor(kind: IntegrationKind, repository: RepositoryKind): boolean {
+  if (kind === "GitLab") return repository === "GitLab";
+  if (kind === "AzureDevOps") return repository === "AzureDevOps";
+  if (kind === "GitHub") return !["GitLab", "AzureDevOps"].includes(repository);
+  return true;
+}
 
 function ProjectIntegrations({ project }: { project: Project }) {
   const [version, setVersion] = useState(0);
@@ -36,9 +43,10 @@ function ProjectIntegrations({ project }: { project: Project }) {
         </Alert>
       )}
       <div className="grid gap-4 lg:grid-cols-3">
-        {list.data.items.map((item) => (
+        {list.data.items.filter((item) => shownFor(item.kind, project.repositoryKind)).map((item) => (
           <IntegrationCard key={`${item.kind}-${version}`} projectId={project.id} item={item} canManage={project.myRole === "Owner"}
-                           storageAvailable={list.data!.credentialStorageAvailable} onChanged={() => setVersion((v) => v + 1)} />
+                           storageAvailable={list.data!.credentialStorageAvailable} onChanged={() => setVersion((v) => v + 1)}
+                           repositoryKind={project.repositoryKind} />
         ))}
       </div>
     </div>
@@ -94,7 +102,7 @@ function IntegrationsContent() {
       {project && (
         <Section
           title="Project connections"
-          description="GitHub, Jira and Slack are configured per project. Only project owners can change them."
+          description="Source control (GitHub, GitHub Enterprise, GitLab or Azure DevOps), Jira and Slack are configured per project. Only project owners can change them."
           action={
             <div className="flex items-center gap-2">
               <Label htmlFor="integration-project" className="text-muted-foreground">Project</Label>
@@ -113,8 +121,8 @@ function IntegrationsContent() {
         </Section>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold">Planned</h2>
+      <section className="space-y-3" aria-labelledby="planned-heading">
+        <h2 id="planned-heading" className="text-sm font-semibold">Planned</h2>
         <div className="grid gap-4 md:grid-cols-3">
           {notYet.map((c) => (
             <Card key={c.name}>

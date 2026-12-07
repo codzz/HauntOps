@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save, Trash2 } from "lucide-react";
 import { ConfirmButton } from "@/components/confirm-button";
+import { ServerChoice } from "@/components/server-choice";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api, fieldError } from "@/lib/api";
+import { kindOfUrl, needsServerChoice, type SelfHostedServer } from "@/lib/repository-hosts";
 import type { Project } from "@/lib/types";
 
 /**
@@ -29,6 +31,9 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState<"save" | "delete" | null>(null);
   const local = project.repositoryKind === "Local";
+  const [server, setServer] = useState<SelfHostedServer>(
+    project.repositoryKind === "GitHubEnterprise" || (project.repositoryKind === "GitLab" && !project.repositoryUrl?.startsWith("https://gitlab.com/"))
+      ? (project.repositoryKind as SelfHostedServer) : "");
   const [autoBusy, setAutoBusy] = useState(false);
 
   // Saved at once, apart from the form: it is a switch, not a field to edit.
@@ -44,10 +49,14 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
     }
   }
 
-  const changes: Record<string, string> = {};
+  const changes: Record<string, string | null> = {};
   if (name.trim() !== project.name) changes.name = name;
   if (description.trim() !== (project.description ?? "")) changes.description = description;
-  if (!local && repositoryUrl.trim() !== (project.repositoryUrl ?? "")) changes.repositoryUrl = repositoryUrl;
+  const serverChanged = needsServerChoice(repositoryUrl) && kindOfUrl(repositoryUrl, server) !== project.repositoryKind;
+  if (!local && (repositoryUrl.trim() !== (project.repositoryUrl ?? "") || serverChanged)) {
+    changes.repositoryUrl = repositoryUrl;
+    changes.repositoryHost = server || null;
+  }
   if (defaultBranch.trim() !== project.defaultBranch) changes.defaultBranch = defaultBranch;
   const dirty = Object.keys(changes).length > 0;
 
@@ -88,7 +97,7 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
     <Card>
       <CardHeader>
         <CardTitle>Project settings</CardTitle>
-        <CardDescription>Only owners see this. Changing the repository asks for a new GitHub connection test.</CardDescription>
+        <CardDescription>Only owners see this. Changing the repository asks for a new connection test of its token.</CardDescription>
       </CardHeader>
       <CardContent>
         <form className="grid gap-4 sm:grid-cols-2" onSubmit={save} noValidate>
@@ -104,12 +113,13 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
           </div>
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="settings-repo">Repository URL</Label>
-            <Input id="settings-repo" value={repositoryUrl} disabled={local} placeholder="https://github.com/owner/repo"
+            <Input id="settings-repo" value={repositoryUrl} disabled={local} placeholder="https://github.com/owner/repo or https://gitlab.com/group/project"
                    onChange={(e) => setRepositoryUrl(e.target.value)} aria-invalid={!!field("repositoryUrl")} />
             {local
               ? <p className="text-xs text-muted-foreground">A demo repository set up by the demo profile. It cannot be changed here.</p>
               : <p className="text-xs text-muted-foreground">Leave empty to disconnect the repository. Branch and file links are accepted.</p>}
             {field("repositoryUrl") && <p className="text-sm text-destructive">{field("repositoryUrl")}</p>}
+            {!local && needsServerChoice(repositoryUrl) && <ServerChoice name="settings-server" value={server} onChange={setServer} />}
           </div>
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="settings-description">Description</Label>

@@ -41,7 +41,7 @@ from hauntops_worker.models import (
 )
 from hauntops_worker.models.stored import ProviderSource, mode_of
 from hauntops_worker.processor import process_job
-from hauntops_worker.secrets import credentials_for, load_key
+from hauntops_worker.secrets import config_for, credentials_for, load_key
 
 log = logging.getLogger("hauntops.worker")
 
@@ -200,7 +200,8 @@ def run(settings: Settings, stop: threading.Event) -> None:
                         log.info("Claimed discovery %s (attempt %d).", discovery.id, discovery.attempts)
                         log.info("Discovery %s finished: %s.", discovery.id,
                                  process_discovery(conn, discovery, settings.worker_id, settings.repos_root,
-                                                   credentials_for(conn, discovery.project_id, key), settings.github_api_base))
+                                                   credentials_for(conn, discovery.project_id, key), settings.github_api_base,
+                                                   settings.allow_private_hosts, config_for(conn, discovery.project_id)))
                         continue
                     log.info("Claimed job %s (attempt %d of %d).", job.id, job.attempts, job.max_attempts)
                     provider = providers.current(conn)

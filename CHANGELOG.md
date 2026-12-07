@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **More repository hosts.** GitLab (gitlab.com and self-hosted), Azure DevOps and GitHub Enterprise Server, read-only, for discovery, code mapping, history, diffs and the test sandbox. Each has a connection test; GitLab warns about tokens that can write.
+- **Private addresses are refused** for servers that project owners type in, unless `HAUNTOPS_ALLOW_PRIVATE_HOSTS=true`.
+
 - Removing someone from a project unassigns their incidents, and each incident's history says why.
 - Only active members can be assigned; disabled accounts cannot.
 - Auto-investigate starts nothing while the owner who turned it on is disabled, and switches itself off (audited) when that owner leaves or stops being an owner.

@@ -50,8 +50,35 @@ public class ProjectEditTests(PostgresFixture fixture)
     public async Task Other_hosts_are_stored_as_unsupported()
     {
         var (client, _) = await fixture.CreateSignedInClientAsync();
-        var project = await CreateAsync(client, new { name = "GitLab", repositoryUrl = "https://gitlab.com/acme/shop" });
+        var project = await CreateAsync(client, new { name = "Elsewhere", repositoryUrl = "https://git.example.com/acme/shop" });
         Assert.Equal("Unsupported", project.GetProperty("repositoryKind").GetString());
+    }
+
+    [Theory]
+    [InlineData("https://gitlab.com/acme/shop", null, "GitLab")]
+    [InlineData("https://dev.azure.com/acme/shop/_git/web", null, "AzureDevOps")]
+    [InlineData("https://8.8.8.8/acme/shop", "GitLab", "GitLab")]
+    public async Task Gitlab_azure_devops_and_self_hosted_repositories_are_stored_with_their_kind(string input, string? host, string kind)
+    {
+        var (client, _) = await fixture.CreateSignedInClientAsync();
+        var project = await CreateAsync(client, new { name = "Hosts", repositoryUrl = input, repositoryHost = host });
+        Assert.Equal(kind, project.GetProperty("repositoryKind").GetString());
+
+        var edited = await (await client.PatchAsJsonAsync($"/api/v1/projects/{project.GetProperty("id").GetGuid()}",
+            new { repositoryUrl = "https://8.8.4.4/acme/web", repositoryHost = "GitHubEnterprise" })).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("GitHubEnterprise", edited.GetProperty("repositoryKind").GetString());
+        Assert.Equal("https://8.8.4.4/acme/web", edited.GetProperty("repositoryUrl").GetString());
+    }
+
+    [Fact]
+    public async Task A_self_hosted_repository_on_a_private_address_is_refused()
+    {
+        var (client, _) = await fixture.CreateSignedInClientAsync();
+        var r = await client.PostAsJsonAsync("/api/v1/projects", new { name = "Private", repositoryUrl = "https://127.0.0.1/g/p", repositoryHost = "GitLab" });
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        var body = await r.Content.ReadAsStringAsync();
+        Assert.Contains("repositoryUrl", body);
+        Assert.Contains("HAUNTOPS_ALLOW_PRIVATE_HOSTS", body);
     }
 
     [Fact]

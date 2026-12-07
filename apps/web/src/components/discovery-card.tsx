@@ -19,6 +19,9 @@ const KIND_LABELS: Record<RepositoryKind, string> = {
   None: "not connected",
   Local: "local repository on the worker",
   GitHub: "GitHub",
+  GitHubEnterprise: "GitHub Enterprise",
+  GitLab: "GitLab",
+  AzureDevOps: "Azure DevOps",
   Unsupported: "unsupported host",
 };
 

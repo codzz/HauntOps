@@ -7,7 +7,10 @@ A project can point at one repository. Discovery reads the head of the project's
 | Kind | Set by | Readable today |
 |---|---|---|
 | `GitHub` | a `https://github.com/...` URL on project creation (branch and file links, `.git` URLs and SSH remotes are normalised) | Yes. Public repositories are read without a token; private ones need a read-only token saved on the Integrations page (see below). |
-| `Unsupported` | any other http(s) URL | No. Discovery fails and says the host is not supported. |
+| `GitLab` | a `https://gitlab.com/...` URL (nested groups, `/-/` page links, `.git` and SSH remotes are normalised), or any HTTPS address when the owner says it is a self-hosted GitLab | Yes. Public projects without a token; private ones need a token with `read_repository`. |
+| `AzureDevOps` | a `https://dev.azure.com/{org}/{project}/_git/{repo}` or `https://{org}.visualstudio.com/...` URL (`DefaultCollection`, page links and spaces are normalised) | Yes, with a personal access token with Code (Read); public projects without one. |
+| `GitHubEnterprise` | any HTTPS address when the owner says it is a GitHub Enterprise Server | Yes, through the GitHub integration (same token rules as GitHub). |
+| `Unsupported` | any other http(s) URL, when the owner does not say what the server runs | No. Discovery fails and says the host is not supported. |
 | `Local` | the demo profile seeder only (`local:<name>`) | Yes, from `HAUNTOPS_REPOS_ROOT` on the worker. |
 | `None` | no URL | Discovery is not offered. |
 
@@ -23,6 +26,33 @@ The worker reads GitHub repositories through the REST API. With a stored token (
 - `HAUNTOPS_GITHUB_API_BASE` (worker) and `Integrations__GitHubApiBase` (API) can point at another API host; the defaults are `https://api.github.com`.
 
 The tests run the adapter against a fake GitHub API that serves a demo fixture repository, and check that it returns the same commits, files and diffs as git.
+
+## GitHub Enterprise Server
+
+Choose **GitHub Enterprise Server** for the repository's address in the setup wizard or the project settings. The API is expected at `https://{server}/api/v3`; if yours answers elsewhere, set **API address** on the GitHub card of the Integrations page. The token is a GitHub token from that server with the same read-only permissions. Tarball downloads are followed only to the server itself or `codeload.github.com`.
+
+## GitLab (gitlab.com and self-hosted)
+
+The worker reads GitLab projects through REST API v4. With a token (personal, project or group access token with the `read_repository` scope) it is sent as `PRIVATE-TOKEN` to the project's own server only; without one, public projects are read anonymously. The connection test warns when the token has the `api` or `write_repository` scope.
+
+- Files of a commit come from `repository/archive.tar.gz` (same limits as GitHub; links are skipped, redirects are not followed).
+- History uses `repository/commits`; the files a commit changed and its diff come from `repository/commits/{sha}/diff`.
+- For a self-hosted GitLab, choose **Self-hosted GitLab** for the address. It must use HTTPS.
+
+## Azure DevOps
+
+The worker reads Azure DevOps Git repositories through the REST API (api-version 7.1) on `dev.azure.com`. A personal access token with **Code (Read)** is sent as Basic auth; Azure DevOps cannot report a token's other permissions, so use one with Code (Read) only. Azure DevOps answers a missing or wrong token with a sign-in page (HTTP 203), which HauntOps reports as such.
+
+- Files of a commit come from one zip of the tree (`items?recursionLevel=Full&$format=zip`); the sandbox gets them repacked as a gzip tar.
+- History uses `commits`, with each commit's parents and changed files. Azure DevOps has no unified diff endpoint, so the diff is built from the changed files at the commit and its first parent.
+
+## Self-hosted servers and private addresses
+
+Addresses that a project owner types in (a self-hosted GitLab, a GitHub Enterprise Server and its API address) must use HTTPS. They are refused when they resolve to a private, loopback or link-local address, both when they are saved and again when the worker connects, unless the installation sets `HAUNTOPS_ALLOW_PRIVATE_HOSTS=true` in `.env`. Set it when those servers run on your own network.
+
+## Not checked against real accounts
+
+The GitLab, Azure DevOps and GitHub Enterprise adapters are tested against fake APIs that answer in each service's documented format and serve a real git repository. They have not yet been run against real gitlab.com, Azure DevOps or GitHub Enterprise accounts.
 
 ## How it runs
 

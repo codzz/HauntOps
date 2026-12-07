@@ -9,6 +9,7 @@ import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { hostInfo } from "@/lib/repository-hosts";
 import type { Project } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
@@ -21,6 +22,12 @@ const initials = (name: string) =>
 function repositoryLabel(p: Project) {
   if (p.repositoryKind === "Local") return "Demo fixture repository";
   if (p.repositoryKind === "GitHub") return p.repositoryUrl?.replace(/^https:\/\/github\.com\//i, "") ?? "GitHub";
+  // Other hosts: the path after the server, with the host's name in front, e.g. "GitLab: group/project".
+  const host = hostInfo(p.repositoryKind);
+  if (host && p.repositoryUrl) {
+    const path = decodeURIComponent(new URL(p.repositoryUrl).pathname.slice(1).replace("/_git/", "/"));
+    return `${host.label}: ${path}`;
+  }
   return p.repositoryUrl ? "Repository not readable" : "No repository";
 }
 

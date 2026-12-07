@@ -14,7 +14,7 @@ import { ApiError, api, fieldError } from "@/lib/api";
 import type { IntegrationItem, IntegrationKind } from "@/lib/types";
 
 interface FieldSpec {
-  name: "siteUrl" | "email" | "projectKey" | "channelLabel";
+  name: "siteUrl" | "email" | "projectKey" | "channelLabel" | "apiBase";
   label: string;
   placeholder: string;
 }
@@ -24,6 +24,18 @@ const specs: Record<IntegrationKind, { title: string; secretLabel: string; permi
     title: "GitHub (source control)",
     secretLabel: "Fine-grained personal access token",
     permission: "Read-only access to the project's repository: Contents and Metadata (read). The repository comes from the project's repository URL.",
+    fields: [],
+  },
+  GitLab: {
+    title: "GitLab (source control)",
+    secretLabel: "Access token",
+    permission: "A personal, project or group access token with the read_repository scope only. Public projects need none. The project comes from the repository URL.",
+    fields: [],
+  },
+  AzureDevOps: {
+    title: "Azure DevOps (source control)",
+    secretLabel: "Personal access token",
+    permission: "A personal access token with Code (Read) only. Public projects need none. The repository comes from the repository URL.",
     fields: [],
   },
   Jira: {
@@ -50,10 +62,15 @@ const statusStyles: Record<string, string> = {
   NotTested: tone.muted,
 };
 
-export function IntegrationCard({ projectId, item, canManage, storageAvailable, onChanged }: {
-  projectId: string; item: IntegrationItem; canManage: boolean; storageAvailable: boolean; onChanged: () => void;
+// GitHub Enterprise only: the API address, when the server does not answer at https://{host}/api/v3.
+const API_BASE: FieldSpec = { name: "apiBase", label: "API address (optional; default https://{server}/api/v3)", placeholder: "https://github.example.com/api/v3" };
+
+export function IntegrationCard({ projectId, item, canManage, storageAvailable, onChanged, repositoryKind }: {
+  projectId: string; item: IntegrationItem; canManage: boolean; storageAvailable: boolean; onChanged: () => void; repositoryKind?: string;
 }) {
-  const spec = specs[item.kind];
+  const base = specs[item.kind];
+  const spec = item.kind === "GitHub" && repositoryKind === "GitHubEnterprise"
+    ? { ...base, title: "GitHub Enterprise (source control)", fields: [API_BASE] } : base;
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(spec.fields.map((f) => [f.name, item.config[f.name] ?? ""])));
   const [secret, setSecret] = useState("");
@@ -151,7 +168,7 @@ export function IntegrationCard({ projectId, item, canManage, storageAvailable, 
         {error && (
           <Alert variant="destructive" role="alert">
             <AlertDescription>
-              {fieldError(error, "secret") ?? fieldError(error, "repository") ?? fieldError(error, "siteUrl") ??
+              {fieldError(error, "secret") ?? fieldError(error, "repository") ?? fieldError(error, "apiBase") ?? fieldError(error, "siteUrl") ??
                fieldError(error, "email") ?? fieldError(error, "projectKey") ?? fieldError(error, "channelLabel") ?? error.message}
             </AlertDescription>
           </Alert>

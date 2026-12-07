@@ -11,7 +11,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HauntOps.Api.Integrations;
 
-public record SaveIntegrationRequest(string? Secret, string? SiteUrl, string? Email, string? ProjectKey, string? ChannelLabel);
+/// <summary>ApiBase is for GitHub Enterprise only: the API address when it is not https://{host}/api/v3.</summary>
+public record SaveIntegrationRequest(string? Secret, string? SiteUrl, string? Email, string? ProjectKey, string? ChannelLabel, string? ApiBase = null);
 
 public record IntegrationDto(
     IntegrationKind Kind, bool Configured, JsonElement Config, string? SecretHint, IntegrationStatus? Status,
@@ -40,7 +41,7 @@ public static partial class IntegrationEndpoints
         });
 
         group.MapPut("/{kind}", async (Guid id, string kind, SaveIntegrationRequest request, ClaimsPrincipal principal,
-            HauntOpsDbContext db, SecretProtector protector, CancellationToken ct) =>
+            HauntOpsDbContext db, SecretProtector protector, HauntOps.Api.Security.OutboundGuard guard, CancellationToken ct) =>
         {
             if (!TryKind(kind, out var k)) return Results.NotFound();
             var userId = principal.GetUserId();
@@ -52,6 +53,10 @@ public static partial class IntegrationEndpoints
             var project = await db.Projects.SingleAsync(p => p.Id == id, ct);
             var existing = await db.Integrations.FirstOrDefaultAsync(i => i.ProjectId == id && i.Kind == k, ct);
             var (errors, config) = Validate(k, request, existing is not null, project);
+            // An API address the owner typed in is checked like a self-hosted repository address.
+            if (errors.Count == 0 && k == IntegrationKind.GitHub && !string.IsNullOrWhiteSpace(request.ApiBase)
+                && await guard.CheckAsync(new Uri(request.ApiBase.Trim()), ct) is { } refused)
+                errors["apiBase"] = [refused];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
             var now = DateTimeOffset.UtcNow;
@@ -153,13 +158,27 @@ public static partial class IntegrationEndpoints
         switch (kind)
         {
             case IntegrationKind.GitHub:
-                if (project.RepositoryKind != RepositoryKind.GitHub || ConnectionTester.ParseGitHubRepository(project.RepositoryUrl) is null)
-                    errors["repository"] = ["Set the project's repository URL to a github.com repository first."];
-                else
+                if (ConnectionTester.ParseGitHubRepository(project.RepositoryUrl, project.RepositoryKind) is not var (owner, repo))
                 {
-                    var (owner, repo) = ConnectionTester.ParseGitHubRepository(project.RepositoryUrl)!.Value;
-                    config = new { repository = $"{owner}/{repo}" };
+                    errors["repository"] = ["Set the project's repository URL to a GitHub or GitHub Enterprise repository first."];
+                    break;
                 }
+                var apiBase = r.ApiBase?.Trim().TrimEnd('/');
+                if (apiBase is { Length: > 0 } && project.RepositoryKind != RepositoryKind.GitHubEnterprise)
+                    errors["apiBase"] = ["An API address is only used for GitHub Enterprise repositories."];
+                else if (apiBase is { Length: > 0 } && (apiBase.Length > 500 || !Uri.TryCreate(apiBase, UriKind.Absolute, out var api) || api.Scheme != Uri.UriSchemeHttps))
+                    errors["apiBase"] = ["The API address must be an https:// URL."];
+                config = new { repository = $"{owner}/{repo}", apiBase = string.IsNullOrEmpty(apiBase) ? null : apiBase };
+                break;
+            case IntegrationKind.GitLab:
+                if (project.RepositoryKind != RepositoryKind.GitLab || ConnectionTester.ParseGitLabRepository(project.RepositoryUrl) is not var (baseUrl, path))
+                    errors["repository"] = ["Connect a GitLab repository to this project first."];
+                else config = new { repository = path, baseUrl };
+                break;
+            case IntegrationKind.AzureDevOps:
+                if (project.RepositoryKind != RepositoryKind.AzureDevOps || ConnectionTester.ParseAzureRepository(project.RepositoryUrl) is not var (org, azureProject, azureRepo))
+                    errors["repository"] = ["Connect an Azure DevOps repository to this project first."];
+                else config = new { organization = org, project = azureProject, repository = azureRepo };
                 break;
             case IntegrationKind.Jira:
                 var site = r.SiteUrl?.Trim().TrimEnd('/');

@@ -73,6 +73,16 @@ def credentials_for(conn: psycopg.Connection[Any], project_id: uuid.UUID, key: b
     return lambda kind: integration_secret(conn, project_id, kind, key)[0]
 
 
+def config_for(conn: psycopg.Connection[Any], project_id: uuid.UUID):  # noqa: ANN201
+    """The non-secret settings of a project's integrations, by kind ({} when there is none). Nothing is decrypted."""
+    def read(kind: str) -> dict[str, Any]:
+        with conn.transaction(), conn.cursor() as cur:
+            cur.execute("SELECT config FROM integrations WHERE project_id = %s AND kind = %s", (project_id, kind))
+            row = cur.fetchone()
+        return dict(row["config"] or {}) if row else {}
+    return read
+
+
 def integration_secret(conn: psycopg.Connection[Any], project_id: uuid.UUID, kind: str, key: bytes | None) -> tuple[SecretStr, dict[str, Any]]:
     """The decrypted credential and non-secret settings of a project's integration of one kind."""
     with conn.transaction(), conn.cursor() as cur:

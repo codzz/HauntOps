@@ -28,7 +28,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M2b replay by default | **Partly.** Settings and System status show the mode; the incident page still only lists it as a limitation. |
 | M3 edit and delete projects | **Fixed.** |
 | M4 public repositories without a token | **Fixed** (0.3.0). Checked against `octocat/Hello-World` without a token. |
-| M5 other repository hosts | **Not done.** |
+| M5 other repository hosts | **Fixed** (Phase 1): GitLab (gitlab.com and self-hosted), Azure DevOps and GitHub Enterprise Server per project, with connection tests and a private-address guard. Tested against fake APIs; not yet checked against real accounts. Bitbucket is still not supported. |
 | M6 rename services | **Fixed** (0.3.0). |
 | M7 user administration | **Fixed** (disable, administrator role, temporary password). |
 | M8 forgot password, email | **Partly.** Administrators can reset a password; there is still no email or self-service reset. |

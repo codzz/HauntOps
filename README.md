@@ -54,7 +54,7 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
 ### Actions and integrations
 - **A person approves every outside action.** Jira issues and Slack messages show the exact text before approval. Failures are recorded honestly, and an owner can try again with the same content.
 - **Pick your model provider.** Choose it in Settings: OpenAI, Anthropic, Azure OpenAI, Google Gemini, OpenRouter, Ollama, or any OpenAI-compatible server. Saving tests it, and the next investigation uses it without a restart.
-- **GitHub.** Public repositories need no token; private ones need a read-only token. A discovery step finds the languages, frameworks and test tools, and shows the file behind each finding.
+- **GitHub, GitHub Enterprise, GitLab and Azure DevOps.** Public repositories need no token; private ones need a read-only token. Self-hosted GitLab and GitHub Enterprise servers work too. A discovery step finds the languages, frameworks and test tools, and shows the file behind each finding.
 - **Log ingestion.** Send structured JSON or OpenTelemetry OTLP/HTTP, gzip, deflate or Brotli compressed. Secrets are redacted before storage, and old logs are deleted after a retention period you set.
 
 ### Security and operations
@@ -170,7 +170,7 @@ The parts share a set of JSON Schema contracts in [`contracts/`](contracts). C# 
 
 The demo is a starting point. To investigate a real service:
 
-1. **Create a project.** A five-step wizard connects a GitHub repository (public repositories need no token; private ones need a read-only token), then discovers the languages, frameworks and test tools and shows the file behind each finding. See [docs/repositories.md](docs/repositories.md).
+1. **Create a project.** A five-step wizard connects a repository on GitHub, GitHub Enterprise, GitLab (gitlab.com or self-hosted) or Azure DevOps (public repositories need no token; private ones need a read-only token), then discovers the languages, frameworks and test tools and shows the file behind each finding. See [docs/repositories.md](docs/repositories.md).
 2. **Send logs.** Use a project token with structured JSON or OpenTelemetry OTLP/HTTP:
    ```bash
    curl -X POST "http://127.0.0.1:8080/api/v1/projects/$PROJECT_ID/logs" \
@@ -185,12 +185,15 @@ Code analysis currently covers **C#, TypeScript and Python**. For other language
 
 ## Integrations
 
-Every integration is optional and set up per project. Project owners configure GitHub, Jira and Slack on the **Integrations** page. Credentials are encrypted with AES-256-GCM before they reach the database, and the API only ever shows their last four characters.
+Every integration is optional and set up per project. Project owners configure source control, Jira and Slack on the **Integrations** page. Credentials are encrypted with AES-256-GCM before they reach the database, and the API only ever shows their last four characters.
 
 | Integration | What HauntOps does with it | What you provide | Docs |
 |---|---|---|---|
 | **LLM** | The triage stage sends the incident to the model and gets back a structured summary, validated against a JSON Schema. Administrators pick the provider on the Settings page: OpenAI, Anthropic (its own Messages API), Azure OpenAI, Google Gemini, OpenRouter, a local Ollama, or any OpenAI-compatible server such as vLLM or LM Studio. Saving tests it at once, and the next investigation uses it without a restart. Runs can be recorded and replayed later with no key. | Provider, model and key on the Settings page (or the `HAUNTOPS_MODEL_*` settings in `.env`) | [operations.md](docs/operations.md#choosing-the-model) |
 | **GitHub** | Reads the repository for discovery, code mapping, commit history and tests. Public repositories are read without a token (GitHub allows 60 requests an hour this way). The connection test warns you if a token can also write. | Nothing for a public repository; for a private one, a fine-grained token with Contents: read and Metadata: read | [repositories.md](docs/repositories.md) |
+| **GitHub Enterprise Server** | The same, on your own server (API at `https://{server}/api/v3` or an address you set). | A token from that server with the same read-only permissions | [repositories.md](docs/repositories.md#github-enterprise-server) |
+| **GitLab** | The same, for gitlab.com or a self-hosted GitLab. The connection test warns about tokens with write scopes. | Nothing for a public project; otherwise a token with `read_repository` | [repositories.md](docs/repositories.md#gitlab-gitlabcom-and-self-hosted) |
+| **Azure DevOps** | The same, for Azure DevOps Git repositories. | A personal access token with Code (Read) | [repositories.md](docs/repositories.md#azure-devops) |
 | **Jira** | Creates an issue from the investigation report after a project owner approves the exact text. The link to the new issue is recorded with the approval. | Atlassian Cloud site, account email, API token and project key | [integrations.md](docs/integrations.md) |
 | **Slack** | Posts the investigation summary to a channel after a project owner approves the exact text. | Incoming webhook URL | [integrations.md](docs/integrations.md) |
 | **OpenTelemetry** | Accepts logs over OTLP/HTTP (JSON) from the OpenTelemetry Collector or an SDK. | A project ingestion token | [ingestion.md](docs/ingestion.md) |
@@ -210,7 +213,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 418 tests, the worker 261 and the sandbox 11. There are also 95 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 483 tests, the worker 319 and the sandbox 11. There are also 98 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test
