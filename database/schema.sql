@@ -1640,3 +1640,143 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207105738_AccountTokens') THEN
+    CREATE TABLE account_tokens (
+        id uuid NOT NULL,
+        purpose character varying(20) NOT NULL,
+        user_id uuid,
+        email character varying(320) NOT NULL,
+        payload_json jsonb,
+        token_hash character varying(64) NOT NULL,
+        expires_at timestamp with time zone NOT NULL,
+        used_at timestamp with time zone,
+        revoked_at timestamp with time zone,
+        created_by_user_id uuid,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_account_tokens PRIMARY KEY (id),
+        CONSTRAINT fk_account_tokens_users_created_by_user_id FOREIGN KEY (created_by_user_id) REFERENCES users (id) ON DELETE SET NULL,
+        CONSTRAINT fk_account_tokens_users_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207105738_AccountTokens') THEN
+    CREATE INDEX ix_account_tokens_created_by_user_id ON account_tokens (created_by_user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207105738_AccountTokens') THEN
+    CREATE INDEX ix_account_tokens_purpose_email ON account_tokens (purpose, email);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207105738_AccountTokens') THEN
+    CREATE UNIQUE INDEX ix_account_tokens_token_hash ON account_tokens (token_hash);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207105738_AccountTokens') THEN
+    CREATE INDEX ix_account_tokens_user_id ON account_tokens (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207105738_AccountTokens') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207105738_AccountTokens', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207111546_TwoStepSignIn') THEN
+    ALTER TABLE users ADD recovery_code_hashes text[] NOT NULL DEFAULT ('{}'::text[]);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207111546_TwoStepSignIn') THEN
+    ALTER TABLE users ADD totp_enabled_at timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207111546_TwoStepSignIn') THEN
+    ALTER TABLE users ADD totp_last_step bigint NOT NULL DEFAULT 0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207111546_TwoStepSignIn') THEN
+    ALTER TABLE users ADD totp_secret character varying(500);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207111546_TwoStepSignIn') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207111546_TwoStepSignIn', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207112303_SingleSignOn') THEN
+    CREATE TABLE external_logins (
+        id uuid NOT NULL,
+        issuer character varying(500) NOT NULL,
+        subject character varying(255) NOT NULL,
+        user_id uuid NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_external_logins PRIMARY KEY (id),
+        CONSTRAINT fk_external_logins_users_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207112303_SingleSignOn') THEN
+    CREATE UNIQUE INDEX ix_external_logins_issuer_subject ON external_logins (issuer, subject);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207112303_SingleSignOn') THEN
+    CREATE INDEX ix_external_logins_user_id ON external_logins (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207112303_SingleSignOn') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207112303_SingleSignOn', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
