@@ -1,6 +1,6 @@
 # Structured log ingestion
 
-HauntOps investigates logs that you send to it. There is no log agent and no vendor integration yet. Any system that can make an HTTP request can send structured logs.
+HauntOps investigates logs that you send to it. Any system that can make an HTTP request can send structured logs. Logs kept in Grafana Loki, Elastic or Azure Monitor can instead be read at investigation time ([observability.md](observability.md)).
 
 Schema: [`contracts/log-ingest-request.schema.json`](../contracts/log-ingest-request.schema.json)
 

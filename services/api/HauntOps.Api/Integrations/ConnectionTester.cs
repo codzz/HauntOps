@@ -31,6 +31,8 @@ public sealed partial class ConnectionTester(IHttpClientFactory httpFactory, ICo
                 IntegrationKind.Slack => new ConnectionResult(null,
                     "Not tested: Slack incoming webhooks have no read-only check, and a test would post a message to the channel. " +
                     "The webhook URL format is valid. The first approved notification will show whether it works."),
+                IntegrationKind.Prometheus or IntegrationKind.Loki or IntegrationKind.Elastic or IntegrationKind.AzureMonitor =>
+                    await ObservabilityAsync(integration, secret, ct),
                 _ => new ConnectionResult(IntegrationStatus.Failed, "Unknown integration kind.")
             };
         }

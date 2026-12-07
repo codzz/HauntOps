@@ -376,6 +376,11 @@ public class LogRecord
     public string Attributes { get; set; } = "{}";
     public DataOrigin Origin { get; set; } = DataOrigin.Live;
     public DateTimeOffset IngestedAt { get; set; }
+    /// <summary>
+    /// True when the worker read the record from a connected log source (Loki, Elastic, Azure Monitor) during an
+    /// investigation. Detection ignores pulled records, so an investigation never opens incidents from its own reads.
+    /// </summary>
+    public bool Pulled { get; set; }
 }
 
 /// <summary>

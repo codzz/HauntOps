@@ -1,6 +1,6 @@
 "use client";
 
-import { Bug, FileCode2, FlaskConical, GitCommitHorizontal, ScrollText, Search } from "lucide-react";
+import { Activity, Bug, FileCode2, FlaskConical, GitCommitHorizontal, ScrollText, Search } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { CappedNote, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ const typeIcon: Record<Evidence["type"], typeof Bug> = {
   Analyzer: Search,
   Reproduction: FlaskConical,
   Other: Bug,
+  Metric: Activity,
 };
 
 const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });

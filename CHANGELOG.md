@@ -4,6 +4,8 @@
 
 - **More repository hosts.** GitLab (gitlab.com and self-hosted), Azure DevOps and GitHub Enterprise Server, read-only, for discovery, code mapping, history, diffs and the test sandbox. Each has a connection test; GitLab warns about tokens that can write.
 - **Private addresses are refused** for servers that project owners type in, unless `HAUNTOPS_ALLOW_PRIVATE_HOSTS=true`.
+- **Logs from Grafana Loki, Elastic and Azure Monitor.** Investigations read the incident's window from a connected source, so logs no longer have to be pushed first. Pulled records are analysed like pushed ones, never trigger detection, and a source that cannot be read becomes a limitation.
+- **Prometheus metrics.** A new metrics stage runs each project's PromQL queries over the window and reports series that rose after the incident started, as Metric evidence and on the report timeline.
 
 - Removing someone from a project unassigns their incidents, and each incident's history says why.
 - Only active members can be assigned; disabled accounts cannot.

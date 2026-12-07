@@ -60,7 +60,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M34 sandbox dependencies | **Partly.** .NET 8, 9 and 10 test projects run offline; Python packages beyond pytest and Node, Go and Java runners are still missing. |
 | M35 OTLP protobuf and gRPC | **Not done.** |
 | M36 search logs | **Not done.** |
-| M37 pull-based log sources | **Not done.** |
+| M37 pull-based log sources | **Fixed** (Phase 2): Grafana Loki, Elastic and Azure Monitor are read at investigation time, and Prometheus metrics have their own stage. Tested against fake APIs; not yet checked against real accounts. CloudWatch is still not supported. |
 | M38 worker concurrency | **Partly.** Several workers are safe and documented (`--scale worker=2`); the sandbox still runs one test at a time. |
 | M39 change the password at first sign-in | **Fixed.** |
 | M40 administrators and projects | **Partly.** The installation audit trail keeps deleted projects' history; administrators still cannot manage projects they are not members of. |

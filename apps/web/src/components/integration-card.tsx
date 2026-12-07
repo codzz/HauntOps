@@ -12,6 +12,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, api, fieldError } from "@/lib/api";
 import type { IntegrationItem, IntegrationKind } from "@/lib/types";
+import type { SourceKind } from "@/components/source-integration-card";
+
+type CardKind = Exclude<IntegrationKind, SourceKind>;
 
 interface FieldSpec {
   name: "siteUrl" | "email" | "projectKey" | "channelLabel" | "apiBase";
@@ -19,7 +22,7 @@ interface FieldSpec {
   placeholder: string;
 }
 
-const specs: Record<IntegrationKind, { title: string; secretLabel: string; permission: string; fields: FieldSpec[] }> = {
+const specs: Record<CardKind, { title: string; secretLabel: string; permission: string; fields: FieldSpec[] }> = {
   GitHub: {
     title: "GitHub (source control)",
     secretLabel: "Fine-grained personal access token",
@@ -68,7 +71,7 @@ const API_BASE: FieldSpec = { name: "apiBase", label: "API address (optional; de
 export function IntegrationCard({ projectId, item, canManage, storageAvailable, onChanged, repositoryKind }: {
   projectId: string; item: IntegrationItem; canManage: boolean; storageAvailable: boolean; onChanged: () => void; repositoryKind?: string;
 }) {
-  const base = specs[item.kind];
+  const base = specs[item.kind as CardKind];
   const spec = item.kind === "GitHub" && repositoryKind === "GitHubEnterprise"
     ? { ...base, title: "GitHub Enterprise (source control)", fields: [API_BASE] } : base;
   const [values, setValues] = useState<Record<string, string>>(() =>

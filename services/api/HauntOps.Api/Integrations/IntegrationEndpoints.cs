@@ -11,8 +11,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HauntOps.Api.Integrations;
 
-/// <summary>ApiBase is for GitHub Enterprise only: the API address when it is not https://{host}/api/v3.</summary>
-public record SaveIntegrationRequest(string? Secret, string? SiteUrl, string? Email, string? ProjectKey, string? ChannelLabel, string? ApiBase = null);
+/// <summary>
+/// ApiBase is for GitHub Enterprise only: the API address when it is not https://{host}/api/v3. Settings is for the log
+/// and metric sources (Prometheus, Loki, Elastic, Azure Monitor); see ObservabilitySettings.
+/// </summary>
+public record SaveIntegrationRequest(string? Secret, string? SiteUrl, string? Email, string? ProjectKey, string? ChannelLabel, string? ApiBase = null,
+    JsonElement? Settings = null);
 
 public record IntegrationDto(
     IntegrationKind Kind, bool Configured, JsonElement Config, string? SecretHint, IntegrationStatus? Status,
@@ -52,17 +56,31 @@ public static partial class IntegrationEndpoints
 
             var project = await db.Projects.SingleAsync(p => p.Id == id, ct);
             var existing = await db.Integrations.FirstOrDefaultAsync(i => i.ProjectId == id && i.Kind == k, ct);
-            var (errors, config) = Validate(k, request, existing is not null, project);
+            var (errors, config, usesSecret) = Validate(k, request, existing is not null, existing?.SecretCiphertext is not null, project);
             // An API address the owner typed in is checked like a self-hosted repository address.
             if (errors.Count == 0 && k == IntegrationKind.GitHub && !string.IsNullOrWhiteSpace(request.ApiBase)
                 && await guard.CheckAsync(new Uri(request.ApiBase.Trim()), ct) is { } refused)
                 errors["apiBase"] = [refused];
+            // A saved credential never follows a log or metric source to another server: the owner must enter it again.
+            if (errors.Count == 0 && usesSecret && string.IsNullOrWhiteSpace(request.Secret) && existing?.SecretCiphertext is not null
+                && ObservabilitySettings.IsObservability(k) && k != IntegrationKind.AzureMonitor
+                && !string.Equals(OriginOf(BaseUrlOrNull(existing.Config)), OriginOf(BaseUrlOf(config)), StringComparison.Ordinal))
+                errors["secret"] = ["The server address changed. Enter the credential again, so a saved credential is never sent to a new server."];
+            if (errors.Count == 0 && ObservabilitySettings.IsObservability(k) && k != IntegrationKind.AzureMonitor
+                && await guard.CheckAsync(new Uri(BaseUrlOf(config)), ct) is { } refusedServer)
+                errors["baseUrl"] = [refusedServer];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
             var now = DateTimeOffset.UtcNow;
             var integration = existing ?? new Integration { Id = Guid.NewGuid(), ProjectId = id, Kind = k, CreatedBy = userId, CreatedAt = now };
             integration.Config = config;
-            if (!string.IsNullOrWhiteSpace(request.Secret))
+            if (!usesSecret)
+            {
+                // A source without authentication keeps no credential, so an old one cannot be sent by mistake.
+                integration.SecretCiphertext = null;
+                integration.SecretHint = null;
+            }
+            else if (!string.IsNullOrWhiteSpace(request.Secret))
             {
                 var secret = request.Secret.Trim();
                 integration.SecretCiphertext = protector.Protect(secret, AssociatedData(integration));
@@ -97,13 +115,16 @@ public static partial class IntegrationEndpoints
             if (role is null) return Results.NotFound();
             if (role != ProjectRole.Owner) return Results.Problem("Only project owners can test integrations.", statusCode: StatusCodes.Status403Forbidden);
             var integration = await db.Integrations.FirstOrDefaultAsync(i => i.ProjectId == id && i.Kind == k, ct);
-            if (integration?.SecretCiphertext is null) return Results.NotFound();
+            // A log or metric source without authentication is tested without a credential.
+            var anonymous = integration is not null && ObservabilitySettings.IsObservability(k)
+                            && ObservabilitySettings.AuthOf(k, integration.Config) == ObservabilitySettings.AuthNone;
+            if (integration is null || (integration.SecretCiphertext is null && !anonymous)) return Results.NotFound();
             if (!protector.IsConfigured) return Results.Problem(protector.Problem, statusCode: StatusCodes.Status409Conflict);
 
-            string secret;
+            var secret = "";
             try
             {
-                secret = protector.Unprotect(integration.SecretCiphertext, AssociatedData(integration));
+                if (integration.SecretCiphertext is not null) secret = protector.Unprotect(integration.SecretCiphertext, AssociatedData(integration));
             }
             catch (System.Security.Cryptography.CryptographicException)
             {
@@ -134,6 +155,21 @@ public static partial class IntegrationEndpoints
         });
     }
 
+    private static string? BaseUrlOrNull(string config)
+    {
+        using var doc = JsonDocument.Parse(config);
+        return doc.RootElement.TryGetProperty("baseUrl", out var b) && b.ValueKind == JsonValueKind.String ? b.GetString() : null;
+    }
+
+    private static string? OriginOf(string? url) =>
+        url is not null && Uri.TryCreate(url, UriKind.Absolute, out var u) ? $"{u.Scheme}://{u.IdnHost.ToLowerInvariant()}:{u.Port}" : null;
+
+    private static string BaseUrlOf(string config)
+    {
+        using var doc = JsonDocument.Parse(config);
+        return doc.RootElement.GetProperty("baseUrl").GetString()!;
+    }
+
     /// <summary>Binds a ciphertext to its row and kind. The worker uses the same string.</summary>
     public static string AssociatedData(Integration i) => $"integration:{i.Id}:{i.Kind}";
 
@@ -146,10 +182,19 @@ public static partial class IntegrationEndpoints
     private static IntegrationDto ToDto(Integration i) => new(
         i.Kind, true, JsonDocument.Parse(i.Config).RootElement.Clone(), i.SecretHint, i.Status, i.LastCheckedAt, i.LastCheckResult, i.UpdatedAt);
 
-    private static (Dictionary<string, string[]> Errors, string Config) Validate(IntegrationKind kind, SaveIntegrationRequest r, bool exists, Project project)
+    private static (Dictionary<string, string[]> Errors, string Config, bool UsesSecret) Validate(
+        IntegrationKind kind, SaveIntegrationRequest r, bool exists, bool hasStoredSecret, Project project)
     {
-        var errors = new Dictionary<string, string[]>();
         var secret = r.Secret?.Trim();
+        if (ObservabilitySettings.IsObservability(kind))
+        {
+            var (sourceErrors, sourceConfig, usesSecret) = ObservabilitySettings.Validate(kind, r.Settings, secret, hasStoredSecret);
+            if (!sourceErrors.ContainsKey("secret") && secret is { Length: > 0 } && (secret.Length > 2000 || secret.Any(char.IsWhiteSpace)))
+                sourceErrors["secret"] = ["The credential must be at most 2000 characters with no spaces."];
+            return (sourceErrors, JsonSerializer.Serialize(sourceConfig), usesSecret);
+        }
+
+        var errors = new Dictionary<string, string[]>();
         if (!exists && string.IsNullOrEmpty(secret)) errors["secret"] = ["A credential is required."];
         else if (secret is { Length: > 0 } && (secret.Length > 2000 || secret.Any(char.IsWhiteSpace)))
             errors["secret"] = ["The credential must be at most 2000 characters with no spaces."];
@@ -199,7 +244,7 @@ public static partial class IntegrationEndpoints
                 config = new { channelLabel = string.IsNullOrEmpty(label) ? null : label };
                 break;
         }
-        return (errors, JsonSerializer.Serialize(config));
+        return (errors, JsonSerializer.Serialize(config), true);
     }
 
     [GeneratedRegex("^[A-Z][A-Z0-9_]{1,9}$")]

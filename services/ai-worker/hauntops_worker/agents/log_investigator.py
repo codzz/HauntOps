@@ -39,6 +39,7 @@ RELIABILITY_GROUP = 0.9
 RELIABILITY_CHAIN = 0.8
 RELIABILITY_KEYWORD = 0.5
 NOTES_STRUCTURED = "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service."
+NOTES_PULLED = "Read from {sources} at investigation time. Timestamps are as stored by that system."
 NOTES_CHAIN = "Correlated by request id. Correct only if services pass the id along unchanged."
 NOTES_KEYWORD = "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record."
 DEMO_NOTE = " Demo fixture data, not live evidence."
@@ -63,6 +64,7 @@ class LogRow:
     source: str
     source_record_id: str | None
     origin: Origin
+    pulled: bool = False  # read from a connected log source (Loki, Elastic, Azure Monitor) during an investigation
 
 
 PATTERN_LIMIT = 300
@@ -124,6 +126,16 @@ def _notes(base: str, origin: Origin) -> str:
     return base + (DEMO_NOTE if origin == "Demo" else "")
 
 
+def _group_notes(rows: list[LogRow], origin: Origin) -> str:
+    pulled = sorted({r.source for r in rows if r.pulled})
+    if not pulled:
+        return _notes(NOTES_STRUCTURED, origin)
+    text = NOTES_PULLED.format(sources=", ".join(pulled))
+    if any(not r.pulled for r in rows):
+        text += " Some records were ingested through the HauntOps log API."
+    return _notes(text, origin)
+
+
 def _record_metadata(rows: list[LogRow]) -> dict[str, Any]:
     return {
         "recordIds": [r.id for r in rows[:MAX_RECORD_IDS]],
@@ -133,14 +145,15 @@ def _record_metadata(rows: list[LogRow]) -> dict[str, Any]:
     }
 
 
-def _unavailable(window_start: datetime, window_end: datetime, project_id: str) -> LogInvestigatorOutput:
+def _unavailable(window_start: datetime, window_end: datetime, project_id: str, pull_notes: list[str]) -> LogInvestigatorOutput:
     return LogInvestigatorOutput.model_validate({
         "schemaVersion": 1, "agent": AGENT_NAME, "status": "unavailable",
         "summary": "No logs have been ingested for this project, so there is no log evidence.",
         "findings": [], "evidenceIds": [], "errors": [],
         "missingInformation": ["Application logs for the affected services."],
         "limitations": [f"No log records exist for this project. Send structured logs to POST /api/v1/projects/{project_id}/logs "
-                        "(see docs/log-ingestion.md)."],
+                        "(see docs/log-ingestion.md), or connect Grafana Loki, Elastic or Azure Monitor on the Integrations page.",
+                        *pull_notes][:20],
         "timeWindow": {"start": window_start, "end": window_end},
         "recordsScanned": 0, "scanTruncated": False, "errorGroups": [],
     })
@@ -148,12 +161,20 @@ def _unavailable(window_start: datetime, window_end: datetime, project_id: str) 
 
 def investigate(
     rows: list[LogRow], *, window_start: datetime, window_end: datetime, project_id: str, project_has_logs: bool, truncated: bool,
+    pull_notes: list[str] | None = None, sources_read: list[str] | None = None,
 ) -> tuple[LogInvestigatorOutput, list[EvidenceDraft]]:
-    if not project_has_logs:
-        return _unavailable(window_start, window_end, project_id), []
+    """
+    project_has_logs: the project has pushed (ingested) logs. sources_read: connected log sources that answered for this
+    window; pull_notes: limitations from reading them. With neither pushed logs nor a source that answered, there is no
+    log evidence and the stage is unavailable.
+    """
+    pull_notes = list(pull_notes or [])
+    sources_read = list(sources_read or [])
+    if not project_has_logs and not sources_read:
+        return _unavailable(window_start, window_end, project_id, pull_notes), []
 
     findings: list[str] = []
-    limitations: list[str] = []
+    limitations: list[str] = list(pull_notes)
     missing: list[str] = []
     evidence: list[EvidenceDraft] = []
     if truncated:
@@ -164,8 +185,11 @@ def investigate(
             "timeWindow": {"start": window_start, "end": window_end}, "recordsScanned": len(rows), "scanTruncated": truncated}
 
     if not rows:
-        limitations.append("Logs exist for this project, but none fall inside the investigation window. "
-                           "Check the incident start time.")
+        if sources_read:
+            limitations.append(f"{', '.join(sources_read)} returned no records for the investigated services in the window.")
+        if project_has_logs:
+            limitations.append("Logs exist for this project, but none fall inside the investigation window. "
+                               "Check the incident start time.")
         return LogInvestigatorOutput.model_validate({
             **base, "summary": f"No log records were found between {_ts(window_start)} and {_ts(window_end)}.",
             "findings": [], "evidenceIds": [], "missingInformation": ["Log records from the incident time window."],
@@ -192,7 +216,7 @@ def investigate(
             title=truncate(f"{_records(len(members))} from {service}: \"{truncate(fp, 120)}\"", 300),
             summary=(f"{_records(len(members))} at level {members[0].level.lower()} from {service} between {_ts(members[0].logged_at)} "
                      f"and {_ts(members[-1].logged_at)}. Message pattern: {fp}"),
-            reliability=RELIABILITY_GROUP, reliability_notes=_notes(NOTES_STRUCTURED, origin), origin=origin,
+            reliability=RELIABILITY_GROUP, reliability_notes=_group_notes(members, origin), origin=origin,
             source_ref=f"log_records/{members[0].id}", occurred_at=members[0].logged_at, excerpt=_excerpt(members),
             metadata={**_record_metadata(members), "kind": "error_group", "service": service, "pattern": fp,
                       "firstSeen": _ts(members[0].logged_at), "lastSeen": _ts(members[-1].logged_at),

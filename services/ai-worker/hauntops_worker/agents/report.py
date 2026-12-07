@@ -73,7 +73,7 @@ def build(
 
     unknowns: list[str] = []
     limitations: list[str] = []
-    for name in ("triage", "log_investigator", "code_investigator", "test_runner", "analyst_critic"):
+    for name in ("triage", "log_investigator", "metrics_investigator", "code_investigator", "test_runner", "analyst_critic"):
         out = stage_outputs.get(name) or {}
         unknowns += [str(m) for m in out.get("missingInformation") or []]
         limitations += [f"{name.replace('_', ' ')}: {lim}" for lim in out.get("limitations") or []]
@@ -92,6 +92,8 @@ def build(
             timeline.append({"at": e.occurred_at, "label": _one_line(e.title, 500), "evidenceRefs": [refs[e.id]]})
         elif kind == "deploy_keywords" and e.occurred_at:
             timeline.append({"at": e.occurred_at, "label": "Log records mention a deployment or release", "evidenceRefs": [refs[e.id]]})
+        elif kind == "metric_query" and e.occurred_at and any(s.get("rose") for s in e.metadata.get("series") or []):
+            timeline.append({"at": e.occurred_at, "label": _one_line(f"Metric rose: {e.title}", 500), "evidenceRefs": [refs[e.id]]})
         elif kind == "error_group" and e.metadata.get("firstSeen"):
             timeline.append({"at": datetime.fromisoformat(e.metadata["firstSeen"]),
                              "label": _one_line(f"First error of group: {e.title}", 500), "evidenceRefs": [refs[e.id]]})

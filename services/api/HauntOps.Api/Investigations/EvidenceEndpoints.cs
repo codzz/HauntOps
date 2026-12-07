@@ -59,6 +59,7 @@ public static class EvidenceEndpoints
             EvidenceType.SourceFile => EvidenceItemType.SourceFile,
             EvidenceType.Analyzer => EvidenceItemType.Analyzer,
             EvidenceType.Reproduction => EvidenceItemType.Reproduction,
+            EvidenceType.Metric => EvidenceItemType.Metric,
             _ => EvidenceItemType.Other
         },
         Provider = e.Provider,

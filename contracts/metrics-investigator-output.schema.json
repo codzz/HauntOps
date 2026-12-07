@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/metrics-investigator-output.schema.json",
+  "title": "MetricsInvestigatorOutput",
+  "description": "Output of the metrics investigator, stored in agent_runs.output. Deterministic (no model call): it runs the project's Prometheus queries over the investigation window and reports series that rose clearly after the incident started. Every query that returned series is backed by a Metric evidence row.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "agent", "status", "summary", "findings", "evidenceIds", "missingInformation",
+    "limitations", "errors", "timeWindow", "queries"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "agent": { "type": "string", "const": "metrics_investigator" },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "unavailable", "failed"],
+      "description": "unavailable: no Prometheus is connected. failed: Prometheus could not be read for any query."
+    },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "findings": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "evidenceIds": { "type": "array", "maxItems": 10, "items": { "type": "string", "format": "uuid" } },
+    "missingInformation": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } },
+    "limitations": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "errors": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "timeWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" }
+      }
+    },
+    "queries": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "series", "changed"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 80 },
+          "series": { "type": "integer", "minimum": 0, "description": "Series analysed (at most 10)." },
+          "changed": { "type": "integer", "minimum": 0, "description": "Series that rose clearly after the anchor." }
+        }
+      }
+    }
+  }
+}

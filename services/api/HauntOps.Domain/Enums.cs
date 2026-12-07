@@ -14,7 +14,7 @@ public enum JobStatus { Queued, Running, Succeeded, Failed, DeadLettered }
 
 public enum AgentRunStatus { Running, Completed, Failed, Unavailable }
 
-public enum EvidenceType { Log, Commit, SourceFile, Analyzer, Reproduction, Other }
+public enum EvidenceType { Log, Commit, SourceFile, Analyzer, Reproduction, Other, Metric }
 
 public enum HypothesisStatus { Proposed, Supported, Challenged, Rejected }
 
@@ -35,7 +35,7 @@ public enum DiscoveryStatus { Queued, Running, Completed, Failed }
 /// <summary>Outcome of one sandbox test run. Unreachable: the sandbox did not answer, so nothing ran.</summary>
 public enum TestRunStatus { Passed, Failed, Error, TimedOut, Rejected, Unreachable }
 
-public enum IntegrationKind { GitHub, Jira, Slack, GitLab, AzureDevOps }
+public enum IntegrationKind { GitHub, Jira, Slack, GitLab, AzureDevOps, Prometheus, Loki, Elastic, AzureMonitor }
 
 /// <summary>Connected: the last test call succeeded. Failed: it did not. NotTested: saved but never checked.</summary>
 public enum IntegrationStatus { NotTested, Connected, Failed }

@@ -16,6 +16,7 @@ class Type(Enum):
     Analyzer = 'Analyzer'
     Reproduction = 'Reproduction'
     Other = 'Other'
+    Metric = 'Metric'
 
 
 class Origin(Enum):

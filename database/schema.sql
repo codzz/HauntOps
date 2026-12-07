@@ -1622,3 +1622,21 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207020719_LogSourcesAndMetrics') THEN
+    ALTER TABLE log_records ADD pulled boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207020719_LogSourcesAndMetrics') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207020719_LogSourcesAndMetrics', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

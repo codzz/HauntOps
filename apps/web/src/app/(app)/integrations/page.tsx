@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Blocks, Plus } from "lucide-react";
 import { IntegrationCard } from "@/components/integration-card";
+import { SOURCE_KINDS, SourceIntegrationCard, type SourceKind } from "@/components/source-integration-card";
 import { Page, Section } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -12,12 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { AppConfig, IntegrationKind, IntegrationList, Project, RepositoryKind } from "@/lib/types";
+import type { AppConfig, IntegrationItem, IntegrationKind, IntegrationList, Project, RepositoryKind } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 // Providers without an implementation. Listed so users know they are planned; never shown as available.
 const notYet = [
-  { name: "Logs and observability", providers: ["Prometheus", "Grafana Loki", "Elastic", "Azure Monitor"] },
   { name: "CI/CD", providers: ["GitHub Actions", "GitLab CI", "Azure Pipelines", "Jenkins"] },
 ];
 
@@ -26,7 +26,7 @@ function shownFor(kind: IntegrationKind, repository: RepositoryKind): boolean {
   if (kind === "GitLab") return repository === "GitLab";
   if (kind === "AzureDevOps") return repository === "AzureDevOps";
   if (kind === "GitHub") return !["GitLab", "AzureDevOps"].includes(repository);
-  return true;
+  return kind === "Jira" || kind === "Slack";
 }
 
 function ProjectIntegrations({ project }: { project: Project }) {
@@ -49,6 +49,21 @@ function ProjectIntegrations({ project }: { project: Project }) {
                            repositoryKind={project.repositoryKind} />
         ))}
       </div>
+      <section className="space-y-3" aria-labelledby="sources-heading">
+        <div className="space-y-1">
+          <h3 id="sources-heading" className="text-sm font-semibold">Logs and metrics</h3>
+          <p className="max-w-[70ch] text-muted-foreground">
+            Investigations read the incident&apos;s time window from these sources, alongside logs sent to the log ingestion API.
+            HauntOps only reads. A server on a private network is reached only when the installation sets HAUNTOPS_ALLOW_PRIVATE_HOSTS=true.
+          </p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {list.data.items.filter((item): item is IntegrationItem & { kind: SourceKind } => SOURCE_KINDS.includes(item.kind as SourceKind)).map((item) => (
+            <SourceIntegrationCard key={`${item.kind}-${version}`} projectId={project.id} item={item} canManage={project.myRole === "Owner"}
+                                   storageAvailable={list.data!.credentialStorageAvailable} onChanged={() => setVersion((v) => v + 1)} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
@@ -75,7 +90,7 @@ function IntegrationsContent() {
     <div className="space-y-10">
       <p className="max-w-[70ch] text-muted-foreground">
         Integrations are optional: a repository and a manually submitted incident are enough to investigate. Credentials are
-        encrypted before they are stored and never shown again. Logs arrive through the log ingestion API (docs/log-ingestion.md).
+        encrypted before they are stored and never shown again. Logs arrive through the log ingestion API (docs/log-ingestion.md) or are read from Loki, Elastic or Azure Monitor.
       </p>
 
       <Card>
@@ -102,7 +117,7 @@ function IntegrationsContent() {
       {project && (
         <Section
           title="Project connections"
-          description="Source control (GitHub, GitHub Enterprise, GitLab or Azure DevOps), Jira and Slack are configured per project. Only project owners can change them."
+          description="Source control (GitHub, GitHub Enterprise, GitLab or Azure DevOps), Jira, Slack and the log and metric sources are configured per project. Only project owners can change them."
           action={
             <div className="flex items-center gap-2">
               <Label htmlFor="integration-project" className="text-muted-foreground">Project</Label>

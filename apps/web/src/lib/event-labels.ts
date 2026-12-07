@@ -3,6 +3,7 @@ import type { IncidentEvent, InvestigationStatus } from "@/lib/types";
 const agentNames: Record<string, string> = {
   triage: "Triage",
   log_investigator: "Log investigator",
+  metrics_investigator: "Metrics investigator",
   code_investigator: "Code investigator",
   test_runner: "Test runner",
   analyst_critic: "Analyst and critic",

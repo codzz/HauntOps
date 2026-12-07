@@ -36,7 +36,7 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
 ## Features
 
 ### Investigation
-- **One-click investigation.** It reads your logs, maps stack frames to source code and to the commits that changed them, runs your tests before and after the suspect commit, and writes a report. You can also let it start by itself (see Incidents below).
+- **One-click investigation.** It reads your logs and metrics, maps stack frames to source code and to the commits that changed them, runs your tests before and after the suspect commit, and writes a report. You can also let it start by itself (see Incidents below).
 - **A live timeline.** Each stage appears in the UI as soon as it is stored. The timeline recovers from stored history if the connection drops, and you can cancel a running investigation.
 - **Competing hypotheses, each one challenged.** A critic stage tests every explanation. The investigative score is arithmetic over evidence you can open, never presented as a probability.
 - **Your own tests in a sandbox.** `dotnet test` or `pytest` runs at the suspect commit and at its parent, in a locked-down container with no internet and no credentials.
@@ -56,6 +56,7 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
 - **Pick your model provider.** Choose it in Settings: OpenAI, Anthropic, Azure OpenAI, Google Gemini, OpenRouter, Ollama, or any OpenAI-compatible server. Saving tests it, and the next investigation uses it without a restart.
 - **GitHub, GitHub Enterprise, GitLab and Azure DevOps.** Public repositories need no token; private ones need a read-only token. Self-hosted GitLab and GitHub Enterprise servers work too. A discovery step finds the languages, frameworks and test tools, and shows the file behind each finding.
 - **Log ingestion.** Send structured JSON or OpenTelemetry OTLP/HTTP, gzip, deflate or Brotli compressed. Secrets are redacted before storage, and old logs are deleted after a retention period you set.
+- **Logs and metrics where they already are.** Investigations read Grafana Loki, Elastic and Azure Monitor for the incident's window, and run your Prometheus queries to see which metrics rose when it started.
 
 ### Security and operations
 - **Logs stay data.** Log text is treated as untrusted. Prompt injection inside a log stays evidence and never becomes an instruction to the model.
@@ -142,8 +143,9 @@ The agent's rules, current pipeline and roadmap are in [AGENT.md](AGENT.md).
 ```mermaid
 flowchart LR
     I[Incident<br/>manual or alert webhook] --> T[Triage]
-    T --> L[Log investigator<br/>groups errors, correlates requests,<br/>redacts secrets]
-    L --> C[Code investigator<br/>stack frames to symbols<br/>to recent commits]
+    T --> L[Log investigator<br/>pushed logs plus Loki, Elastic or<br/>Azure Monitor; groups errors]
+    L --> M[Metrics investigator<br/>your Prometheus queries,<br/>before and after the start]
+    M --> C[Code investigator<br/>stack frames to symbols<br/>to recent commits]
     C --> R[Test runner<br/>your tests at the suspect commit<br/>and its parent, no network]
     R --> A[Analyst and critic<br/>competing hypotheses,<br/>each one challenged]
     A --> P[Report<br/>every claim cites evidence]
@@ -185,7 +187,7 @@ Code analysis currently covers **C#, TypeScript and Python**. For other language
 
 ## Integrations
 
-Every integration is optional and set up per project. Project owners configure source control, Jira and Slack on the **Integrations** page. Credentials are encrypted with AES-256-GCM before they reach the database, and the API only ever shows their last four characters.
+Every integration is optional and set up per project. Project owners configure source control, log and metric sources, Jira and Slack on the **Integrations** page. Credentials are encrypted with AES-256-GCM before they reach the database, and the API only ever shows their last four characters.
 
 | Integration | What HauntOps does with it | What you provide | Docs |
 |---|---|---|---|
@@ -196,6 +198,8 @@ Every integration is optional and set up per project. Project owners configure s
 | **Azure DevOps** | The same, for Azure DevOps Git repositories. | A personal access token with Code (Read) | [repositories.md](docs/repositories.md#azure-devops) |
 | **Jira** | Creates an issue from the investigation report after a project owner approves the exact text. The link to the new issue is recorded with the approval. | Atlassian Cloud site, account email, API token and project key | [integrations.md](docs/integrations.md) |
 | **Slack** | Posts the investigation summary to a channel after a project owner approves the exact text. | Incoming webhook URL | [integrations.md](docs/integrations.md) |
+| **Grafana Loki, Elastic, Azure Monitor** | Reads the incident's time window at investigation time, so logs need not be pushed first. Pulled records are analysed like pushed ones and never trigger detection. | Server address and optional credential (Loki, Elastic); an app registration with Log Analytics Reader (Azure Monitor) | [observability.md](docs/observability.md) |
+| **Prometheus** | Runs your PromQL queries over the window and reports series that rose after the incident started, as Metric evidence. | Server address, optional credential, 1 to 10 queries | [observability.md](docs/observability.md#prometheus) |
 | **OpenTelemetry** | Accepts logs over OTLP/HTTP (JSON) from the OpenTelemetry Collector or an SDK. | A project ingestion token | [ingestion.md](docs/ingestion.md) |
 | **Monitoring alerts** | Turns Alertmanager, Grafana and HMAC-signed alert webhooks into incidents. Repeated deliveries create no duplicates, and a person still decides when to investigate. | A per-project alert token or webhook secret | [ingestion.md](docs/ingestion.md#alertmanager-and-grafana) |
 
@@ -213,7 +217,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 483 tests, the worker 319 and the sandbox 11. There are also 98 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 496 tests, the worker 372 and the sandbox 11. There are also 101 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test

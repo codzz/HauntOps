@@ -1,0 +1,37 @@
+"""Metric evidence and the metrics stage's limitations reach the incident report. Test data only."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, datetime
+
+from hauntops_worker.agents.analyst_critic import EvidenceRow
+from hauntops_worker.agents.report import IncidentInfo, build
+
+STARTED = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
+PEAK = datetime(2026, 12, 1, 10, 4, tzinfo=UTC)
+
+
+def _build(evidence: list[EvidenceRow], stage_outputs: dict[str, dict]) -> dict:
+    incident = IncidentInfo(uuid.uuid4(), uuid.uuid4(), "Checkout errors (test data)", "High", STARTED, STARTED)
+    _, content, _ = build(incident, evidence=evidence, source_refs={e.id: e.metadata.get("ref") for e in evidence}, analyst_output={},
+                          stage_outputs=stage_outputs, test_runs=[], similar=[], now=STARTED)
+    return content.model_dump(mode="json")
+
+
+def test_a_metric_that_rose_is_on_the_timeline_and_a_flat_one_is_not() -> None:
+    rose = EvidenceRow(str(uuid.uuid4()), "Metric", "metrics_investigator", 'Prometheus "5xx rate": 1 of 1 series rose after the incident start',
+                       0.85, "Live", PEAK, {"kind": "metric_query", "name": "5xx rate", "series": [{"rose": True, "peakAt": PEAK.isoformat()}]})
+    flat = EvidenceRow(str(uuid.uuid4()), "Metric", "metrics_investigator", 'Prometheus "Latency": no clear change in 1 series',
+                       0.85, "Live", STARTED, {"kind": "metric_query", "name": "Latency", "series": [{"rose": False}]})
+    content = _build([rose, flat], {})
+    labels = [t["label"] for t in content["timeline"]]
+    assert any(label.startswith('Metric rose: Prometheus "5xx rate"') for label in labels)
+    assert not any("Latency" in label for label in labels)
+
+
+def test_metrics_stage_limitations_and_missing_information_are_reported() -> None:
+    content = _build([], {"metrics_investigator": {"limitations": ["No Prometheus is connected to this project."],
+                                                   "missingInformation": ["Metrics for the affected services."]}})
+    assert "metrics investigator: No Prometheus is connected to this project." in content["limitations"]
+    assert "Metrics for the affected services." in content["unknowns"]

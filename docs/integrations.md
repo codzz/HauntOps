@@ -7,13 +7,14 @@ Integrations are optional and belong to a project. Project members see their sta
 | GitHub | fine-grained personal access token | Contents: read, Metadata: read on the project's repository | `GET /repos/{owner}/{repo}`; reports visibility, and warns when the token can also write |
 | Jira | account email + API token, site `https://<site>.atlassian.net`, project key | create issues in that project | `GET /rest/api/3/project/{key}` |
 | Slack | incoming webhook URL (`https://hooks.slack.com/services/...`) | one channel | none: a webhook has no read-only check and a test would post a message, so the result says "Not tested" |
+| Prometheus, Grafana Loki, Elastic, Azure Monitor | optional for the first three (bearer, basic or Elastic API key); a client secret for Azure Monitor | read access | see [observability.md](observability.md) |
 
 The repository for GitHub comes from the project's repository URL, so it must be a `github.com` URL. Once the token is saved, discovery and investigations read the repository through it ([repositories.md](repositories.md)). The worker needs the same `HAUNTOPS_ENCRYPTION_KEY` as the API; Compose passes it to both.
 
 ## API
 
 - `GET /api/v1/projects/{id}/integrations` lists all kinds with `configured`, status, last check and the credential hint.
-- `PUT /api/v1/projects/{id}/integrations/{github|jira|slack}` saves settings. The `secret` field is required the first time and optional afterwards (empty keeps the stored one). Any change resets the status to "not tested".
+- `PUT /api/v1/projects/{id}/integrations/{github|gitlab|azuredevops|jira|slack|prometheus|loki|elastic|azuremonitor}` saves settings. The log and metric sources take their settings in a `settings` object ([observability.md](observability.md)). The `secret` field is required the first time and optional afterwards (empty keeps the stored one). Any change resets the status to "not tested".
 - `POST .../{kind}/test` runs the check above with the stored credential and stores the result.
 - `DELETE .../{kind}` removes the integration and its stored credential.
 

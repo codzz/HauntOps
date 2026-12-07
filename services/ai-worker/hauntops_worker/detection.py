@@ -795,7 +795,7 @@ def _read_look_back(cycle: _Cycle, start: datetime, until: datetime,
         cur.execute(
             """
             SELECT id, logged_at, service FROM log_records
-            WHERE project_id = %(project)s AND lower(level) = ANY(%(levels)s)
+            WHERE project_id = %(project)s AND lower(level) = ANY(%(levels)s) AND NOT pulled
               AND logged_at >= %(start)s AND logged_at < %(until)s AND ingested_at < %(until)s
               AND (%(at)s::timestamptz IS NULL OR (logged_at, id) > (%(at)s::timestamptz, %(id)s::uuid))
             ORDER BY logged_at, id
@@ -819,7 +819,7 @@ def _read_live(cycle: _Cycle, until: datetime | None, cursor: tuple[datetime | N
         cur.execute(
             """
             SELECT id, logged_at, ingested_at, service FROM log_records
-            WHERE project_id = %(project)s AND lower(level) = ANY(%(levels)s)
+            WHERE project_id = %(project)s AND lower(level) = ANY(%(levels)s) AND NOT pulled
               AND (%(until)s::timestamptz IS NULL OR ingested_at >= %(until)s::timestamptz)
               AND (%(at)s::timestamptz IS NULL OR (ingested_at, id) > (%(at)s::timestamptz, %(id)s::uuid))
             ORDER BY ingested_at, id
@@ -870,7 +870,7 @@ def _process_unit(cycle: _Cycle, unit: _Unit, *, from_look_back: bool) -> _Halt:
         cur.execute(
             """
             SELECT message, count(*) AS n FROM log_records
-            WHERE project_id = %s AND service = %s AND lower(level) = ANY(%s) AND logged_at >= %s AND logged_at < %s
+            WHERE project_id = %s AND service = %s AND lower(level) = ANY(%s) AND logged_at >= %s AND logged_at < %s AND NOT pulled
             GROUP BY message
             """,
             (project_id, service, cycle.levels, start, end),
@@ -901,7 +901,7 @@ def _process_unit(cycle: _Cycle, unit: _Unit, *, from_look_back: bool) -> _Halt:
             cur.execute(
                 """
                 SELECT id, logged_at, level, message, origin FROM log_records
-                WHERE project_id = %s AND service = %s AND lower(level) = ANY(%s) AND logged_at >= %s AND logged_at < %s
+                WHERE project_id = %s AND service = %s AND lower(level) = ANY(%s) AND logged_at >= %s AND logged_at < %s AND NOT pulled
                   AND message = ANY(%s)
                 ORDER BY logged_at, id
                 """,

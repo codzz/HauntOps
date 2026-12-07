@@ -1428,6 +1428,10 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("project_id");
 
+                    b.Property<bool>("Pulled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("pulled");
+
                     b.Property<string>("RequestId")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
