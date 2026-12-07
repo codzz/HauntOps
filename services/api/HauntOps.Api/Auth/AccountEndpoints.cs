@@ -15,10 +15,10 @@ public record SetupRequest(string? Token, string? Email, string? DisplayName, st
 public record CreateUserRequest(string? Email, string? DisplayName, string? Password, bool IsAdmin);
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 public record AdminUserDto(Guid Id, string Email, string DisplayName, bool IsAdmin, DataOrigin Origin, DateTimeOffset CreatedAt,
-    bool IsDisabled, bool MustChangePassword);
+    bool IsDisabled, bool MustChangePassword, bool MfaEnabled = false, bool HasPassword = true);
 
 /// <summary>Null fields are left unchanged.</summary>
-public record UpdateUserRequest(string? DisplayName, bool? IsAdmin, bool? Disabled);
+public record UpdateUserRequest(string? DisplayName, bool? IsAdmin, bool? Disabled, string? Email = null);
 
 public record ResetPasswordRequest(string? Password);
 
@@ -103,7 +103,8 @@ public static class AccountEndpoints
             ListQuery.SetTotal(response, await db.Users.CountAsync(ct));
             var ordered = list.Sort.Order(db.Users, list.Descending).Skip(list.Skip);
             var rows = await (list.Take is { } t ? ordered.Take(t) : ordered)
-                .Select(u => new AdminUserDto(u.Id, u.Email, u.DisplayName, u.IsAdmin, u.Origin, u.CreatedAt, u.IsDisabled, u.MustChangePassword))
+                .Select(u => new AdminUserDto(u.Id, u.Email, u.DisplayName, u.IsAdmin, u.Origin, u.CreatedAt, u.IsDisabled, u.MustChangePassword,
+                    u.TotpEnabledAt != null, u.PasswordHash != ""))
                 .ToListAsync(ct);
             return Results.Ok(rows);
         });
@@ -147,7 +148,16 @@ public static class AccountEndpoints
 
             var errors = new Dictionary<string, string[]>();
             if (request.DisplayName is not null && AccountRules.DisplayNameError(request.DisplayName) is { } nameError) errors["displayName"] = [nameError];
+            var newEmail = request.Email is null ? null : AccountRules.NormalizeEmail(request.Email);
+            if (request.Email is not null && newEmail is null) errors["email"] = ["A valid email address is required."];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
+            if (newEmail is not null && newEmail != user.Email)
+            {
+                if (user.Origin == DataOrigin.Demo)
+                    return Results.Problem("The demo account cannot be changed.", statusCode: StatusCodes.Status400BadRequest);
+                if (await db.Users.AnyAsync(u => u.Email == newEmail && u.Id != id, ct))
+                    return Results.Problem("Another account uses this email.", statusCode: StatusCodes.Status409Conflict);
+            }
             if (id == callerId && (request.IsAdmin == false || request.Disabled == true))
                 return Results.Problem("You cannot remove your own administrator role or disable your own account. Ask another administrator.",
                     statusCode: StatusCodes.Status409Conflict);
@@ -157,6 +167,7 @@ public static class AccountEndpoints
 
             var changed = new List<string>();
             if (request.DisplayName is not null && request.DisplayName.Trim() != user.DisplayName) { user.DisplayName = request.DisplayName.Trim(); changed.Add("displayName"); }
+            if (newEmail is not null && newEmail != user.Email) { user.Email = newEmail; changed.Add("email"); }
             if (request.IsAdmin is { } admin && admin != user.IsAdmin) { user.IsAdmin = admin; changed.Add(admin ? "madeAdmin" : "adminRemoved"); }
             var endSessions = false;
             if (request.Disabled is { } disabled && disabled != user.IsDisabled)
@@ -226,9 +237,10 @@ public static class AccountEndpoints
     }
 
     private static AdminUserDto ToAdminDto(User u) =>
-        new(u.Id, u.Email, u.DisplayName, u.IsAdmin, u.Origin, u.CreatedAt, u.IsDisabled, u.MustChangePassword);
+        new(u.Id, u.Email, u.DisplayName, u.IsAdmin, u.Origin, u.CreatedAt, u.IsDisabled, u.MustChangePassword,
+            u.TotpEnabledAt != null, u.PasswordHash != "");
 
-    private static User NewUser(string email, string displayName, string password, bool isAdmin, IPasswordHasher<User> hasher)
+    internal static User NewUser(string email, string displayName, string password, bool isAdmin, IPasswordHasher<User> hasher)
     {
         var user = new User
         {

@@ -63,6 +63,7 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
 - **Logs stay data.** Log text is treated as untrusted. Prompt injection inside a log stays evidence and never becomes an instruction to the model.
 - **Project isolation and roles.** Every read and write is checked against project membership. Projects have owners and members, and administrators manage the installation.
 - **Account protection.** Accounts lock after repeated failed sign-ins. Users can sign out everywhere, and administrators can disable accounts or force a password change.
+- **Single sign-on, two-step sign-in and invitations.** OpenID Connect with any standard provider, authenticator-app codes with recovery codes, password reset and email change by email (or by a link an administrator passes on), and invitations. Administrators can look after every project. See [docs/accounts.md](docs/accounts.md).
 - **Encrypted credentials.** Credentials are encrypted with AES-256-GCM and only their last four characters are ever shown. The encryption key can be rotated.
 - **Hardening and audit.** A content security policy, cross-site request checks, rate limits and containers with dropped capabilities. An append-only audit trail and a system status page are available to administrators.
 - **Self-hosted and simple.** Docker Compose with PostgreSQL as the only infrastructure: no Redis, no vector database, no message broker.
@@ -220,7 +221,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 502 tests, the worker 435 and the sandbox 71 (the Node, Go and Java runs need the sandbox image; CI runs them inside it). There are also 103 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 582 tests, the worker 435 and the sandbox 71 (the Node, Go and Java runs need the sandbox image; CI runs them inside it). There are also 112 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test
@@ -237,7 +238,7 @@ powershell -ExecutionPolicy Bypass -File scripts/security-probe.ps1             
 ## Running it for real
 
 - **First administrator:** set `HAUNTOPS_PROFILE=standard` in `.env`, start the stack and open http://127.0.0.1:3000/setup with the `HAUNTOPS_SETUP_TOKEN` from `.env`. Setup closes once an administrator exists.
-- **Users and sharing:** administrators create accounts in Settings. Project owners add members, and every read and write is checked against project membership.
+- **Users and sharing:** administrators invite people or create accounts in Settings. Project owners add members, and every read and write is checked against project membership. For single sign-on, email and two-step sign-in, see [docs/accounts.md](docs/accounts.md).
 - **Hardening:** HauntOps sets a content security policy and checks for cross-site requests. It also rate-limits sign-in and side-effect actions, locks accounts after repeated failed sign-ins, and runs containers with dropped capabilities. PostgreSQL is bound to localhost. See [docs/security.md](docs/security.md).
 - **Backup, restore, upgrades and troubleshooting:** see [docs/operations.md](docs/operations.md).
 

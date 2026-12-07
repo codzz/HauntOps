@@ -25,6 +25,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<TestRun> TestRuns => Set<TestRun>();
     public DbSet<Integration> Integrations => Set<Integration>();
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+    public DbSet<AccountToken> AccountTokens => Set<AccountToken>();
+    public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<WebhookSecret> WebhookSecrets => Set<WebhookSecret>();
     public DbSet<AlertToken> AlertTokens => Set<AlertToken>();
@@ -51,6 +53,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             // Existing rows get a random stamp, which signs out sessions created before the column existed.
             e.Property(x => x.SessionStamp).HasMaxLength(64).IsRequired().HasDefaultValueSql("md5(random()::text)");
             e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.TotpSecret).HasMaxLength(500);
+            e.Property(x => x.RecoveryCodeHashes).HasDefaultValueSql("'{}'::text[]");
         });
 
         b.Entity<Project>(e =>
@@ -282,6 +286,31 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             // At most one queued or running discovery per project.
             e.HasIndex(x => x.ProjectId).IsUnique().HasFilter("status IN ('Queued', 'Running')")
                 .HasDatabaseName("ux_discovery_one_active_per_project");
+        });
+
+        b.Entity<ExternalLogin>(e =>
+        {
+            e.ToTable("external_logins");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Issuer).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Subject).HasMaxLength(255).IsRequired();
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.Issuer, x.Subject }).IsUnique();
+            e.HasIndex(x => x.UserId);
+        });
+
+        b.Entity<AccountToken>(e =>
+        {
+            e.ToTable("account_tokens");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Purpose).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Email).HasMaxLength(320).IsRequired();
+            e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            e.Property(x => x.PayloadJson).HasColumnType("jsonb");
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => new { x.Purpose, x.Email });
         });
 
         b.Entity<ApiToken>(e =>

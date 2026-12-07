@@ -21,6 +21,7 @@ $keyBytes = New-Object byte[] 32
     -replace "^POSTGRES_PORT=.*", "POSTGRES_PORT=15432" `
     -replace "^API_PORT=.*", "API_PORT=18080" `
     -replace "^WEB_PORT=.*", "WEB_PORT=13000" `
+    -replace "^HAUNTOPS_PUBLIC_URL=.*", "HAUNTOPS_PUBLIC_URL=http://127.0.0.1:13000" `
     -replace "^HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE=.*", "HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE=200" |
     Set-Content $envFile
 

@@ -16,6 +16,14 @@ public class User
     public bool IsDisabled { get; set; }
     /// <summary>Set when an administrator chose the password (new account or reset); cleared when the user changes it.</summary>
     public bool MustChangePassword { get; set; }
+    /// <summary>The authenticator secret, encrypted with SecretProtector. Set during enrolment, before it is enabled.</summary>
+    public string? TotpSecret { get; set; }
+    /// <summary>When two-step sign-in was turned on; null while it is off.</summary>
+    public DateTimeOffset? TotpEnabledAt { get; set; }
+    /// <summary>The last time step whose code was accepted, so a code works once.</summary>
+    public long TotpLastStep { get; set; }
+    /// <summary>SHA-256 hashes of the unused recovery codes.</summary>
+    public List<string> RecoveryCodeHashes { get; set; } = [];
 }
 
 public class Project
@@ -322,6 +330,38 @@ public class Integration
 /// A project token for log ingestion (structured JSON and OTLP). Only a SHA-256 hash of the token is stored;
 /// the token itself is shown once, when it is created.
 /// </summary>
+/// <summary>Links an identity provider's account (issuer and subject) to a HauntOps user, for single sign-on.</summary>
+public class ExternalLogin
+{
+    public Guid Id { get; set; }
+    public string Issuer { get; set; } = "";
+    public string Subject { get; set; } = "";
+    public Guid UserId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+public enum AccountTokenPurpose { PasswordReset, Invitation, EmailChange }
+
+/// <summary>
+/// A single-use link for password reset, invitation or email change. Only a SHA-256 hash of the token is stored; the
+/// token itself is in the link. Email is the address the link was issued for (the invited or the new address).
+/// </summary>
+public class AccountToken
+{
+    public Guid Id { get; set; }
+    public AccountTokenPurpose Purpose { get; set; }
+    public Guid? UserId { get; set; }
+    public string Email { get; set; } = "";
+    /// <summary>Purpose-specific details as JSON (for example the session stamp a reset was issued against).</summary>
+    public string? PayloadJson { get; set; }
+    public string TokenHash { get; set; } = "";
+    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? UsedAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
+    public Guid? CreatedByUserId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
 public class ApiToken
 {
     public Guid Id { get; set; }

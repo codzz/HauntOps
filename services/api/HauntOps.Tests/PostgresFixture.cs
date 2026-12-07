@@ -33,13 +33,22 @@ public sealed class PostgresFixture : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("RateLimit:AuthPerMinute", "1000"); // the rate limits themselves are tested separately
         builder.UseSetting("RateLimit:ActionsPerMinute", "1000");
         builder.UseSetting("HAUNTOPS_ENCRYPTION_KEY", EncryptionKey);
+        // Email is configured, but messages go to Email (a recorder); no SMTP server is ever contacted.
+        builder.UseSetting("HAUNTOPS_SMTP_HOST", "smtp.example.test");
+        builder.UseSetting("HAUNTOPS_SMTP_FROM", "hauntops@example.test");
+        builder.UseSetting("HAUNTOPS_PUBLIC_URL", PublicUrl);
         // Outbound integration calls go to a fake handler; tests never contact real providers.
         builder.ConfigureTestServices(s =>
         {
             s.AddHttpClient(HauntOps.Api.Integrations.ConnectionTester.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Http);
             s.AddHttpClient(HauntOps.Api.Models.ModelConnectionTester.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Http);
+            s.AddSingleton<HauntOps.Api.Email.IEmailSender>(Email);
         });
     }
+
+    public const string PublicUrl = "https://hauntops.example.test";
+
+    public RecordingEmailSender Email { get; } = new();
 
     /// <summary>Random per test run. Test value only.</summary>
     public static readonly string EncryptionKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));

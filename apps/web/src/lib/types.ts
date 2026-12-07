@@ -10,9 +10,43 @@ export interface User {
   isAdmin: boolean;
   /** An administrator chose the current password; the app asks for a new one before anything else. */
   mustChangePassword: boolean;
+  /** Two-step sign-in with an authenticator app is on. */
+  mfaEnabled: boolean;
+  /** False for accounts that only sign in with single sign-on. */
+  hasPassword: boolean;
 }
 
 export type ProjectRole = "Owner" | "Member";
+
+export interface Invitation {
+  id: string;
+  email: string;
+  isAdmin: boolean;
+  projectId: string | null;
+  projectName: string | null;
+  role: ProjectRole | null;
+  expiresAt: string;
+  createdAt: string;
+  /** Only in the answer to creating it: the link to pass on (null when HAUNTOPS_PUBLIC_URL is not set). */
+  link: string | null;
+  emailed: boolean;
+}
+
+export interface ResetLink {
+  link: string | null;
+  expiresAt: string;
+  emailed: boolean;
+}
+
+export interface AdminProject {
+  id: string;
+  name: string;
+  origin: DataOrigin;
+  owners: { id: string; displayName: string }[];
+  memberCount: number;
+  incidentCount: number;
+  createdAt: string;
+}
 
 export interface Member {
   userId: string;
@@ -31,6 +65,8 @@ export interface AdminUser {
   createdAt: string;
   isDisabled: boolean;
   mustChangePassword: boolean;
+  mfaEnabled: boolean;
+  hasPassword: boolean;
 }
 
 export interface SetupStatus {
@@ -42,6 +78,9 @@ export interface AppConfig {
   demoMode: boolean;
   modelMode: "replay" | "live";
   version: string;
+  /** SMTP is configured: reset, invitation and email-change links are emailed. */
+  emailEnabled: boolean;
+  oidc: { enabled: boolean; displayName: string | null };
 }
 
 export type IntegrationKind = "GitHub" | "Jira" | "Slack" | "GitLab" | "AzureDevOps" | "Prometheus" | "Loki" | "Elastic" | "AzureMonitor"

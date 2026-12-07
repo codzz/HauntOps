@@ -16,7 +16,8 @@ if (-not (Test-Path ".env")) {
     (Get-Content ".env") `
         -replace "CHANGE_ME_generate_a_long_random_password", ([guid]::NewGuid().ToString("N")) `
         -replace "CHANGE_ME_generate_a_long_random_setup_token", ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")) `
-        -replace "CHANGE_ME_generate_with_openssl_rand_base64_32", (New-EncryptionKey) |
+        -replace "CHANGE_ME_generate_with_openssl_rand_base64_32", (New-EncryptionKey) `
+        -replace "^HAUNTOPS_PUBLIC_URL=.*", "HAUNTOPS_PUBLIC_URL=http://127.0.0.1:3000" |
         Set-Content ".env"
 } elseif (-not (Select-String -Path ".env" -Pattern "^HAUNTOPS_ENCRYPTION_KEY=" -Quiet)) {
     # .env files created before credential encryption existed: add a random key once.

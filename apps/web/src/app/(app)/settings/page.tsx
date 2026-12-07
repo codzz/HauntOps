@@ -11,6 +11,10 @@ import { ModelProviderCard } from "@/components/model-provider-card";
 import { AuditCard } from "@/components/audit-card";
 import { ME_CHANGED } from "@/components/app-shell";
 import { UserActions } from "@/components/user-actions";
+import { AdminProjectsCard } from "@/components/admin-projects-card";
+import { EmailCard } from "@/components/email-card";
+import { InvitationsCard } from "@/components/invitations-card";
+import { SecurityCard } from "@/components/security-card";
 import { SystemStatusCard } from "@/components/system-status-card";
 import { Page } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
@@ -348,13 +352,25 @@ export default function SettingsPage() {
           </AlertDescription>
         </Alert>
       )}
-      {me.data && <ChangePasswordCard user={me.data} onChanged={me.reload} />}
+      {me.data && (me.data.hasPassword || me.data.origin === "Demo") && <ChangePasswordCard user={me.data} onChanged={me.reload} />}
+      {me.data && !me.data.hasPassword && me.data.origin !== "Demo" && (
+        <Card>
+          <CardHeader><CardTitle>Sign-in</CardTitle></CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            You sign in with {config.data?.oidc?.displayName ?? "single sign-on"}. Your password, two-step sign-in and email are managed there.
+          </CardContent>
+        </Card>
+      )}
+      {me.data && <SecurityCard user={me.data} onChanged={me.reload} />}
+      {me.data && <EmailCard user={me.data} onChanged={me.reload} />}
       {/* The users table keeps its sort and page in the URL (useSearchParams), so it renders inside Suspense. */}
       {me.data?.isAdmin && (
         <Suspense fallback={<LoadingBlock rows={3} />}>
           <UsersCard meId={me.data?.id ?? null} />
         </Suspense>
       )}
+      {me.data?.isAdmin && <InvitationsCard emailEnabled={config.data?.emailEnabled ?? false} />}
+      {me.data?.isAdmin && <AdminProjectsCard meId={me.data.id} />}
       {me.data?.isAdmin && <SystemStatusCard />}
       {me.data?.isAdmin && <div id="model"><ModelProviderCard /></div>}
       {me.data?.isAdmin && (

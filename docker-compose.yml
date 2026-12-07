@@ -54,6 +54,21 @@ services:
       RateLimit__ActionsPerMinute: ${HAUNTOPS_ACTIONS_RATE_LIMIT_PER_MINUTE:-60}
       # Set to true when HauntOps is served over HTTPS (the API cannot see the browser's scheme behind the web proxy).
       HAUNTOPS_SECURE_COOKIES: ${HAUNTOPS_SECURE_COOKIES:-false}
+      # Accounts (docs/accounts.md): the address people use, for links in emails; SMTP for account emails.
+      HAUNTOPS_PUBLIC_URL: ${HAUNTOPS_PUBLIC_URL:-}
+      HAUNTOPS_SMTP_HOST: ${HAUNTOPS_SMTP_HOST:-}
+      HAUNTOPS_SMTP_PORT: ${HAUNTOPS_SMTP_PORT:-}
+      HAUNTOPS_SMTP_SECURITY: ${HAUNTOPS_SMTP_SECURITY:-starttls}
+      HAUNTOPS_SMTP_USERNAME: ${HAUNTOPS_SMTP_USERNAME:-}
+      HAUNTOPS_SMTP_PASSWORD: ${HAUNTOPS_SMTP_PASSWORD:-}
+      HAUNTOPS_SMTP_FROM: ${HAUNTOPS_SMTP_FROM:-}
+      HAUNTOPS_OIDC_AUTHORITY: ${HAUNTOPS_OIDC_AUTHORITY:-}
+      HAUNTOPS_OIDC_CLIENT_ID: ${HAUNTOPS_OIDC_CLIENT_ID:-}
+      HAUNTOPS_OIDC_CLIENT_SECRET: ${HAUNTOPS_OIDC_CLIENT_SECRET:-}
+      HAUNTOPS_OIDC_DISPLAY_NAME: ${HAUNTOPS_OIDC_DISPLAY_NAME:-}
+      HAUNTOPS_OIDC_SCOPES: ${HAUNTOPS_OIDC_SCOPES:-}
+      HAUNTOPS_OIDC_AUTO_CREATE: ${HAUNTOPS_OIDC_AUTO_CREATE:-false}
+      HAUNTOPS_OIDC_ALLOWED_DOMAINS: ${HAUNTOPS_OIDC_ALLOWED_DOMAINS:-}
     volumes:
       # Demo fixtures (DEMO DATA). Read-only; only used by the demo profile seeder.
       - ./demo:/demo:ro

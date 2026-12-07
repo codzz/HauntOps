@@ -59,6 +59,10 @@ builder.Services.AddHttpClient(HauntOps.Api.Models.ModelConnectionTester.HttpCli
     })
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 builder.Services.AddScoped<ActionExecutor>();
+// Account emails (reset, invitation, email change), only when SMTP is configured (see .env.example).
+var emailSettings = HauntOps.Api.Email.EmailSettings.FromConfiguration(builder.Configuration);
+builder.Services.AddSingleton(emailSettings);
+builder.Services.AddSingleton<HauntOps.Api.Email.IEmailSender, HauntOps.Api.Email.SmtpEmailSender>();
 // Outbound calls to integrations: short timeout and no redirects, so a provider cannot bounce a request elsewhere.
 builder.Services.AddHttpClient(ConnectionTester.HttpClientName, c =>
     {
@@ -84,7 +88,11 @@ builder.Services.AddSingleton(new LoginThrottle(
 // Set HAUNTOPS_SECURE_COOKIES=true whenever HauntOps is served over HTTPS.
 var secureCookies = builder.Configuration.GetValue("HAUNTOPS_SECURE_COOKIES", false);
 
-builder.Services
+// Single sign-on with OpenID Connect, when configured (see .env.example and docs/accounts.md).
+var oidcSettings = OidcSettings.FromConfiguration(builder.Configuration);
+builder.Services.AddSingleton(oidcSettings);
+
+var authentication = builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {
@@ -99,7 +107,22 @@ builder.Services
         // This is an API: answer 401/403 instead of redirecting to a login page.
         o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
         o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
+    })
+    // Between a correct password and the authenticator code: five minutes, sent only to the sign-in path, and never
+    // accepted as a session (it is not the default scheme).
+    .AddCookie(MfaEndpoints.PendingScheme, o =>
+    {
+        o.Cookie.Name = MfaEndpoints.PendingCookie;
+        o.Cookie.Path = MfaEndpoints.PendingPath;
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Strict;
+        o.Cookie.SecurePolicy = secureCookies ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
+        o.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+        o.SlidingExpiration = false;
+        o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
     });
+if (oidcSettings.IsEnabled)
+    authentication.AddOpenIdConnect(OidcSignIn.Scheme, o => OidcSignIn.Configure(o, oidcSettings, secureCookies));
 builder.Services.AddAuthorization();
 
 var authLimit = builder.Configuration.GetValue("RateLimit:AuthPerMinute", 30);
@@ -130,6 +153,8 @@ builder.Services.AddRateLimiter(o =>
 var app = builder.Build();
 
 if (!protector.IsConfigured) app.Logger.LogWarning("{Problem}", protector.Problem);
+if (emailSettings.Problem is not null) app.Logger.LogWarning("{Problem}", emailSettings.Problem);
+if (oidcSettings.Problem is not null) app.Logger.LogWarning("{Problem}", oidcSettings.Problem);
 
 // The API owns the schema. Apply migrations at startup, waiting for the database to accept connections.
 await ApplyMigrationsAsync(app);
@@ -170,9 +195,15 @@ app.MapGet("/health", async (HauntOpsDbContext db, CancellationToken ct) =>
 
 app.MapAuthEndpoints(profile);
 app.MapAccountEndpoints();
+app.MapRecoveryEndpoints();
+app.MapInvitationEndpoints();
+app.MapEmailChangeEndpoints();
+app.MapMfaEndpoints();
+app.MapOidcEndpoints(oidcSettings);
 app.MapMemberEndpoints();
 app.MapServiceEndpoints();
 app.MapOperationsEndpoints();
+app.MapProjectAdminEndpoints();
 app.MapProjectEndpoints();
 app.MapDiscoveryEndpoints();
 app.MapIncidentEndpoints();

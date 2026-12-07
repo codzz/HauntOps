@@ -61,7 +61,9 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await request(path, init);
   if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  // Some answers (for example 202 Accepted) have no body.
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 /**

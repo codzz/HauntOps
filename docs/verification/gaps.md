@@ -32,8 +32,8 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M6 rename services | **Fixed** (0.3.0). |
 | M7 user administration | **Fixed** (disable, administrator role, temporary password). |
 | M8 forgot password, email | **Partly.** Administrators can reset a password; there is still no email or self-service reset. |
-| M9 members | **Partly.** Roles can be changed; there are no invitations for people without an account. |
-| M10 single sign-on, MFA | **Not done.** |
+| M9 members | **Fixed** (Phase 5): roles can be changed, and administrators invite people by email or link, optionally into a project. |
+| M10 single sign-on, MFA | **Fixed** (Phase 5): OpenID Connect single sign-on, authenticator-app two-step sign-in with recovery codes, password reset and email change by email. Tested against a fake identity provider and a recording email sender; not yet checked against a real provider or SMTP server. Requiring MFA for everyone, passkeys and SAML are not done. |
 | M11 own name and email | **Partly.** The display name can be changed in Settings; email cannot be changed. |
 | M12 edit and delete incidents | **Fixed.** |
 | M13 cancel investigations | **Fixed.** |
@@ -64,7 +64,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | CI/CD deployment records | **Fixed** (Phase 3): GitHub Actions, GitLab CI, Azure Pipelines and Jenkins runs are read at investigation time and weighed by the analyst. Tested against fake APIs; not yet checked against real accounts. |
 | M38 worker concurrency | **Fixed (Phase 4).** Several workers are safe and documented (`--scale worker=2`); the sandbox can run up to `SANDBOX_MAX_CONCURRENT` tests at once (default 1, because concurrent runs share one user and network; docs/sandbox.md explains the trade-off). |
 | M39 change the password at first sign-in | **Fixed.** |
-| M40 administrators and projects | **Partly.** The installation audit trail keeps deleted projects' history; administrators still cannot manage projects they are not members of. |
+| M40 administrators and projects | **Fixed** (Phase 5): administrators list every project, can make an active user owner (audited on the project) and delete projects; the installation audit trail keeps deleted projects' history. |
 | M41 limit project creation | **Not done.** |
 | M42 session list | **Not done** (Sign out everywhere covers the urgent case). |
 | M43 notifications | **Partly.** The Approvals badge shows waiting approvals; no browser notifications. |

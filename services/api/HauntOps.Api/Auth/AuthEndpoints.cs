@@ -13,7 +13,8 @@ namespace HauntOps.Api.Auth;
 
 public record LoginRequest(string? Email, string? Password);
 
-public record UserDto(Guid Id, string Email, string DisplayName, DataOrigin Origin, bool IsAdmin, bool MustChangePassword);
+public record UserDto(Guid Id, string Email, string DisplayName, DataOrigin Origin, bool IsAdmin, bool MustChangePassword,
+    bool MfaEnabled, bool HasPassword);
 
 public record UpdateProfileRequest(string? DisplayName);
 
@@ -26,9 +27,12 @@ public static class AuthEndpoints
         // Anonymous: lets the web app know whether to offer the demo sign-in. Exposes no secrets.
         // modelMode says how investigations call models (replay or live); it never reveals whether or which key is set.
         // Settings saved by an administrator win over HAUNTOPS_MODEL_MODE (see Models/ModelEndpoints.cs).
-        group.MapGet("/config", async (HauntOps.Infrastructure.Persistence.HauntOpsDbContext db, CancellationToken ct) => new
+        group.MapGet("/config", async (HauntOps.Infrastructure.Persistence.HauntOpsDbContext db, HauntOps.Api.Email.EmailSettings email,
+            OidcSettings oidc, CancellationToken ct) => new
         {
             profile, demoMode = profile == "demo", version = HauntOps.Api.Admin.StatusEndpoints.Version,
+            emailEnabled = email.IsConfigured,
+            oidc = new { enabled = oidc.IsEnabled, displayName = oidc.IsEnabled ? oidc.DisplayName : null },
             modelMode = await HauntOps.Api.Models.ModelEndpoints.EffectiveModeAsync(db, app.Configuration, ct)
         });
 
@@ -62,10 +66,18 @@ public static class AuthEndpoints
                 return Results.Problem("Invalid email or password.", statusCode: StatusCodes.Status401Unauthorized);
             }
 
-            throttle.Succeeded(email);
+            // With two-step sign-in the failure count is cleared only after the code, so a known password cannot be used
+            // to reset the count between code guesses.
+            if (user.TotpEnabledAt is null) throttle.Succeeded(email);
             // Checked after the password, so only someone who knows it learns that the account exists but is disabled.
             if (user.IsDisabled)
                 return Results.Problem("This account is disabled. Ask an administrator to enable it.", statusCode: StatusCodes.Status403Forbidden);
+            if (user.TotpEnabledAt is not null)
+            {
+                // Only the pending cookie: it reaches nothing but the second step (MfaEndpoints).
+                await MfaEndpoints.StartPendingAsync(http, user);
+                return Results.Ok(new { mfaRequired = true });
+            }
             await SignInAsync(http, user);
             Audit.Record(db, null, null, "auth.signed_in", "user", user.Id, new { user.Email });
             await db.SaveChangesAsync(ct);
@@ -127,7 +139,8 @@ public static class AuthEndpoints
 
     public const string SessionStampClaim = "hauntops:session-stamp";
 
-    public static UserDto ToDto(User u) => new(u.Id, u.Email, u.DisplayName, u.Origin, u.IsAdmin, u.MustChangePassword);
+    public static UserDto ToDto(User u) => new(u.Id, u.Email, u.DisplayName, u.Origin, u.IsAdmin, u.MustChangePassword,
+        u.TotpEnabledAt is not null, !string.IsNullOrEmpty(u.PasswordHash));
 
     /// <summary>
     /// Runs on every authenticated request: the session ends when the user no longer exists or their stamp changed

@@ -11,7 +11,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, api, fieldError } from "@/lib/api";
-import type { AdminUser } from "@/lib/types";
+import type { AdminUser, ResetLink } from "@/lib/types";
+import { CopyLink } from "@/components/copy-link";
 
 /**
  * An administrator's actions on one user: the administrator role, disabling (which signs the user out everywhere) and
@@ -23,6 +24,7 @@ export function UserActions({ user, onChanged }: { user: AdminUser; onChanged: (
   const [password, setPassword] = useState("");
   const [resetError, setResetError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  const [resetLink, setResetLink] = useState<ResetLink | null>(null);
 
   async function patch(body: Record<string, unknown>) {
     setError(null);
@@ -31,6 +33,25 @@ export function UserActions({ user, onChanged }: { user: AdminUser; onChanged: (
       onChanged();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Could not change the user.");
+    }
+  }
+
+  async function createResetLink() {
+    setError(null);
+    try {
+      setResetLink(await api<ResetLink>(`/users/${user.id}/reset-link`, { method: "POST" }));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not create a reset link.");
+    }
+  }
+
+  async function resetMfa() {
+    setError(null);
+    try {
+      await api(`/users/${user.id}/reset-mfa`, { method: "POST" });
+      onChanged();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not turn off two-step sign-in.");
     }
   }
 
@@ -63,12 +84,35 @@ export function UserActions({ user, onChanged }: { user: AdminUser; onChanged: (
           <DropdownMenuItem onClick={() => void patch({ disabled: !user.isDisabled })}>
             {user.isDisabled ? "Enable account" : "Disable account and sign out"}
           </DropdownMenuItem>
+          {user.origin !== "Demo" && user.hasPassword && (
+            <DropdownMenuItem onClick={() => void createResetLink()}>Create a password reset link</DropdownMenuItem>
+          )}
           {user.origin !== "Demo" && (
             <DropdownMenuItem onClick={() => { setResetError(null); setResetOpen(true); }}>Set a temporary password</DropdownMenuItem>
+          )}
+          {user.mfaEnabled && (
+            <DropdownMenuItem onClick={() => void resetMfa()}>Turn off two-step sign-in</DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
       {error && <p role="alert" className="mt-1 max-w-56 text-xs text-destructive">{error}</p>}
+      <AlertDialog open={resetLink !== null} onOpenChange={(open) => { if (!open) setResetLink(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Password reset link for {user.displayName}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {resetLink?.emailed ? `Emailed to ${user.email}. ` : ""}
+              {resetLink?.link
+                ? "It works once, within an hour. Pass it on privately; it lets whoever opens it choose the password."
+                : "Set HAUNTOPS_PUBLIC_URL to get a link to pass on."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {resetLink?.link && <CopyLink label="Reset link" link={resetLink.link} />}
+          <AlertDialogFooter>
+            <AlertDialogCancel type="button">Close</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
         <AlertDialogContent>
           <form onSubmit={reset} noValidate className="space-y-4">

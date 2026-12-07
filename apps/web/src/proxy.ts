@@ -16,7 +16,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the sign-in and first-run setup pages, the API proxy, Next.js internals and static files
-  // (the brand images and app icons, so the signed-out pages can show the logo).
-  matcher: ["/((?!login|setup|api|_next/static|_next/image|favicon.ico|brand/|icon|apple-icon).*)"],
+  // Everything except the signed-out pages (sign-in, first-run setup, password reset, invitations, email confirmation),
+  // the API proxy, Next.js internals and static files (the brand images and app icons, so the signed-out pages can show the logo).
+  matcher: ["/((?!login|setup|forgot-password|reset-password|invite|confirm-email|api|_next/static|_next/image|favicon.ico|brand/|icon|apple-icon).*)"],
 };

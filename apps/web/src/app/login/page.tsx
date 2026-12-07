@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Compass, LogIn } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Compass, KeyRound, LogIn, ShieldCheck } from "lucide-react";
 import { AuthLayout, OrRule } from "@/components/auth-layout";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -24,27 +24,84 @@ function returnPath(search: string): string {
   return next;
 }
 
+/** Why single sign-on sent the person back (?sso=), in words. */
+const ssoReasons: Record<string, string> = {
+  no_account: "There is no HauntOps account for you yet. Ask an administrator to invite you.",
+  email_not_verified: "Your identity provider has not verified your email, so it cannot be matched to a HauntOps account.",
+  domain_not_allowed: "Accounts from your email domain are not created automatically here. Ask an administrator to invite you.",
+  disabled: "This account is disabled. Ask an administrator to enable it.",
+  no_email: "Your identity provider did not share an email address. Ask your administrator to add the email scope.",
+  failed: "Single sign-on did not complete. Try again.",
+};
+
 export default function LoginPage() {
   const router = useRouter();
   const config = useApi<AppConfig>("/config");
   const setup = useApi<SetupStatus>("/setup/status");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [secondStep, setSecondStep] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const reason = new URLSearchParams(window.location.search).get("sso");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (reason) setError(ssoReasons[reason] ?? ssoReasons.failed);
+  }, []);
+
+  function done() {
+    router.push(returnPath(window.location.search));
+    router.refresh();
+  }
 
   async function submit(path: string, body?: unknown) {
     setBusy(true);
     setError(null);
     try {
-      await api(path, { method: "POST", body: body ? JSON.stringify(body) : undefined });
-      router.push(returnPath(window.location.search));
-      router.refresh();
+      const result = await api<{ mfaRequired?: boolean }>(path, { method: "POST", body: body ? JSON.stringify(body) : undefined });
+      if (result?.mfaRequired) {
+        setSecondStep(true);
+        setPassword("");
+        return;
+      }
+      done();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign in failed.");
     } finally {
       setBusy(false);
     }
+  }
+
+  function startSso() {
+    const next = returnPath(window.location.search);
+    // A full navigation on purpose: the API answers with a redirect to the identity provider, which is not a Next.js page.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.href = `/api/v1/auth/oidc/start${next === "/" ? "" : `?next=${encodeURIComponent(next)}`}`;
+  }
+
+  if (secondStep) {
+    return (
+      <AuthLayout title="Two-step sign-in." subtitle="Enter the code from your authenticator app.">
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void submit("/auth/login/mfa", { code }); }}>
+          <div className="space-y-2">
+            <Label htmlFor="code">Code</Label>
+            <Input id="code" inputMode="numeric" autoComplete="one-time-code" autoFocus required className="h-9" value={code}
+                   onChange={(e) => setCode(e.target.value)} />
+            <p className="text-xs text-muted-foreground">Lost your device? Enter one of your recovery codes instead.</p>
+          </div>
+          {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
+          <Button type="submit" size="lg" className="h-9 w-full" disabled={busy || !code}>
+            <ShieldCheck aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+            {busy ? "Checking…" : "Continue"}
+          </Button>
+          <Button type="button" variant="ghost" className="w-full" onClick={() => { setSecondStep(false); setCode(""); setError(null); }}>
+            Use another account
+          </Button>
+        </form>
+      </AuthLayout>
+    );
   }
 
   return (
@@ -72,7 +129,13 @@ export default function LoginPage() {
             </p>
           </div>
         )}
-        {config.data?.demoMode && <OrRule />}
+        {config.data?.oidc?.enabled && (
+          <Button variant="outline" size="lg" className="h-9 w-full" disabled={busy} onClick={startSso}>
+            <KeyRound aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+            Sign in with {config.data.oidc.displayName}
+          </Button>
+        )}
+        {(config.data?.demoMode || config.data?.oidc?.enabled) && <OrRule />}
 
         <form
           className="space-y-4"
@@ -86,7 +149,10 @@ export default function LoginPage() {
             <Input id="email" type="email" autoComplete="username" placeholder="name@company.com" required className="h-9" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <div className="flex items-baseline justify-between">
+              <Label htmlFor="password">Password</Label>
+              <Link href="/forgot-password" className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Forgot password?</Link>
+            </div>
             <Input id="password" type="password" autoComplete="current-password" required className="h-9" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           {error && (
@@ -102,7 +168,7 @@ export default function LoginPage() {
 
         {config.error && <p className="text-xs text-destructive">Could not reach the API: {config.error}</p>}
         <p className="text-xs leading-5 text-muted-foreground">
-          Self-hosted. Accounts are local to this installation; administrators create them in Settings.
+          Self-hosted. Accounts are local to this installation; administrators invite people or create accounts in Settings.
         </p>
       </div>
     </AuthLayout>

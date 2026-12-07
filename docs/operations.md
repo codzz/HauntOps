@@ -52,6 +52,9 @@ Everything is set in `.env`; `.env.example` documents each value. The important 
 | `HAUNTOPS_SANDBOX_URL` | Where the worker runs repository tests | Set it to an empty value to never run tests. |
 | `SANDBOX_MAX_CONCURRENT` | Test runs the sandbox executes at once | 1 to 8, default 1. Concurrent runs share one user and network; raise the sandbox's memory limit with it ([sandbox.md](sandbox.md#running-several-at-once)). |
 | `HAUNTOPS_SECURE_COOKIES` | Mark the session cookie `Secure` | Set to `true` behind HTTPS. |
+| `HAUNTOPS_PUBLIC_URL` | The address people use to open HauntOps | Needed for links in emails and invitations, and for single sign-on. |
+| `HAUNTOPS_SMTP_*` | Email for password reset, invitations and email changes | Off while `HAUNTOPS_SMTP_HOST` is empty. See [accounts.md](accounts.md#email-smtp). |
+| `HAUNTOPS_OIDC_*` | Single sign-on with OpenID Connect | Off while `HAUNTOPS_OIDC_AUTHORITY` is empty. See [accounts.md](accounts.md#single-sign-on-openid-connect). |
 | `POSTGRES_PORT`, `API_PORT`, `WEB_PORT` | Host ports, bound to `127.0.0.1` | Change them if another program already uses 5432, 8080 or 3000. |
 
 After editing `.env`, apply it with `docker compose up -d`. Compose recreates only the services whose settings changed.

@@ -8,6 +8,11 @@
 - **Prometheus metrics.** A new metrics stage runs each project's PromQL queries over the window and reports series that rose after the incident started, as Metric evidence and on the report timeline.
 - **CI/CD history.** GitHub Actions, GitLab CI, Azure Pipelines and Jenkins runs from the day before an incident become Deployment evidence. The analyst's deployment hypothesis now rests on those records, links a run that shipped the suspect commit to the code-change hypothesis, and is contradicted when CI/CD shows no deployment that day.
 - **More test runners.** The sandbox runs Jest, Vitest, Mocha, Go, Maven and Gradle tests, and installs Python test dependencies, all from offline caches built into its image. A dependency outside them is named in the run's limitations. Stack traces from Go, Java and plain JavaScript are now mapped to code, so those tests actually run.
+- **Single sign-on.** OpenID Connect (authorization code with PKCE) with any standard provider. Existing accounts are linked by verified email; new ones are created only if you allow it, optionally limited to email domains. See docs/accounts.md.
+- **Two-step sign-in.** Authenticator-app codes (RFC 6238) and ten single-use recovery codes. Administrators can turn it off for someone who lost their device.
+- **Email.** With SMTP configured: password reset from the sign-in page, invitations, and confirming a new email address. Without it, administrators copy reset and invitation links from Settings.
+- **Invitations.** Administrators invite people by email or link; the invited person picks a name and password.
+- **Administrators see every project**, can make themselves (or anyone) an owner of a project whose owners left, and can delete projects. Owners see these actions in their audit trail.
 - **Several test runs at once, if you choose.** `SANDBOX_MAX_CONCURRENT` (default 1; concurrent runs share one user and network, see docs/sandbox.md). The time limit now starts when a run gets its slot. A run with no result summary is an error, never a pass. The sandbox now has 4 GB of memory.
 
 - Removing someone from a project unassigns their incidents, and each incident's history says why.
