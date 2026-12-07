@@ -332,11 +332,11 @@ test("the project setup wizard creates a project, offers an ingestion token, and
   await page.getByLabel("Name").fill(name);
   await page.getByRole("button", { name: "Next", exact: true }).click();
 
-  // A GitHub URL asks for a read-only token; a URL HauntOps cannot read says so.
+  // A GitHub URL asks for a read-only token; a URL on another server asks which software that server runs.
   await page.getByLabel("Repository URL (optional)").fill("https://github.com/example/repo");
   await expect(page.getByText(/Contents: read-only/)).toBeVisible();
   await page.getByLabel("Repository URL (optional)").fill("https://git.example.test/repo");
-  await expect(page.getByText(/Only GitHub repositories can be read today/)).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Which server is this?" })).toBeVisible();
   await page.getByLabel("Repository URL (optional)").fill("");
   await page.getByRole("button", { name: "Create project" }).click();
   await expect(page.getByText("No repository connected, so there is nothing to discover yet.")).toBeVisible();
