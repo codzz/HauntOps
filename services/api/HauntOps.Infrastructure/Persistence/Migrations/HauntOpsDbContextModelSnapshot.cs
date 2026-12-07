@@ -1588,6 +1588,100 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                     b.ToTable("log_records", (string)null);
                 });
 
+            modelBuilder.Entity("HauntOps.Domain.ModelProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ApiVersion")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("api_version");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Endpoint")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("endpoint");
+
+                    b.Property<decimal?>("InputPricePerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)")
+                        .HasColumnName("input_price_per_million");
+
+                    b.Property<string>("LastCheckResult")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("last_check_result");
+
+                    b.Property<DateTimeOffset?>("LastCheckedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_checked_at");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("model");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<decimal?>("OutputPricePerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)")
+                        .HasColumnName("output_price_per_million");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("SecretCiphertext")
+                        .HasColumnType("text")
+                        .HasColumnName("secret_ciphertext");
+
+                    b.Property<string>("SecretHint")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("secret_hint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_model_profiles");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_model_profiles_name");
+
+                    b.HasIndex("UpdatedBy")
+                        .HasDatabaseName("ix_model_profiles_updated_by");
+
+                    b.ToTable("model_profiles", (string)null);
+                });
+
             modelBuilder.Entity("HauntOps.Domain.ModelSettings", b =>
                 {
                     b.Property<int>("Id")
@@ -1603,6 +1697,18 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("endpoint");
+
+                    b.PrimitiveCollection<List<Guid>>("FallbackProfileIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("fallback_profile_ids")
+                        .HasDefaultValueSql("'{}'::uuid[]");
+
+                    b.Property<decimal?>("InputPricePerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)")
+                        .HasColumnName("input_price_per_million");
 
                     b.Property<string>("LastCheckResult")
                         .HasMaxLength(1000)
@@ -1625,6 +1731,11 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("model");
 
+                    b.Property<decimal?>("OutputPricePerMillion")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)")
+                        .HasColumnName("output_price_per_million");
+
                     b.Property<string>("Provider")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -1632,8 +1743,7 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnName("provider");
 
                     b.Property<string>("SecretCiphertext")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
+                        .HasColumnType("text")
                         .HasColumnName("secret_ciphertext");
 
                     b.Property<string>("SecretHint")
@@ -1665,6 +1775,76 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_model_settings_singleton", "id = 1");
                         });
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.ModelUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Agent")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("agent");
+
+                    b.Property<decimal?>("Cost")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("cost");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("InputTokens")
+                        .HasColumnType("integer")
+                        .HasColumnName("input_tokens");
+
+                    b.Property<Guid?>("InvestigationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("investigation_id");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("model");
+
+                    b.Property<int?>("OutputTokens")
+                        .HasColumnType("integer")
+                        .HasColumnName("output_tokens");
+
+                    b.Property<string>("ProfileName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("profile_name");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("provider");
+
+                    b.HasKey("Id")
+                        .HasName("pk_model_usage");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_model_usage_created_at");
+
+                    b.HasIndex("InvestigationId")
+                        .HasDatabaseName("ix_model_usage_investigation_id");
+
+                    b.HasIndex("ProjectId", "CreatedAt")
+                        .HasDatabaseName("ix_model_usage_project_id_created_at");
+
+                    b.ToTable("model_usage", (string)null);
                 });
 
             modelBuilder.Entity("HauntOps.Domain.OutboxMessage", b =>
@@ -1749,6 +1929,10 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_discovery_at");
 
+                    b.Property<Guid?>("ModelProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("model_profile_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1782,6 +1966,9 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_projects_created_at");
+
+                    b.HasIndex("ModelProfileId")
+                        .HasDatabaseName("ix_projects_model_profile_id");
 
                     b.ToTable("projects", (string)null);
                 });
@@ -2605,6 +2792,15 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_log_records_projects_project_id");
                 });
 
+            modelBuilder.Entity("HauntOps.Domain.ModelProfile", b =>
+                {
+                    b.HasOne("HauntOps.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_model_profiles_users_updated_by");
+                });
+
             modelBuilder.Entity("HauntOps.Domain.ModelSettings", b =>
                 {
                     b.HasOne("HauntOps.Domain.User", null)
@@ -2614,6 +2810,22 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_model_settings_users_updated_by");
                 });
 
+            modelBuilder.Entity("HauntOps.Domain.ModelUsage", b =>
+                {
+                    b.HasOne("HauntOps.Domain.Investigation", null)
+                        .WithMany()
+                        .HasForeignKey("InvestigationId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_model_usage_investigations_investigation_id");
+
+                    b.HasOne("HauntOps.Domain.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_model_usage_projects_project_id");
+                });
+
             modelBuilder.Entity("HauntOps.Domain.Project", b =>
                 {
                     b.HasOne("HauntOps.Domain.User", null)
@@ -2621,6 +2833,12 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("AutoInvestigateBy")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_projects_users_auto_investigate_by");
+
+                    b.HasOne("HauntOps.Domain.ModelProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ModelProfileId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_projects_model_profiles_model_profile_id");
                 });
 
             modelBuilder.Entity("HauntOps.Domain.ProjectDiscoveryRecord", b =>

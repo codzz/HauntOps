@@ -45,7 +45,7 @@ from hauntops_worker.logsources import LogPuller, SourceUnavailable, open_log_pu
 from hauntops_worker.logsources.base import clean, record_id
 from hauntops_worker.deployments import open_deployment_sources
 from hauntops_worker.metrics.prometheus import open_prometheus
-from hauntops_worker.models import ModelProvider
+from hauntops_worker.models import ModelProvider, ModelRequest, ModelResult
 from hauntops_worker.models.stored import mode_of
 from hauntops_worker.repos import open_repository
 from hauntops_worker.sandbox_client import SandboxClient
@@ -462,15 +462,43 @@ def load_repository(conn: psycopg.Connection[Any], ctx: Context) -> dict[str, An
     return dict(row)
 
 
+class MeteredProvider:
+    """Keeps every answer a stage received, so each live call leaves one model_usage row."""
+
+    def __init__(self, inner: ModelProvider) -> None:
+        self._inner = inner
+        self.calls: list[ModelResult] = []
+
+    def complete(self, request: ModelRequest) -> ModelResult:
+        result = self._inner.complete(request)
+        self.calls.append(result)
+        return result
+
+
+def write_usage(cur: psycopg.Cursor[Any], ctx: Context, agent: str, calls: list[ModelResult]) -> None:
+    """One row per live call (replayed runs cost nothing), written with the stage's output."""
+    for r in calls:
+        if r.origin != "Live":
+            continue
+        cur.execute(
+            """INSERT INTO model_usage (id, project_id, investigation_id, agent, provider, model, profile_name, input_tokens,
+                                        output_tokens, cost, created_at)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now())""",
+            (uuid.uuid4(), ctx.project_id, ctx.investigation_id, agent, r.provider[:50], r.model[:200],
+             r.profile_name[:100] if r.profile_name else None, r.input_tokens, r.output_tokens, r.cost))
+
+
 def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProvider, settings: Settings):  # noqa: ANN201
     key = load_key(settings.encryption_key.get_secret_value() if settings.encryption_key else None)
 
     def triage_node(state: GraphState) -> dict[str, Any]:
         def compute() -> StageResult:
-            output = run_triage(ctx.triage_input, provider, max_output_tokens=settings.max_output_tokens,
+            metered = MeteredProvider(provider)
+            output = run_triage(ctx.triage_input, metered, max_output_tokens=settings.max_output_tokens,
                                 max_validation_retries=settings.max_validation_retries)
             replayed = output.modelCall is not None and output.modelCall.origin.value == "Recorded"
-            return StageResult(output, origin="Recorded" if replayed else "Live")
+            return StageResult(output, origin="Recorded" if replayed else "Live",
+                               write_extra=lambda cur: write_usage(cur, ctx, TRIAGE, metered.calls))
 
         data = run_stage(conn, ctx, TRIAGE, compute)
         return {"stages_run": [*state["stages_run"], TRIAGE], "time_window": data["timeWindow"]}

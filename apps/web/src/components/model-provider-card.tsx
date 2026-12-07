@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PlugZap, RotateCcw, Save } from "lucide-react";
+import { ArrowUp, PlugZap, Plus, RotateCcw, Save, X } from "lucide-react";
 import { tone } from "@/components/badges";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
@@ -12,69 +12,149 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ApiError, api, fieldError } from "@/lib/api";
-import type { ModelProviderKind, ModelSettings } from "@/lib/types";
+import { PRESETS, type PriceErrors, checkPrices, endpointToSend, parsePrice, presetById, presetOf, priceText } from "@/lib/model-presets";
+import type { ModelProfile, ModelSettings } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
-
-interface Preset {
-  id: string;
-  label: string;
-  provider: ModelProviderKind;
-  /** Fixed endpoint, or null when the user enters one (or the provider's default applies). */
-  endpoint: string | null;
-  endpointEditable: boolean;
-  modelPlaceholder: string;
-  keyRequired: boolean;
-  help: string;
-}
-
-// Gemini, OpenRouter and local servers speak the OpenAI chat-completions protocol, so they are presets of that provider.
-const PRESETS: Preset[] = [
-  { id: "openai", label: "OpenAI", provider: "openai-compatible", endpoint: null, endpointEditable: false, modelPlaceholder: "gpt-5.1",
-    keyRequired: true, help: "An API key from platform.openai.com." },
-  { id: "anthropic", label: "Anthropic", provider: "anthropic", endpoint: null, endpointEditable: false, modelPlaceholder: "anthropic-model-name",
-    keyRequired: true, help: "An API key from console.anthropic.com. Uses Anthropic's Messages API directly." },
-  { id: "azure", label: "Azure OpenAI", provider: "azure-openai", endpoint: null, endpointEditable: true, modelPlaceholder: "my-deployment",
-    keyRequired: true, help: "The resource URL, the deployment name as the model, an API version and a key." },
-  { id: "gemini", label: "Google Gemini", provider: "openai-compatible", endpoint: "https://generativelanguage.googleapis.com/v1beta/openai",
-    endpointEditable: false, modelPlaceholder: "gemini-2.5-flash", keyRequired: true, help: "An API key from Google AI Studio (OpenAI-compatible endpoint)." },
-  { id: "openrouter", label: "OpenRouter", provider: "openai-compatible", endpoint: "https://openrouter.ai/api/v1", endpointEditable: false,
-    modelPlaceholder: "vendor/model-name", keyRequired: true, help: "An OpenRouter API key; the model name includes its vendor." },
-  { id: "ollama", label: "Ollama (local)", provider: "openai-compatible", endpoint: "http://host.docker.internal:11434/v1", endpointEditable: true,
-    modelPlaceholder: "llama3.1:8b", keyRequired: false,
-    help: "A model served on this machine. host.docker.internal reaches the host from the containers. No key needed." },
-  { id: "custom", label: "Other OpenAI-compatible", provider: "openai-compatible", endpoint: null, endpointEditable: true,
-    modelPlaceholder: "model-name", keyRequired: false, help: "Any server with an OpenAI-style /chat/completions endpoint, such as vLLM or LM Studio." },
-];
-
-function presetOf(s: ModelSettings): Preset {
-  if (s.provider === "anthropic") return PRESETS[1];
-  if (s.provider === "azure-openai") return PRESETS[2];
-  const byEndpoint = PRESETS.find((p) => p.provider === "openai-compatible" && p.endpoint && p.endpoint === s.endpoint && !p.endpointEditable);
-  if (byEndpoint) return byEndpoint;
-  if (!s.endpoint || s.endpoint === "https://api.openai.com/v1") return PRESETS[0];
-  if (s.endpoint.includes(":11434")) return PRESETS[5];
-  return PRESETS[6];
-}
 
 const statusText = { Connected: "Connected", Failed: "Test failed", NotTested: "Saved, not tested" } as const;
 const statusTone = { Connected: tone.success, Failed: tone.destructive, NotTested: tone.muted } as const;
 
-function Form({ settings, onChanged }: { settings: ModelSettings; onChanged: () => void }) {
+interface KeyFieldProps {
+  id: string;
+  preset: { keyRequired: boolean; keyIsJson: boolean };
+  value: string;
+  onChange: (v: string) => void;
+  error: string | undefined;
+  storedHint: string | null;
+}
+
+/** The API key, or for Vertex AI the service account key file (JSON). Never shown again once stored. */
+export function KeyField({ id, preset, value, onChange, error, storedHint }: KeyFieldProps) {
+  const name = preset.keyIsJson ? "Service account key (JSON)" : "API key";
+  return (
+    <div className="space-y-2 sm:col-span-2">
+      <Label htmlFor={id}>
+        {name}{preset.keyRequired ? "" : " (optional)"}
+        {storedHint ? ` (stored: ${storedHint}; leave empty to keep it)` : ""}
+      </Label>
+      {preset.keyIsJson
+        ? <Textarea id={id} rows={4} spellCheck={false} autoComplete="off" className="font-mono text-xs" value={value}
+                    placeholder='{"type": "service_account", ...}' onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} />
+        : <Input id={id} type="password" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} />}
+      {error && <p className="text-sm text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+interface PriceFieldsProps {
+  idPrefix: string;
+  input: string;
+  output: string;
+  onInput: (v: string) => void;
+  onOutput: (v: string) => void;
+  inputError: string | undefined;
+  outputError: string | undefined;
+}
+
+/** Prices per million tokens. Left empty, calls are counted but their cost is shown as unknown. */
+export function PriceFields({ idPrefix, input, output, onInput, onOutput, inputError, outputError }: PriceFieldsProps) {
+  return (
+    <>
+      <div className="space-y-2">
+        <Label htmlFor={`${idPrefix}-input-price`}>Input price per million tokens (USD, optional)</Label>
+        <Input id={`${idPrefix}-input-price`} inputMode="decimal" value={input} onChange={(e) => onInput(e.target.value)} aria-invalid={!!inputError} />
+        {inputError && <p className="text-sm text-destructive">{inputError}</p>}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={`${idPrefix}-output-price`}>Output price per million tokens (USD, optional)</Label>
+        <Input id={`${idPrefix}-output-price`} inputMode="decimal" value={output} onChange={(e) => onOutput(e.target.value)} aria-invalid={!!outputError} />
+        {outputError && <p className="text-sm text-destructive">{outputError}</p>}
+      </div>
+    </>
+  );
+}
+
+const MAX_FALLBACKS = 5;
+
+interface FallbackListProps {
+  profiles: ModelProfile[];
+  value: string[];
+  onChange: (ids: string[]) => void;
+  error: string | undefined;
+}
+
+/** The models tried, in order, when the first one cannot answer. Chosen from the model profiles below. */
+function FallbackList({ profiles, value, onChange, error }: FallbackListProps) {
+  const byId = new Map(profiles.map((p) => [p.id, p]));
+  const remaining = profiles.filter((p) => !value.includes(p.id));
+  const move = (i: number) => onChange(value.map((id, j) => (j === i - 1 ? value[i] : j === i ? value[i - 1] : id)));
+  return (
+    <div className="space-y-2 sm:col-span-2">
+      <Label id="model-fallbacks-label">Fallback models</Label>
+      <p className="text-xs text-muted-foreground">
+        Tried in this order when the model above (or a project&apos;s own model) cannot answer. Add models under Model profiles.
+      </p>
+      {value.length > 0 && (
+        <ol aria-labelledby="model-fallbacks-label" className="divide-y rounded-lg border">
+          {value.map((id, i) => (
+            <li key={id} className="flex items-center gap-2 px-3 py-1.5">
+              <span className="w-5 text-muted-foreground">{i + 1}.</span>
+              <span className="flex-1">{byId.get(id)?.name ?? "A deleted model"}</span>
+              {i > 0 && (
+                <Button type="button" variant="ghost" size="icon-sm" aria-label={`Move ${byId.get(id)?.name ?? "model"} up`} onClick={() => move(i)}>
+                  <ArrowUp aria-hidden strokeWidth={1.75} />
+                </Button>
+              )}
+              <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${byId.get(id)?.name ?? "model"}`}
+                      onClick={() => onChange(value.filter((x) => x !== id))}>
+                <X aria-hidden strokeWidth={1.75} />
+              </Button>
+            </li>
+          ))}
+        </ol>
+      )}
+      {remaining.length > 0 && value.length < MAX_FALLBACKS && (
+        <Select items={remaining.map((p) => ({ value: p.id, label: p.name }))} value={null}
+                onValueChange={(v) => { if (v) onChange([...value, v]); }}>
+          <SelectTrigger aria-label="Add a fallback model" className="w-72 max-w-full">
+            <Plus aria-hidden strokeWidth={1.75} /><SelectValue placeholder="Add a fallback model" />
+          </SelectTrigger>
+          <SelectContent>{remaining.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+        </Select>
+      )}
+      {profiles.length === 0 && <p className="text-xs text-muted-foreground">No model profiles yet.</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+interface FormProps {
+  settings: ModelSettings;
+  profiles: ModelProfile[];
+  onChanged: () => void;
+}
+
+function Form({ settings, profiles, onChanged }: FormProps) {
   const [mode, setMode] = useState(settings.mode);
-  const [presetId, setPresetId] = useState(presetOf(settings).id);
-  const preset = PRESETS.find((p) => p.id === presetId)!;
+  const [presetId, setPresetId] = useState(presetOf(settings.provider, settings.endpoint).id);
+  const preset = presetById(presetId);
+  const [inputPrice, setInputPrice] = useState(priceText(settings.inputPricePerMillion));
+  const [outputPrice, setOutputPrice] = useState(priceText(settings.outputPricePerMillion));
+  const [fallbacks, setFallbacks] = useState<string[]>(settings.fallbackProfileIds ?? []);
   const [model, setModel] = useState(settings.model ?? "");
   const [endpoint, setEndpoint] = useState(settings.endpoint ?? preset.endpoint ?? "");
   const [apiVersion, setApiVersion] = useState(settings.apiVersion ?? "2024-10-21");
   const [apiKey, setApiKey] = useState("");
   const [error, setError] = useState<ApiError | null>(null);
+  const [priceErrors, setPriceErrors] = useState<PriceErrors>({});
   const [busy, setBusy] = useState<"save" | "test" | "reset" | null>(null);
   const stored = settings.source === "database";
 
   function choose(id: string) {
-    const next = PRESETS.find((p) => p.id === id)!;
+    const next = presetById(id);
     setPresetId(id);
     setEndpoint(next.endpoint ?? "");
   }
@@ -96,12 +176,18 @@ function Form({ settings, onChanged }: { settings: ModelSettings; onChanged: () 
 
   function save(e: React.FormEvent) {
     e.preventDefault();
+    const checked = mode === "live" ? checkPrices(inputPrice, outputPrice) : {};
+    setPriceErrors(checked);
+    if (Object.keys(checked).length > 0) return;
     const body = {
       mode, provider: preset.provider, model,
-      // An empty string clears a stored endpoint, so OpenAI and Anthropic fall back to their default endpoints.
-      endpoint: preset.endpointEditable || preset.endpoint ? endpoint : "",
+      endpoint: endpointToSend(preset, endpoint),
       apiVersion: preset.provider === "azure-openai" ? apiVersion : "",
       apiKey: apiKey || null,
+      fallbackProfileIds: fallbacks,
+      inputPricePerMillion: parsePrice(inputPrice),
+      outputPricePerMillion: parsePrice(outputPrice),
+      clearPrices: inputPrice.trim() === "" && outputPrice.trim() === "",
     };
     void run("save", async () => {
       await api("/admin/model", { method: "PUT", body: JSON.stringify(body) });
@@ -151,21 +237,18 @@ function Form({ settings, onChanged }: { settings: ModelSettings; onChanged: () 
           )}
           {preset.endpointEditable && (
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="model-endpoint">{preset.provider === "azure-openai" ? "Resource URL" : "Endpoint"}</Label>
+              <Label htmlFor="model-endpoint">{preset.endpointLabel}</Label>
               <Input id="model-endpoint" value={endpoint} onChange={(e) => setEndpoint(e.target.value)}
-                     placeholder={preset.provider === "azure-openai" ? "https://my-resource.openai.azure.com" : "http://localhost:8000/v1"}
-                     aria-invalid={!!field("endpoint")} />
+                     placeholder={preset.endpointPlaceholder} aria-invalid={!!field("endpoint")} />
               {field("endpoint") && <p className="text-sm text-destructive">{field("endpoint")}</p>}
             </div>
           )}
-          <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="model-key">
-              API key{preset.keyRequired ? "" : " (optional)"}
-              {settings.keyConfigured && stored ? ` (stored: ${settings.keyHint}; leave empty to keep it)` : ""}
-            </Label>
-            <Input id="model-key" type="password" autoComplete="off" value={apiKey} onChange={(e) => setApiKey(e.target.value)} aria-invalid={!!field("apiKey")} />
-            {field("apiKey") && <p className="text-sm text-destructive">{field("apiKey")}</p>}
-          </div>
+          <KeyField id="model-key" preset={preset} value={apiKey} onChange={setApiKey} error={field("apiKey")}
+                    storedHint={settings.keyConfigured && stored && preset.provider === settings.provider ? settings.keyHint : null} />
+          <PriceFields idPrefix="model" input={inputPrice} output={outputPrice} onInput={setInputPrice} onOutput={setOutputPrice}
+                       inputError={priceErrors.inputPricePerMillion ?? field("inputPricePerMillion")}
+                       outputError={priceErrors.outputPricePerMillion ?? field("outputPricePerMillion")} />
+          <FallbackList profiles={profiles} value={fallbacks} onChange={setFallbacks} error={field("fallbackProfileIds")} />
         </div>
       )}
 
@@ -203,9 +286,17 @@ function Form({ settings, onChanged }: { settings: ModelSettings; onChanged: () 
 }
 
 /** Administrators choose the installation's model provider. Changes apply to the next investigation; no restart. */
-export function ModelProviderCard() {
+interface CardProps {
+  /** Changes when the model profiles change, so the fallback list shows their current names. */
+  refreshKey?: number;
+  /** Called after a save, so the profiles card shows which profiles are fallbacks now. */
+  onSaved?: () => void;
+}
+
+export function ModelProviderCard({ refreshKey = 0, onSaved }: CardProps) {
   const [version, setVersion] = useState(0);
   const settings = useApi<ModelSettings>("/admin/model", version);
+  const profiles = useApi<ModelProfile[]>("/admin/model/profiles", refreshKey);
   const s = settings.data;
   return (
     <Card>
@@ -234,7 +325,7 @@ export function ModelProviderCard() {
             Now from .env: {s.environment.mode === "live" ? `live, ${s.environment.provider}${s.environment.model ? `, model ${s.environment.model}` : ""}` : "recorded replay"}.
           </p>
         )}
-        {s && <Form key={`${s.source}-${s.updatedAt ?? ""}`} settings={s} onChanged={() => setVersion((v) => v + 1)} />}
+        {s && <Form key={`${s.source}-${s.updatedAt ?? ""}`} settings={s} profiles={profiles.data ?? []} onChanged={() => { setVersion((v) => v + 1); onSaved?.(); }} />}
       </CardContent>
     </Card>
   );

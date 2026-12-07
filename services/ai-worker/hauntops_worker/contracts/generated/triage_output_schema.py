@@ -63,6 +63,14 @@ class Origin(Enum):
     Recorded = 'Recorded'
 
 
+class Attempt(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    label: Annotated[str, Field(max_length=100)]
+    error: Annotated[str, Field(max_length=300)]
+
+
 class ModelCall(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -72,6 +80,41 @@ class ModelCall(BaseModel):
     origin: Origin
     recordingId: Annotated[
         str | None, Field(description='Recording file id when origin is Recorded.')
+    ] = None
+    attempts: Annotated[
+        list[Attempt] | None,
+        Field(
+            description='Models tried before this one and why each could not answer (fallbacks).',
+            max_length=10,
+        ),
+    ] = None
+    inputTokens: Annotated[
+        int | None,
+        Field(
+            description='Input tokens the provider reported; null when it did not say.',
+            ge=0,
+        ),
+    ] = None
+    outputTokens: Annotated[
+        int | None,
+        Field(
+            description='Output tokens the provider reported; null when it did not say.',
+            ge=0,
+        ),
+    ] = None
+    cost: Annotated[
+        float | None,
+        Field(
+            description="Cost from the answering model's prices per million tokens; null when unknown.",
+            ge=0.0,
+        ),
+    ] = None
+    profileName: Annotated[
+        str | None,
+        Field(
+            description='Model profile that answered; null for the installation model.',
+            max_length=100,
+        ),
     ] = None
 
 

@@ -1780,3 +1780,146 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    ALTER TABLE projects ADD model_profile_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    ALTER TABLE model_settings ALTER COLUMN secret_ciphertext TYPE text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    ALTER TABLE model_settings ADD fallback_profile_ids uuid[] NOT NULL DEFAULT ('{}'::uuid[]);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    ALTER TABLE model_settings ADD input_price_per_million numeric(12,6);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    ALTER TABLE model_settings ADD output_price_per_million numeric(12,6);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    CREATE TABLE model_profiles (
+        id uuid NOT NULL,
+        name character varying(100) NOT NULL,
+        provider character varying(50) NOT NULL,
+        model character varying(200) NOT NULL,
+        endpoint character varying(500),
+        api_version character varying(50),
+        secret_ciphertext text,
+        secret_hint character varying(20),
+        input_price_per_million numeric(12,6),
+        output_price_per_million numeric(12,6),
+        status character varying(20) NOT NULL,
+        last_check_result character varying(1000),
+        last_checked_at timestamp with time zone,
+        updated_by uuid,
+        created_at timestamp with time zone NOT NULL,
+        updated_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_model_profiles PRIMARY KEY (id),
+        CONSTRAINT fk_model_profiles_users_updated_by FOREIGN KEY (updated_by) REFERENCES users (id) ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    CREATE TABLE model_usage (
+        id uuid NOT NULL,
+        project_id uuid NOT NULL,
+        investigation_id uuid,
+        agent character varying(50) NOT NULL,
+        provider character varying(50) NOT NULL,
+        model character varying(200) NOT NULL,
+        profile_name character varying(100),
+        input_tokens integer,
+        output_tokens integer,
+        cost numeric(18,6),
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_model_usage PRIMARY KEY (id),
+        CONSTRAINT fk_model_usage_investigations_investigation_id FOREIGN KEY (investigation_id) REFERENCES investigations (id) ON DELETE SET NULL,
+        CONSTRAINT fk_model_usage_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    CREATE INDEX ix_projects_model_profile_id ON projects (model_profile_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    CREATE UNIQUE INDEX ix_model_profiles_name ON model_profiles (name);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    CREATE INDEX ix_model_profiles_updated_by ON model_profiles (updated_by);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    CREATE INDEX ix_model_usage_created_at ON model_usage (created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    CREATE INDEX ix_model_usage_investigation_id ON model_usage (investigation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    CREATE INDEX ix_model_usage_project_id_created_at ON model_usage (project_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    ALTER TABLE projects ADD CONSTRAINT fk_projects_model_profiles_model_profile_id FOREIGN KEY (model_profile_id) REFERENCES model_profiles (id) ON DELETE SET NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207133400_ModelProfiles') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207133400_ModelProfiles', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -53,7 +53,7 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
 
 ### Actions and integrations
 - **A person approves every outside action.** Jira issues and Slack messages show the exact text before approval. Failures are recorded honestly, and an owner can try again with the same content.
-- **Pick your model provider.** Choose it in Settings: OpenAI, Anthropic, Azure OpenAI, Google Gemini, OpenRouter, Ollama, or any OpenAI-compatible server. Saving tests it, and the next investigation uses it without a restart.
+- **Pick your model provider.** Choose it in Settings: OpenAI, Anthropic, Azure OpenAI, Amazon Bedrock, Google Vertex AI, Google Gemini, OpenRouter, Ollama, or any OpenAI-compatible server. Saving tests it, and the next investigation uses it without a restart. Add fallback models, let projects pick their own, and see tokens and cost per model and project ([docs/models.md](docs/models.md)).
 - **GitHub, GitHub Enterprise, GitLab and Azure DevOps.** Public repositories need no token; private ones need a read-only token. Self-hosted GitLab and GitHub Enterprise servers work too. A discovery step finds the languages, frameworks and test tools, and shows the file behind each finding.
 - **Log ingestion.** Send structured JSON or OpenTelemetry OTLP/HTTP, gzip, deflate or Brotli compressed. Secrets are redacted before storage, and old logs are deleted after a retention period you set.
 - **Deployment records.** Runs from GitHub Actions, GitLab CI, Azure Pipelines or Jenkins show what was released before the incident, and the analyst weighs them.
@@ -194,7 +194,7 @@ Every integration is optional and set up per project. Project owners configure s
 
 | Integration | What HauntOps does with it | What you provide | Docs |
 |---|---|---|---|
-| **LLM** | The triage stage sends the incident to the model and gets back a structured summary, validated against a JSON Schema. Administrators pick the provider on the Settings page: OpenAI, Anthropic (its own Messages API), Azure OpenAI, Google Gemini, OpenRouter, a local Ollama, or any OpenAI-compatible server such as vLLM or LM Studio. Saving tests it at once, and the next investigation uses it without a restart. Runs can be recorded and replayed later with no key. | Provider, model and key on the Settings page (or the `HAUNTOPS_MODEL_*` settings in `.env`) | [operations.md](docs/operations.md#choosing-the-model) |
+| **LLM** | The triage stage sends the incident to the model and gets back a structured summary, validated against a JSON Schema. Administrators pick the provider on the Settings page: OpenAI, Anthropic (its own Messages API), Azure OpenAI, Amazon Bedrock, Google Vertex AI, Google Gemini, OpenRouter, a local Ollama, or any OpenAI-compatible server such as vLLM or LM Studio. Saving tests it at once, and the next investigation uses it without a restart. Fallback models, per-project models, and tokens and cost per call. Runs can be recorded and replayed later with no key. | Provider, model and key on the Settings page (or the `HAUNTOPS_MODEL_*` settings in `.env`) | [operations.md](docs/operations.md#choosing-the-model), [models.md](docs/models.md) |
 | **GitHub** | Reads the repository for discovery, code mapping, commit history and tests. Public repositories are read without a token (GitHub allows 60 requests an hour this way). The connection test warns you if a token can also write. | Nothing for a public repository; for a private one, a fine-grained token with Contents: read and Metadata: read | [repositories.md](docs/repositories.md) |
 | **GitHub Enterprise Server** | The same, on your own server (API at `https://{server}/api/v3` or an address you set). | A token from that server with the same read-only permissions | [repositories.md](docs/repositories.md#github-enterprise-server) |
 | **GitLab** | The same, for gitlab.com or a self-hosted GitLab. The connection test warns about tokens with write scopes. | Nothing for a public project; otherwise a token with `read_repository` | [repositories.md](docs/repositories.md#gitlab-gitlabcom-and-self-hosted) |
@@ -221,7 +221,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 582 tests, the worker 435 and the sandbox 71 (the Node, Go and Java runs need the sandbox image; CI runs them inside it). There are also 112 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 594 tests, the worker 466 and the sandbox 71 (the Node, Go and Java runs need the sandbox image; CI runs them inside it). There are also 114 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test

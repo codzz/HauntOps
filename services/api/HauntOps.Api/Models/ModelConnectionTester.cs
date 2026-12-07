@@ -20,15 +20,27 @@ public sealed class ModelConnectionTester(IHttpClientFactory httpFactory)
     private const string System = "You are a connection test for HauntOps. Reply with a JSON object only.";
     private const string User = "Reply with exactly this JSON object: {\"ok\": true}";
 
-    public async Task<ModelTestResult> TestAsync(ModelSettings s, string? apiKey, CancellationToken ct)
+    public async Task<ModelTestResult> TestAsync(IModelTarget s, string? apiKey, CancellationToken ct)
     {
         var client = httpFactory.CreateClient(HttpClientName);
         var watch = Stopwatch.StartNew();
         try
         {
-            var (response, body) = await SendAsync(client, s, apiKey, ModelRequests.Options.Default, ct);
-            if (response.StatusCode == HttpStatusCode.BadRequest && ModelRequests.RetryOptions(body) is { } retry)
-                (response, body) = await SendAsync(client, s, apiKey, retry, ct);
+            // Vertex AI: the key is a service account, exchanged for an access token first.
+            string? bearer = null;
+            string? project = null;
+            if (s.Provider == ModelRequests.Vertex)
+            {
+                var (account, error) = GoogleServiceAccount.Parse(apiKey);
+                if (account is null) return new(IntegrationStatus.Failed, error!);
+                (bearer, error) = await account.AccessTokenAsync(client, ct);
+                if (bearer is null) return new(IntegrationStatus.Failed, error!);
+                project = account.ProjectId;
+            }
+            var target = new ModelRequests.Target(s, s.Provider == ModelRequests.Vertex ? bearer : apiKey, project);
+            var (response, body) = await SendAsync(client, target, ModelRequests.Options.Default, ct);
+            if (response.StatusCode == HttpStatusCode.BadRequest && ModelRequests.RetriesOptions(s.Provider) && ModelRequests.RetryOptions(body) is { } retry)
+                (response, body) = await SendAsync(client, target, retry, ct);
             using (response)
             {
                 if (!response.IsSuccessStatusCode) return Failure(response.StatusCode, body, apiKey);
@@ -49,10 +61,10 @@ public sealed class ModelConnectionTester(IHttpClientFactory httpFactory)
         }
     }
 
-    private static async Task<(HttpResponseMessage, string)> SendAsync(HttpClient client, ModelSettings s, string? key,
+    private static async Task<(HttpResponseMessage, string)> SendAsync(HttpClient client, ModelRequests.Target target,
         ModelRequests.Options options, CancellationToken ct)
     {
-        using var request = ModelRequests.Build(s, key, System, User, 50, options);
+        using var request = ModelRequests.Build(target, System, User, 50, options);
         var response = await client.SendAsync(request, ct);
         var body = await response.Content.ReadAsStringAsync(ct);
         return (response, body.Length > 20_000 ? body[..20_000] : body);
@@ -78,7 +90,19 @@ public static class ModelRequests
     public const string OpenAiCompatible = "openai-compatible";
     public const string Anthropic = "anthropic";
     public const string AzureOpenAi = "azure-openai";
-    public static readonly string[] Providers = [OpenAiCompatible, Anthropic, AzureOpenAi];
+    public const string Bedrock = "bedrock";
+    public const string Vertex = "vertex";
+    public const string DefaultVertexRegion = "us-central1";
+    public static readonly string[] Providers = [OpenAiCompatible, Anthropic, AzureOpenAi, Bedrock, Vertex];
+
+    /// <summary>What a request needs: the model, the credential to send (a key, or Vertex's access token) and Vertex's project.</summary>
+    public sealed record Target(IModelTarget Model, string? Credential, string? VertexProject = null);
+
+    /// <summary>Only OpenAI-style APIs get the second attempt for models that refuse max_tokens or a temperature.</summary>
+    public static bool RetriesOptions(string provider) => provider is OpenAiCompatible or AzureOpenAi;
+
+    /// <summary>Bedrock and Vertex endpoints are a region code (eu-west-1, europe-west4) or a full https address.</summary>
+    public static bool IsRegion(string value) => System.Text.RegularExpressions.Regex.IsMatch(value, "^[a-z]{2,}(-[a-z0-9]+)+$");
     public const string DefaultOpenAiEndpoint = "https://api.openai.com/v1";
     public const string DefaultAnthropicEndpoint = "https://api.anthropic.com";
 
@@ -96,19 +120,49 @@ public static class ModelRequests
         return tokens || temperature ? new Options(tokens, temperature) : null;
     }
 
-    public static string EndpointOf(ModelSettings s) => (s.Provider switch
+    public static string EndpointOf(IModelTarget s) => (s.Provider switch
     {
         Anthropic => string.IsNullOrWhiteSpace(s.Endpoint) ? DefaultAnthropicEndpoint : s.Endpoint,
         AzureOpenAi => s.Endpoint ?? "",
+        Bedrock => s.Endpoint is { } e && IsRegion(e) ? $"https://bedrock-runtime.{e}.amazonaws.com" : s.Endpoint ?? "",
+        Vertex => s.Endpoint is { } v && !IsRegion(v) ? v : $"https://{RegionOf(s)}-aiplatform.googleapis.com",
         _ => string.IsNullOrWhiteSpace(s.Endpoint) ? DefaultOpenAiEndpoint : s.Endpoint
     }).TrimEnd('/');
 
-    public static HttpRequestMessage Build(ModelSettings s, string? key, string system, string user, int maxTokens, Options options)
+    private static string RegionOf(IModelTarget s) => s.Endpoint is { } e && IsRegion(e) ? e : DefaultVertexRegion;
+
+    public static HttpRequestMessage Build(Target target, string system, string user, int maxTokens, Options options)
     {
+        var s = target.Model;
+        var key = target.Credential;
         var endpoint = EndpointOf(s);
         HttpRequestMessage request;
         object body;
-        if (s.Provider == Anthropic)
+        if (s.Provider == Bedrock)
+        {
+            request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/model/{Uri.EscapeDataString(s.Model)}/converse");
+            request.Headers.Authorization = new("Bearer", key ?? "");
+            body = new
+            {
+                system = new[] { new { text = system } },
+                messages = new[] { new { role = "user", content = new[] { new { text = user } } } },
+                inferenceConfig = new { maxTokens, temperature = 0 }
+            };
+        }
+        else if (s.Provider == Vertex)
+        {
+            request = new HttpRequestMessage(HttpMethod.Post,
+                $"{endpoint}/v1/projects/{Uri.EscapeDataString(target.VertexProject ?? "")}/locations/{Uri.EscapeDataString(RegionOf(s))}" +
+                $"/publishers/google/models/{Uri.EscapeDataString(s.Model)}:generateContent");
+            request.Headers.Authorization = new("Bearer", key ?? "");
+            body = new
+            {
+                systemInstruction = new { parts = new[] { new { text = system } } },
+                contents = new[] { new { role = "user", parts = new[] { new { text = user } } } },
+                generationConfig = new { temperature = 0, maxOutputTokens = maxTokens, responseMimeType = "application/json" }
+            };
+        }
+        else if (s.Provider == Anthropic)
         {
             request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/v1/messages");
             request.Headers.Add("x-api-key", key ?? "");
@@ -139,6 +193,18 @@ public static class ModelRequests
         try
         {
             using var doc = JsonDocument.Parse(body);
+            if (provider == Bedrock)
+            {
+                var text = string.Concat(doc.RootElement.GetProperty("output").GetProperty("message").GetProperty("content").EnumerateArray()
+                    .Where(b => b.TryGetProperty("text", out _)).Select(b => b.GetProperty("text").GetString()));
+                return text.Length == 0 ? null : text;
+            }
+            if (provider == Vertex)
+            {
+                var text = string.Concat(doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts").EnumerateArray()
+                    .Where(p => p.TryGetProperty("text", out _)).Select(p => p.GetProperty("text").GetString()));
+                return text.Length == 0 ? null : text;
+            }
             if (provider == Anthropic)
             {
                 if (!doc.RootElement.TryGetProperty("content", out var blocks) || blocks.ValueKind != JsonValueKind.Array) return null;

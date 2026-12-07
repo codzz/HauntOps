@@ -11,6 +11,8 @@ import { AuditCard } from "@/components/audit-card";
 import { DetectionCard } from "@/components/detection-card";
 import { DiscoveryCard } from "@/components/discovery-card";
 import { MembersCard } from "@/components/members-card";
+import { ModelUsageCard } from "@/components/model-usage-card";
+import { ProjectModelCard } from "@/components/project-model-card";
 import { ProjectSettingsCard } from "@/components/project-settings-card";
 import { Facts, Page, Section } from "@/components/page";
 import { ServicesCard } from "@/components/services-card";
@@ -70,6 +72,8 @@ export default function ProjectDetailPage() {
             <DiscoveryCard project={p} onServicesChanged={() => setServicesVersion((v) => v + 1)} />
             <ServicesCard projectId={p.id} myRole={p.myRole} refreshKey={servicesVersion} />
             <DetectionCard projectId={p.id} myRole={p.myRole} projectOrigin={p.origin} autoInvestigate={p.autoInvestigate} />
+            {p.myRole && <ProjectModelCard project={p} onChanged={() => project.reload()} />}
+            {p.myRole && <ModelUsageCard projectId={p.id} />}
             {p.myRole === "Owner" && <IngestionCard projectId={p.id} />}
             {p.myRole === "Owner" && <ProjectSettingsCard key={p.id} project={p} onSaved={() => project.reload()} />}
             {p.myRole === "Owner" && <AuditCard projectId={p.id} />}

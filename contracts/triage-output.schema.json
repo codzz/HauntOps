@@ -52,7 +52,25 @@
         "provider": { "type": "string" },
         "model": { "type": "string" },
         "origin": { "type": "string", "enum": ["Live", "Recorded"] },
-        "recordingId": { "type": ["string", "null"], "description": "Recording file id when origin is Recorded." }
+        "recordingId": { "type": ["string", "null"], "description": "Recording file id when origin is Recorded." },
+        "attempts": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "Models tried before this one and why each could not answer (fallbacks).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "error"],
+            "properties": {
+              "label": { "type": "string", "maxLength": 100 },
+              "error": { "type": "string", "maxLength": 300 }
+            }
+          }
+        },
+        "inputTokens": { "type": ["integer", "null"], "minimum": 0, "description": "Input tokens the provider reported; null when it did not say." },
+        "outputTokens": { "type": ["integer", "null"], "minimum": 0, "description": "Output tokens the provider reported; null when it did not say." },
+        "cost": { "type": ["number", "null"], "minimum": 0, "description": "Cost from the answering model's prices per million tokens; null when unknown." },
+        "profileName": { "type": ["string", "null"], "maxLength": 100, "description": "Model profile that answered; null for the installation model." }
       }
     }
   }

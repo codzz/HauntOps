@@ -44,6 +44,8 @@ public class Project
     public DateTimeOffset? AutoInvestigateSince { get; set; }
     /// <summary>The owner who turned it on; recorded as the requester of automatic investigations.</summary>
     public Guid? AutoInvestigateBy { get; set; }
+    /// <summary>The model profile this project's investigations use; null uses the installation model.</summary>
+    public Guid? ModelProfileId { get; set; }
 }
 
 /// <summary>Grants a user access to a project. Every project-scoped query goes through this.</summary>
@@ -540,7 +542,58 @@ public class OutboxMessage
 /// row, the worker uses the HAUNTOPS_MODEL_* environment settings. The API key is encrypted like integration
 /// credentials and is never returned.
 /// </summary>
-public class ModelSettings
+/// <summary>What a model is reached by: shared by the installation model and model profiles.</summary>
+public interface IModelTarget
+{
+    string Provider { get; }
+    string Model { get; }
+    string? Endpoint { get; }
+    string? ApiVersion { get; }
+}
+
+/// <summary>
+/// A named model administrators define: for a project's own model and as a fallback. Always live. The key is encrypted
+/// with SecretProtector (associated data "model-profile:{Id}").
+/// </summary>
+public class ModelProfile : IModelTarget
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = "";
+    public string Provider { get; set; } = "openai-compatible";
+    public string Model { get; set; } = "";
+    public string? Endpoint { get; set; }
+    public string? ApiVersion { get; set; }
+    public string? SecretCiphertext { get; set; }
+    public string? SecretHint { get; set; }
+    /// <summary>Price per million input and output tokens, as entered by an administrator. Null: cost unknown.</summary>
+    public decimal? InputPricePerMillion { get; set; }
+    public decimal? OutputPricePerMillion { get; set; }
+    public IntegrationStatus Status { get; set; } = IntegrationStatus.NotTested;
+    public string? LastCheckResult { get; set; }
+    public DateTimeOffset? LastCheckedAt { get; set; }
+    public Guid? UpdatedBy { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>One successful model call, written by the worker: tokens and, when prices are known, cost.</summary>
+public class ModelUsage
+{
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid? InvestigationId { get; set; }
+    public string Agent { get; set; } = "";
+    public string Provider { get; set; } = "";
+    public string Model { get; set; } = "";
+    /// <summary>The profile's name, or null for the installation model.</summary>
+    public string? ProfileName { get; set; }
+    public int? InputTokens { get; set; }
+    public int? OutputTokens { get; set; }
+    public decimal? Cost { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+public class ModelSettings : IModelTarget
 {
     public const int SingletonId = 1;
     public int Id { get; set; } = SingletonId;
@@ -560,6 +613,10 @@ public class ModelSettings
     public DateTimeOffset? LastCheckedAt { get; set; }
     public Guid? UpdatedBy { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
+    /// <summary>Model profiles tried in this order when the model in use is unavailable.</summary>
+    public List<Guid> FallbackProfileIds { get; set; } = [];
+    public decimal? InputPricePerMillion { get; set; }
+    public decimal? OutputPricePerMillion { get; set; }
 }
 
 /// <summary>

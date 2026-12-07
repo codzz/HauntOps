@@ -10,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 namespace HauntOps.Api.Models;
 
 /// <summary>Null fields keep their stored value. ApiKey: a new key; ClearKey removes the stored one.</summary>
-public record SaveModelSettingsRequest(string? Mode, string? Provider, string? Model, string? Endpoint, string? ApiVersion, string? ApiKey, bool ClearKey);
+public record SaveModelSettingsRequest(string? Mode, string? Provider, string? Model, string? Endpoint, string? ApiVersion, string? ApiKey, bool ClearKey,
+    List<Guid>? FallbackProfileIds = null, decimal? InputPricePerMillion = null, decimal? OutputPricePerMillion = null, bool ClearPrices = false);
 
 /// <summary>KeyConfigured is null when the key is only given to the worker, which is the default in docker-compose.yml.</summary>
 public record EnvironmentModelDto(string Mode, string Provider, string? Model, string? Endpoint, bool? KeyConfigured);
@@ -18,7 +19,8 @@ public record EnvironmentModelDto(string Mode, string Provider, string? Model, s
 public record ModelSettingsDto(
     string Source, string Mode, string Provider, string? Model, string? Endpoint, string? ApiVersion, bool KeyConfigured, string? KeyHint,
     IntegrationStatus? Status, string? LastCheckResult, DateTimeOffset? LastCheckedAt, DateTimeOffset? UpdatedAt,
-    bool CredentialStorageAvailable, string? CredentialStorageProblem, EnvironmentModelDto Environment);
+    bool CredentialStorageAvailable, string? CredentialStorageProblem, EnvironmentModelDto Environment,
+    IReadOnlyList<Guid> FallbackProfileIds, decimal? InputPricePerMillion, decimal? OutputPricePerMillion);
 
 /// <summary>
 /// The model provider, chosen by administrators in Settings. Stored settings override the HAUNTOPS_MODEL_* environment
@@ -56,9 +58,19 @@ public static partial class ModelEndpoints
             var endpoint = request.Endpoint is null ? s.Endpoint : Clean(request.Endpoint)?.TrimEnd('/');
             var apiVersion = request.ApiVersion is null ? s.ApiVersion : Clean(request.ApiVersion);
             var newKey = Clean(request.ApiKey);
-            var keyAfterSave = newKey is not null || (!request.ClearKey && s.SecretCiphertext is not null);
+            // A stored key belongs to its provider: after a provider change it is not sent to the new one.
+            var dropKey = request.ClearKey || (existing is not null && newKey is null && provider != s.Provider);
+            var keyAfterSave = newKey is not null || (!dropKey && s.SecretCiphertext is not null);
 
             var errors = Validate(mode, provider, model, endpoint, apiVersion, newKey, keyAfterSave);
+            var fallbacks = request.FallbackProfileIds ?? s.FallbackProfileIds;
+            var inputPrice = request.ClearPrices ? null : request.InputPricePerMillion ?? s.InputPricePerMillion;
+            var outputPrice = request.ClearPrices ? null : request.OutputPricePerMillion ?? s.OutputPricePerMillion;
+            ValidatePrices(errors, inputPrice, outputPrice);
+            if (fallbacks.Count > MaxFallbacks || fallbacks.Distinct().Count() != fallbacks.Count)
+                errors["fallbackProfileIds"] = [$"Choose at most {MaxFallbacks} different fallback models."];
+            else if (fallbacks.Count > 0 && await db.ModelProfiles.CountAsync(p => fallbacks.Contains(p.Id), ct) != fallbacks.Count)
+                errors["fallbackProfileIds"] = ["A fallback model no longer exists. Reload and choose again."];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
             if (newKey is not null && !protector.IsConfigured) return Results.Problem(protector.Problem, statusCode: StatusCodes.Status409Conflict);
 
@@ -67,12 +79,15 @@ public static partial class ModelEndpoints
             s.Model = model;
             s.Endpoint = endpoint;
             s.ApiVersion = provider == ModelRequests.AzureOpenAi ? apiVersion : null;
+            s.FallbackProfileIds = [.. fallbacks];
+            s.InputPricePerMillion = inputPrice;
+            s.OutputPricePerMillion = outputPrice;
             if (newKey is not null)
             {
                 s.SecretCiphertext = protector.Protect(newKey, AssociatedData);
                 s.SecretHint = SecretProtector.Hint(newKey);
             }
-            else if (request.ClearKey)
+            else if (dropKey)
             {
                 s.SecretCiphertext = null;
                 s.SecretHint = null;
@@ -85,7 +100,8 @@ public static partial class ModelEndpoints
             s.UpdatedAt = DateTimeOffset.UtcNow;
             if (existing is null) db.ModelSettings.Add(s);
             Audit.Record(db, principal, null, "model_settings.updated", "model_settings", ModelSettings.SingletonId,
-                new { s.Mode, s.Provider, s.Model, s.Endpoint, s.ApiVersion, keyChanged = newKey is not null || request.ClearKey });
+                new { s.Mode, s.Provider, s.Model, s.Endpoint, s.ApiVersion, keyChanged = newKey is not null || request.ClearKey,
+                    fallbacks = s.FallbackProfileIds, s.InputPricePerMillion, s.OutputPricePerMillion });
             try
             {
                 await db.SaveChangesAsync(ct);
@@ -140,19 +156,35 @@ public static partial class ModelEndpoints
         });
     }
 
-    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    public const int MaxFallbacks = 5;
+    public const decimal MaxPrice = 1000m;
 
-    private static Dictionary<string, string[]> Validate(string mode, string provider, string model, string? endpoint, string? apiVersion,
+    internal static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    internal static void ValidatePrices(Dictionary<string, string[]> errors, decimal? input, decimal? output)
+    {
+        if (input is < 0 or > MaxPrice) errors["inputPricePerMillion"] = [$"Enter a price from 0 to {MaxPrice} per million tokens."];
+        if (output is < 0 or > MaxPrice) errors["outputPricePerMillion"] = [$"Enter a price from 0 to {MaxPrice} per million tokens."];
+    }
+
+    internal static Dictionary<string, string[]> Validate(string mode, string provider, string model, string? endpoint, string? apiVersion,
         string? newKey, bool keyAfterSave)
     {
         var errors = new Dictionary<string, string[]>();
         if (mode is not ("live" or "replay")) errors["mode"] = ["Mode must be live or replay."];
         if (!ModelRequests.Providers.Contains(provider)) errors["provider"] = [$"Provider must be one of: {string.Join(", ", ModelRequests.Providers)}."];
         if (model.Length > 200 || (model.Length > 0 && !ModelName().IsMatch(model))) errors["model"] = ["Model names use letters, digits and . _ - : / @ only (at most 200)."];
-        if (newKey is { } k && (k.Length > 2000 || k.Any(char.IsWhiteSpace))) errors["apiKey"] = ["The API key must be at most 2000 characters with no spaces."];
-        if (endpoint is not null && (endpoint.Length > 500 || !Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
-                                     (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp) || !string.IsNullOrEmpty(uri.Query)))
-            errors["endpoint"] = ["The endpoint must be an http(s) URL without a query string."];
+        if (provider == ModelRequests.Vertex)
+        {
+            if (newKey is not null && GoogleServiceAccount.Parse(newKey).Error is { } accountError) errors["apiKey"] = [accountError];
+        }
+        else if (newKey is { } k && (k.Length > 2000 || k.Any(char.IsWhiteSpace)))
+            errors["apiKey"] = ["The API key must be at most 2000 characters with no spaces."];
+        var regional = provider is ModelRequests.Bedrock or ModelRequests.Vertex;
+        if (endpoint is not null && !(regional && ModelRequests.IsRegion(endpoint)) &&
+            (endpoint.Length > 500 || !Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
+             (uri.Scheme != Uri.UriSchemeHttps && (regional || uri.Scheme != Uri.UriSchemeHttp)) || !string.IsNullOrEmpty(uri.Query)))
+            errors["endpoint"] = [regional ? "Enter a region code such as eu-west-1, or an https address." : "The endpoint must be an http(s) URL without a query string."];
         if (mode != "live" || errors.ContainsKey("provider")) return errors;
 
         // Live mode needs everything the worker will use.
@@ -166,6 +198,13 @@ public static partial class ModelEndpoints
                 break;
             case ModelRequests.Anthropic:
                 if (!keyAfterSave) errors["apiKey"] = ["Anthropic needs an API key."];
+                break;
+            case ModelRequests.Bedrock:
+                if (endpoint is null) errors.TryAdd("endpoint", ["Enter the AWS region, for example us-east-1."]);
+                if (!keyAfterSave) errors.TryAdd("apiKey", ["Amazon Bedrock needs a Bedrock API key."]);
+                break;
+            case ModelRequests.Vertex:
+                if (!keyAfterSave) errors.TryAdd("apiKey", ["Google Vertex AI needs a service account key (JSON)."]);
                 break;
             default:
                 // Local servers (Ollama, vLLM, LM Studio) usually need no key; OpenAI itself always does.
@@ -184,9 +223,10 @@ public static partial class ModelEndpoints
             string.IsNullOrEmpty(c["HAUNTOPS_MODEL_API_KEY"]) ? null : true);
         return s is null
             ? new("environment", env.Mode, env.Provider, env.Model, env.Endpoint, null, env.KeyConfigured ?? false, null, null, null, null, null,
-                protector.IsConfigured, protector.Problem, env)
+                protector.IsConfigured, protector.Problem, env, [], null, null)
             : new("database", s.Mode, s.Provider, s.Model.Length == 0 ? null : s.Model, s.Endpoint, s.ApiVersion, s.SecretCiphertext is not null,
-                s.SecretHint, s.Status, s.LastCheckResult, s.LastCheckedAt, s.UpdatedAt, protector.IsConfigured, protector.Problem, env);
+                s.SecretHint, s.Status, s.LastCheckResult, s.LastCheckedAt, s.UpdatedAt, protector.IsConfigured, protector.Problem, env,
+                s.FallbackProfileIds, s.InputPricePerMillion, s.OutputPricePerMillion);
     }
 
     [GeneratedRegex(@"^[A-Za-z0-9._\-:/@]+$")]

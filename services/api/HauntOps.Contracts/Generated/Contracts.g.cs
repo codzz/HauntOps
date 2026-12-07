@@ -3314,6 +3314,46 @@ namespace HauntOps.Contracts.TriageOutputSchema
         [System.Text.Json.Serialization.JsonPropertyName("recordingId")]
         public string RecordingId { get; set; }
 
+        /// <summary>
+        /// Models tried before this one and why each could not answer (fallbacks).
+        /// </summary>
+
+        [System.Text.Json.Serialization.JsonPropertyName("attempts")]
+        [System.ComponentModel.DataAnnotations.MaxLength(10)]
+        public System.Collections.Generic.List<Attempts> Attempts { get; set; }
+
+        /// <summary>
+        /// Input tokens the provider reported; null when it did not say.
+        /// </summary>
+
+        [System.Text.Json.Serialization.JsonPropertyName("inputTokens")]
+        [System.ComponentModel.DataAnnotations.Range(0D, double.MaxValue)]
+        public int? InputTokens { get; set; }
+
+        /// <summary>
+        /// Output tokens the provider reported; null when it did not say.
+        /// </summary>
+
+        [System.Text.Json.Serialization.JsonPropertyName("outputTokens")]
+        [System.ComponentModel.DataAnnotations.Range(0D, double.MaxValue)]
+        public int? OutputTokens { get; set; }
+
+        /// <summary>
+        /// Cost from the answering model's prices per million tokens; null when unknown.
+        /// </summary>
+
+        [System.Text.Json.Serialization.JsonPropertyName("cost")]
+        [System.ComponentModel.DataAnnotations.Range(0D, double.MaxValue)]
+        public double? Cost { get; set; }
+
+        /// <summary>
+        /// Model profile that answered; null for the installation model.
+        /// </summary>
+
+        [System.Text.Json.Serialization.JsonPropertyName("profileName")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string ProfileName { get; set; }
+
 
     }
 
@@ -3327,6 +3367,24 @@ namespace HauntOps.Contracts.TriageOutputSchema
 
         [System.Runtime.Serialization.EnumMember(Value = @"Recorded")]
         Recorded = 1,
+
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "11.3.2.0 (Newtonsoft.Json v13.0.0.0)")]
+    public partial class Attempts
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("label")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Label { get; set; }
+
+
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.ComponentModel.DataAnnotations.StringLength(300)]
+        public string Error { get; set; }
 
 
     }

@@ -18,7 +18,12 @@ async function fakeModelApi(page: Page) {
   const me = (await (await page.request.get("/api/v1/auth/me")).json()) as Record<string, unknown>;
   await page.route("**/api/v1/auth/me", (route) => route.fulfill({ json: { ...me, isAdmin: true, mustChangePassword: false } }));
   await page.route("**/api/v1/users**", (route) => route.fulfill({ json: [], headers: { "X-Total-Count": "0" } }));
-  await page.route("**/api/v1/admin/model**", async (route: Route) => {
+  // The profiles and usage cards on the same page: none yet (model-profiles.spec.ts covers them).
+  await page.route("**/api/v1/admin/model/profiles**", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/v1/admin/model/usage**", (route) => route.fulfill({ json: {
+    days: 30, since: new Date().toISOString(), byModel: [], byProject: [],
+    totals: { calls: 0, inputTokens: 0, outputTokens: 0, cost: null, callsWithoutCost: 0 } } }));
+  await page.route(/\/api\/v1\/admin\/model(\/test)?$/, async (route: Route) => {
     const request = route.request();
     const body = request.postData() ? JSON.parse(request.postData()!) : null;
     requests.push({ method: request.method(), body });
@@ -62,7 +67,7 @@ test("an administrator picks Anthropic, saves a key that is tested at once, and 
   await card.getByRole("button", { name: "Save and test" }).click();
   await expect(card.getByText("Enter a model name.")).toBeVisible();
 
-  await card.getByLabel("Model").fill("anthropic-model-name");
+  await card.getByLabel("Model", { exact: true }).fill("anthropic-model-name");
   await card.getByLabel(/^API key/).fill("sk-ant-test-0000WXYZ");
   await card.getByRole("button", { name: "Save and test" }).click();
   await expect(card.getByText("Connected", { exact: true })).toBeVisible();
@@ -96,7 +101,7 @@ test("the Ollama preset needs no key and fills in the local endpoint", async ({ 
   await choose(page, card.getByLabel("Provider"), "Ollama (local)");
   await expect(card.getByLabel("Endpoint")).toHaveValue("http://host.docker.internal:11434/v1");
   await expect(card.getByLabel("API key (optional)")).toBeVisible();
-  await card.getByLabel("Model").fill("llama3.1:8b");
+  await card.getByLabel("Model", { exact: true }).fill("llama3.1:8b");
   await card.getByRole("button", { name: "Save and test" }).click();
   await expect(card.getByText("Connected", { exact: true })).toBeVisible();
   expect(requests.filter((r) => r.method === "PUT").at(-1)!.body).toMatchObject({

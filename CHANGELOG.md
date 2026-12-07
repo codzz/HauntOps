@@ -13,6 +13,10 @@
 - **Email.** With SMTP configured: password reset from the sign-in page, invitations, and confirming a new email address. Without it, administrators copy reset and invitation links from Settings.
 - **Invitations.** Administrators invite people by email or link; the invited person picks a name and password.
 - **Administrators see every project**, can make themselves (or anyone) an owner of a project whose owners left, and can delete projects. Owners see these actions in their audit trail.
+- **Amazon Bedrock and Google Vertex AI.** Bedrock with a Bedrock API key (Converse API) and Vertex AI with a service account key, both without their SDKs. Token counts are now read from every provider's answer.
+- **Model profiles and fallbacks.** Administrators add named models with their own key and prices, and choose up to five fallbacks that triage tries in order when a model cannot answer. The triage output records which models were tried and why. See docs/models.md.
+- **A project's own model.** Project owners choose the installation model or one of the profiles, by name. Audited.
+- **Usage and cost.** One record per live model call, with tokens and the cost from the model's prices. Settings and each project page show calls, tokens and cost for the last 7, 30 or 90 days; calls without prices are shown as "cost unknown", never as zero.
 - **Several test runs at once, if you choose.** `SANDBOX_MAX_CONCURRENT` (default 1; concurrent runs share one user and network, see docs/sandbox.md). The time limit now starts when a run gets its slot. A run with no result summary is an error, never a pass. The sandbox now has 4 GB of memory.
 
 - Removing someone from a project unassigns their incidents, and each incident's history says why.

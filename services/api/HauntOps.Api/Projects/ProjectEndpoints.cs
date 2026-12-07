@@ -20,7 +20,7 @@ public record UpdateProjectRequest(string? Name, string? Description, string? Re
 public record ProjectDto(
     Guid Id, string Name, string? Description, string? RepositoryUrl, RepositoryKind RepositoryKind, string DefaultBranch,
     DataOrigin Origin, DateTimeOffset? LastDiscoveryAt, DateTimeOffset CreatedAt, int OpenIncidents, ProjectRole? MyRole,
-    IReadOnlyList<string> Languages, bool AutoInvestigate = false);
+    IReadOnlyList<string> Languages, bool AutoInvestigate = false, Guid? ModelProfileId = null, string? ModelProfileName = null);
 
 public static class ProjectEndpoints
 {
@@ -69,10 +69,11 @@ public static class ProjectEndpoints
                     Role = db.ProjectMembers.Where(m => m.ProjectId == p.Id && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefault(),
                     Discovery = db.ProjectDiscoveryRecords
                         .Where(d => d.ProjectId == p.Id && d.Status == DiscoveryStatus.Completed)
-                        .OrderByDescending(d => d.CompletedAt).Select(d => d.Result).FirstOrDefault()
+                        .OrderByDescending(d => d.CompletedAt).Select(d => d.Result).FirstOrDefault(),
+                    ModelName = db.ModelProfiles.Where(m => m.Id == p.ModelProfileId).Select(m => m.Name).FirstOrDefault()
                 })
                 .ToListAsync(ct);
-            return rows.Select(r => ToDto(r.Project, r.Open, r.Role, r.Discovery));
+            return rows.Select(r => ToDto(r.Project, r.Open, r.Role, r.Discovery, r.ModelName));
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
@@ -87,11 +88,12 @@ public static class ProjectEndpoints
                     Role = db.ProjectMembers.Where(m => m.ProjectId == p.Id && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefault(),
                     Discovery = db.ProjectDiscoveryRecords
                         .Where(d => d.ProjectId == p.Id && d.Status == DiscoveryStatus.Completed)
-                        .OrderByDescending(d => d.CompletedAt).Select(d => d.Result).FirstOrDefault()
+                        .OrderByDescending(d => d.CompletedAt).Select(d => d.Result).FirstOrDefault(),
+                    ModelName = db.ModelProfiles.Where(m => m.Id == p.ModelProfileId).Select(m => m.Name).FirstOrDefault()
                 })
                 .FirstOrDefaultAsync(ct);
             // 404 (not 403) so the existence of other projects is not revealed.
-            return row is null ? Results.NotFound() : Results.Ok(ToDto(row.Project, row.Open, row.Role, row.Discovery));
+            return row is null ? Results.NotFound() : Results.Ok(ToDto(row.Project, row.Open, row.Role, row.Discovery, row.ModelName));
         });
 
         group.MapPatch("/{id:guid}", async (Guid id, UpdateProjectRequest request, ClaimsPrincipal principal, HauntOpsDbContext db, OutboundGuard guard,
@@ -153,9 +155,10 @@ public static class ProjectEndpoints
                 Open = db.Incidents.Count(i => i.ProjectId == p.Id && i.Status != IncidentStatus.Resolved),
                 Discovery = db.ProjectDiscoveryRecords
                     .Where(d => d.ProjectId == p.Id && d.Status == DiscoveryStatus.Completed)
-                    .OrderByDescending(d => d.CompletedAt).Select(d => d.Result).FirstOrDefault()
+                    .OrderByDescending(d => d.CompletedAt).Select(d => d.Result).FirstOrDefault(),
+                ModelName = db.ModelProfiles.Where(m => m.Id == p.ModelProfileId).Select(m => m.Name).FirstOrDefault()
             }).SingleAsync(ct);
-            return Results.Ok(ToDto(row.Project, row.Open, role, row.Discovery));
+            return Results.Ok(ToDto(row.Project, row.Open, role, row.Discovery, row.ModelName));
         }).RequireRateLimiting("actions");
 
         group.MapDelete("/{id:guid}", async (Guid id, ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
@@ -175,9 +178,9 @@ public static class ProjectEndpoints
         }).RequireRateLimiting("actions");
     }
 
-    private static ProjectDto ToDto(Project p, int open, ProjectRole? role, string? discoveryResult) =>
+    private static ProjectDto ToDto(Project p, int open, ProjectRole? role, string? discoveryResult, string? modelName = null) =>
         new(p.Id, p.Name, p.Description, p.RepositoryUrl, p.RepositoryKind, p.DefaultBranch, p.Origin, p.LastDiscoveryAt, p.CreatedAt,
-            open, role, LanguagesOf(discoveryResult), p.AutoInvestigate);
+            open, role, LanguagesOf(discoveryResult), p.AutoInvestigate, p.ModelProfileId, modelName);
 
     private static Task<ProjectRole?> RoleOf(HauntOpsDbContext db, Guid projectId, Guid userId, CancellationToken ct) =>
         db.ProjectMembers.Where(m => m.ProjectId == projectId && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefaultAsync(ct);

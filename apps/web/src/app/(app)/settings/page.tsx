@@ -7,7 +7,9 @@ import { Activity, CircleCheck, KeyRound, LogOut, Settings, UserPlus } from "luc
 import { ConfirmButton } from "@/components/confirm-button";
 import { OriginBadge } from "@/components/badges";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
+import { ModelProfilesCard } from "@/components/model-profiles-card";
 import { ModelProviderCard } from "@/components/model-provider-card";
+import { ModelUsageCard } from "@/components/model-usage-card";
 import { AuditCard } from "@/components/audit-card";
 import { ME_CHANGED } from "@/components/app-shell";
 import { UserActions } from "@/components/user-actions";
@@ -311,6 +313,8 @@ export default function SettingsPage() {
   const router = useRouter();
   const me = useApi<User>("/auth/me");
   const config = useApi<AppConfig>("/config");
+  const [profilesVersion, setProfilesVersion] = useState(0);
+  const [modelVersion, setModelVersion] = useState(0);
 
   return (
     <Page crumbs={[{ label: "Settings", icon: Settings }]} width="default">
@@ -372,7 +376,9 @@ export default function SettingsPage() {
       {me.data?.isAdmin && <InvitationsCard emailEnabled={config.data?.emailEnabled ?? false} />}
       {me.data?.isAdmin && <AdminProjectsCard meId={me.data.id} />}
       {me.data?.isAdmin && <SystemStatusCard />}
-      {me.data?.isAdmin && <div id="model"><ModelProviderCard /></div>}
+      {me.data?.isAdmin && <div id="model"><ModelProviderCard refreshKey={profilesVersion} onSaved={() => setModelVersion((v) => v + 1)} /></div>}
+      {me.data?.isAdmin && <ModelProfilesCard refreshKey={modelVersion} onChanged={() => setProfilesVersion((v) => v + 1)} />}
+      {me.data?.isAdmin && <ModelUsageCard projectId={null} />}
       {me.data?.isAdmin && (
         <Card>
           <CardHeader><CardTitle>Operations</CardTitle></CardHeader>

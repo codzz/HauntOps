@@ -220,6 +220,8 @@ app.MapIngestionCredentialEndpoints();
 app.MapAlertWebhookEndpoints();
 app.MapAlertReceiverEndpoints();
 app.MapModelEndpoints();
+app.MapModelProfileEndpoints();
+app.MapModelUsageEndpoints();
 app.MapStatusEndpoints(profile);
 // For people writing scripts and integrations: /api/openapi/v1.json. It describes the endpoints, never data.
 app.MapOpenApi("/api/openapi/{documentName}.json").RequireAuthorization();

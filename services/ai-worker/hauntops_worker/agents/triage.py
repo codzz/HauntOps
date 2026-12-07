@@ -164,7 +164,9 @@ def run_triage(data: TriageInput, provider: ModelProvider, *, max_output_tokens:
                 break  # a recording returns the same content every time; retrying cannot help
 
     assert result is not None
-    model_call = {"provider": result.provider, "model": result.model, "origin": result.origin, "recordingId": result.recording_id}
+    model_call = {"provider": result.provider, "model": result.model, "origin": result.origin, "recordingId": result.recording_id,
+                  "attempts": result.attempts[:10], "inputTokens": result.input_tokens, "outputTokens": result.output_tokens,
+                  "cost": result.cost, "profileName": result.profile_name}
     if parsed is None:
         limitations.append("No model output passed validation, so no model-derived triage is reported.")
         return TriageOutput.model_validate({

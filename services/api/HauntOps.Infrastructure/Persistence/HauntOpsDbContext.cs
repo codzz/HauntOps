@@ -27,6 +27,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
     public DbSet<AccountToken> AccountTokens => Set<AccountToken>();
     public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
+    public DbSet<ModelProfile> ModelProfiles => Set<ModelProfile>();
+    public DbSet<ModelUsage> ModelUsage => Set<ModelUsage>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<WebhookSecret> WebhookSecrets => Set<WebhookSecret>();
     public DbSet<AlertToken> AlertTokens => Set<AlertToken>();
@@ -69,6 +71,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.CreatedAt);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.AutoInvestigateBy).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<ModelProfile>().WithMany().HasForeignKey(x => x.ModelProfileId).OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<ProjectMember>(e =>
@@ -288,6 +291,39 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
                 .HasDatabaseName("ux_discovery_one_active_per_project");
         });
 
+        b.Entity<ModelProfile>(e =>
+        {
+            e.ToTable("model_profiles");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Name).HasMaxLength(100).IsRequired();
+            e.HasIndex(x => x.Name).IsUnique();
+            e.Property(x => x.Provider).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Model).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Endpoint).HasMaxLength(500);
+            e.Property(x => x.ApiVersion).HasMaxLength(50);
+            e.Property(x => x.SecretHint).HasMaxLength(20);
+            e.Property(x => x.InputPricePerMillion).HasPrecision(12, 6);
+            e.Property(x => x.OutputPricePerMillion).HasPrecision(12, 6);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.LastCheckResult).HasMaxLength(1000);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UpdatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<ModelUsage>(e =>
+        {
+            e.ToTable("model_usage");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Agent).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Provider).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Model).HasMaxLength(200).IsRequired();
+            e.Property(x => x.ProfileName).HasMaxLength(100);
+            e.Property(x => x.Cost).HasPrecision(18, 6);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.CreatedAt);
+            e.HasIndex(x => new { x.ProjectId, x.CreatedAt });
+        });
+
         b.Entity<ExternalLogin>(e =>
         {
             e.ToTable("external_logins");
@@ -346,7 +382,10 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.Property(x => x.Model).HasMaxLength(200).IsRequired();
             e.Property(x => x.Endpoint).HasMaxLength(500);
             e.Property(x => x.ApiVersion).HasMaxLength(40);
-            e.Property(x => x.SecretCiphertext).HasMaxLength(2000);
+            // No length limit: a Vertex AI service account key is several kilobytes once encrypted.
+            e.Property(x => x.FallbackProfileIds).HasDefaultValueSql("'{}'::uuid[]");
+            e.Property(x => x.InputPricePerMillion).HasPrecision(12, 6);
+            e.Property(x => x.OutputPricePerMillion).HasPrecision(12, 6);
             e.Property(x => x.SecretHint).HasMaxLength(20);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.LastCheckResult).HasMaxLength(1000);

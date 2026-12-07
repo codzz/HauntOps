@@ -204,7 +204,7 @@ def run(settings: Settings, stop: threading.Event) -> None:
                                                    settings.allow_private_hosts, config_for(conn, discovery.project_id)))
                         continue
                     log.info("Claimed job %s (attempt %d of %d).", job.id, job.attempts, job.max_attempts)
-                    provider = providers.current(conn)
+                    provider = providers.for_project(conn, job.project_id)
                     with Heartbeat(settings, job):
                         outcome = process_job(conn, job, provider, settings)
                     log.info("Job %s finished: %s.", job.id, outcome)

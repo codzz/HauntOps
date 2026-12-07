@@ -132,7 +132,7 @@ Administrators see **Settings → System status**: the API version, each worker 
 
 ## Choosing the model
 
-Administrators choose the model provider on the Settings page: OpenAI, Anthropic, Azure OpenAI, Google Gemini, OpenRouter, a local Ollama, or any server with an OpenAI-compatible `/chat/completions` endpoint (vLLM, LM Studio). Saving tests the model straight away with one small request. The key is encrypted with `HAUNTOPS_ENCRYPTION_KEY` and never shown again. The worker reads the setting before every job, so a change applies to the next investigation without a restart. **Use environment settings** deletes the saved setting and returns to the `HAUNTOPS_MODEL_*` values in `.env`.
+Administrators choose the model provider on the Settings page: OpenAI, Anthropic, Azure OpenAI, Amazon Bedrock, Google Vertex AI, Google Gemini, OpenRouter, a local Ollama, or any server with an OpenAI-compatible `/chat/completions` endpoint (vLLM, LM Studio). Saving tests the model straight away with one small request. The key is encrypted with `HAUNTOPS_ENCRYPTION_KEY` and never shown again. The worker reads the setting before every job, so a change applies to the next investigation without a restart. **Use environment settings** deletes the saved setting and returns to the `HAUNTOPS_MODEL_*` values in `.env`. Fallback models, projects' own models, and usage and cost are described in [models.md](models.md).
 
 A model running on the host is reachable from the containers as `http://host.docker.internal:<port>`, on Linux too (`docker-compose.yml` maps it). The connection test is sent by the API to the URL an administrator enters; only administrators can set it.
 

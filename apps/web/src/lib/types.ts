@@ -119,6 +119,9 @@ export interface Project {
   languages: string[];
   /** New incidents start an investigation by themselves. */
   autoInvestigate: boolean;
+  /** The model profile this project's investigations use; null means the installation model. */
+  modelProfileId: string | null;
+  modelProfileName: string | null;
 }
 
 export type RepositoryKind = "None" | "Local" | "GitHub" | "Unsupported" | "GitLab" | "AzureDevOps" | "GitHubEnterprise";
@@ -414,7 +417,7 @@ export interface MatchingLogRecord {
   origin: DataOrigin;
 }
 
-export type ModelProviderKind = "openai-compatible" | "anthropic" | "azure-openai";
+export type ModelProviderKind = "openai-compatible" | "anthropic" | "azure-openai" | "bedrock" | "vertex";
 
 /** GET /api/v1/admin/model. Source "database" means saved on the Settings page; "environment" means HAUNTOPS_MODEL_*. */
 export interface ModelSettings {
@@ -433,6 +436,55 @@ export interface ModelSettings {
   credentialStorageAvailable: boolean;
   credentialStorageProblem: string | null;
   environment: { mode: "replay" | "live"; provider: string; model: string | null; endpoint: string | null; keyConfigured: boolean | null };
+  /** Model profiles tried in this order when the installation's (or a project's) model cannot answer. */
+  fallbackProfileIds: string[];
+  /** Prices per million tokens; null leaves the cost of calls unknown. */
+  inputPricePerMillion: number | null;
+  outputPricePerMillion: number | null;
+}
+
+/** GET /api/v1/admin/model/profiles: a named model with its own provider, key and prices. The key is never returned. */
+export interface ModelProfile {
+  id: string;
+  name: string;
+  provider: ModelProviderKind | string;
+  model: string;
+  endpoint: string | null;
+  apiVersion: string | null;
+  keyConfigured: boolean;
+  keyHint: string | null;
+  inputPricePerMillion: number | null;
+  outputPricePerMillion: number | null;
+  status: "NotTested" | "Connected" | "Failed";
+  lastCheckResult: string | null;
+  lastCheckedAt: string | null;
+  updatedAt: string;
+  projectCount: number;
+  isFallback: boolean;
+}
+
+/** GET /api/v1/model/profiles: names only, for project owners choosing a model. */
+export interface ModelProfileName {
+  id: string;
+  name: string;
+}
+
+export interface UsageNumbers {
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  /** Null when no call in the group has a known cost. */
+  cost: number | null;
+  callsWithoutCost: number;
+}
+
+/** GET /api/v1/admin/model/usage and /api/v1/projects/{id}/model/usage. */
+export interface UsageReport {
+  days: number;
+  since: string;
+  totals: UsageNumbers;
+  byModel: (UsageNumbers & { provider: string; model: string; profileName: string | null })[];
+  byProject: (UsageNumbers & { projectId: string; projectName: string })[];
 }
 
 export interface IncidentComment {

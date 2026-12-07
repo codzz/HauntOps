@@ -23,8 +23,8 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | B13 account lockout by others | **Not changed.** A deliberate trade-off, now documented in `docs/security.md`. |
 | B14 earlier investigations | **Fixed.** |
 | B15 GitHub API address | **Fixed** (passed to API and worker). |
-| M1, M2 model provider in the UI | **Fixed** for OpenAI, Anthropic (Messages API), Azure OpenAI and OpenAI-compatible servers (Gemini, OpenRouter, Ollama, vLLM, LM Studio). Bedrock and Vertex are not supported. |
-| M2a per-project model, fallback, cost | **Not done.** |
+| M1, M2 model provider in the UI | **Fixed** for OpenAI, Anthropic (Messages API), Azure OpenAI, Amazon Bedrock (Bedrock API key, Converse API), Google Vertex AI (service account) and OpenAI-compatible servers (Gemini, OpenRouter, Ollama, vLLM, LM Studio). Bedrock with IAM access keys (SigV4) is not supported; Bedrock and Vertex are tested against fakes only. |
+| M2a per-project model, fallback, cost | **Fixed.** Model profiles, up to five ordered fallbacks, a model per project, and tokens and cost per live call with reports (docs/models.md). No budgets or cost alerts, and no per-agent models. |
 | M2b replay by default | **Partly.** Settings and System status show the mode; the incident page still only lists it as a limitation. |
 | M3 edit and delete projects | **Fixed.** |
 | M4 public repositories without a token | **Fixed** (0.3.0). Checked against `octocat/Hello-World` without a token. |
