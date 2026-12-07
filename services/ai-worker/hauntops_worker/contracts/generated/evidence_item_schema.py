@@ -17,6 +17,7 @@ class Type(Enum):
     Reproduction = 'Reproduction'
     Other = 'Other'
     Metric = 'Metric'
+    Deployment = 'Deployment'
 
 
 class Origin(Enum):

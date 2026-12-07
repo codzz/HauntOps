@@ -20,11 +20,8 @@ test("log and metric sources are offered per project and no longer listed as pla
   for (const title of ["Prometheus (metrics)", "Grafana Loki (logs)", "Elastic (logs)", "Azure Monitor (logs)"]) {
     await expect(sources.getByText(title, { exact: true })).toBeVisible();
   }
-  const planned = page.getByRole("region", { name: "Planned" });
-  for (const name of ["Prometheus", "Grafana Loki", "Elastic", "Azure Monitor"]) {
-    await expect(planned.getByText(name, { exact: true })).toHaveCount(0);
-  }
-  await expect(planned.getByText("Jenkins", { exact: true })).toBeVisible();
+  // Every planned provider is available now, so the Planned section is gone.
+  await expect(page.getByRole("region", { name: "Planned" })).toHaveCount(0);
   await page.request.delete(`/api/v1/projects/${id}`);
 });
 

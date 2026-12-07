@@ -56,6 +56,7 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
 - **Pick your model provider.** Choose it in Settings: OpenAI, Anthropic, Azure OpenAI, Google Gemini, OpenRouter, Ollama, or any OpenAI-compatible server. Saving tests it, and the next investigation uses it without a restart.
 - **GitHub, GitHub Enterprise, GitLab and Azure DevOps.** Public repositories need no token; private ones need a read-only token. Self-hosted GitLab and GitHub Enterprise servers work too. A discovery step finds the languages, frameworks and test tools, and shows the file behind each finding.
 - **Log ingestion.** Send structured JSON or OpenTelemetry OTLP/HTTP, gzip, deflate or Brotli compressed. Secrets are redacted before storage, and old logs are deleted after a retention period you set.
+- **Deployment records.** Runs from GitHub Actions, GitLab CI, Azure Pipelines or Jenkins show what was released before the incident, and the analyst weighs them.
 - **Logs and metrics where they already are.** Investigations read Grafana Loki, Elastic and Azure Monitor for the incident's window, and run your Prometheus queries to see which metrics rose when it started.
 
 ### Security and operations
@@ -145,7 +146,8 @@ flowchart LR
     I[Incident<br/>manual or alert webhook] --> T[Triage]
     T --> L[Log investigator<br/>pushed logs plus Loki, Elastic or<br/>Azure Monitor; groups errors]
     L --> M[Metrics investigator<br/>your Prometheus queries,<br/>before and after the start]
-    M --> C[Code investigator<br/>stack frames to symbols<br/>to recent commits]
+    M --> D[Deployment investigator<br/>CI/CD runs from the day<br/>before the incident]
+    D --> C[Code investigator<br/>stack frames to symbols<br/>to recent commits]
     C --> R[Test runner<br/>your tests at the suspect commit<br/>and its parent, no network]
     R --> A[Analyst and critic<br/>competing hypotheses,<br/>each one challenged]
     A --> P[Report<br/>every claim cites evidence]
@@ -187,7 +189,7 @@ Code analysis currently covers **C#, TypeScript and Python**. For other language
 
 ## Integrations
 
-Every integration is optional and set up per project. Project owners configure source control, log and metric sources, Jira and Slack on the **Integrations** page. Credentials are encrypted with AES-256-GCM before they reach the database, and the API only ever shows their last four characters.
+Every integration is optional and set up per project. Project owners configure source control, log and metric sources, CI/CD, Jira and Slack on the **Integrations** page. Credentials are encrypted with AES-256-GCM before they reach the database, and the API only ever shows their last four characters.
 
 | Integration | What HauntOps does with it | What you provide | Docs |
 |---|---|---|---|
@@ -199,6 +201,7 @@ Every integration is optional and set up per project. Project owners configure s
 | **Jira** | Creates an issue from the investigation report after a project owner approves the exact text. The link to the new issue is recorded with the approval. | Atlassian Cloud site, account email, API token and project key | [integrations.md](docs/integrations.md) |
 | **Slack** | Posts the investigation summary to a channel after a project owner approves the exact text. | Incoming webhook URL | [integrations.md](docs/integrations.md) |
 | **Grafana Loki, Elastic, Azure Monitor** | Reads the incident's time window at investigation time, so logs need not be pushed first. Pulled records are analysed like pushed ones and never trigger detection. | Server address and optional credential (Loki, Elastic); an app registration with Log Analytics Reader (Azure Monitor) | [observability.md](docs/observability.md) |
+| **GitHub Actions, GitLab CI, Azure Pipelines, Jenkins** | Reads deployment and pipeline runs from the day before an incident; the analyst weighs a release just before it, and links a run that shipped the suspect commit. | Nothing extra for the repository host's own CI (it uses that token); a server, jobs and `user:token` for Jenkins | [deployments.md](docs/deployments.md) |
 | **Prometheus** | Runs your PromQL queries over the window and reports series that rose after the incident started, as Metric evidence. | Server address, optional credential, 1 to 10 queries | [observability.md](docs/observability.md#prometheus) |
 | **OpenTelemetry** | Accepts logs over OTLP/HTTP (JSON) from the OpenTelemetry Collector or an SDK. | A project ingestion token | [ingestion.md](docs/ingestion.md) |
 | **Monitoring alerts** | Turns Alertmanager, Grafana and HMAC-signed alert webhooks into incidents. Repeated deliveries create no duplicates, and a person still decides when to investigate. | A per-project alert token or webhook secret | [ingestion.md](docs/ingestion.md#alertmanager-and-grafana) |
@@ -217,7 +220,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 496 tests, the worker 372 and the sandbox 11. There are also 101 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 502 tests, the worker 409 and the sandbox 11. There are also 103 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test

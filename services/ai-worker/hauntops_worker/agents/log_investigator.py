@@ -307,7 +307,7 @@ def investigate(
                 findings.append(f"A record mentioning a deployment or release ({lead[0].service}) appears {minutes} minutes "
                                 "before the error rate change. This is a time correlation, not proof of cause.")
     else:
-        missing.append("No log record mentions a deployment or release in the window. Deployment history from CI/CD is not connected.")
+        missing.append("No log record mentions a deployment or release in the window; the deployment investigator reads CI/CD records.")
 
     # Display order: largest error groups first, then request chains, then keyword matches.
     for rank, item in enumerate(evidence):

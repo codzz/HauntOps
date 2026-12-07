@@ -13,7 +13,7 @@
     "schemaVersion": { "type": "integer", "const": 1 },
     "id": { "type": "string", "format": "uuid" },
     "investigationId": { "type": "string", "format": "uuid" },
-    "type": { "type": "string", "enum": ["Log", "Commit", "SourceFile", "Analyzer", "Reproduction", "Other", "Metric"] },
+    "type": { "type": "string", "enum": ["Log", "Commit", "SourceFile", "Analyzer", "Reproduction", "Other", "Metric", "Deployment"] },
     "provider": { "type": "string", "description": "What collected the evidence, for example log_investigator." },
     "sourceRef": { "type": ["string", "null"], "description": "Reference to the original record, for example log_records/<id>." },
     "title": { "type": "string" },

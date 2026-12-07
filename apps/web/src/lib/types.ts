@@ -44,7 +44,8 @@ export interface AppConfig {
   version: string;
 }
 
-export type IntegrationKind = "GitHub" | "Jira" | "Slack" | "GitLab" | "AzureDevOps" | "Prometheus" | "Loki" | "Elastic" | "AzureMonitor";
+export type IntegrationKind = "GitHub" | "Jira" | "Slack" | "GitLab" | "AzureDevOps" | "Prometheus" | "Loki" | "Elastic" | "AzureMonitor"
+  | "GitHubActions" | "GitLabCi" | "AzurePipelines" | "Jenkins";
 
 export interface IntegrationItem {
   kind: IntegrationKind;
@@ -225,7 +226,7 @@ export interface Evidence {
   schemaVersion: 1;
   id: string;
   investigationId: string;
-  type: "Log" | "Commit" | "SourceFile" | "Analyzer" | "Reproduction" | "Other" | "Metric";
+  type: "Log" | "Commit" | "SourceFile" | "Analyzer" | "Reproduction" | "Other" | "Metric" | "Deployment";
   provider: string;
   sourceRef: string | null;
   title: string;

@@ -12,9 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, api, fieldError } from "@/lib/api";
 import type { IntegrationItem, IntegrationKind } from "@/lib/types";
-import type { SourceKind } from "@/components/source-integration-card";
-
-type CardKind = Exclude<IntegrationKind, SourceKind>;
+/** The kinds this card shows: source control, Jira and Slack. Log, metric and CI/CD sources have their own cards. */
+type CardKind = Extract<IntegrationKind, "GitHub" | "GitLab" | "AzureDevOps" | "Jira" | "Slack">;
 
 interface FieldSpec {
   name: "siteUrl" | "email" | "projectKey" | "channelLabel" | "apiBase";

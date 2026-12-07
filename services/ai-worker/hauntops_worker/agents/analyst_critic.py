@@ -29,6 +29,8 @@ from hauntops_worker.safety import truncate
 AGENT_NAME = "analyst_critic"
 MAX_OTHER_COMMITS = 3
 LOOKBACK_BEFORE_COMMIT = timedelta(hours=24)
+RECENT_DEPLOYMENT = timedelta(hours=2)
+DEPLOYMENT_LOOKBACK = timedelta(hours=24)
 RELIABILITY_ABSENCE = 0.6
 RELIABILITY_PRESENCE = 0.85
 SUPPORTED_MIN_SCORE = 2.0
@@ -84,6 +86,15 @@ class Draft:
         return truncate(f"Supporting: {plus}. Contradicting: {minus}. Score = {self.score:.2f}.", 2000)
 
 
+def _parse_time(value: object) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
 def _ts(dt: datetime) -> str:
     return dt.isoformat(timespec="seconds")
 
@@ -95,6 +106,7 @@ def _dedupe(rows: list[EvidenceRow]) -> list[EvidenceRow]:
 
 def analyse(
     evidence: list[EvidenceRow], *, code_output: dict[str, Any], tests_output: dict[str, Any], errors_before: ErrorsBefore | None,
+    incident_at: datetime | None = None, deployments_output: dict[str, Any] | None = None,
 ) -> tuple[AnalystCriticOutput, list[EvidenceDraft], list[Draft]]:
     base = {"schemaVersion": 1, "agent": AGENT_NAME, "errors": [], "scoring": SCORING, "targetedSteps": []}
     if not evidence:
@@ -112,6 +124,12 @@ def analyse(
     mappings = [e for e in evidence if e.type == "Analyzer"]
     commits = [e for e in evidence if e.type == "Commit"]
     reproductions = [e for e in evidence if e.type == "Reproduction"]
+    deployments = [e for e in evidence if e.type == "Deployment" and e.metadata.get("kind") == "deployment_run"]
+    succeeded = [e for e in deployments if e.metadata.get("status") == "succeeded" and e.occurred_at is not None]
+    ci_cd_read = (deployments_output or {}).get("status") == "completed"
+    # The absence of a deployment is only a conclusion when every connected source was read in full.
+    ci_cd_complete = ci_cd_read and (deployments_output or {}).get("complete") is True
+    read_anchor = _parse_time((deployments_output or {}).get("anchor")) or incident_at
     limitations: list[str] = []
     missing: list[str] = []
     findings: list[str] = []
@@ -126,6 +144,7 @@ def analyse(
         return [by_id[i] for i in m.metadata.get("logEvidenceIds", []) if i in by_id]
 
     drafts: list[Draft] = []
+    stage_evidence: list[EvidenceDraft] = []
     cited_logs = {log.id for m in mappings for log in logs_for(m)}
 
     # Analyst 1: commits that changed code named by the stack frames.
@@ -157,6 +176,12 @@ def analyse(
                 d.critique.append("The same tests already fail at the parent commit, so the failure predates this change.")
             elif outcome == "both_pass":
                 d.critique.append("The repository's tests pass before and after this commit; they do not exercise the failure.")
+        # A recorded deployment of exactly this commit, before the incident, shows the change reached production. One run is
+        # enough: the same commit built by several pipelines is still one fact. Runs of listed deployment pipelines come first.
+        shipped = [r for r in succeeded if d.commit and r.metadata.get("commit") == d.commit
+                   and (incident_at is None or r.occurred_at <= incident_at)]  # type: ignore[operator]
+        if shipped:
+            d.supporting.append(max(shipped, key=lambda r: (r.metadata.get("matchedBy") != "default_branch", r.occurred_at)))
         d.plan = [f"Review the diff of {str(d.commit)[:10]} for {', '.join(sorted(touched))}.",
                   "Revert or patch the change in a staging environment and confirm the error stops.",
                   "Add a test that reproduces the failing input if none exists."]
@@ -174,16 +199,46 @@ def analyse(
             d.critique.append("Stack frames from the failing requests point into other code than this commit changed.")
         drafts.append(d)
 
-    # Analyst 3: the release itself (configuration, dependencies, infrastructure).
-    if deploy_markers:
-        d = Draft(kind="deployment", supporting=[*deploy_markers, *error_groups[:1]],
+    # Analyst 3: the release itself (configuration, dependencies, infrastructure). Deployment records from CI/CD come first;
+    # a keyword match in log messages is the weaker fallback.
+    group_services = sorted({str(g.metadata.get("service")) for g in error_groups[:1] if g.metadata.get("service")})
+    recent = max((e for e in succeeded if incident_at and incident_at - RECENT_DEPLOYMENT <= e.occurred_at <= incident_at),  # type: ignore[operator]
+                 key=lambda e: e.occurred_at, default=None)  # type: ignore[arg-type, return-value]
+    d = None
+    if recent is not None and incident_at is not None:
+        minutes = int((incident_at - recent.occurred_at).total_seconds() // 60)  # type: ignore[operator]
+        d = Draft(kind="deployment", supporting=[recent, *error_groups[:1]], services=group_services,
+                  explanation=truncate(f"{recent.title} ended {minutes} minutes before the incident started. That release may have changed "
+                                       "configuration, dependency versions or infrastructure besides application code.", 2000),
+                  plan=["Compare configuration and dependency versions between that release and the one before it.",
+                        "Redeploy the previous release in a staging environment and check whether the error stops."])
+        if recent.metadata.get("matchedBy") == "default_branch":
+            d.critique.append("The run is not confirmed to be a deployment: no deployment pipelines are listed, so any successful run "
+                              "on the default branch counts. List the deployment pipelines on the Integrations page.")
+    elif deploy_markers:
+        d = Draft(kind="deployment", supporting=[*deploy_markers, *error_groups[:1]], services=group_services,
                   explanation="A deployment or release shortly before the errors changed something besides application code "
                               "(configuration, dependency versions or infrastructure).",
-                  services=sorted({str(g.metadata.get("service")) for g in error_groups[:1] if g.metadata.get("service")}),
                   plan=["Compare configuration and dependency versions between the previous and the current release.",
                         "Connect deployment records (CI/CD) so release contents can be checked."])
         d.critique.append("Based on a keyword match in log messages, not on deployment records.")
-        d.missing.append("Deployment records listing what the release contained.")
+        day_before = read_anchor is not None and any(read_anchor - DEPLOYMENT_LOOKBACK <= e.occurred_at <= read_anchor for e in succeeded)  # type: ignore[operator]
+        if ci_cd_complete and read_anchor is not None and not day_before:
+            absence = EvidenceDraft(
+                type="Deployment", provider=AGENT_NAME, title="No successful deployment in the 24 hours before the incident start",
+                summary=f"The connected CI/CD sources record no successful run between {_ts(read_anchor - DEPLOYMENT_LOOKBACK)} and {_ts(read_anchor)}.",
+                reliability=RELIABILITY_ABSENCE, origin="Live", occurred_at=read_anchor,
+                reliability_notes="Absence in the connected CI/CD sources. A deployment made another way would not appear.",
+                metadata={"kind": "no_deployment", "rank": 0})
+            stage_evidence.append(absence)
+            d.contradicting.append(EvidenceRow(str(absence.id), "Deployment", AGENT_NAME, absence.title, absence.reliability, "Live",
+                                               read_anchor, absence.metadata))
+            d.critique.append("The connected CI/CD sources show no successful deployment in the 24 hours before the start.")
+        elif ci_cd_read:
+            d.missing.append("Deployment records: not all connected CI/CD sources could be read in full, so a missing deployment proves nothing.")
+        else:
+            d.missing.append("Deployment records listing what the release contained.")
+    if d is not None:
         if reproductions and any(r.metadata.get("outcome") == "reproduced" for r in reproductions):
             d.contradicting += [r for r in reproductions if r.metadata.get("outcome") == "reproduced"]
             d.critique.append("A code change alone reproduces the failure in tests, so no other release change is needed to explain it.")
@@ -205,7 +260,6 @@ def analyse(
 
     # Targeted step: errors with the same pattern before the leading code-change commit.
     steps: list[dict[str, Any]] = []
-    stage_evidence: list[EvidenceDraft] = []
     leader = max((d for d in drafts if d.kind == "code_change"), key=lambda d: d.score, default=None)
     if leader and errors_before is not None:
         commit_row = next((e for e in leader.supporting if e.type == "Commit"), None)

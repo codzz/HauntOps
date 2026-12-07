@@ -56,10 +56,8 @@ test("the Integrations page offers GitLab and Azure DevOps for projects on those
   await expect(page.getByText("Azure DevOps (source control)")).toBeVisible();
   await expect(page.getByText("GitHub (source control)")).toHaveCount(0);
   await expect(page.getByText("Code (Read)").first()).toBeVisible();
-  const planned = page.getByRole("region", { name: "Planned" });
-  await expect(planned).toBeVisible();
-  // GitLab CI and Azure Pipelines are still planned; the repository hosts are not.
-  await expect(planned.getByText("GitLab", { exact: true })).toHaveCount(0);
-  await expect(planned.getByText("Azure DevOps", { exact: true })).toHaveCount(0);
+  // The project's CI/CD comes from the same host.
+  await expect(page.getByText("Azure Pipelines (CI/CD)", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Planned" })).toHaveCount(0);
   await page.request.delete(`/api/v1/projects/${id}`);
 });

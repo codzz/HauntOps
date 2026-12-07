@@ -14,7 +14,7 @@ import psycopg
 from hauntops_worker.db import Origin
 from hauntops_worker.safety import redact, truncate, wrap_untrusted
 
-EvidenceType = Literal["Log", "Commit", "SourceFile", "Analyzer", "Reproduction", "Other", "Metric"]
+EvidenceType = Literal["Log", "Commit", "SourceFile", "Analyzer", "Reproduction", "Other", "Metric", "Deployment"]
 
 
 @dataclass(frozen=True)

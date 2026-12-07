@@ -127,7 +127,7 @@ test("the integrations page does not claim any integration is connected", async 
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
   await nav(page).getByRole("link", { name: "Integrations", exact: true }).click();
-  await expect(page.getByText("Not available yet").first()).toBeVisible();
+  await expect(page.getByText("Not configured").first()).toBeVisible();
   await expect(page.getByText("Connected", { exact: true })).toHaveCount(0);
 });
 

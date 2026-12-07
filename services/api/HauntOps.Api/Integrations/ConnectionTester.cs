@@ -33,6 +33,8 @@ public sealed partial class ConnectionTester(IHttpClientFactory httpFactory, ICo
                     "The webhook URL format is valid. The first approved notification will show whether it works."),
                 IntegrationKind.Prometheus or IntegrationKind.Loki or IntegrationKind.Elastic or IntegrationKind.AzureMonitor =>
                     await ObservabilityAsync(integration, secret, ct),
+                IntegrationKind.GitHubActions or IntegrationKind.GitLabCi or IntegrationKind.AzurePipelines or IntegrationKind.Jenkins =>
+                    await DeploymentAsync(integration, project, secret, ct),
                 _ => new ConnectionResult(IntegrationStatus.Failed, "Unknown integration kind.")
             };
         }

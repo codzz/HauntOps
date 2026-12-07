@@ -63,10 +63,10 @@ public static partial class IntegrationEndpoints
                 errors["apiBase"] = [refused];
             // A saved credential never follows a log or metric source to another server: the owner must enter it again.
             if (errors.Count == 0 && usesSecret && string.IsNullOrWhiteSpace(request.Secret) && existing?.SecretCiphertext is not null
-                && ObservabilitySettings.IsObservability(k) && k != IntegrationKind.AzureMonitor
+                && HasServerAddress(k)
                 && !string.Equals(OriginOf(BaseUrlOrNull(existing.Config)), OriginOf(BaseUrlOf(config)), StringComparison.Ordinal))
                 errors["secret"] = ["The server address changed. Enter the credential again, so a saved credential is never sent to a new server."];
-            if (errors.Count == 0 && ObservabilitySettings.IsObservability(k) && k != IntegrationKind.AzureMonitor
+            if (errors.Count == 0 && HasServerAddress(k)
                 && await guard.CheckAsync(new Uri(BaseUrlOf(config)), ct) is { } refusedServer)
                 errors["baseUrl"] = [refusedServer];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
@@ -115,9 +115,12 @@ public static partial class IntegrationEndpoints
             if (role is null) return Results.NotFound();
             if (role != ProjectRole.Owner) return Results.Problem("Only project owners can test integrations.", statusCode: StatusCodes.Status403Forbidden);
             var integration = await db.Integrations.FirstOrDefaultAsync(i => i.ProjectId == id && i.Kind == k, ct);
-            // A log or metric source without authentication is tested without a credential.
-            var anonymous = integration is not null && ObservabilitySettings.IsObservability(k)
-                            && ObservabilitySettings.AuthOf(k, integration.Config) == ObservabilitySettings.AuthNone;
+            // A log, metric or Jenkins source without authentication is tested without a credential; a host CI source uses
+            // its repository host's token (anonymous when none is saved).
+            var hostKind = DeploymentSettings.HostKind(k);
+            var anonymous = integration is not null && (hostKind is not null
+                            || ((ObservabilitySettings.IsObservability(k) || k == IntegrationKind.Jenkins)
+                                && ObservabilitySettings.AuthOf(k, integration.Config) == ObservabilitySettings.AuthNone));
             if (integration is null || (integration.SecretCiphertext is null && !anonymous)) return Results.NotFound();
             if (!protector.IsConfigured) return Results.Problem(protector.Problem, statusCode: StatusCodes.Status409Conflict);
 
@@ -125,6 +128,8 @@ public static partial class IntegrationEndpoints
             try
             {
                 if (integration.SecretCiphertext is not null) secret = protector.Unprotect(integration.SecretCiphertext, AssociatedData(integration));
+                else if (hostKind is not null && await db.Integrations.FirstOrDefaultAsync(i => i.ProjectId == id && i.Kind == hostKind, ct) is { SecretCiphertext: { } hostSecret } host)
+                    secret = protector.Unprotect(hostSecret, AssociatedData(host));
             }
             catch (System.Security.Cryptography.CryptographicException)
             {
@@ -154,6 +159,10 @@ public static partial class IntegrationEndpoints
             return Results.NoContent();
         });
     }
+
+    /// <summary>Kinds whose server address the owner types in: checked by the outbound guard; a credential never follows it.</summary>
+    private static bool HasServerAddress(IntegrationKind kind) =>
+        kind is IntegrationKind.Prometheus or IntegrationKind.Loki or IntegrationKind.Elastic or IntegrationKind.Jenkins;
 
     private static string? BaseUrlOrNull(string config)
     {
@@ -186,6 +195,13 @@ public static partial class IntegrationEndpoints
         IntegrationKind kind, SaveIntegrationRequest r, bool exists, bool hasStoredSecret, Project project)
     {
         var secret = r.Secret?.Trim();
+        if (DeploymentSettings.IsDeployment(kind))
+        {
+            var (deployErrors, deployConfig, deployUsesSecret) = DeploymentSettings.Validate(kind, r.Settings, secret, hasStoredSecret, project);
+            if (!deployErrors.ContainsKey("secret") && secret is { Length: > 0 } && (secret.Length > 2000 || secret.Any(char.IsWhiteSpace)))
+                deployErrors["secret"] = ["The credential must be at most 2000 characters with no spaces."];
+            return (deployErrors, JsonSerializer.Serialize(deployConfig), deployUsesSecret);
+        }
         if (ObservabilitySettings.IsObservability(kind))
         {
             var (sourceErrors, sourceConfig, usesSecret) = ObservabilitySettings.Validate(kind, r.Settings, secret, hasStoredSecret);

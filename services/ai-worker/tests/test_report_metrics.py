@@ -35,3 +35,20 @@ def test_metrics_stage_limitations_and_missing_information_are_reported() -> Non
                                                    "missingInformation": ["Metrics for the affected services."]}})
     assert "metrics investigator: No Prometheus is connected to this project." in content["limitations"]
     assert "Metrics for the affected services." in content["unknowns"]
+
+
+def test_deployment_runs_are_on_the_timeline() -> None:
+    ok = EvidenceRow(str(uuid.uuid4()), "Deployment", "deployment_investigator", "GitHub Actions Deploy #7 succeeded", 0.9, "Live",
+                     PEAK, {"kind": "deployment_run", "status": "succeeded"})
+    bad = EvidenceRow(str(uuid.uuid4()), "Deployment", "deployment_investigator", "Jenkins deploy #3 failed", 0.9, "Live",
+                      STARTED, {"kind": "deployment_run", "status": "failed"})
+    labels = [t["label"] for t in _build([ok, bad], {})["timeline"]]
+    assert "Deployed: GitHub Actions Deploy #7 succeeded" in labels
+    assert "Pipeline failed: Jenkins deploy #3 failed" in labels
+
+
+def test_a_run_not_listed_as_a_deployment_is_labelled_a_pipeline() -> None:
+    lint = EvidenceRow(str(uuid.uuid4()), "Deployment", "deployment_investigator", "GitHub Actions Lint #5 succeeded", 0.6, "Live",
+                       PEAK, {"kind": "deployment_run", "status": "succeeded", "matchedBy": "default_branch"})
+    labels = [t["label"] for t in _build([lint], {})["timeline"]]
+    assert "Pipeline succeeded: GitHub Actions Lint #5 succeeded" in labels

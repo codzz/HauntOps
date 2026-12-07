@@ -31,6 +31,8 @@ from hauntops_worker.agents.test_runner import AGENT_NAME as TESTS, RunRecord
 from hauntops_worker.agents.test_runner import investigate as run_tests
 from hauntops_worker.agents.log_investigator import AGENT_NAME as LOGS, MAX_RECORDS as MAX_LOG_RECORDS, LogRow, fingerprint
 from hauntops_worker.agents.log_investigator import investigate as investigate_logs
+from hauntops_worker.agents.deployment_investigator import AGENT_NAME as DEPLOYMENTS
+from hauntops_worker.agents.deployment_investigator import investigate as investigate_deployments
 from hauntops_worker.agents.metrics_investigator import AGENT_NAME as METRICS
 from hauntops_worker.agents.metrics_investigator import investigate as investigate_metrics
 from hauntops_worker.agents.triage import AGENT_NAME as TRIAGE, TriageInput, run_triage
@@ -41,6 +43,7 @@ from hauntops_worker.evidence import EvidenceDraft, insert_evidence
 from hauntops_worker.jobs import ClaimedJob, mark_succeeded, record_failure
 from hauntops_worker.logsources import LogPuller, SourceUnavailable, open_log_pullers
 from hauntops_worker.logsources.base import clean, record_id
+from hauntops_worker.deployments import open_deployment_sources
 from hauntops_worker.metrics.prometheus import open_prometheus
 from hauntops_worker.models import ModelProvider
 from hauntops_worker.models.stored import mode_of
@@ -78,6 +81,7 @@ class GraphState(TypedDict, total=False):
     time_window: dict[str, str]
     code_output: dict[str, Any]
     tests_output: dict[str, Any]
+    deployments_output: dict[str, Any]
     analyst_output: dict[str, Any]
 
 
@@ -500,6 +504,19 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
         run_stage(conn, ctx, METRICS, compute)
         return {"stages_run": [*state["stages_run"], METRICS]}
 
+    def deployment_node(state: GraphState) -> dict[str, Any]:
+        window = state["time_window"]
+        start, end = datetime.fromisoformat(window["start"]), datetime.fromisoformat(window["end"])
+
+        def compute() -> StageResult:
+            sources, notes = open_deployment_sources(conn, ctx.project_id, key, settings.allow_private_hosts, settings.github_api_base)
+            output, evidence = investigate_deployments(sources, window_start=start, window_end=end, anchor=ctx.triage_input.occurred_at,
+                                                       open_notes=notes)
+            return StageResult(output, evidence)
+
+        data = run_stage(conn, ctx, DEPLOYMENTS, compute)
+        return {"stages_run": [*state["stages_run"], DEPLOYMENTS], "deployments_output": data}
+
     def code_node(state: GraphState) -> dict[str, Any]:
         window = state["time_window"]
         incident_at = ctx.triage_input.occurred_at or ctx.triage_input.received_at
@@ -539,7 +556,8 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
             rows = load_evidence_rows(conn, ctx)
             output, evidence, drafts = analyse(
                 rows, code_output=state.get("code_output") or {}, tests_output=state.get("tests_output") or {},
-                errors_before=lambda service, pattern, start, end: errors_before(conn, ctx, service, pattern, start, end))
+                errors_before=lambda service, pattern, start, end: errors_before(conn, ctx, service, pattern, start, end),
+                incident_at=ctx.triage_input.occurred_at, deployments_output=state.get("deployments_output") or {})
             demo = any(r.origin == "Demo" for r in rows)
             origin: Origin = "Demo" if demo else "Live"
             return StageResult(output, evidence, origin=origin,
@@ -571,6 +589,7 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
     graph.add_node(TRIAGE, triage_node)
     graph.add_node(LOGS, log_node)
     graph.add_node(METRICS, metrics_node)
+    graph.add_node(DEPLOYMENTS, deployment_node)
     graph.add_node(CODE, code_node)
     graph.add_node(TESTS, test_node)
     graph.add_node(ANALYST, analyst_node)
@@ -578,7 +597,8 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
     graph.add_edge(START, TRIAGE)
     graph.add_edge(TRIAGE, LOGS)
     graph.add_edge(LOGS, METRICS)
-    graph.add_edge(METRICS, CODE)
+    graph.add_edge(METRICS, DEPLOYMENTS)
+    graph.add_edge(DEPLOYMENTS, CODE)
     graph.add_edge(CODE, TESTS)
     graph.add_edge(TESTS, ANALYST)
     graph.add_edge(ANALYST, REPORT)

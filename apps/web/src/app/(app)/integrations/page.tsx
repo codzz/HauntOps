@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Blocks, Plus } from "lucide-react";
 import { IntegrationCard } from "@/components/integration-card";
+import { DEPLOYMENT_KINDS, DeploymentIntegrationCard, deploymentShownFor, type DeploymentKind } from "@/components/deployment-integration-card";
 import { SOURCE_KINDS, SourceIntegrationCard, type SourceKind } from "@/components/source-integration-card";
 import { Page, Section } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
@@ -15,11 +16,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { AppConfig, IntegrationItem, IntegrationKind, IntegrationList, Project, RepositoryKind } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
-
-// Providers without an implementation. Listed so users know they are planned; never shown as available.
-const notYet = [
-  { name: "CI/CD", providers: ["GitHub Actions", "GitLab CI", "Azure Pipelines", "Jenkins"] },
-];
 
 // Only the source-control integration of the project's repository host is shown; GitHub also when no repository is set.
 function shownFor(kind: IntegrationKind, repository: RepositoryKind): boolean {
@@ -62,6 +58,24 @@ function ProjectIntegrations({ project }: { project: Project }) {
             <SourceIntegrationCard key={`${item.kind}-${version}`} projectId={project.id} item={item} canManage={project.myRole === "Owner"}
                                    storageAvailable={list.data!.credentialStorageAvailable} onChanged={() => setVersion((v) => v + 1)} />
           ))}
+        </div>
+      </section>
+      <section className="space-y-3" aria-labelledby="cicd-heading">
+        <div className="space-y-1">
+          <h3 id="cicd-heading" className="text-sm font-semibold">CI/CD</h3>
+          <p className="max-w-[70ch] text-muted-foreground">
+            Investigations read deployment and pipeline runs from the day before an incident, so a release just before it is weighed as
+            evidence. HauntOps only reads.
+          </p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {list.data.items
+            .filter((item): item is IntegrationItem & { kind: DeploymentKind } =>
+              DEPLOYMENT_KINDS.includes(item.kind as DeploymentKind) && deploymentShownFor(item.kind as DeploymentKind, project.repositoryKind))
+            .map((item) => (
+              <DeploymentIntegrationCard key={`${item.kind}-${version}`} projectId={project.id} item={item} canManage={project.myRole === "Owner"}
+                                         storageAvailable={list.data!.credentialStorageAvailable} onChanged={() => setVersion((v) => v + 1)} />
+            ))}
         </div>
       </section>
     </div>
@@ -117,7 +131,7 @@ function IntegrationsContent() {
       {project && (
         <Section
           title="Project connections"
-          description="Source control (GitHub, GitHub Enterprise, GitLab or Azure DevOps), Jira, Slack and the log and metric sources are configured per project. Only project owners can change them."
+          description="Source control (GitHub, GitHub Enterprise, GitLab or Azure DevOps), Jira, Slack, the log and metric sources and CI/CD are configured per project. Only project owners can change them."
           action={
             <div className="flex items-center gap-2">
               <Label htmlFor="integration-project" className="text-muted-foreground">Project</Label>
@@ -136,23 +150,6 @@ function IntegrationsContent() {
         </Section>
       )}
 
-      <section className="space-y-3" aria-labelledby="planned-heading">
-        <h2 id="planned-heading" className="text-sm font-semibold">Planned</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {notYet.map((c) => (
-            <Card key={c.name}>
-              <CardHeader><CardTitle>{c.name}</CardTitle></CardHeader>
-              <CardContent>
-                <ul className="space-y-2 text-sm">
-                  {c.providers.map((p) => (
-                    <li key={p} className="flex items-center justify-between gap-2"><span>{p}</span><Badge variant="outline" className="rounded-md text-muted-foreground">Not available yet</Badge></li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
     </div>
     </Page>
   );

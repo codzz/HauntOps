@@ -61,6 +61,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M35 OTLP protobuf and gRPC | **Not done.** |
 | M36 search logs | **Not done.** |
 | M37 pull-based log sources | **Fixed** (Phase 2): Grafana Loki, Elastic and Azure Monitor are read at investigation time, and Prometheus metrics have their own stage. Tested against fake APIs; not yet checked against real accounts. CloudWatch is still not supported. |
+| CI/CD deployment records | **Fixed** (Phase 3): GitHub Actions, GitLab CI, Azure Pipelines and Jenkins runs are read at investigation time and weighed by the analyst. Tested against fake APIs; not yet checked against real accounts. |
 | M38 worker concurrency | **Partly.** Several workers are safe and documented (`--scale worker=2`); the sandbox still runs one test at a time. |
 | M39 change the password at first sign-in | **Fixed.** |
 | M40 administrators and projects | **Partly.** The installation audit trail keeps deleted projects' history; administrators still cannot manage projects they are not members of. |

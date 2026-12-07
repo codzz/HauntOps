@@ -44,6 +44,7 @@ These rules apply to every stage, every tool and every future feature.
 | 1 | Triage | LLM (optional) | Incident title, severity, service, alert body | Structured summary, affected service, time window |
 | 2 | Log investigator | Deterministic | Ingested logs (JSON, OTLP) and records read from Loki, Elastic or Azure Monitor | Error groups, request correlation, first-seen times |
 | 2b | Metrics investigator | Deterministic | The project's Prometheus queries over the window | Series that rose after the incident started (Metric evidence) |
+| 2c | Deployment investigator | Deterministic | GitHub Actions, GitLab CI, Azure Pipelines or Jenkins runs from the day before the start | Deployment runs around the start (Deployment evidence) |
 | 3 | Code investigator | Deterministic (Tree-sitter) | Stack frames, repository | Symbol mapping, source lines, recent commits touching them |
 | 4 | Test runner | Deterministic (sandbox) | Suspect commit and its parent | Test results at both commits, regression signal |
 | 5 | Analyst and critic | Deterministic + rules | All evidence | Competing hypotheses, each one challenged |
@@ -63,7 +64,7 @@ What similar tools do, and what HauntOps should adopt.
 | Pluggable read-only toolsets (YAML-defined) | HolmesGPT | Fixed stages only | Adopt as Toolset Registry | P0 |
 | Native alert receivers (Alertmanager, Grafana, PagerDuty, Opsgenie) | HolmesGPT, PagerDuty, incident.io | Generic HMAC webhook, Alertmanager and Grafana receivers | Adopt PagerDuty and Opsgenie | P0 |
 | Metrics queries (Prometheus / PromQL) | HolmesGPT, Datadog | Owner-written PromQL queries, compared before and after the start | Done (Phase 2) | P0 |
-| Change correlation (deploys, config, feature flags, infra) | Commercial AI SRE tools | Git commits only | Extend | P0 |
+| Change correlation (deploys, config, feature flags, infra) | Commercial AI SRE tools | Git commits and CI/CD deployment runs | Deploys done (Phase 3); config, flags and infra still open | P0 |
 | Runbooks guiding the investigation | HolmesGPT | None | Adopt (as hints, not instructions) | P1 |
 | Kubernetes read-only context (events, pod status, restarts, OOMKilled) | HolmesGPT | None | Adopt | P1 |
 | Traces (Tempo, Jaeger, OTLP traces) | Datadog, commercial tools | Logs only | Adopt | P1 |

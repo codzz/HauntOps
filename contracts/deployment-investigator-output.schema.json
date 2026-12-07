@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hauntops.dev/contracts/deployment-investigator-output.schema.json",
+  "title": "DeploymentInvestigatorOutput",
+  "description": "Output of the deployment investigator, stored in agent_runs.output. Deterministic (no model call): it reads CI/CD runs from 24 hours before the incident start to the end of the window and keeps the ones that matter around the start as Deployment evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "agent", "status", "summary", "findings", "evidenceIds", "missingInformation",
+    "limitations", "errors", "timeWindow", "sources", "complete", "anchor"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "agent": { "type": "string", "const": "deployment_investigator" },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "unavailable", "failed"],
+      "description": "unavailable: no CI/CD source is connected or none could be opened. failed: no connected source could be read."
+    },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "findings": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "evidenceIds": { "type": "array", "maxItems": 40, "items": { "type": "string", "format": "uuid" } },
+    "missingInformation": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } },
+    "limitations": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "errors": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 1000 } },
+    "timeWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" }
+      }
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "True only when every connected source was opened and read in full. The analyst draws conclusions from the absence of a deployment only then."
+    },
+    "anchor": { "type": "string", "format": "date-time", "description": "The incident start the runs were placed around; the read window starts 24 hours earlier." },
+    "sources": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "runs", "kept"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 50 },
+          "runs": { "type": "integer", "minimum": 0, "description": "Runs read from the source." },
+          "kept": { "type": "integer", "minimum": 0, "description": "Runs kept as evidence." }
+        }
+      }
+    }
+  }
+}

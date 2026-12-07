@@ -35,6 +35,7 @@ public static partial class ObservabilitySettings
     public static string AuthOf(IntegrationKind kind, string config)
     {
         if (kind == IntegrationKind.AzureMonitor) return AuthBearer;
+        if (DeploymentSettings.HostKind(kind) is not null) return AuthNone;
         using var doc = JsonDocument.Parse(config);
         return doc.RootElement.TryGetProperty("auth", out var a) && a.GetString() is { } auth ? auth : AuthNone;
     }

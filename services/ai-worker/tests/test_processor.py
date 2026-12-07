@@ -84,6 +84,7 @@ def test_replay_without_a_recording_reports_unavailable_and_completes_honestly(c
     evs = events(conn, ids["investigation"])
     assert [e["type"] for e in evs] == ["investigation.started", "agent.started", "agent.unavailable",
                                         "agent.started", "agent.unavailable",  # metrics: no Prometheus connected
+                                        "agent.started", "agent.unavailable",  # deployments: no CI/CD connected
                                         "agent.started", "agent.unavailable", "agent.started", "agent.unavailable",
                                         "agent.started", "agent.unavailable", "agent.started", "agent.unavailable",
                                         "agent.started", "report.generated", "agent.completed", "investigation.completed"]
@@ -100,7 +101,7 @@ def test_replay_without_a_recording_reports_unavailable_and_completes_honestly(c
     assert analyst["status"] == "Unavailable" and analyst["output"]["hypotheses"] == []
     report = one(conn, "SELECT content, markdown FROM incident_reports WHERE investigation_id = %s", ids["investigation"])
     assert report["content"]["leadingHypothesis"] is None and "No hypothesis could be formed" in report["markdown"]
-    assert evs[-1]["payload"]["stagesRun"] == ["triage", "log_investigator", "metrics_investigator", "code_investigator", "test_runner", "analyst_critic", "report"]
+    assert evs[-1]["payload"]["stagesRun"] == ["triage", "log_investigator", "metrics_investigator", "deployment_investigator", "code_investigator", "test_runner", "analyst_critic", "report"]
     assert evs[-1]["payload"]["stagesNotYetAvailable"] == []
     assert_events_have_outbox_rows_and_match_contract(conn, evs)
 
@@ -177,7 +178,7 @@ def test_a_retried_job_reuses_finished_stages(conn: psycopg.Connection[Any], set
         conn.execute("UPDATE investigations SET status = 'Running' WHERE id = %s", (ids["investigation"],))
     assert run_one(conn, settings, provider) == "succeeded"
     assert len(calls) == 1  # the model was not called again
-    assert one(conn, "SELECT count(*) AS n FROM agent_runs WHERE investigation_id = %s", ids["investigation"])["n"] == 7  # one per stage
+    assert one(conn, "SELECT count(*) AS n FROM agent_runs WHERE investigation_id = %s", ids["investigation"])["n"] == 8  # one per stage
 
 
 def test_an_invalid_job_payload_is_dead_lettered_without_retry(conn: psycopg.Connection[Any], settings: Settings) -> None:
@@ -215,7 +216,38 @@ def test_the_graph_runs_the_metrics_investigator_between_logs_and_code(conn: psy
         cur.execute("SELECT agent_name, status, output FROM agent_runs WHERE investigation_id = %s ORDER BY started_at", (ids["investigation"],))
         runs = cur.fetchall()
     names = [r["agent_name"] for r in runs]
-    assert names.index("log_investigator") + 1 == names.index("metrics_investigator") == names.index("code_investigator") - 1
+    assert names.index("log_investigator") + 1 == names.index("metrics_investigator") < names.index("code_investigator")
     metrics = next(r for r in runs if r["agent_name"] == "metrics_investigator")
     assert metrics["status"] == "Unavailable"
     assert metrics["output"]["limitations"][0].startswith("No Prometheus is connected to this project")
+
+
+def test_the_graph_runs_the_deployment_investigator_after_metrics(conn: psycopg.Connection[Any], settings: Settings) -> None:
+    ids = seed_job(conn)
+    assert run_one(conn, settings, ReplayProvider(settings.recordings_dir)) == "succeeded"
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("SELECT agent_name, status, output FROM agent_runs WHERE investigation_id = %s ORDER BY started_at", (ids["investigation"],))
+        runs = cur.fetchall()
+    names = [r["agent_name"] for r in runs]
+    assert names.index("metrics_investigator") + 1 == names.index("deployment_investigator") == names.index("code_investigator") - 1
+    deployments = next(r for r in runs if r["agent_name"] == "deployment_investigator")
+    assert deployments["status"] == "Unavailable"
+    assert deployments["output"]["limitations"][0].startswith("No CI/CD source is connected")
+
+
+def test_the_analyst_receives_the_incident_start_and_the_ci_cd_status(conn: psycopg.Connection[Any], settings: Settings,
+                                                                       monkeypatch: Any) -> None:
+    from hauntops_worker import processor
+
+    seen: dict[str, Any] = {}
+    real = processor.analyse
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        seen.update(kwargs)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(processor, "analyse", spy)
+    seed_job(conn)
+    assert run_one(conn, settings, ReplayProvider(settings.recordings_dir)) == "succeeded"
+    assert seen["incident_at"].isoformat() == "2026-01-15T10:00:00+00:00"
+    assert seen["deployments_output"]["agent"] == "deployment_investigator"

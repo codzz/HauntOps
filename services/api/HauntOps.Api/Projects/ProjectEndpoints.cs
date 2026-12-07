@@ -207,9 +207,27 @@ public static class ProjectEndpoints
         var removed = new List<string>();
         var sameServer = Origin(previousUrl) is { } before && before == Origin(project.RepositoryUrl);
         var rows = await db.Integrations.Where(i => i.ProjectId == project.Id &&
-            (i.Kind == IntegrationKind.GitHub || i.Kind == IntegrationKind.GitLab || i.Kind == IntegrationKind.AzureDevOps)).ToListAsync(ct);
+            (i.Kind == IntegrationKind.GitHub || i.Kind == IntegrationKind.GitLab || i.Kind == IntegrationKind.AzureDevOps
+             || i.Kind == IntegrationKind.GitHubActions || i.Kind == IntegrationKind.GitLabCi || i.Kind == IntegrationKind.AzurePipelines)).ToListAsync(ct);
         foreach (var row in rows)
         {
+            if (DeploymentSettings.HostKind(row.Kind) is not null)
+            {
+                // CI/CD history of a repository host goes with the host: another server or host removes it.
+                if (!sameServer || !DeploymentSettings.MatchesRepository(row.Kind, project.RepositoryKind))
+                {
+                    db.Integrations.Remove(row);
+                    removed.Add(row.Kind.ToString());
+                }
+                else
+                {
+                    row.Status = IntegrationStatus.NotTested;
+                    row.LastCheckedAt = null;
+                    row.LastCheckResult = null;
+                    row.UpdatedAt = DateTimeOffset.UtcNow;
+                }
+                continue;
+            }
             object? config = row.Kind switch
             {
                 IntegrationKind.GitHub when ConnectionTester.ParseGitHubRepository(project.RepositoryUrl, project.RepositoryKind) is var (owner, repo)
