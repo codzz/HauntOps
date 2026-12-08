@@ -193,7 +193,7 @@ function UsersTable({ version, meId }: { version: number; meId: string | null })
       </TableRow>
     </TableHeader>
   );
-  const panel = "panel overflow-x-auto";
+  const panel = "overflow-x-auto";
 
   if (error) return <ErrorBlock message={error} onRetry={reload} />;
   if (!data) {

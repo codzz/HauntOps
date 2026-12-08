@@ -8,7 +8,7 @@ export interface Crumb {
 }
 
 /** The horizontal frame shared by every page. */
-const container = "mx-auto w-full max-w-[88rem] px-4 md:px-8";
+const container = "w-full max-w-[88rem] px-4 md:px-6";
 
 /**
  * The single page header: the trail above, the title large, the page's actions on the right. The last crumb is the
@@ -57,12 +57,12 @@ export function PageHeader({ crumbs, actions, extra, titleInBody = false }: {
   );
 }
 
-/** Page titles: large, medium weight and tight, so size does the work instead of boldness. */
-export const titleClass = "min-w-0 text-[1.75rem] leading-9 font-medium tracking-[-0.022em] text-balance break-words md:text-[2rem] md:leading-10";
+/** Page titles: working size, so the content under them leads. */
+export const titleClass = "min-w-0 text-[1.375rem] leading-7 font-semibold tracking-[-0.012em] text-balance break-words";
 
 /** The total shown beside a list page's title. */
 export function CountPill({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full bg-card px-2.5 py-0.5 text-[13px] font-medium text-muted-foreground tabular-nums">{children}</span>;
+  return <span className="text-[15px] text-muted-foreground tabular-nums">{children}</span>;
 }
 
 const widths = {
@@ -84,9 +84,9 @@ export function Page({ crumbs, actions, extra, titleInBody, width = "wide", chil
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn(container, "pt-6 pb-12 md:pt-8")}>
-      {/* Title and content share one column, so their edges always line up. */}
-      <div className={cn("mx-auto w-full space-y-6", widths[width])}>
+    <div className={cn(container, "pt-5 pb-12")}>
+      {/* Every page starts on the same left edge; narrow pages are narrower, never indented. */}
+      <div className={cn("w-full space-y-5", widths[width])}>
         <PageHeader crumbs={crumbs} actions={actions} extra={extra} titleInBody={titleInBody} />
         <div className="min-w-0">{children}</div>
       </div>

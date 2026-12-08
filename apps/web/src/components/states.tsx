@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleAlert, Inbox, RotateCcw, type LucideIcon } from "lucide-react";
+import { CircleAlert, RotateCcw, type LucideIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -54,10 +54,7 @@ export function EmptyBlock({
   actionIcon?: LucideIcon;
 }) {
   return (
-    <div className="panel flex flex-col items-center px-6 py-12 text-center">
-      <span aria-hidden className="mb-3 grid size-10 place-items-center rounded-lg bg-secondary">
-        <Inbox className="size-5 text-muted-foreground" strokeWidth={1.75} />
-      </span>
+    <div className="flex flex-col items-start border-y py-8">
       <p className="text-[15px] font-semibold">{title}</p>
       <p className="mt-1 max-w-md text-muted-foreground">{description}</p>
       {actionHref && actionLabel && (

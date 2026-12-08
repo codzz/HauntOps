@@ -175,7 +175,7 @@ function IncidentsView() {
       </TableRow>
     </TableHeader>
   );
-  const panel = "panel overflow-x-auto";
+  const panel = "overflow-x-auto";
 
   return (
     <Page
@@ -185,7 +185,7 @@ function IncidentsView() {
     >
       <div className="space-y-3">
         {/* Filter toolbar: every control is 32px high so the row reads as one line. */}
-        <div role="search" className="panel flex flex-wrap items-center gap-2 p-2">
+        <div role="search" className="flex flex-wrap items-center gap-2">
           <label className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
             <span className="sr-only">Search incidents</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -258,7 +258,7 @@ function IncidentsView() {
           loading && (
             <div data-slot="table-panel" className={panel}>
               <Table aria-label="Incidents">{header}</Table>
-              <div className="border-t px-3 py-2">
+              <div className="py-2">
                 <LoadingBlock rows={6} rowClassName="h-10 rounded-sm" />
               </div>
             </div>

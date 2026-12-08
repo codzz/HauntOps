@@ -50,7 +50,7 @@ function OutcomeBadge({ outcome }: { outcome: DetectionOutcome }) {
   );
 }
 
-const panel = "panel overflow-x-auto";
+const panel = "overflow-x-auto";
 
 interface MorePages {
   /** The first-page path these pages extend; pages for another path are ignored. */

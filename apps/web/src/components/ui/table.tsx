@@ -9,7 +9,7 @@ import { cn } from "cn"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto px-1 pt-1 sm:px-2 sm:pt-2">
+    <div data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-[13px]", className)}
@@ -23,7 +23,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_th]:bg-muted [&_th:first-child]:rounded-l-lg [&_th:last-child]:rounded-r-lg [&_tr]:border-b-0", className)}
+      className={cn("[&_tr]:border-b [&_tr]:border-foreground/30", className)}
       {...props}
     />
   )
@@ -53,7 +53,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
-      className={cn("border-b border-border/70 transition-colors last:border-b-0 motion-reduce:transition-none", className)}
+      className={cn("border-b border-border transition-colors last:border-b-0 motion-reduce:transition-none", className)}
       {...props}
     />
   )
@@ -64,7 +64,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-8 px-2 sm:px-3 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground",
+        "h-8 px-2 first:pl-0 last:pr-0 sm:px-3 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground",
         className
       )}
       {...props}
@@ -76,7 +76,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("h-9 px-2 sm:px-3 align-middle text-[13px] whitespace-nowrap", className)}
+      className={cn("h-9 px-2 first:pl-0 last:pr-0 sm:px-3 align-middle text-[13px] whitespace-nowrap", className)}
       {...props}
     />
   )

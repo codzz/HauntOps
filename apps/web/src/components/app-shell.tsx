@@ -293,7 +293,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* Each page renders its own header (breadcrumb and actions) and body through <Page>. */}
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-frame">{children}</main>
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">{children}</main>
       </div>
     </div>
   );

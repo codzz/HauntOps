@@ -52,8 +52,8 @@
 }
 
 /*
- * A pale canvas, borderless white panels, navy ink and one action colour: the green from the logo. Colour beyond that is
- * reserved for state (severity, status, DEMO DATA). Text colours keep at least 7:1 on the surfaces they sit on.
+ * An engineer's ledger: a white work area, thin rules and small corners, navy ink and one action colour, the green from the
+ * logo. Colour beyond that means something (severity, status, DEMO DATA). Text keeps at least 7:1 on its surface.
  */
 :root {
   --frame: #eff1f2;
@@ -80,7 +80,7 @@
   --chart-3: #e6a120;
   --chart-4: #b83a3b;
   --chart-5: #5d6265;
-  --radius: 0.625rem;
+  --radius: 0.25rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #313435;
   --sidebar-primary: #047A62;
@@ -130,14 +130,11 @@
   --warning: #f0b23d;
 }
 
-/*
- * The one surface: content sits in borderless panels on the canvas. The transparent border keeps the outline visible in
- * forced-colours mode.
- */
+/* A ruled box, used only where something needs to be held together: a form, a record, a settings group. */
 @utility panel {
   background-color: var(--card);
-  border: 1px solid transparent;
-  border-radius: calc(var(--radius) * 1.6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 @layer base {

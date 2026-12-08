@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { FunnelX, GitBranch, Plus, Search, Siren } from "lucide-react";
+import { FunnelX, GitBranch, Plus, Search } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { CountPill, Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
@@ -16,9 +16,6 @@ import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useListParams, type ListParamsConfig, type SortDir } from "@/lib/use-list-params";
 import { cn } from "@/lib/utils";
 
-const initials = (name: string) =>
-  name.replace(/\(.*?\)/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("") || "?";
-
 function repositoryLabel(p: Project) {
   if (p.repositoryKind === "Local") return "Demo fixture repository";
   if (p.repositoryKind === "GitHub") return p.repositoryUrl?.replace(/^https:\/\/github\.com\//i, "") ?? "GitHub";
@@ -31,44 +28,36 @@ function repositoryLabel(p: Project) {
   return p.repositoryUrl ? "Repository not readable" : "No repository";
 }
 
-function ProjectCard({ p }: { p: Project }) {
+function ProjectRow({ p }: { p: Project }) {
   return (
     <Link
       href={`/projects/${p.id}`}
-      className="group panel flex h-full flex-col transition-colors outline-none hover:border-input motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="group grid gap-x-8 gap-y-1.5 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)_5rem] md:items-baseline"
     >
-      <div className="flex items-start gap-3 p-5 pb-4">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-[13px] font-semibold">
-          {initials(p.name)}
+      <span className="min-w-0">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-sm font-semibold underline-offset-4 group-hover:underline">{p.name}</span>
+          <OriginBadge origin={p.origin} className="shrink-0" />
         </span>
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="truncate text-[15px] font-semibold">{p.name}</p>
-          <p className="line-clamp-2 min-h-10 text-muted-foreground">{p.description || "No description."}</p>
-        </div>
-      </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t px-5 py-3 text-xs text-muted-foreground">
+        <span className="block truncate text-muted-foreground">{p.description || "No description."}</span>
+      </span>
+      <span className="min-w-0 text-xs leading-5 text-muted-foreground">
         <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]" title="Default branch">
           <GitBranch aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
           {repositoryLabel(p)} · {p.defaultBranch}
         </span>
-        <span className={cn("flex items-center gap-1.5", p.openIncidents > 0 && "text-foreground")}>
-          <Siren aria-hidden className="size-3.5" strokeWidth={1.75} />
-          {p.openIncidents} open
-        </span>
-        <span className="flex flex-wrap items-center gap-1">
+        <span className="block">
           {p.languages.length > 0 ? (
             <>
-              <span className="sr-only">Languages:</span>
-              {p.languages.map((l) => (
-                <span key={l} className="rounded border bg-background px-1.5 py-px text-[11px] font-medium text-foreground">{l}</span>
-              ))}
+              <span className="sr-only">Languages: </span>
+              {p.languages.join(", ")}
             </>
           ) : (
             "Languages not discovered"
           )}
         </span>
-        <OriginBadge origin={p.origin} className="ml-auto h-5 text-[10px]" />
-      </div>
+      </span>
+      <span className={cn("tabular-nums md:text-right", p.openIncidents > 0 ? "font-medium" : "text-muted-foreground")}>{p.openIncidents} open</span>
     </Link>
   );
 }
@@ -193,10 +182,10 @@ function ProjectsView() {
               actionIcon={FunnelX}
             />
           ) : (
-            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="divide-y border-y">
               {shown.map((p) => (
                 <li key={p.id}>
-                  <ProjectCard p={p} />
+                  <ProjectRow p={p} />
                 </li>
               ))}
             </ul>

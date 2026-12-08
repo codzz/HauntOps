@@ -72,7 +72,7 @@ function DecidedTable({ version }: { version: number }) {
       </TableRow>
     </TableHeader>
   );
-  const panel = "panel overflow-x-auto";
+  const panel = "overflow-x-auto";
 
   if (error) return <ErrorBlock message={error} onRetry={reload} />;
   if (!data) {
@@ -151,9 +151,10 @@ function ApprovalsView() {
   const changed = () => setVersion((v) => v + 1);
 
   return (
-    <Page crumbs={crumbs} width="default">
+    <Page crumbs={crumbs}>
       <div className="space-y-10">
         <Section
+          className="max-w-4xl"
           aria-label="Waiting for approval"
           title={`Waiting for approval${pending.data ? ` (${pending.data.total})` : ""}`}
           description="Nothing leaves HauntOps until a project owner approves the exact text shown here."
@@ -192,7 +193,7 @@ export default function ApprovalsPage() {
   return (
     <Suspense
       fallback={
-        <Page crumbs={crumbs} width="default">
+        <Page crumbs={crumbs}>
           <LoadingBlock rows={3} />
         </Page>
       }

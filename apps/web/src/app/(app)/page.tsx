@@ -52,19 +52,19 @@ export default function OverviewPage() {
         pendingApprovals={pending}
       />
     ),
-    show("trend") && <IncidentTrend key="trend" trends={trends} />,
     show("recent") && <RecentIncidents key="recent" incidents={data.recentIncidents} />,
     show("resolved") && (
       <Widget key="resolved" title="Recently resolved">
         <IncidentList incidents={data.recentlyResolved} empty="No resolved incidents yet." />
       </Widget>
     ),
+    show("trend") && <IncidentTrend key="trend" trends={trends} />,
   ].filter(Boolean);
   const narrow = hasProjects && trends && [
     show("severity") && <SeverityBreakdown key="severity" trends={trends} />,
     show("projects") && <ProjectBreakdown key="projects" trends={trends} />,
     show("activity") && (
-      <Widget key="activity" title="Agent activity" description="Latest persisted investigation events">
+      <Widget key="activity" title="Agent activity">
         <AgentActivity events={data.recentEvents} />
       </Widget>
     ),
@@ -82,8 +82,8 @@ export default function OverviewPage() {
       )}
       width="wide"
     >
-      <div className="space-y-4">
-        <div className="-mt-3 pb-1">
+      <div className="space-y-5">
+        <div className="-mt-4">
           <Greeting name={firstName} />
         </div>
 
@@ -114,9 +114,9 @@ export default function OverviewPage() {
         {/* Two independent columns, so hiding a widget never leaves a hole in a grid row. */}
         {wide && narrow && (wide.length > 0 || narrow.length > 0) && (
           <div className={wide.length > 0 && narrow.length > 0 ? overviewColumns : undefined}>
-            {wide.length > 0 && <div className="min-w-0 space-y-4">{wide}</div>}
+            {wide.length > 0 && <div className="min-w-0 space-y-6">{wide}</div>}
             {narrow.length > 0 && (
-              <div className={wide.length > 0 ? "grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-1" : "grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3"}>
+              <div className={wide.length > 0 ? "grid min-w-0 gap-6 md:grid-cols-2 xl:grid-cols-1" : "grid min-w-0 gap-6 md:grid-cols-2 xl:grid-cols-3"}>
                 {narrow}
               </div>
             )}

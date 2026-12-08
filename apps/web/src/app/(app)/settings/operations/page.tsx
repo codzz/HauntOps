@@ -136,7 +136,7 @@ function OperationsView() {
       </TableRow>
     </TableHeader>
   );
-  const panel = "panel overflow-x-auto";
+  const panel = "overflow-x-auto";
   const data = jobs.data;
 
   return (
