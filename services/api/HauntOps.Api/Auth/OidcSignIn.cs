@@ -118,10 +118,24 @@ public static class OidcSignIn
             Id = Guid.NewGuid(), Issuer = identity.Issuer, Subject = identity.Subject, UserId = userId, CreatedAt = DateTimeOffset.UtcNow
         });
 
-    /// <summary>A path on this site, or "/" for anything else (another host, "//host", backslashes).</summary>
-    public static string SafePath(string? next) =>
-        string.IsNullOrEmpty(next) || !next.StartsWith('/') || next.StartsWith("//", StringComparison.Ordinal) ||
-        next.StartsWith("/\\", StringComparison.Ordinal) || next.StartsWith("/login", StringComparison.Ordinal) ? "/" : next;
+    /// <summary>
+    /// A path on this site, or "/" for anything else (another host, "//host", backslashes). Control characters are
+    /// refused outright: browsers drop tabs and newlines from URLs, so "/&lt;tab&gt;/host" would become "//host". The
+    /// checks also run on the normalised path, because dot segments turn "/.//host" into "//host".
+    /// </summary>
+    public static string SafePath(string? next)
+    {
+        if (string.IsNullOrEmpty(next) || next.Any(char.IsControl) || !next.StartsWith('/') || next.StartsWith("//", StringComparison.Ordinal) ||
+            next.StartsWith("/\\", StringComparison.Ordinal))
+            return "/";
+        var origin = new Uri("https://hauntops.invalid");
+        if (!Uri.TryCreate(origin, next, out var url) || url.Host != origin.Host) return "/";
+        var path = url.AbsolutePath;
+        if (path.StartsWith("//", StringComparison.Ordinal) || path.StartsWith("/\\", StringComparison.Ordinal) ||
+            path.StartsWith("/login", StringComparison.OrdinalIgnoreCase))
+            return "/";
+        return path + url.Query + url.Fragment;
+    }
 
     public static void Configure(OpenIdConnectOptions o, OidcSettings settings, bool secureCookies)
     {

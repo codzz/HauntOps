@@ -20,8 +20,14 @@ import { useApi } from "@/lib/use-api";
  */
 function returnPath(search: string): string {
   const next = new URLSearchParams(search).get("next");
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\") || next.startsWith("/login")) return "/";
-  return next;
+  // Browsers drop tabs and newlines from URLs ("/<tab>/host" would become "//host"), so control characters are refused,
+  // and the result must still resolve to this origin.
+  if (!next || /[\u0000-\u001f\u007f]/.test(next) || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/";
+  // The checks run again on the normalised path: dot segments turn "/.//host" into "//host", another site.
+  const url = new URL(next, window.location.origin);
+  const path = url.pathname;
+  if (url.origin !== window.location.origin || path.startsWith("//") || path.startsWith("/\\") || path.startsWith("/login")) return "/";
+  return path + url.search + url.hash;
 }
 
 /** Why single sign-on sent the person back (?sso=), in words. */

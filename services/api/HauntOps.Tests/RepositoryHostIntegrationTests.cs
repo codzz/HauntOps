@@ -95,6 +95,41 @@ public class RepositoryHostIntegrationTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public async Task A_github_enterprise_token_never_follows_an_api_address_on_another_host()
+    {
+        var (client, _) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(client, "https://8.8.8.8/acme/shop", "GitHubEnterprise");
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/github",
+            new { secret = "ghp_test_not_real_000000000000000000000000" })).StatusCode);
+
+        // Another public host, with the saved token kept: refused, so the token is never sent there.
+        var moved = await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/github", new { apiBase = "https://8.8.4.4/api/v3" });
+        Assert.Equal(HttpStatusCode.BadRequest, moved.StatusCode);
+        Assert.Contains("apiBase", await moved.Content.ReadAsStringAsync());
+        // Even with a new token: the API address belongs to the repository's server.
+        var withToken = await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/github",
+            new { apiBase = "https://8.8.4.4/api/v3", secret = "ghp_test_not_real_111111111111111111111111" });
+        Assert.Equal(HttpStatusCode.BadRequest, withToken.StatusCode);
+        // The repository's own host is fine.
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/github",
+            new { apiBase = "https://8.8.8.8/custom/api/v3" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task GitHub_enterprise_cloud_may_use_its_api_subdomain()
+    {
+        // GitHub Enterprise Cloud with data residency serves the API at api.<host>, not on the repository's host.
+        var (client, _) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(client, "https://acme.ghe.com/acme/shop", "GitHubEnterprise");
+        var saved = await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/github",
+            new { secret = "ghp_test_not_real_000000000000000000000000", apiBase = "https://api.acme.ghe.com" });
+        Assert.DoesNotContain("must be on the repository's server", await saved.Content.ReadAsStringAsync());
+        var other = await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/github",
+            new { secret = "ghp_test_not_real_000000000000000000000000", apiBase = "https://api.attacker.example" });
+        Assert.Contains("must be on the repository's server", await other.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task A_host_integration_needs_a_repository_of_that_host()
     {
         var (client, _) = await fixture.CreateSignedInClientAsync();

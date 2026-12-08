@@ -317,6 +317,9 @@ export default function SettingsPage() {
   const config = useApi<AppConfig>("/config");
   const [profilesVersion, setProfilesVersion] = useState(0);
   const [modelVersion, setModelVersion] = useState(0);
+  // Until a password an administrator chose is replaced, the API answers 403 to everything else, so only the account
+  // and password cards are shown.
+  const ready = me.data !== null && !me.data.mustChangePassword;
 
   return (
     <Page crumbs={[{ label: "Settings", icon: Settings }]} width="default">
@@ -367,23 +370,23 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       )}
-      {me.data && <SecurityCard user={me.data} onChanged={me.reload} />}
-      {me.data && <EmailCard user={me.data} onChanged={me.reload} />}
-      {me.data && <AccountNotificationsCard />}
-      {me.data && <ApiKeysCard />}
+      {ready && me.data && <SecurityCard user={me.data} onChanged={me.reload} />}
+      {ready && me.data && <EmailCard user={me.data} onChanged={me.reload} />}
+      {ready && me.data && <AccountNotificationsCard />}
+      {ready && me.data && <ApiKeysCard />}
       {/* The users table keeps its sort and page in the URL (useSearchParams), so it renders inside Suspense. */}
-      {me.data?.isAdmin && (
+      {ready && me.data?.isAdmin && (
         <Suspense fallback={<LoadingBlock rows={3} />}>
           <UsersCard meId={me.data?.id ?? null} />
         </Suspense>
       )}
-      {me.data?.isAdmin && <InvitationsCard emailEnabled={config.data?.emailEnabled ?? false} />}
-      {me.data?.isAdmin && <AdminProjectsCard meId={me.data.id} />}
-      {me.data?.isAdmin && <SystemStatusCard />}
-      {me.data?.isAdmin && <div id="model"><ModelProviderCard refreshKey={profilesVersion} onSaved={() => setModelVersion((v) => v + 1)} /></div>}
-      {me.data?.isAdmin && <ModelProfilesCard refreshKey={modelVersion} onChanged={() => setProfilesVersion((v) => v + 1)} />}
-      {me.data?.isAdmin && <ModelUsageCard projectId={null} />}
-      {me.data?.isAdmin && (
+      {ready && me.data?.isAdmin && <InvitationsCard emailEnabled={config.data?.emailEnabled ?? false} />}
+      {ready && me.data?.isAdmin && <AdminProjectsCard meId={me.data.id} />}
+      {ready && me.data?.isAdmin && <SystemStatusCard />}
+      {ready && me.data?.isAdmin && <div id="model"><ModelProviderCard refreshKey={profilesVersion} onSaved={() => setModelVersion((v) => v + 1)} /></div>}
+      {ready && me.data?.isAdmin && <ModelProfilesCard refreshKey={modelVersion} onChanged={() => setProfilesVersion((v) => v + 1)} />}
+      {ready && me.data?.isAdmin && <ModelUsageCard projectId={null} />}
+      {ready && me.data?.isAdmin && (
         <Card>
           <CardHeader><CardTitle>Operations</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm">
@@ -396,7 +399,7 @@ export default function SettingsPage() {
         </Card>
       )}
 
-      {me.data?.isAdmin && <AuditCard installation />}
+      {ready && me.data?.isAdmin && <AuditCard installation />}
 
       <Card>
         <CardHeader><CardTitle>Deployment</CardTitle></CardHeader>

@@ -66,6 +66,10 @@ public static partial class IntegrationEndpoints
                 && HasServerAddress(k)
                 && !string.Equals(OriginOf(BaseUrlOrNull(existing.Config)), OriginOf(BaseUrlOf(config)), StringComparison.Ordinal))
                 errors["secret"] = ["The server address changed. Enter the credential again, so a saved credential is never sent to a new server."];
+            // The same for a Jira site: a token saved for one Atlassian site is never sent to another.
+            if (errors.Count == 0 && k == IntegrationKind.Jira && string.IsNullOrWhiteSpace(request.Secret) && existing?.SecretCiphertext is not null
+                && !string.Equals(JiraSiteOf(existing.Config), JiraSiteOf(config), StringComparison.OrdinalIgnoreCase))
+                errors["secret"] = ["The Jira site changed. Enter the API token again, so a saved token is never sent to another site."];
             if (errors.Count == 0 && HasServerAddress(k)
                 && await guard.CheckAsync(new Uri(BaseUrlOf(config)), ct) is { } refusedServer)
                 errors["baseUrl"] = [refusedServer];
@@ -164,6 +168,12 @@ public static partial class IntegrationEndpoints
     private static bool HasServerAddress(IntegrationKind kind) =>
         kind is IntegrationKind.Prometheus or IntegrationKind.Loki or IntegrationKind.Elastic or IntegrationKind.Jenkins;
 
+    private static string? JiraSiteOf(string config)
+    {
+        using var doc = JsonDocument.Parse(config);
+        return doc.RootElement.TryGetProperty("siteUrl", out var v) ? v.GetString()?.TrimEnd('/') : null;
+    }
+
     private static string? BaseUrlOrNull(string config)
     {
         using var doc = JsonDocument.Parse(config);
@@ -229,6 +239,13 @@ public static partial class IntegrationEndpoints
                     errors["apiBase"] = ["An API address is only used for GitHub Enterprise repositories."];
                 else if (apiBase is { Length: > 0 } && (apiBase.Length > 500 || !Uri.TryCreate(apiBase, UriKind.Absolute, out var api) || api.Scheme != Uri.UriSchemeHttps))
                     errors["apiBase"] = ["The API address must be an https:// URL."];
+                // The token belongs to the repository's server: an API address on another host would receive it. GitHub
+                // Enterprise Cloud with data residency serves its API at api.<host>, which is the same server.
+                else if (apiBase is { Length: > 0 } && Uri.TryCreate(project.RepositoryUrl, UriKind.Absolute, out var repoUri)
+                         && new Uri(apiBase).Host is var apiHost
+                         && !string.Equals(apiHost, repoUri.Host, StringComparison.OrdinalIgnoreCase)
+                         && !string.Equals(apiHost, "api." + repoUri.Host, StringComparison.OrdinalIgnoreCase))
+                    errors["apiBase"] = [$"The API address must be on the repository's server ({repoUri.Host} or api.{repoUri.Host})."];
                 config = new { repository = $"{owner}/{repo}", apiBase = string.IsNullOrEmpty(apiBase) ? null : apiBase };
                 break;
             case IntegrationKind.GitLab:

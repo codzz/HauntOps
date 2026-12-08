@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Security fixes** from a deep review (docs/verification/2026-12-08-deep-analysis.md):
+  - **Test sandbox:** a test that forked and detached itself could keep running after its run, as the user every later run shares, and read or alter another project's run. Whenever no run is active, the sandbox now kills every leftover process and empties `/tmp` and the work folder.
+  - **Sign-in links:** a crafted `?next=` link with a tab or newline could send people to another site after they signed in. Return paths with control characters are now refused.
+  - **Sign-in limit:** one anonymous script could use up the sign-in limit for everyone. The limit now counts each client (from the HTTPS proxy's `X-Forwarded-For`), and reset emails have their own limit.
+  - **Temporary passwords:** a password an administrator chose is now enforced by the API, not only by the web app. Until it is changed, the account can only change it or sign out. Right after the change, the web app no longer sends the user back to Settings.
+  - **GitHub Enterprise and Jira tokens:** a saved token could be redirected to another server without being re-entered. The GitHub Enterprise API address must now be on the repository's server, and moving Jira to another site needs the token again.
+  - **Secret redaction:** redaction now also catches environment-variable names (`DB_PASSWORD=`), JSON keys, Basic auth, Slack, GitHub, GitLab, Google and model-provider tokens, Slack webhooks and Azure keys. A secret that follows an ordinary `key: value` on the same line (`request failed: password=...`) is no longer missed, and very long lines are redacted in linear time. Log patterns that contained such values get new fingerprints, so an ongoing burst may open one new incident after the upgrade.
+
 - **More repository hosts.** GitLab (gitlab.com and self-hosted), Azure DevOps and GitHub Enterprise Server, read-only, for discovery, code mapping, history, diffs and the test sandbox. Each has a connection test; GitLab warns about tokens that can write.
 - **Private addresses are refused** for servers that project owners type in, unless `HAUNTOPS_ALLOW_PRIVATE_HOSTS=true`.
 - **Logs from Grafana Loki, Elastic and Azure Monitor.** Investigations read the incident's window from a connected source, so logs no longer have to be pushed first. Pulled records are analysed like pushed ones, never trigger detection, and a source that cannot be read becomes a limitation.

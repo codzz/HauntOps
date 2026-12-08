@@ -49,6 +49,12 @@ TAIL_CHARS = 12_000
 RUN_TIMEOUT_SECONDS = int(os.environ.get("SANDBOX_RUN_TIMEOUT_SECONDS", "240"))
 QUEUE_WAIT_SECONDS = 300
 WORK_ROOT = Path(os.environ.get("SANDBOX_WORK_DIR", tempfile.gettempdir()))
+# Between runs, kill every leftover process of this user and empty /tmp and the work folder. Only inside the sandbox
+# image, where this user runs nothing else: the image sets SANDBOX_CLEANUP=1, a developer machine never does.
+CLEANUP = os.environ.get("SANDBOX_CLEANUP") == "1" and os.name == "posix"
+TMP_ROOT = Path("/tmp")
+SHM_ROOT = Path("/dev/shm")
+MQUEUE_ROOT = Path("/dev/mqueue")
 
 _TARGET = re.compile(r"^(?!/)(?!.*\.\.)(?!-)[A-Za-z0-9_./ -]*$")
 DEFAULT_CONCURRENT = 1  # runs share one user and network namespace; raising this is the operator's choice (docs/sandbox.md)
@@ -462,6 +468,131 @@ def execute(runner: Runner, ctx: Context) -> tuple[int | None, bool, str, list[s
     return exit_code, timed_out, output, limitations
 
 
+_ACTIVE = 0
+_ACTIVE_LOCK = threading.Lock()
+
+
+def _protected_pids() -> set[int]:
+    """This server and its parents (in the image the server is process 1; a wrapper shell would be its parent)."""
+    pids, pid = set(), os.getpid()
+    while pid > 0 and pid not in pids:
+        pids.add(pid)
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text()
+            pid = int(stat.rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    return pids
+
+
+def _leftover_pids() -> list[int]:
+    uid, keep, found = os.getuid(), _protected_pids(), []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit() or int(entry.name) in keep:
+            continue
+        try:
+            status = (entry / "status").read_text()
+        except OSError:
+            continue
+        uid_line = next((line for line in status.splitlines() if line.startswith("Uid:")), "")
+        if uid_line.split()[1:2] == [str(uid)] and "\nState:\tZ" not in status:
+            found.append(int(entry.name))
+    return found
+
+
+def sweep() -> None:
+    """
+    Removes everything a finished run left behind, so nothing reaches another project's run: processes that escaped
+    the run's process group (for example with setsid), files in /tmp, and stray work folders. Runs only when no run is
+    active, and only with SANDBOX_CLEANUP=1 (the sandbox image), where this user runs nothing but the server.
+    """
+    if not CLEANUP:
+        return
+    if os.getpid() == 1:
+        # As process 1 (the image), kill(-1) signals every process this user may signal, whether or not a /proc listing
+        # shows it (listings miss processes while a fork chain churns). Repeated, a process forked during one pass is
+        # caught by the next; reaping in between frees the pids the zombies hold.
+        for _ in range(10):
+            try:
+                os.kill(-1, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            _reap()
+            time.sleep(0.01)
+    deadline = time.monotonic() + 5
+    quiet = 0
+    # A process forked at the moment of a kill or a /proc listing can be missed by it, so the user counts as clean only
+    # after several listings in a row find nothing.
+    while quiet < 5 and time.monotonic() < deadline:
+        leftover = _leftover_pids()
+        if not leftover:
+            quiet += 1
+            time.sleep(0.02)
+            continue
+        quiet = 0
+        if os.getpid() == 1:
+            # As process 1 (the image), one kill(-1) signals every process this user may signal at once, so a fork
+            # chain cannot slip between reading /proc and killing. The kernel never signals process 1 this way.
+            try:
+                os.kill(-1, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        else:
+            for pid in leftover:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
+        _reap()
+        time.sleep(0.02)
+    if _leftover_pids():
+        print("Sandbox cleanup: some processes from a finished run could not be stopped.", flush=True)
+    _reap()
+    keep = os.environ.get("SANDBOX_SWEEP_KEEP", "")  # only the test suite sets this, for pytest's own folder
+    for root in (TMP_ROOT, WORK_ROOT, SHM_ROOT, MQUEUE_ROOT):
+        try:
+            entries = list(root.iterdir())
+        except OSError:
+            continue
+        for entry in entries:
+            if keep and str(entry) == keep:
+                continue
+            try:
+                if entry.is_dir() and not entry.is_symlink():
+                    shutil.rmtree(entry, ignore_errors=True)
+                else:
+                    entry.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def _reap() -> None:
+    """Orphans are re-parented to this server (process 1 in the image): collect the ones that have exited."""
+    while True:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
+            return
+        if pid == 0:
+            return
+
+
+def _begin_run() -> None:
+    global _ACTIVE
+    with _ACTIVE_LOCK:
+        if _ACTIVE == 0:
+            sweep()
+        _ACTIVE += 1
+
+
+def _end_run() -> None:
+    global _ACTIVE
+    with _ACTIVE_LOCK:
+        _ACTIVE -= 1
+        if _ACTIVE == 0:
+            sweep()
+
+
 def run(body: dict[str, Any]) -> dict[str, Any]:
     started = time.monotonic()
     run_id = str(body.get("runId", "")) if isinstance(body, dict) else ""
@@ -471,8 +602,12 @@ def run(body: dict[str, Any]) -> dict[str, Any]:
         return result(run_id or "00000000-0000-0000-0000-000000000000", "rejected", None, started, None, [], "", [str(ex)])
     if not _LOCK.acquire(timeout=QUEUE_WAIT_SECONDS):
         return result(run_id, "rejected", None, started, None, [], "", ["The sandbox is busy with other runs."])
-    workdir = Path(tempfile.mkdtemp(prefix=f"run-{run_id}-", dir=WORK_ROOT))
+    began = False
+    workdir: Path | None = None
     try:
+        _begin_run()
+        began = True
+        workdir = Path(tempfile.mkdtemp(prefix=f"run-{run_id}-", dir=WORK_ROOT))
         try:
             extract(archive, workdir)
         except Rejected as ex:
@@ -495,7 +630,10 @@ def run(body: dict[str, Any]) -> dict[str, Any]:
             limitations.append(f"The test tool exited with code {exit_code} without printing a result summary; see the output tail.")
         return result(run_id, classify(exit_code, timed_out, tests), exit_code, started, tests, failed, output, limitations)
     finally:
-        shutil.rmtree(workdir, ignore_errors=True)
+        if workdir is not None:
+            shutil.rmtree(workdir, ignore_errors=True)
+        if began:
+            _end_run()
         _LOCK.release()
 
 
@@ -548,7 +686,20 @@ class Handler(BaseHTTPRequestHandler):
         print(f"{self.address_string()} {fmt % args}", flush=True)
 
 
+def _not_dumpable() -> None:
+    """Tests run as this server's user: without this, a test could attach to the server (ptrace) and outlive cleanup."""
+    if sys.platform != "linux":
+        return
+    try:
+        import ctypes
+
+        ctypes.CDLL(None, use_errno=True).prctl(4, 0, 0, 0, 0)  # PR_SET_DUMPABLE = 4
+    except (OSError, AttributeError):
+        print("Could not mark the sandbox server as not dumpable.", flush=True)
+
+
 def main() -> None:
+    _not_dumpable()
     WORK_ROOT.mkdir(parents=True, exist_ok=True)
     port = int(os.environ.get("SANDBOX_PORT", "8090"))
     print(f"HauntOps sandbox listening on :{port}; runners: {', '.join(sorted(RUNNERS))}", flush=True)

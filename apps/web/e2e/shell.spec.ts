@@ -51,12 +51,16 @@ test("after the session ends, signing in again returns to the same page", async 
   await expect(page).toHaveURL(/\/incidents\?status=Open$/);
 });
 
-test("a return address on another site is ignored", async ({ page }) => {
-  await page.goto("/login?next=//evil.example/steal");
-  await page.getByRole("button", { name: "Explore the demo" }).click();
-  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
-});
+// Browsers drop tabs and newlines from URLs, so "/<tab>/evil.example" would otherwise become "//evil.example".
+for (const next of ["//evil.example/steal", "%2F%09%2Fevil.example%2Fsteal", "%2F%0A%2Fevil.example%2Fsteal", "%2F%5Cevil.example",
+  "%2F.%2F%2Fevil.example%2Fsteal", "%2F..%2F%2Fevil.example", "%2F%252e%2F%2Fevil.example", "%2Fa%2F..%2F%2Fevil.example"]) {
+  test(`a return address on another site is ignored (${next})`, async ({ page }) => {
+    await page.goto(`/login?next=${next}`);
+    await page.getByRole("button", { name: "Explore the demo" }).click();
+    await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+    await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+  });
+}
 
 test("the new incident form keeps a draft across a reload", async ({ page }) => {
   await demo(page);

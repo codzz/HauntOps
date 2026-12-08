@@ -65,12 +65,29 @@ r = anon.post("/api/v1/auth/demo-login")
 check("SEC-06", "Demo sign-in does not exist in the standard profile", r.status_code in (404, 405), status(r))
 
 admin = login("admin@test.invalid", PW)
+TEMP_PW = "Tmp-" + uuid.uuid4().hex  # what the administrator chooses; each user replaces it with PW at once
 for name in ("alice", "bob", "carol", "dave"):
-    r = admin.post("/api/v1/users", json={"email": f"{name}@test.invalid", "displayName": name, "password": PW, "isAdmin": False})
+    r = admin.post("/api/v1/users", json={"email": f"{name}@test.invalid", "displayName": name, "password": TEMP_PW, "isAdmin": False})
     assert r.status_code in (200, 201), r.text
+    first = login(f"{name}@test.invalid", TEMP_PW)
+    r = first.post("/api/v1/auth/password", json={"currentPassword": TEMP_PW, "newPassword": TEMP_PW})
+    if name == "alice":
+        check("AUTH-must-change-same", "A temporary password cannot be 'changed' to itself", r.status_code == 400, status(r))
+    r = first.post("/api/v1/auth/password", json={"currentPassword": TEMP_PW, "newPassword": PW})
+    assert r.status_code == 204, (name, r.status_code, r.text)
 r = admin.post("/api/v1/users", json={"email": "weak@test.invalid", "displayName": "weak", "password": "abc", "isAdmin": False})
 check("SEC-07", "Administrators cannot create a user with a weak password", r.status_code == 400, status(r))
 alice, bob, carol = login("alice@test.invalid", PW), login("bob@test.invalid", PW), login("carol@test.invalid", PW)
+
+# A password an administrator chose only allows changing it, through the API too (not only the web app's redirect).
+r = admin.post("/api/v1/users", json={"email": "erin@test.invalid", "displayName": "erin", "password": PW, "isAdmin": False})
+assert r.status_code in (200, 201), r.text
+erin = client()
+assert erin.post("/api/v1/auth/login", json={"email": "erin@test.invalid", "password": PW}).status_code == 200
+r = erin.get("/api/v1/projects")
+check("AUTH-must-change", "A temporary password cannot use the API before it is changed", r.status_code == 403, status(r))
+r = erin.post("/api/v1/account/api-keys", json={"name": "k", "scope": "write"})
+check("AUTH-must-change-key", "A temporary password cannot create API keys", r.status_code == 403, status(r))
 
 # ---------- Authentication ----------
 for path in ("/api/v1/projects", "/api/v1/incidents", "/api/v1/approvals", "/api/v1/search?q=checkout", "/api/v1/dashboard", "/api/v1/auth/me"):
@@ -258,7 +275,7 @@ r = alice.put(f"/api/v1/projects/{pa}/integrations/jira", json={"secret": "t", "
 check("SSRF-jira-path", "Jira host check cannot be fooled with a path", r.status_code == 400, status(r))
 r = alice.put(f"/api/v1/projects/{pa}/integrations/slack", json={"secret": "https://hooks.slack.com.evil.test/services/x"})
 check("SSRF-slack", "Slack webhook must be on hooks.slack.com", r.status_code == 400, status(r))
-r = alice.put(f"/api/v1/projects/{pa}/integrations/gitlab", json={"secret": "x"})
+r = alice.put(f"/api/v1/projects/{pa}/integrations/not-a-kind", json={"secret": "x"})
 check("INT-kind", "Unknown integration kinds get 404", r.status_code == 404, status(r))
 r = alice.post("/api/v1/incidents", json={"projectId": pa, "title": "t" * 301, "description": "d", "severity": "Low"})
 check("VAL-title", "Incident titles over 300 characters are refused", r.status_code == 400, status(r))
@@ -367,6 +384,28 @@ for label, call in (
 # ---------- Rate limits ----------
 burst = [anon.post(f"/api/v1/webhooks/alerts/{pa}/alertmanager", json=am, headers={"Authorization": "Bearer hopa_x"}).status_code for _ in range(40)]
 check("RATE-webhook", "Alert receivers are rate limited per project and client (30/min default)", 429 in burst, f"429 count={burst.count(429)}")
+
+# One client using up the sign-in limit must not lock out others (the API counts the X-Forwarded-For client), also
+# through the web container, which passes the header on.
+def login_burst(base: str, ip: str, n: int) -> list[int]:
+    # A different unknown email each time, so the per-account lockout is not what answers 429 here. Sent in parallel:
+    # each failed sign-in hashes a password, and one at a time they would spread over more than the one-minute window.
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(_: int) -> int:
+        with httpx.Client(base_url=base, timeout=60) as c:
+            return c.post("/api/v1/auth/login", json={"email": f"nobody-{uuid.uuid4().hex[:8]}@test.invalid", "password": "wrong-password-xx"},
+                          headers={"X-Forwarded-For": ip}).status_code
+
+    with ThreadPoolExecutor(max_workers=24) as pool:
+        return list(pool.map(one, range(n)))
+
+for label, base in (("api", API), ("web", WEB)):
+    attacker = f"203.0.113.{10 if label == 'api' else 20}"
+    burst = login_burst(base, attacker, 260)
+    other = login_burst(base, f"198.51.100.{10 if label == 'api' else 20}", 1)[0]
+    check(f"RATE-auth-per-client-{label}", f"One client exhausting the sign-in limit does not lock out another ({label})",
+          429 in burst and other == 401, f"attacker 429s={burst.count(429)}, other={other}")
 
 json.dump(results, open(OUT, "w", encoding="utf-8"), indent=1)
 failed = [x for x in results if not x["pass"]]

@@ -147,14 +147,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // A password chosen by an administrator is replaced before anything else: every page leads to Settings until then.
   const mustChange = me.data?.mustChangePassword === true;
   // Settings announces a password change, so the frame stops sending the user back there.
+  // The project list is refetched too: it was refused while the password still had to change.
   const reloadMe = me.reload;
+  const reloadProjects = projects.reload;
   useEffect(() => {
-    window.addEventListener(ME_CHANGED, reloadMe);
-    return () => window.removeEventListener(ME_CHANGED, reloadMe);
-  }, [reloadMe]);
+    const onChanged = () => {
+      reloadMe();
+      reloadProjects();
+    };
+    window.addEventListener(ME_CHANGED, onChanged);
+    return () => window.removeEventListener(ME_CHANGED, onChanged);
+  }, [reloadMe, reloadProjects]);
+  // Only current data redirects: during a reload the previous answer is still shown, and right after a password
+  // change it would send the user back to Settings.
+  const meLoading = me.loading;
   useEffect(() => {
-    if (mustChange && pathname !== "/settings") router.replace("/settings");
-  }, [mustChange, pathname, router]);
+    if (mustChange && !meLoading && pathname !== "/settings") router.replace("/settings");
+  }, [mustChange, meLoading, pathname, router]);
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "system" as Theme);
   const pending = usePendingApprovals(pathname);
 

@@ -265,7 +265,11 @@ public static class ProjectEndpoints
         if (project.RepositoryKind != RepositoryKind.GitHubEnterprise) return null;
         using var doc = JsonDocument.Parse(config);
         if (!doc.RootElement.TryGetProperty("apiBase", out var api) || api.GetString() is not { Length: > 0 } apiBase) return null;
-        return Uri.TryCreate(apiBase, UriKind.Absolute, out var a) && a.Host == new Uri(project.RepositoryUrl!).Host ? apiBase : null;
+        var repoHost = new Uri(project.RepositoryUrl!).Host;
+        // The repository's own server, or its api. subdomain (GitHub Enterprise Cloud with data residency).
+        return Uri.TryCreate(apiBase, UriKind.Absolute, out var a)
+               && (string.Equals(a.Host, repoHost, StringComparison.OrdinalIgnoreCase) || string.Equals(a.Host, "api." + repoHost, StringComparison.OrdinalIgnoreCase))
+            ? apiBase : null;
     }
 
     private static IReadOnlyList<string> LanguagesOf(string? discoveryResult)

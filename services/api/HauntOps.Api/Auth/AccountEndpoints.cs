@@ -223,6 +223,9 @@ public static class AccountEndpoints
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["currentPassword"] = ["The current password is not correct."] });
             if (AccountRules.PasswordError(request.NewPassword) is { } error)
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["newPassword"] = [error] });
+            // A new password must be new: otherwise a password an administrator chose (and knows) would stay in use.
+            if (request.NewPassword == request.CurrentPassword)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["newPassword"] = ["Choose a password different from the current one."] });
 
             user.PasswordHash = hasher.HashPassword(user, request.NewPassword!);
             user.MustChangePassword = false;

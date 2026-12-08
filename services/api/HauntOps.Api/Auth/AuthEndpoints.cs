@@ -143,9 +143,38 @@ public static class AuthEndpoints
     public static UserDto ToDto(User u) => new(u.Id, u.Email, u.DisplayName, u.Origin, u.IsAdmin, u.MustChangePassword,
         u.TotpEnabledAt is not null, !string.IsNullOrEmpty(u.PasswordHash));
 
+    /// <summary>Set on the request when the signed-in account still has a password an administrator chose.</summary>
+    public const string MustChangePasswordItem = "hauntops:must-change-password";
+
+    // While a password an administrator chose is in use, only these requests are allowed: the account can see who it
+    // is, read the public configuration, change the password and sign out. Everything else answers 403.
+    private static readonly (string Method, string Path)[] AllowedWhilePasswordMustChange =
+    [
+        ("GET", "/api/v1/auth/me"), ("GET", "/api/v1/config"), ("POST", "/api/v1/auth/password"),
+        ("POST", "/api/v1/auth/logout"), ("POST", "/api/v1/auth/logout-everywhere"),
+    ];
+
+    /// <summary>Runs after authentication: enforces the password change in the API, not only in the web app.</summary>
+    public static IApplicationBuilder UseMustChangePassword(this IApplicationBuilder app) => app.Use(async (http, next) =>
+    {
+        if (http.Items.ContainsKey(MustChangePasswordItem))
+        {
+            var path = (http.Request.Path.Value ?? "").TrimEnd('/');
+            var allowed = AllowedWhilePasswordMustChange.Any(a =>
+                string.Equals(a.Method, http.Request.Method, StringComparison.OrdinalIgnoreCase) && string.Equals(a.Path, path, StringComparison.OrdinalIgnoreCase));
+            if (!allowed)
+            {
+                await Results.Problem("Choose your own password first (Settings).", statusCode: StatusCodes.Status403Forbidden).ExecuteAsync(http);
+                return;
+            }
+        }
+        await next();
+    });
+
     /// <summary>
     /// Runs on every authenticated request: the session ends when the user no longer exists or their stamp changed
-    /// (password change or reset, sign out everywhere) or the account was disabled. One primary-key lookup per request.
+    /// (password change or reset, sign out everywhere) or the account was disabled. One primary-key lookup per
+    /// request, which also notes whether the password must still be changed.
     /// </summary>
     public static async Task ValidateSessionAsync(CookieValidatePrincipalContext context)
     {
@@ -155,7 +184,10 @@ public static class AuthEndpoints
         if (principal is not null && stamp is not null && Guid.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id))
         {
             var db = context.HttpContext.RequestServices.GetRequiredService<HauntOpsDbContext>();
-            ok = await db.Users.AsNoTracking().AnyAsync(u => u.Id == id && u.SessionStamp == stamp && !u.IsDisabled, context.HttpContext.RequestAborted);
+            var mustChange = await db.Users.AsNoTracking().Where(u => u.Id == id && u.SessionStamp == stamp && !u.IsDisabled)
+                .Select(u => (bool?)u.MustChangePassword).FirstOrDefaultAsync(context.HttpContext.RequestAborted);
+            ok = mustChange is not null;
+            if (mustChange == true) context.HttpContext.Items[MustChangePasswordItem] = true;
         }
         if (!ok)
         {

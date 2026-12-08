@@ -50,6 +50,7 @@ services:
       # Only while changing the key: the old key, so stored credentials are re-encrypted at startup (docs/operations.md).
       HAUNTOPS_ENCRYPTION_KEY_PREVIOUS: ${HAUNTOPS_ENCRYPTION_KEY_PREVIOUS:-}
       RateLimit__AuthPerMinute: ${HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE:-30}
+      HAUNTOPS_TRUST_FORWARDED_FOR: ${HAUNTOPS_TRUST_FORWARDED_FOR:-true}
       RateLimit__LoginFailuresPerAccount: ${HAUNTOPS_LOGIN_FAILURES_PER_ACCOUNT:-10}
       RateLimit__ActionsPerMinute: ${HAUNTOPS_ACTIONS_RATE_LIMIT_PER_MINUTE:-60}
       RateLimit__ExportsPerMinute: ${HAUNTOPS_EXPORTS_RATE_LIMIT_PER_MINUTE:-10}

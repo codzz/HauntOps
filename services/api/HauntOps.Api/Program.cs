@@ -139,6 +139,11 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("auth", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = authLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // Reset emails: their own budget per client, so asking for them never blocks sign-in.
+    var recoveryLimit = builder.Configuration.GetValue("RateLimit:RecoveryPerMinute", 10);
+    o.AddPolicy("recovery", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = recoveryLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     // Log ingestion: callers use project tokens, which are checked inside the handler, so limit per project and client address.
     var ingestLimit = builder.Configuration.GetValue("RateLimit:IngestPerMinute", 60);
     o.AddPolicy("ingest", http => RateLimitPartition.GetFixedWindowLimiter(
@@ -162,6 +167,23 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = webhookLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 
+// Browser requests arrive through the web container (and often an HTTPS proxy in front of it), so the client address
+// comes from X-Forwarded-For: one hop, the value the outer proxy set, accepted only from loopback and private networks
+// where the web container runs. Rate limits are then counted per real client. HAUNTOPS_TRUST_FORWARDED_FOR=false
+// turns this off for installations where untrusted machines share those networks.
+if (builder.Configuration.GetValue("HAUNTOPS_TRUST_FORWARDED_FOR", true))
+{
+    builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
+    {
+        o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor;
+        o.ForwardLimit = 1;
+        o.KnownProxies.Clear();
+        o.KnownIPNetworks.Clear();
+        foreach (var network in new[] { "127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7" })
+            o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+    });
+}
+
 var app = builder.Build();
 
 if (!protector.IsConfigured) app.Logger.LogWarning("{Problem}", protector.Problem);
@@ -184,6 +206,7 @@ if (profile == "demo")
     app.Logger.LogInformation("Demo profile: demo data seeded (labelled DEMO DATA).");
 }
 
+if (app.Configuration.GetValue("HAUNTOPS_TRUST_FORWARDED_FOR", true)) app.UseForwardedHeaders();
 app.UseHttpHardening();
 // A body over an endpoint's limit is the client's error (413), wherever the body is read.
 app.UseExceptionHandler(new ExceptionHandlerOptions
@@ -196,6 +219,7 @@ app.UseRequestDecompression();
 app.UseRequestInputGuard();
 app.UseAuthentication();
 app.UseApiKeyRules();
+app.UseMustChangePassword();
 app.UseRateLimiter();
 app.UseAuthorization();
 

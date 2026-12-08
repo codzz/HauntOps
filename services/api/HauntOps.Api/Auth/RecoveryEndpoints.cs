@@ -23,8 +23,9 @@ public static class RecoveryEndpoints
     {
         var auth = app.MapGroup("/api/v1/auth").RequireRateLimiting("auth");
 
-        // Always 202, whether or not the email has an account, so the answer reveals nothing.
-        auth.MapPost("/forgot-password", async (ForgotPasswordRequest request, HauntOpsDbContext db, EmailSettings email,
+        // Always 202, whether or not the email has an account, so the answer reveals nothing. Its own rate limit, so
+        // requests for reset emails never use up the sign-in budget.
+        app.MapPost("/api/v1/auth/forgot-password", async (ForgotPasswordRequest request, HauntOpsDbContext db, EmailSettings email,
             IEmailSender sender, ILogger<ForgotPasswordRequest> logger, CancellationToken ct) =>
         {
             var address = AccountRules.NormalizeEmail(request.Email);
@@ -37,7 +38,7 @@ public static class RecoveryEndpoints
             await db.SaveChangesAsync(ct);
             await TrySendAsync(sender, logger, ResetMessage(user, AccountLinks.Build(email.PublicUrl, ResetPath, raw)), ct);
             return Results.Accepted();
-        });
+        }).RequireRateLimiting("recovery");
 
         auth.MapPost("/reset-password", async (ResetPasswordWithTokenRequest request, HauntOpsDbContext db, IPasswordHasher<User> hasher,
             ConnectionRegistry connections, CancellationToken ct) =>

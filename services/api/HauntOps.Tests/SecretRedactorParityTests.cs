@@ -32,6 +32,21 @@ public class SecretRedactorParityTests
         Assert.Equal(expected, SecretRedactor.Redact(input));
     }
 
+    [Theory]
+    [InlineData("-token", 1400)]
+    [InlineData("a_", 4000)]
+    [InlineData("_password", 900)]
+    [InlineData("x-api-key-", 800)]
+    [InlineData("\"token\"", 1100)]
+    public void Long_hostile_lines_are_redacted_quickly(string unit, int times)
+    {
+        // Log lines are up to 8,000 characters and come from the monitored application.
+        var line = string.Concat(Enumerable.Repeat(unit, times));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        SecretRedactor.Redact(line);
+        Assert.True(watch.ElapsedMilliseconds < 200, $"took {watch.ElapsedMilliseconds} ms");
+    }
+
     private static IReadOnlyDictionary<string, (string Input, string Expected)> Load()
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(LogsAndEvidenceTests.RepoFile("testdata", "detection-vectors.json")));

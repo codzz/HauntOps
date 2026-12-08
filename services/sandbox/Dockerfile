@@ -83,7 +83,8 @@ COPY *.py /app/
 COPY tests/ /app/tests/
 
 ENV SANDBOX_WORK_DIR=/work \
-    SANDBOX_PORT=8090
+    SANDBOX_PORT=8090 \
+    SANDBOX_CLEANUP=1
 USER sandbox
 EXPOSE 8090
 CMD ["python3", "/app/sandbox.py"]

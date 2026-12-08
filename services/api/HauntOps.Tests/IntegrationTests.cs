@@ -103,6 +103,27 @@ public class IntegrationTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public async Task A_jira_token_never_follows_the_integration_to_another_site()
+    {
+        var (client, _) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(client);
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/jira",
+            new { secret = JiraToken, siteUrl = "https://example-site.atlassian.net", email = "ops@example.test", projectKey = "OPS" })).StatusCode);
+
+        // Another Atlassian site with the saved token kept: the token must be entered again.
+        var moved = await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/jira",
+            new { siteUrl = "https://someone-else.atlassian.net", email = "ops@example.test", projectKey = "OPS" });
+        Assert.Equal(HttpStatusCode.BadRequest, moved.StatusCode);
+        Assert.Contains("secret", await moved.Content.ReadAsStringAsync());
+        // The same site with another project key keeps the token.
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/jira",
+            new { siteUrl = "https://example-site.atlassian.net", email = "ops@example.test", projectKey = "OPS2" })).StatusCode);
+        // Another site with a new token is fine.
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync($"/api/v1/projects/{projectId}/integrations/jira",
+            new { secret = JiraToken + "x", siteUrl = "https://someone-else.atlassian.net", email = "ops@example.test", projectKey = "OPS" })).StatusCode);
+    }
+
+    [Fact]
     public async Task Jira_and_Slack_are_validated_and_slack_is_not_called()
     {
         var (client, _) = await fixture.CreateSignedInClientAsync();

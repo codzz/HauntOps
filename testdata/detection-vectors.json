@@ -134,7 +134,7 @@
     {
       "name": "assignment-glued-word",
       "input": "mytoken=abc my_token=def my-token=ghi",
-      "expected": "mytoken=abc my_token=def my-token=[REDACTED:assignment]"
+      "expected": "mytoken=[REDACTED:assignment] my_token=[REDACTED:assignment] my-token=[REDACTED:assignment]"
     },
     {
       "name": "assignment-no-value",
@@ -149,7 +149,7 @@
     {
       "name": "assignment-in-json",
       "input": "{\"password\": \"x\"}",
-      "expected": "{\"password\": \"x\"}"
+      "expected": "{\"password\": [REDACTED:assignment]}"
     },
     {
       "name": "multiple-kinds",
@@ -204,12 +204,12 @@
     {
       "name": "boundary-superscript-digit",
       "input": "\u00b2password=test-value",
-      "expected": "\u00b2password=test-value"
+      "expected": "\u00b2password=[REDACTED:assignment]"
     },
     {
       "name": "boundary-roman-numeral",
       "input": "\u216bpassword=test-value",
-      "expected": "\u216bpassword=test-value"
+      "expected": "\u216bpassword=[REDACTED:assignment]"
     },
     {
       "name": "boundary-connector-punctuation",
@@ -219,7 +219,122 @@
     {
       "name": "boundary-digit",
       "input": "1password=test-value",
-      "expected": "1password=test-value"
+      "expected": "1password=[REDACTED:assignment]"
+    },
+    {
+      "name": "format-00",
+      "input": "DB_PASSWORD=hunter2secret",
+      "expected": "DB_PASSWORD=[REDACTED:assignment]"
+    },
+    {
+      "name": "format-01",
+      "input": "GITHUB_TOKEN=abc123def456ghi789",
+      "expected": "GITHUB_TOKEN=[REDACTED:assignment]"
+    },
+    {
+      "name": "format-02",
+      "input": "export STRIPE_SECRET_KEY='sk_live_testvalue000000'",
+      "expected": "export STRIPE_SECRET_KEY=[REDACTED:assignment]"
+    },
+    {
+      "name": "format-03",
+      "input": "aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+      "expected": "aws_secret_access_key = [REDACTED:assignment]"
+    },
+    {
+      "name": "format-04",
+      "input": "{\"password\": \"hunter2\"}",
+      "expected": "{\"password\": [REDACTED:assignment]}"
+    },
+    {
+      "name": "format-05",
+      "input": "{\"api_key\":\"sk-abcdefghijklmnopqrstuvwx\"}",
+      "expected": "{\"api_key\":[REDACTED:assignment]}"
+    },
+    {
+      "name": "format-06",
+      "input": "{'client_secret': 'cs-test-value-1234'}",
+      "expected": "{'client_secret': [REDACTED:assignment]}"
+    },
+    {
+      "name": "format-07",
+      "input": "\"db.password\":\"p4ss-w0rd\"",
+      "expected": "\"db.password\":[REDACTED:assignment]"
+    },
+    {
+      "name": "format-08",
+      "input": "Authorization: Basic dXNlcjpwYXNzd29yZA==",
+      "expected": "Authorization: [REDACTED:basic-auth]"
+    },
+    {
+      "name": "format-09",
+      "input": "slack token xoxb-TESTONLY-notarealtoken-000000",
+      "expected": "slack token [REDACTED:slack-token]"
+    },
+    {
+      "name": "format-10",
+      "input": "key sk-proj-abcdefghijklmnopqrstuvwxyz0123456789 used",
+      "expected": "key [REDACTED:model-api-key] used"
+    },
+    {
+      "name": "format-11",
+      "input": "anthropic sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789",
+      "expected": "anthropic [REDACTED:model-api-key]"
+    },
+    {
+      "name": "format-12",
+      "input": "pat github_pat_11ABCDEFG0123456789_abcdefghijklmnopqrstuvwxyz0123456789",
+      "expected": "pat [REDACTED:github-token]"
+    },
+    {
+      "name": "format-13",
+      "input": "gitlab glpat-abcdefghij0123456789",
+      "expected": "gitlab [REDACTED:gitlab-token]"
+    },
+    {
+      "name": "format-14",
+      "input": "google AIzaSyA-abcdefghijklmnopqrstuvwxyz01234",
+      "expected": "google [REDACTED:google-api-key]"
+    },
+    {
+      "name": "format-15",
+      "input": "posting to https://hooks.slack.com/services/TESTONLY/TESTONLY/notarealwebhook000000",
+      "expected": "posting to [REDACTED:slack-webhook]"
+    },
+    {
+      "name": "format-16",
+      "input": "DefaultEndpointsProtocol=https;AccountName=acct;AccountKey=abcdEFGH1234abcdEFGH1234abcdEFGH1234==;EndpointSuffix=core.windows.net",
+      "expected": "DefaultEndpointsProtocol=https;AccountName=acct;AccountKey=[REDACTED:assignment];EndpointSuffix=core.windows.net"
+    },
+    {
+      "name": "format-17",
+      "input": "SharedAccessSignature=sv=2022-11-02&sig=abcdefghijklmnop%3D",
+      "expected": "SharedAccessSignature=sv=2022-11-02&[REDACTED:signature]"
+    },
+    {
+      "name": "format-18",
+      "input": "x-api-key: 0123456789abcdef0123456789abcdef",
+      "expected": "x-api-key: [REDACTED:assignment]"
+    },
+    {
+      "name": "format-19",
+      "input": "Server=db;Database=app;Uid=sa;Pwd=Sql-Test-Pass1;",
+      "expected": "Server=db;Database=app;Uid=sa;Pwd=[REDACTED:assignment];"
+    },
+    {
+      "name": "assignment-after-plain-colon",
+      "input": "orders: request failed: password=test-value (attempt 2)",
+      "expected": "orders: request failed: password=[REDACTED:assignment] (attempt 2)"
+    },
+    {
+      "name": "assignment-after-plain-assignment",
+      "input": "status=failed:token=abc123def456",
+      "expected": "status=failed:token=[REDACTED:assignment]"
+    },
+    {
+      "name": "json-secret-after-plain-key",
+      "input": "{\"note\": \"retry\", \"password\": \"hunter2\"}",
+      "expected": "{\"note\": \"retry\", \"password\": [REDACTED:assignment]}"
     }
   ],
   "fingerprint": [
