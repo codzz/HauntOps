@@ -9,6 +9,7 @@ import { OriginBadge } from "@/components/badges";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
 import { ApiKeysCard } from "@/components/api-keys-card";
 import { ModelProfilesCard } from "@/components/model-profiles-card";
+import { AccountNotificationsCard } from "@/components/notification-settings";
 import { ModelProviderCard } from "@/components/model-provider-card";
 import { ModelUsageCard } from "@/components/model-usage-card";
 import { AuditCard } from "@/components/audit-card";
@@ -368,6 +369,7 @@ export default function SettingsPage() {
       )}
       {me.data && <SecurityCard user={me.data} onChanged={me.reload} />}
       {me.data && <EmailCard user={me.data} onChanged={me.reload} />}
+      {me.data && <AccountNotificationsCard />}
       {me.data && <ApiKeysCard />}
       {/* The users table keeps its sort and page in the URL (useSearchParams), so it renders inside Suspense. */}
       {me.data?.isAdmin && (

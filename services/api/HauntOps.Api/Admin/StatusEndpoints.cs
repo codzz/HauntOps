@@ -25,7 +25,7 @@ public static class StatusEndpoints
     /// <summary>A worker that has not reported for this long is shown as not responding (it reports every 30 s).</summary>
     public static readonly TimeSpan WorkerTimeout = TimeSpan.FromSeconds(90);
     // Must match OutboxPublisher.MaxAttempts.
-    private const int OutboxMaxAttempts = 10;
+    public const int OutboxMaxAttempts = HauntOps.Api.Realtime.OutboxPublisher.MaxAttempts;
 
     public static string Version { get; } =
         typeof(StatusEndpoints).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "unknown";
@@ -52,6 +52,16 @@ public static class StatusEndpoints
                     now - w.SeenAt <= WorkerTimeout)).ToList(),
                 model, jobs, waiting, undeliverable, now));
         }).RequireAdmin();
+
+        // Undeliverable live updates become due again; the publisher tries them from the start.
+        app.MapPost("/api/v1/admin/live-updates/retry", async (System.Security.Claims.ClaimsPrincipal principal, HauntOpsDbContext db, CancellationToken ct) =>
+        {
+            var retried = await db.OutboxMessages.Where(o => o.PublishedAt == null && o.Attempts >= OutboxMaxAttempts)
+                .ExecuteUpdateAsync(s => s.SetProperty(o => o.Attempts, 0).SetProperty(o => o.NextAttemptAt, (DateTimeOffset?)null), ct);
+            HauntOps.Api.Approvals.Audit.Record(db, principal, null, "live_updates.retried", "outbox", null, new { retried });
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(new { retried });
+        }).RequireAdmin().RequireRateLimiting("actions");
     }
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;

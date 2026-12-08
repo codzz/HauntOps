@@ -70,7 +70,15 @@ After editing `.env`, apply it with `docker compose up -d`. Compose recreates on
 
 ## Back up the database
 
-The dump is written inside the container and then copied out, so binary output never passes through a shell redirect (Windows PowerShell 5.1 would corrupt it).
+`scripts/backup.sh` writes a compressed dump and keeps the newest 14. `BACKUP_KEEP` in the environment or in `.env` changes that; it must be at least 1. It runs with Bash on Linux, macOS, WSL or Git Bash; Bash pipes the dump unchanged, unlike Windows PowerShell 5.1.
+
+```bash
+scripts/backup.sh ./backups      # prints ./backups/hauntops-20261208-021500.sql.gz
+```
+
+It uses `pg_dump --clean --if-exists` inside the postgres container while HauntOps keeps running. The dump is a consistent snapshot. CI checks it on every change with `scripts/backup-check.sh`. That script counts rows, backs up, wipes the database, restores, compares the counts and waits for the API to answer. It destroys the data it checks, so it refuses to run outside CI unless `HAUNTOPS_BACKUP_CHECK_DESTROYS_DATA=yes` is set. Never point it at a real installation.
+
+To do the same by hand, without the script: the dump is written inside the container and then copied out, so binary output never passes through a shell redirect (Windows PowerShell 5.1 would corrupt it).
 
 ```bash
 docker compose exec -T postgres sh -c 'pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -Fc -f /tmp/hauntops.dump'
@@ -82,7 +90,15 @@ The backup runs while HauntOps is in use. It is a consistent snapshot. `*.dump` 
 
 ## Restore the database
 
-Restoring replaces everything in the database with the backup.
+Restoring replaces everything in the database with the backup. With a backup from `scripts/backup.sh`:
+
+```bash
+scripts/restore.sh ./backups/hauntops-20261208-021500.sql.gz
+```
+
+It stops the API and the worker, then replaces the whole database in one transaction. If anything fails, the database stays as it was and the script tells you how to start the services again. Restore with HauntOps images at least as new as the backup: an older API cannot use a newer schema.
+
+For a `.dump` file made by hand:
 
 ```bash
 docker compose stop api worker web
@@ -130,6 +146,56 @@ Jobs that failed or used all their attempts are listed for administrators under 
 
 Administrators see **Settings → System status**: the API version, each worker that reported in the last day (version, model mode, last report), whether the test sandbox answers, the model in use and its last test, whether the encryption key is set, the job queue, and live updates that could not be delivered. A worker reports every 30 seconds between jobs, so during a long investigation it can look silent for a few minutes.
 
+A live update that fails to reach the open pages is tried again after 2, 4, 8 seconds and so on, up to ten minutes apart. After 20 tries it counts as undeliverable. **Retry delivery** makes those due again (audited). The history itself is never lost: pages reload it from the database.
+
+## Metrics
+
+Set `HAUNTOPS_METRICS_TOKEN` in `.env` and run `docker compose up -d` to get Prometheus metrics from the API port. Without the token there is no endpoint.
+
+```yaml
+scrape_configs:
+  - job_name: hauntops
+    metrics_path: /metrics
+    authorization:
+      credentials: <HAUNTOPS_METRICS_TOKEN>
+    static_configs:
+      - targets: ["hauntops-host:8080"]   # API_PORT; bind it to an address Prometheus can reach
+```
+
+The metrics are read from the database when Prometheus scrapes, so they cover the worker and the queue too. They hold counts only, never names, titles or emails:
+
+- `hauntops_jobs{status}`
+- `hauntops_investigations{status}`
+- `hauntops_incidents_open`
+- `hauntops_outbox_pending`, `hauntops_outbox_undeliverable`
+- `hauntops_workers_alive`, `hauntops_worker_heartbeat_age_seconds`
+- `hauntops_model_calls_24h`, `hauntops_model_cost_24h`
+- `hauntops_build_info{version}`
+
+Useful alerts:
+
+| Alert when | Means |
+|---|---|
+| `hauntops_workers_alive == 0` | No worker is running. |
+| `hauntops_jobs{status="DeadLettered"} > 0` | A job used all its attempts and waits for a retry. |
+| `hauntops_outbox_undeliverable > 0` | Live updates are not reaching the open pages. |
+
+## Notifications
+
+Everyone sees the bell at the top of the page:
+
+- An investigation they started, or that belongs to an incident assigned to them, finished or failed.
+- An approval waits for them (project owners).
+- For administrators: a job used all its attempts.
+
+The bell checks every 30 seconds. **Show browser notifications** in the bell also raises a browser notification while HauntOps is open in a tab. HauntOps does not send push notifications to closed browsers.
+
+- **Email:** each person can turn on **Settings → Notifications → Also send them to me by email**. This needs SMTP (`HAUNTOPS_SMTP_*`).
+- **Slack:** a project owner can turn on **Slack notifications** on the project page. They go to the project's Slack integration and carry the incident title, the project and a link, never logs or findings.
+- **Links:** emails and Slack messages link to `HAUNTOPS_PUBLIC_URL`.
+- **Who gets notified:** only people who are still active members of the project when the event is processed.
+- **Delivery:** email and Slack normally go out once, even with several API instances. A crash in the middle of sending can send one again. A failed send is tried again later (up to five times) without holding up the bell. Slack messages are escaped, so an incident title cannot ping a channel or hide a link.
+
 ## Choosing the model
 
 Administrators choose the model provider on the Settings page: OpenAI, Anthropic, Azure OpenAI, Amazon Bedrock, Google Vertex AI, Google Gemini, OpenRouter, a local Ollama, or any server with an OpenAI-compatible `/chat/completions` endpoint (vLLM, LM Studio). Saving tests the model straight away with one small request. The key is encrypted with `HAUNTOPS_ENCRYPTION_KEY` and never shown again. The worker reads the setting before every job, so a change applies to the next investigation without a restart. **Use environment settings** deletes the saved setting and returns to the `HAUNTOPS_MODEL_*` values in `.env`. Fallback models, projects' own models, and usage and cost are described in [models.md](models.md).
@@ -155,25 +221,34 @@ The test sandbox runs one test run at a time. When two investigations reach thei
 
 ## Serve over HTTPS
 
-HauntOps publishes plain HTTP on `127.0.0.1`. To reach it from other machines, put a TLS reverse proxy in front of the web container; the web container also forwards `/api/*` (webhooks, log ingestion, OTLP) to the API, so one hostname is enough. With [Caddy](https://caddyserver.com) on the host, which obtains and renews certificates itself:
+HauntOps publishes plain HTTP on `127.0.0.1`. The `https` profile adds [Caddy](https://caddyserver.com) in front of the web container. Caddy obtains and renews certificates itself. The web container forwards `/api/*` (webhooks, log ingestion, OTLP) to the API, so one name is enough.
 
-```
-hauntops.example.com {
-    reverse_proxy 127.0.0.1:3000
-}
-```
+1. In `.env`, set:
+   ```
+   HAUNTOPS_DOMAIN=hauntops.example.com
+   HAUNTOPS_SECURE_COOKIES=true
+   HAUNTOPS_PUBLIC_URL=https://hauntops.example.com
+   ```
+   Ports 80 and 443 (`HTTP_PORT`, `HTTPS_PORT`) must reach this machine, and the name must point to it.
+2. Start the stack with the profile:
+   ```bash
+   docker compose --profile https up -d
+   ```
+3. Point collectors and alert senders at `https://hauntops.example.com/api/v1/...`.
 
-Then set `HAUNTOPS_SECURE_COOKIES=true` in `.env` and run `docker compose up -d`, so the session cookie is only sent over HTTPS. Point collectors and alert senders at `https://hauntops.example.com/api/v1/...`. This setup is an example and was not tested as part of the HauntOps test suite.
+`HAUNTOPS_DOMAIN=localhost` (the default) uses Caddy's own local certificate authority, which browsers warn about until you trust it. That is useful for trying it out. CI starts this profile on every change and checks the app and the API through it (`scripts/https-check.sh`), with a localhost certificate. Getting a certificate for a public name was not part of that check.
+
+Using your own proxy instead works too: send everything to `127.0.0.1:3000` and set the same two `HAUNTOPS_*` lines.
 
 ## Scheduled backups
 
-The backup commands above can run on a schedule. On Linux, a crontab line that keeps one dump per day of the week (adjust the folder):
+On Linux, a crontab line for a nightly backup that keeps the newest 14 (adjust the folder):
 
 ```bash
-15 2 * * * cd /opt/hauntops && docker compose exec -T postgres sh -c 'pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -Fc -f /tmp/hauntops.dump' && docker compose cp postgres:/tmp/hauntops.dump ./backups/hauntops-$(date +\%a).dump
+15 2 * * * cd /opt/hauntops && scripts/backup.sh /opt/hauntops/backups >> /var/log/hauntops-backup.log 2>&1
 ```
 
-On Windows, create a Task Scheduler task that runs the same three `docker compose` commands from the HauntOps folder. Copy the dumps and `.env` to another machine; a backup on the same disk does not survive a disk failure. These scheduling examples were not run as part of the test suite.
+On Windows, create a Task Scheduler task that runs `"C:\Program Files\Git\bin\bash.exe" scripts/backup.sh backups` in the HauntOps folder. Copy the backups and `.env` to another machine. A backup on the same disk does not survive a disk failure. The script itself is tested; the schedules are examples.
 
 ## Changing the encryption key
 

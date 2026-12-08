@@ -9,6 +9,7 @@ using HauntOps.Api.Incidents;
 using HauntOps.Api.Ingestion;
 using HauntOps.Api.Integrations;
 using HauntOps.Api.Models;
+using HauntOps.Api.Notifications;
 using HauntOps.Api.Investigations;
 using HauntOps.Api.Logs;
 using HauntOps.Api.Projects;
@@ -40,7 +41,10 @@ builder.Services.AddHostedService<HauntOps.Api.Investigations.AutoInvestigator>(
 builder.Services.AddSignalR()
     .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton<IEventBroadcaster, SignalREventBroadcaster>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<OutboxPublisher>();
+builder.Services.AddSingleton<HauntOps.Api.Notifications.NotificationDispatcher>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<HauntOps.Api.Notifications.NotificationDispatcher>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<OutboxPublisher>());
 
 // Integration credentials: AES-GCM with HAUNTOPS_ENCRYPTION_KEY. A malformed key stops startup here.
@@ -240,6 +244,8 @@ app.MapDetectionReadEndpoints();
 app.MapApprovalEndpoints();
 app.MapAuditEndpoints();
 app.MapExportEndpoints();
+app.MapMetricsEndpoint();
+app.MapNotificationEndpoints();
 app.MapHub<InvestigationHub>(InvestigationHub.Path);
 
 app.Run();

@@ -14,6 +14,8 @@ public class User
     public string SessionStamp { get; set; } = Guid.NewGuid().ToString("N");
     /// <summary>A disabled user cannot sign in, and their sessions end. Their history (audit, approvals) stays.</summary>
     public bool IsDisabled { get; set; }
+    /// <summary>Also send this user's notifications by email (when SMTP is configured). Off by default.</summary>
+    public bool EmailNotifications { get; set; }
     /// <summary>Set when an administrator chose the password (new account or reset); cleared when the user changes it.</summary>
     public bool MustChangePassword { get; set; }
     /// <summary>The authenticator secret, encrypted with SecretProtector. Set during enrolment, before it is enabled.</summary>
@@ -548,6 +550,8 @@ public class OutboxMessage
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? PublishedAt { get; set; }
     public int Attempts { get; set; }
+    /// <summary>After a failed broadcast: not tried again before this time (backoff). Null: due now.</summary>
+    public DateTimeOffset? NextAttemptAt { get; set; }
 }
 
 /// <summary>
@@ -698,4 +702,61 @@ public static class ApiKeyScopes
 {
     public const string Read = "read";
     public const string Write = "write";
+}
+
+/// <summary>An in-app notification for one user. Carries a title, the project's name and a link: never investigation text.</summary>
+public class Notification
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public Guid? ProjectId { get; set; }
+    public Guid? IncidentId { get; set; }
+    /// <summary>investigation.completed, investigation.failed, approval.waiting or job.dead_lettered.</summary>
+    public string Kind { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Body { get; set; } = "";
+    /// <summary>A path in the web app, such as /incidents/{id}.</summary>
+    public string Link { get; set; } = "";
+    /// <summary>Identifies what caused it (an event, approval or job id), so one cause notifies each person once.</summary>
+    public string SourceKey { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? ReadAt { get; set; }
+}
+
+/// <summary>An email or Slack message to send for notifications. Claimed with SKIP LOCKED, so it is sent once.</summary>
+public class NotificationDelivery
+{
+    public Guid Id { get; set; }
+    /// <summary>email or slack.</summary>
+    public string Channel { get; set; } = "";
+    public Guid? NotificationId { get; set; }
+    public Guid? ProjectId { get; set; }
+    public string? ToAddress { get; set; }
+    public string Subject { get; set; } = "";
+    public string Text { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; }
+    public int Attempts { get; set; }
+    public DateTimeOffset? NextAttemptAt { get; set; }
+    /// <summary>A delivery pass is sending it until then; another pass leaves it alone (or takes over after a crash).</summary>
+    public DateTimeOffset? ClaimedUntil { get; set; }
+    public DateTimeOffset? SentAt { get; set; }
+    public string? LastError { get; set; }
+}
+
+/// <summary>A project's notification switches. Slack uses the project's Slack integration.</summary>
+public class ProjectNotificationSettings
+{
+    public Guid ProjectId { get; set; }
+    public bool SlackEnabled { get; set; }
+    public Guid? UpdatedBy { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>How far the notification dispatcher has read (one row). Locked while a pass runs.</summary>
+public class NotificationCursor
+{
+    public const int SingletonId = 1;
+    public int Id { get; set; } = SingletonId;
+    public long LastSequence { get; set; }
+    public DateTimeOffset LastJobCheck { get; set; }
 }

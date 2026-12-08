@@ -32,6 +32,7 @@ public sealed class PostgresFixture : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("ConnectionStrings:Default", _postgres.GetConnectionString());
         builder.UseSetting("RateLimit:AuthPerMinute", "1000"); // the rate limits themselves are tested separately
         builder.UseSetting("RateLimit:ActionsPerMinute", "1000");
+        builder.UseSetting("Notifications:SettleSeconds", "0"); // events are written before the tests read them
         builder.UseSetting("HAUNTOPS_ENCRYPTION_KEY", EncryptionKey);
         // Email is configured, but messages go to Email (a recorder); no SMTP server is ever contacted.
         builder.UseSetting("HAUNTOPS_SMTP_HOST", "smtp.example.test");

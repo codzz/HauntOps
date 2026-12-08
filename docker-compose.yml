@@ -52,6 +52,9 @@ services:
       RateLimit__AuthPerMinute: ${HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE:-30}
       RateLimit__LoginFailuresPerAccount: ${HAUNTOPS_LOGIN_FAILURES_PER_ACCOUNT:-10}
       RateLimit__ActionsPerMinute: ${HAUNTOPS_ACTIONS_RATE_LIMIT_PER_MINUTE:-60}
+      RateLimit__ExportsPerMinute: ${HAUNTOPS_EXPORTS_RATE_LIMIT_PER_MINUTE:-10}
+      # Prometheus metrics at /metrics on the API port, only when set (docs/operations.md).
+      HAUNTOPS_METRICS_TOKEN: ${HAUNTOPS_METRICS_TOKEN:-}
       # Set to true when HauntOps is served over HTTPS (the API cannot see the browser's scheme behind the web proxy).
       HAUNTOPS_SECURE_COOKIES: ${HAUNTOPS_SECURE_COOKIES:-false}
       # Accounts (docs/accounts.md): the address people use, for links in emails; SMTP for account emails.
@@ -188,6 +191,32 @@ services:
       retries: 10
       start_period: 10s
 
+  # HTTPS (docker compose --profile https up -d): Caddy in front of the web container, with automatic certificates.
+  # Set HAUNTOPS_SECURE_COOKIES=true and HAUNTOPS_PUBLIC_URL=https://<HAUNTOPS_DOMAIN> with it (docs/operations.md).
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE # ports 80 and 443
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      HAUNTOPS_DOMAIN: ${HAUNTOPS_DOMAIN:-localhost}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - hauntops_caddy_data:/data
+      - hauntops_caddy_config:/config
+
 networks:
   default: {}
   sandbox:
@@ -195,3 +224,5 @@ networks:
 volumes:
   hauntops_pgdata:
   hauntops_api_keys:
+  hauntops_caddy_data:
+  hauntops_caddy_config:

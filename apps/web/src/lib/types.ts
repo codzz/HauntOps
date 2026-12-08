@@ -520,3 +520,34 @@ export interface ReportRevision {
   editedAt: string;
   length: number;
 }
+
+/** GET /api/v1/notifications. */
+export interface AppNotification {
+  id: string;
+  kind: "investigation.completed" | "investigation.failed" | "approval.waiting" | "job.dead_lettered" | string;
+  title: string;
+  body: string;
+  /** A path in the web app. */
+  link: string;
+  projectId: string | null;
+  incidentId: string | null;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface NotificationList {
+  unread: number;
+  items: AppNotification[];
+}
+
+export interface AccountNotificationSettings {
+  email: boolean;
+  /** SMTP is configured on this installation. */
+  emailAvailable: boolean;
+}
+
+export interface ProjectNotificationSettings {
+  slack: boolean;
+  /** The project has a Slack integration. */
+  slackAvailable: boolean;
+}

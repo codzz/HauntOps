@@ -1,0 +1,10 @@
+# HTTPS in front of HauntOps (docker compose --profile https up -d). The web container serves the app and forwards
+# /api/* (webhooks, log ingestion, OTLP) to the API, so one site is enough.
+# HAUNTOPS_DOMAIN=localhost (the default) uses Caddy's own local certificate authority; a public name gets a
+# certificate from Let's Encrypt automatically (ports 80 and 443 must reach this machine).
+{$HAUNTOPS_DOMAIN:localhost} {
+	encode zstd gzip
+	# Browsers keep using HTTPS for this name for a year.
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:3000
+}

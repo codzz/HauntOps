@@ -67,6 +67,7 @@ Every claim in the result links to a stored piece of evidence. When evidence is 
 - **Single sign-on, two-step sign-in and invitations.** OpenID Connect with any standard provider, authenticator-app codes with recovery codes, password reset and email change by email (or by a link an administrator passes on), and invitations. Administrators can look after every project. See [docs/accounts.md](docs/accounts.md).
 - **Encrypted credentials.** Credentials are encrypted with AES-256-GCM and only their last four characters are ever shown. The encryption key can be rotated.
 - **Hardening and audit.** A content security policy, cross-site request checks, rate limits and containers with dropped capabilities. An append-only audit trail and a system status page are available to administrators.
+- **Notifications, metrics, HTTPS and backups.** A notification bell (with browser notifications) for finished investigations, waiting approvals and failed jobs, plus optional email and Slack. Prometheus metrics, an HTTPS profile with automatic certificates, and backup and restore scripts that CI tests on every change. See [docs/operations.md](docs/operations.md).
 - **Self-hosted and simple.** Docker Compose with PostgreSQL as the only infrastructure: no Redis, no vector database, no message broker.
 
 ## Try it in five minutes
@@ -222,7 +223,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 624 tests, the worker 466 and the sandbox 71 (the Node, Go and Java runs need the sandbox image; CI runs them inside it). There are also 117 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 639 tests, the worker 466 and the sandbox 71 (the Node, Go and Java runs need the sandbox image; CI runs them inside it). There are also 120 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test
@@ -241,7 +242,10 @@ powershell -ExecutionPolicy Bypass -File scripts/security-probe.ps1             
 - **First administrator:** set `HAUNTOPS_PROFILE=standard` in `.env`, start the stack and open http://127.0.0.1:3000/setup with the `HAUNTOPS_SETUP_TOKEN` from `.env`. Setup closes once an administrator exists.
 - **Users and sharing:** administrators invite people or create accounts in Settings. Project owners add members, and every read and write is checked against project membership. For single sign-on, email and two-step sign-in, see [docs/accounts.md](docs/accounts.md).
 - **Hardening:** HauntOps sets a content security policy and checks for cross-site requests. It also rate-limits sign-in and side-effect actions, locks accounts after repeated failed sign-ins, and runs containers with dropped capabilities. PostgreSQL is bound to localhost. See [docs/security.md](docs/security.md).
-- **Backup, restore, upgrades and troubleshooting:** see [docs/operations.md](docs/operations.md).
+- **HTTPS:** set `HAUNTOPS_DOMAIN`, `HAUNTOPS_SECURE_COOKIES=true` and `HAUNTOPS_PUBLIC_URL=https://<domain>` in `.env`, then run `docker compose --profile https up -d`. Caddy obtains the certificate. See [docs/operations.md](docs/operations.md#serve-over-https).
+- **Backups:** `scripts/backup.sh ./backups` makes a compressed dump and keeps the newest 14; `scripts/restore.sh <file>` puts one back. Keep a copy of `.env` with them.
+- **Monitoring:** set `HAUNTOPS_METRICS_TOKEN` to get Prometheus metrics at `/metrics` on the API port. Turn on email or Slack notifications in Settings and on each project page.
+- **Upgrades and troubleshooting:** see [docs/operations.md](docs/operations.md).
 
 ## Built with Kiro
 

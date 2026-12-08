@@ -45,7 +45,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M19 more action targets | **Not done.** |
 | M20, R1 data retention | **Fixed** (logs after `HAUNTOPS_LOG_RETENTION_DAYS`, default 30; published live-update messages after a day; demo data kept). |
 | M21 log browser | **Not done.** |
-| M22 metrics and alerts on failures | **Partly.** System status shows workers, queue and undeliverable live updates; there are no Prometheus metrics or notifications. |
+| M22 metrics and alerts on failures | **Fixed.** Prometheus metrics at `/metrics` (token required) and notifications to administrators when a job is dead-lettered. |
 | M23 exports and API keys | **Fixed.** Personal API keys (read or read-write, hashed, kept out of account and admin routes), CSV and JSON exports of incidents and audit trails, and report text editing with a revision history (docs/api.md). No project-scoped keys or OAuth clients. |
 | M24 audit coverage | **Fixed.** Projects, members, services, incidents, investigations, discovery, job retries, users, sign-ins, model settings and key rotation are recorded; administrators read the installation trail. |
 | M25 incident history | **Fixed.** |
@@ -67,14 +67,14 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M40 administrators and projects | **Fixed** (Phase 5): administrators list every project, can make an active user owner (audited on the project) and delete projects; the installation audit trail keeps deleted projects' history. |
 | M41 limit project creation | **Not done.** |
 | M42 session list | **Not done** (Sign out everywhere covers the urgent case). |
-| M43 notifications | **Partly.** The Approvals badge shows waiting approvals; no browser notifications. |
+| M43 notifications | **Fixed.** Notification bell with browser notifications while the app is open, optional email and per-project Slack. No push to closed browsers. |
 | M44 project list paging, shortcuts, languages | **Not done.** |
-| M45 HTTPS | **Partly.** A Caddy guide in `docs/operations.md`, not tested. |
+| M45 HTTPS | **Fixed.** `docker compose --profile https up -d` (Caddy), checked in CI with a local certificate. A public certificate was not part of the check. |
 | M46 images, releases, Helm | **Not done.** |
 | M47 CI scanning | **Partly.** Dependabot and CodeQL run on GitHub and pass (checked 2026-12-06); ruff and a type checker are still not in CI. |
-| M48 scheduled backups | **Partly.** Examples in `docs/operations.md`, not tested. |
+| M48 scheduled backups | **Fixed.** `scripts/backup.sh` and `scripts/restore.sh`, checked in CI by a wipe-and-restore round trip; scheduling examples in `docs/operations.md`. No off-site upload. |
 | M49 OpenAPI | **Fixed.** |
-| R2 undeliverable live updates | **Partly.** Logged by the worker and shown on System status; not retried. |
+| R2 undeliverable live updates | **Fixed.** Retried with backoff (20 tries), counted on System status and in metrics, and retried by administrators. |
 | R4 repository URLs | **Fixed.** |
 | R5 note kept on reopen | **Fixed.** |
 | R6 repositories over 50 MB | **Not done.** |

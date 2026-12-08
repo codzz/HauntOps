@@ -1,9 +1,13 @@
 "use client";
 
+import { useState } from "react";
+import { RotateCcw } from "lucide-react";
 import { tone } from "@/components/badges";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 
 interface SystemStatus {
@@ -26,6 +30,21 @@ function State({ ok, children }: { ok: boolean | null; children: React.ReactNode
 /** For administrators: is every part of HauntOps working, and which versions run. Read-only. */
 export function SystemStatusCard() {
   const status = useApi<SystemStatus>("/admin/status");
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState<string | null>(null);
+
+  async function retry() {
+    setRetrying(true);
+    setRetryError(null);
+    try {
+      await api("/admin/live-updates/retry", { method: "POST" });
+    } catch (e) {
+      setRetryError(e instanceof Error ? e.message : "Could not retry.");
+    } finally {
+      setRetrying(false);
+      status.reload();
+    }
+  }
   const s = status.data;
   const healthyWorkers = s?.workers.filter((w) => w.healthy) ?? [];
   const sandbox = healthyWorkers.find((w) => w.sandboxReachable !== null)?.sandboxReachable ?? null;
@@ -71,6 +90,12 @@ export function SystemStatusCard() {
             <dd>
               <State ok={s.liveUpdatesUndeliverable === 0}>{s.liveUpdatesUndeliverable === 0 ? "Delivering" : `${s.liveUpdatesUndeliverable} could not be delivered`}</State>
               {s.liveUpdatesWaiting > 0 && <span className="ml-2 text-muted-foreground">{s.liveUpdatesWaiting} waiting</span>}
+              {s.liveUpdatesUndeliverable > 0 && (
+                <Button variant="outline" size="sm" className="ml-2" disabled={retrying} onClick={() => void retry()}>
+                  <RotateCcw aria-hidden data-icon="inline-start" strokeWidth={1.75} />{retrying ? "Retrying…" : "Retry delivery"}
+                </Button>
+              )}
+              {retryError && <p role="alert" className="text-destructive">{retryError}</p>}
             </dd>
           </dl>
         )}

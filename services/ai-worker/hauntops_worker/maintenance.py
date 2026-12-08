@@ -21,7 +21,7 @@ log = logging.getLogger("hauntops.worker")
 
 PUBLISHED_OUTBOX_KEEP_HOURS = 24
 # Must match OutboxPublisher.MaxAttempts in the API.
-OUTBOX_MAX_ATTEMPTS = 10
+OUTBOX_MAX_ATTEMPTS = 20
 DELETE_BATCH = 5_000
 MAX_BATCHES_PER_RUN = 20
 

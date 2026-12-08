@@ -101,5 +101,8 @@ jobs:
         working-directory: apps/web
         env:
           E2E_FRESH_INSTALL: "1"
+      # The HTTPS profile (Caddy) serves the app and the API, and a backup restores after the data is wiped.
+      - run: bash scripts/https-check.sh
+      - run: bash scripts/backup-check.sh
       - if: failure()
-        run: docker compose logs --tail 200
+        run: docker compose --profile https logs --tail 200

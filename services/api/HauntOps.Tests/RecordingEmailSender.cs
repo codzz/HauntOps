@@ -7,11 +7,19 @@ namespace HauntOps.Tests;
 public sealed class RecordingEmailSender : IEmailSender
 {
     private readonly ConcurrentQueue<EmailMessage> _sent = new();
+    private readonly ConcurrentDictionary<string, bool> _failing = new(StringComparer.OrdinalIgnoreCase);
 
-    public Task SendAsync(EmailMessage message, CancellationToken ct)
+    /// <summary>Makes sending to this address fail, as an SMTP outage would.</summary>
+    public void FailFor(string address) => _failing[address] = true;
+
+    /// <summary>Runs while a message is being sent (before it is recorded); throwing makes the send fail.</summary>
+    public Func<EmailMessage, Task>? DuringSend { get; set; }
+
+    public async Task SendAsync(EmailMessage message, CancellationToken ct)
     {
+        if (_failing.ContainsKey(message.To)) throw new System.Net.Mail.SmtpException("Mail server unavailable (test).");
+        if (DuringSend is { } hook) await hook(message);
         _sent.Enqueue(message);
-        return Task.CompletedTask;
     }
 
     public IReadOnlyList<EmailMessage> To(string address) =>

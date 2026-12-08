@@ -8,7 +8,7 @@ from typing import Any
 
 import psycopg
 
-from hauntops_worker.maintenance import run_maintenance
+from hauntops_worker.maintenance import OUTBOX_MAX_ATTEMPTS, run_maintenance
 
 from .conftest import insert_logs, one, seed_project
 
@@ -26,7 +26,7 @@ def test_published_messages_older_than_a_day_are_deleted_and_undeliverable_ones_
     old = _outbox(conn, published_hours_ago=30)
     recent = _outbox(conn, published_hours_ago=1)
     pending = _outbox(conn, published_hours_ago=None)
-    stuck = _outbox(conn, published_hours_ago=None, attempts=10)
+    stuck = _outbox(conn, published_hours_ago=None, attempts=OUTBOX_MAX_ATTEMPTS)
 
     result = run_maintenance(conn, log_retention_days=0)
     remaining = {r["id"] for r in conn.execute("SELECT id FROM outbox_messages").fetchall()}

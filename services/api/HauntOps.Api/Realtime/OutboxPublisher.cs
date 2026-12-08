@@ -30,11 +30,16 @@ public class SignalREventBroadcaster(IHubContext<InvestigationHub> hub) : IEvent
 /// Rows are claimed with FOR UPDATE SKIP LOCKED, so several API instances can run this safely.
 /// Delivery is at least once: a crash between broadcast and commit re-sends, and clients de-duplicate by event id.
 /// </summary>
-public class OutboxPublisher(IServiceScopeFactory scopes, IEventBroadcaster broadcaster, IConfiguration config, ILogger<OutboxPublisher> logger)
-    : BackgroundService
+public class OutboxPublisher(IServiceScopeFactory scopes, IEventBroadcaster broadcaster, IConfiguration config, ILogger<OutboxPublisher> logger,
+    TimeProvider time) : BackgroundService
 {
     private const int BatchSize = 50;
-    private const int MaxAttempts = 10;
+    /// <summary>After this many failed broadcasts a message is undeliverable until an administrator retries it.</summary>
+    public const int MaxAttempts = 20;
+    private const int MaxBackoffSeconds = 600;
+
+    /// <summary>2, 4, 8 … seconds after each failure, at most ten minutes.</summary>
+    public static TimeSpan Backoff(int attempts) => TimeSpan.FromSeconds(Math.Min(Math.Pow(2, Math.Min(attempts, 20)), MaxBackoffSeconds));
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -63,11 +68,12 @@ public class OutboxPublisher(IServiceScopeFactory scopes, IEventBroadcaster broa
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<HauntOpsDbContext>();
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var now = time.GetUtcNow();
 
         var batch = await db.OutboxMessages
             .FromSql($"""
                 SELECT * FROM outbox_messages
-                WHERE published_at IS NULL AND attempts < {MaxAttempts}
+                WHERE published_at IS NULL AND attempts < {MaxAttempts} AND (next_attempt_at IS NULL OR next_attempt_at <= {now})
                 ORDER BY created_at, id
                 LIMIT {BatchSize}
                 FOR UPDATE SKIP LOCKED
@@ -91,12 +97,13 @@ public class OutboxPublisher(IServiceScopeFactory scopes, IEventBroadcaster broa
                     await broadcaster.BroadcastAsync(EventMessages.ToMessage(e), ct);
                 else
                     logger.LogWarning("Outbox message {Id} of type {Type} has nothing to publish; marking it done.", message.Id, message.Type);
-                message.PublishedAt = DateTimeOffset.UtcNow;
+                message.PublishedAt = now;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 message.Attempts++;
-                logger.LogWarning(ex, "Broadcast failed for outbox message {Id} (attempt {Attempt}).", message.Id, message.Attempts);
+                message.NextAttemptAt = now + Backoff(message.Attempts);
+                logger.LogWarning(ex, "Broadcast failed for outbox message {Id} (attempt {Attempt} of {Max}).", message.Id, message.Attempts, MaxAttempts);
             }
         }
 

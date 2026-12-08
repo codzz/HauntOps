@@ -13,6 +13,10 @@
 - **Email.** With SMTP configured: password reset from the sign-in page, invitations, and confirming a new email address. Without it, administrators copy reset and invitation links from Settings.
 - **Invitations.** Administrators invite people by email or link; the invited person picks a name and password.
 - **Administrators see every project**, can make themselves (or anyone) an owner of a project whose owners left, and can delete projects. Owners see these actions in their audit trail.
+- **Notifications.** A bell at the top of every page for finished or failed investigations, approvals waiting for you and (administrators) jobs that used all their attempts, with browser notifications while HauntOps is open. Optional email per person and Slack per project. Each person is notified once, even with several API instances.
+- **Prometheus metrics** at `/metrics` on the API port, only when `HAUNTOPS_METRICS_TOKEN` is set: jobs, investigations, open incidents, live updates, workers and model usage, as counts only.
+- **Live updates are retried.** A failed broadcast is tried again with backoff instead of being dropped after ten tries; administrators can retry undeliverable ones from System status.
+- **HTTPS profile and tested backups.** `docker compose --profile https up -d` adds Caddy with automatic certificates. `scripts/backup.sh` and `scripts/restore.sh` back up and restore the database; CI checks both on every change.
 - **Personal API keys.** Create read-only or read-and-write keys in Settings for scripts. A key acts as you in your projects, is stored only as a hash, and never reaches sign-in, account or administration pages. See docs/api.md.
 - **CSV and JSON exports.** The incidents list (with its filters) and both audit trails download as CSV or JSON, up to 10 000 rows. CSV cells that a spreadsheet would run as formulas are neutralised.
 - **Editing reports.** Project members edit an incident report's text. Every version is kept with who saved it and when, the generated version can be restored, and concurrent edits are refused rather than overwritten.

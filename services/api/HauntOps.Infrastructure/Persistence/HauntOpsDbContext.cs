@@ -30,6 +30,10 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<ModelProfile> ModelProfiles => Set<ModelProfile>();
     public DbSet<ModelUsage> ModelUsage => Set<ModelUsage>();
     public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
+    public DbSet<ProjectNotificationSettings> ProjectNotificationSettings => Set<ProjectNotificationSettings>();
+    public DbSet<NotificationCursor> NotificationCursors => Set<NotificationCursor>();
     public DbSet<ReportRevision> ReportRevisions => Set<ReportRevision>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<WebhookSecret> WebhookSecrets => Set<WebhookSecret>();
@@ -319,6 +323,50 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasIndex(x => new { x.ReportId, x.CreatedAt });
             e.HasOne<IncidentReport>().WithMany().HasForeignKey(x => x.ReportId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.EditedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<Notification>(e =>
+        {
+            e.ToTable("notifications");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Kind).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Title).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Body).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.Link).HasMaxLength(500).IsRequired();
+            e.Property(x => x.SourceKey).HasMaxLength(200).IsRequired();
+            // One notification per person per cause, whichever API instance gets there first.
+            e.HasIndex(x => new { x.UserId, x.SourceKey }).IsUnique();
+            e.HasIndex(x => new { x.UserId, x.CreatedAt });
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<NotificationDelivery>(e =>
+        {
+            e.ToTable("notification_deliveries");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Channel).HasMaxLength(10).IsRequired();
+            e.Property(x => x.ToAddress).HasMaxLength(320);
+            e.Property(x => x.Subject).HasMaxLength(500).IsRequired();
+            e.Property(x => x.Text).HasMaxLength(4000).IsRequired();
+            e.Property(x => x.LastError).HasMaxLength(500);
+            e.HasIndex(x => x.SentAt);
+            e.HasOne<Notification>().WithMany().HasForeignKey(x => x.NotificationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<ProjectNotificationSettings>(e =>
+        {
+            e.ToTable("project_notification_settings");
+            e.HasKey(x => x.ProjectId);
+            e.HasOne<Project>().WithOne().HasForeignKey<ProjectNotificationSettings>(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<NotificationCursor>(e =>
+        {
+            e.ToTable("notification_cursor");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
         });
 
         b.Entity<ApiKey>(e =>

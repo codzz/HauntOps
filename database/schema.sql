@@ -2011,3 +2011,170 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207194637_OutboxRetry') THEN
+    ALTER TABLE outbox_messages ADD next_attempt_at timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207194637_OutboxRetry') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207194637_OutboxRetry', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    ALTER TABLE users ADD email_notifications boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE TABLE notification_cursor (
+        id integer NOT NULL,
+        last_sequence bigint NOT NULL,
+        last_job_check timestamp with time zone NOT NULL,
+        CONSTRAINT pk_notification_cursor PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE TABLE notifications (
+        id uuid NOT NULL,
+        user_id uuid NOT NULL,
+        project_id uuid,
+        incident_id uuid,
+        kind character varying(50) NOT NULL,
+        title character varying(500) NOT NULL,
+        body character varying(1000) NOT NULL,
+        link character varying(500) NOT NULL,
+        source_key character varying(200) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        read_at timestamp with time zone,
+        CONSTRAINT pk_notifications PRIMARY KEY (id),
+        CONSTRAINT fk_notifications_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
+        CONSTRAINT fk_notifications_users_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE TABLE project_notification_settings (
+        project_id uuid NOT NULL,
+        slack_enabled boolean NOT NULL,
+        updated_by uuid,
+        updated_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_project_notification_settings PRIMARY KEY (project_id),
+        CONSTRAINT fk_project_notification_settings_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE TABLE notification_deliveries (
+        id uuid NOT NULL,
+        channel character varying(10) NOT NULL,
+        notification_id uuid,
+        project_id uuid,
+        to_address character varying(320),
+        subject character varying(500) NOT NULL,
+        text character varying(4000) NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        attempts integer NOT NULL,
+        next_attempt_at timestamp with time zone,
+        sent_at timestamp with time zone,
+        last_error character varying(500),
+        CONSTRAINT pk_notification_deliveries PRIMARY KEY (id),
+        CONSTRAINT fk_notification_deliveries_notifications_notification_id FOREIGN KEY (notification_id) REFERENCES notifications (id) ON DELETE CASCADE,
+        CONSTRAINT fk_notification_deliveries_projects_project_id FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE INDEX ix_notification_deliveries_notification_id ON notification_deliveries (notification_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE INDEX ix_notification_deliveries_project_id ON notification_deliveries (project_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE INDEX ix_notification_deliveries_sent_at ON notification_deliveries (sent_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE INDEX ix_notifications_project_id ON notifications (project_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE INDEX ix_notifications_user_id_created_at ON notifications (user_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    CREATE UNIQUE INDEX ix_notifications_user_id_source_key ON notifications (user_id, source_key);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207195557_Notifications') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207195557_Notifications', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207204418_NotificationClaims') THEN
+    ALTER TABLE notification_deliveries ADD claimed_until timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261207204418_NotificationClaims') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261207204418_NotificationClaims', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

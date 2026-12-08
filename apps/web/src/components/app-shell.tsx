@@ -17,6 +17,7 @@ import {
   TextSearch,
 } from "lucide-react";
 import { BrandMark, BrandName } from "@/components/brand";
+import { NotificationBell } from "@/components/notification-bell";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -61,7 +62,7 @@ function usePendingApprovals(pathname: string): number {
   const [count, setCount] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    const load = () => apiPage<unknown>("/approvals?status=Pending&take=1")
+    const load = () => apiPage<unknown>("/approvals?status=Pending&take=1", { background: true })
       .then((r) => { if (!cancelled) setCount(r.total); })
       .catch(() => { if (!cancelled) setCount(0); });
     void load();
@@ -182,6 +183,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </form>
 
         <div className="flex items-center justify-end gap-2">
+          <NotificationBell />
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="Account menu"
