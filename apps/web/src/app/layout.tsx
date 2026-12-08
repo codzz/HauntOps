@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-// Inter, self-hosted from the package (no font CDN, so the content security policy stays same-origin).
-import "@fontsource-variable/inter";
+// Inter with its optical-size axis (large titles get the display cut), self-hosted from the package (no font CDN, so the content security policy stays same-origin).
+import "@fontsource-variable/inter/opsz.css";
 import "./globals.css";
 import { THEME_SCRIPT } from "@/lib/theme";
 
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 // Browser chrome matches the frame colour of each theme.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f2f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0F15" },
+    { media: "(prefers-color-scheme: light)", color: "#eff1f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0f13" },
   ],
 };
 

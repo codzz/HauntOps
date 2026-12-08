@@ -86,13 +86,13 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
   ];
 
   return (
-    <li className="overflow-hidden rounded-lg border bg-card">
-      <div className="flex flex-wrap items-center gap-2 border-b bg-muted/50 px-4 py-2.5">
-        <span className="font-semibold">{actionLabel(approval.actionType)}</span>
+    <li className="overflow-hidden panel">
+      <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3">
+        <span className="text-[15px] font-semibold">{actionLabel(approval.actionType)}</span>
         <Badge variant="outline" className={`h-6 rounded-md ${status.style}`}>{status.label}</Badge>
         <OriginBadge origin={approval.origin} />
       </div>
-      <div className="space-y-4 p-4">
+      <div className="space-y-4 p-5">
         <Facts items={facts} />
         <Collapsible className="rounded-md border">
           <CollapsibleTrigger className="group flex w-full items-center gap-1.5 rounded-md px-3 py-2 text-left font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">

@@ -1,16 +1,18 @@
 "use client";
 
-import { Eye, House, Plus } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
 import { IncidentTrend, ProjectBreakdown, SeverityBreakdown } from "@/components/home-charts";
 import { Page } from "@/components/page";
 import {
   AgentActivity,
+  CreateIncidentAction,
   Greeting,
   HomeSkeleton,
   IncidentList,
   InvestigatorAccuracy,
   ManageWidgets,
   NeedsAttention,
+  overviewColumns,
   RecentIncidents,
   Widget,
   WIDGETS,
@@ -39,6 +41,17 @@ export default function OverviewPage() {
   const createdLastWeek = trends ? trends.daily.slice(-7).reduce((n, d) => n + d.created, 0) : 0;
 
   const wide = hasProjects && trends && [
+    show("attention") && (
+      <NeedsAttention
+        key="attention"
+        open={data.open}
+        investigating={data.investigating}
+        criticalOrHigh={data.criticalOrHigh}
+        unresolved={unresolved}
+        createdLastWeek={createdLastWeek}
+        pendingApprovals={pending}
+      />
+    ),
     show("trend") && <IncidentTrend key="trend" trends={trends} />,
     show("recent") && <RecentIncidents key="recent" incidents={data.recentIncidents} />,
     show("resolved") && (
@@ -60,12 +73,19 @@ export default function OverviewPage() {
 
   return (
     <Page
-      crumbs={[{ label: "Overview", icon: House }]}
-      actions={hasProjects && <ManageWidgets hidden={hidden} onToggle={setVisible} onShowAll={showAll} />}
+      crumbs={[{ label: "Overview" }]}
+      actions={hasProjects && (
+        <>
+          <ManageWidgets hidden={hidden} onToggle={setVisible} onShowAll={showAll} />
+          <CreateIncidentAction />
+        </>
+      )}
       width="wide"
     >
-      <div className="space-y-6 pb-6">
-        <Greeting name={firstName} canCreate={hasProjects} />
+      <div className="space-y-4">
+        <div className="-mt-3 pb-1">
+          <Greeting name={firstName} />
+        </div>
 
         {dashboard.loading && !data && <HomeSkeleton />}
         {dashboard.error && <ErrorBlock message={dashboard.error} onRetry={dashboard.reload} />}
@@ -81,7 +101,7 @@ export default function OverviewPage() {
         )}
 
         {hasProjects && WIDGETS.every((w) => hidden.has(w.id)) && (
-          <div className="rounded-lg border border-dashed bg-card px-6 py-10 text-center">
+          <div className="panel px-6 py-10 text-center">
             <p className="font-medium">All widgets are hidden</p>
             <p className="mt-1 text-muted-foreground">Choose what this page shows.</p>
             <Button variant="outline" className="mt-4" onClick={showAll}>
@@ -91,22 +111,15 @@ export default function OverviewPage() {
           </div>
         )}
 
-        {hasProjects && show("attention") && (
-          <NeedsAttention
-            open={data.open}
-            investigating={data.investigating}
-            criticalOrHigh={data.criticalOrHigh}
-            unresolved={unresolved}
-            createdLastWeek={createdLastWeek}
-            pendingApprovals={pending}
-          />
-        )}
-
         {/* Two independent columns, so hiding a widget never leaves a hole in a grid row. */}
         {wide && narrow && (wide.length > 0 || narrow.length > 0) && (
-          <div className="grid items-start gap-6 lg:grid-cols-3">
-            {wide.length > 0 && <div className={narrow.length > 0 ? "min-w-0 space-y-6 lg:col-span-2" : "min-w-0 space-y-6 lg:col-span-3"}>{wide}</div>}
-            {narrow.length > 0 && <div className={wide.length > 0 ? "min-w-0 space-y-6" : "grid min-w-0 gap-6 lg:col-span-3 lg:grid-cols-3"}>{narrow}</div>}
+          <div className={wide.length > 0 && narrow.length > 0 ? overviewColumns : undefined}>
+            {wide.length > 0 && <div className="min-w-0 space-y-4">{wide}</div>}
+            {narrow.length > 0 && (
+              <div className={wide.length > 0 ? "grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-1" : "grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3"}>
+                {narrow}
+              </div>
+            )}
           </div>
         )}
       </div>

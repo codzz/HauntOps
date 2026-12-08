@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { ShieldCheck } from "lucide-react";
+
 import { ApprovalItem, actionLabel, statusText, useApprovalPages } from "@/components/approvals";
 import { OriginBadge } from "@/components/badges";
 import { EmptyPage, ListPagination, LoadMoreFooter, SortableHeader } from "@/components/list-controls";
@@ -72,7 +72,7 @@ function DecidedTable({ version }: { version: number }) {
       </TableRow>
     </TableHeader>
   );
-  const panel = "overflow-x-auto rounded-md border bg-card";
+  const panel = "panel overflow-x-auto";
 
   if (error) return <ErrorBlock message={error} onRetry={reload} />;
   if (!data) {
@@ -141,7 +141,7 @@ function DecidedTable({ version }: { version: number }) {
   );
 }
 
-const crumbs = [{ label: "Approvals", icon: ShieldCheck }];
+const crumbs = [{ label: "Approvals" }];
 
 function ApprovalsView() {
   const [version, setVersion] = useState(0);

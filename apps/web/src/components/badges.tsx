@@ -16,36 +16,36 @@ export const tone = {
   muted: "border-border bg-muted text-muted-foreground",
 } as const;
 
-/** Outlined 24px property chip with a leading state icon. Colour sits on the icon, the label stays readable ink. */
-const chip = "h-6 gap-1.5 rounded-md border-border bg-background px-2 font-medium text-foreground [&>svg]:size-3.5!";
+/** 24px property chip: a soft fill and a leading state icon. Colour sits on the icon and tint, the label stays ink. */
+const chip = "h-6 gap-1.5 rounded-md border-transparent px-2 font-medium text-foreground [&>svg]:size-3.5!";
 
-export const severityIcon: Record<Severity, { icon: typeof SignalHigh; className: string }> = {
-  Critical: { icon: OctagonAlert, className: "text-destructive" },
-  High: { icon: SignalHigh, className: "text-[color-mix(in_oklch,var(--destructive),var(--warning))]" },
-  Medium: { icon: SignalMedium, className: "text-warning" },
-  Low: { icon: SignalLow, className: "text-primary" },
+export const severityIcon: Record<Severity, { icon: typeof SignalHigh; className: string; fill: string }> = {
+  Critical: { icon: OctagonAlert, className: "text-destructive", fill: "bg-destructive/12" },
+  High: { icon: SignalHigh, className: "text-[color-mix(in_oklch,var(--destructive),var(--warning))]", fill: "bg-warning/15" },
+  Medium: { icon: SignalMedium, className: "text-warning", fill: "bg-muted" },
+  Low: { icon: SignalLow, className: "text-primary", fill: "bg-muted" },
 };
 
 export function SeverityBadge({ severity }: { severity: Severity }) {
-  const { icon: Icon, className } = severityIcon[severity];
+  const { icon: Icon, className, fill } = severityIcon[severity];
   return (
-    <Badge variant="outline" className={chip}>
+    <Badge variant="outline" className={cn(chip, fill)}>
       <Icon aria-hidden className={className} strokeWidth={2} />
       {severity}
     </Badge>
   );
 }
 
-export const statusIcon: Record<IncidentStatus, { icon: typeof CircleDot; className: string }> = {
-  Open: { icon: CircleDashed, className: "text-muted-foreground" },
-  Investigating: { icon: CircleDot, className: "text-warning" },
-  Resolved: { icon: CircleCheck, className: "text-success" },
+export const statusIcon: Record<IncidentStatus, { icon: typeof CircleDot; className: string; fill: string }> = {
+  Open: { icon: CircleDashed, className: "text-muted-foreground", fill: "bg-muted" },
+  Investigating: { icon: CircleDot, className: "text-warning", fill: "bg-warning/15" },
+  Resolved: { icon: CircleCheck, className: "text-success", fill: "bg-success/12" },
 };
 
 export function StatusBadge({ status }: { status: IncidentStatus }) {
-  const { icon: Icon, className } = statusIcon[status];
+  const { icon: Icon, className, fill } = statusIcon[status];
   return (
-    <Badge variant="outline" className={chip}>
+    <Badge variant="outline" className={cn(chip, fill)}>
       <Icon aria-hidden className={className} strokeWidth={2} />
       {status}
     </Badge>

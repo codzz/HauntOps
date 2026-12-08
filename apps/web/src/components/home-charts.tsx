@@ -129,7 +129,7 @@ export function SeverityBreakdown({ trends }: { trends: DashboardTrends }) {
       {total === 0 ? (
         <ChartEmpty>Nothing is unresolved.</ChartEmpty>
       ) : (
-        <div className="grid grid-cols-[9rem_1fr] items-center gap-5">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           <ChartContainer
             config={severityConfig}
             role="img"
@@ -167,7 +167,7 @@ export function SeverityBreakdown({ trends }: { trends: DashboardTrends }) {
               </Pie>
             </PieChart>
           </ChartContainer>
-          <ul className="space-y-2">
+          <ul className="min-w-40 flex-1 space-y-2">
             {rows.map((r) => (
               <li key={r.severity} className="flex items-center gap-2">
                 <span aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: severityConfig[r.severity].color }} />

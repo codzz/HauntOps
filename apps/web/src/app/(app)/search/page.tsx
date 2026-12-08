@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { FileText, Search, Siren, TextSearch } from "lucide-react";
+import { FileText, Search, Siren } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { LoadMoreFooter } from "@/components/list-controls";
 import { Page, Section } from "@/components/page";
@@ -137,7 +137,7 @@ function HitPanel({ more, label, children }: {
 }) {
   return (
     <>
-      <div className="overflow-hidden rounded-lg border bg-card">
+      <div className="panel overflow-hidden">
         <ul className="divide-y">{children}</ul>
         <LoadMoreFooter
           countText={`${more.items.length} of ${more.total}`}
@@ -161,7 +161,7 @@ function Results({ q }: { q: string }) {
   if (!data) return null;
   if (incidents.total === 0 && evidence.total === 0) {
     return (
-      <div className="rounded-lg border border-dashed px-6 py-10 text-center">
+      <div className="panel px-6 py-12 text-center">
         <p className="text-sm font-semibold">No matches</p>
         <p className="mt-1 text-muted-foreground">Nothing in your projects matches &ldquo;{data.query}&rdquo;. Try another word form or fewer words.</p>
       </div>
@@ -265,7 +265,7 @@ function SearchPageInner() {
 
 export default function SearchPage() {
   return (
-    <Page crumbs={[{ label: "Search", icon: TextSearch }]} width="default">
+    <Page crumbs={[{ label: "Search" }]} width="default">
       <Suspense fallback={<LoadingBlock rows={1} />}>
         <SearchPageInner />
       </Suspense>

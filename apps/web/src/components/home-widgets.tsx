@@ -60,34 +60,36 @@ function DayIcon({ hour }: { hour: number }) {
   return <Icon aria-hidden className="size-3.5 text-warning" strokeWidth={1.75} />;
 }
 
-/** Greeting on the left, the one primary action on the right. */
-export function Greeting({ name, canCreate }: { name: string | null; canCreate: boolean }) {
+/** One quiet line under the page title: who is looking, and when. */
+export function Greeting({ name }: { name: string | null }) {
   const now = useMinute();
   // Before the clock is known (server render, hydration) say nothing time-specific, so nothing mismatches.
   const date = now ? new Date(now) : null;
   const hello = date ? partOfDay(date.getHours()) : "Welcome";
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="space-y-1.5">
-        <p className="text-2xl leading-8 font-semibold tracking-tight">{name ? `${hello}, ${name}` : hello}</p>
-        <p className="flex h-5 items-center gap-1.5 text-muted-foreground">
-          {date && (
-            <>
-              <DayIcon hour={date.getHours()} />
-              <time dateTime={date.toISOString()}>
-                {date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
-              </time>
-            </>
-          )}
-        </p>
-      </div>
-      {canCreate && (
-        <Link href="/incidents/new" data-slot="button" className={buttonVariants({ className: "px-3" })}>
-          <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-          Create incident
-        </Link>
-      )}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] leading-6">
+      <p className="font-medium">{name ? `${hello}, ${name}` : hello}</p>
+      <p className="flex h-6 items-center gap-1.5 text-muted-foreground">
+        {date && (
+          <>
+            <DayIcon hour={date.getHours()} />
+            <time dateTime={date.toISOString()}>
+              {date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+            </time>
+          </>
+        )}
+      </p>
     </div>
+  );
+}
+
+/** The page's one primary action. */
+export function CreateIncidentAction() {
+  return (
+    <Link href="/incidents/new" data-slot="button" className={buttonVariants({ className: "px-3" })}>
+      <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+      Create incident
+    </Link>
   );
 }
 
@@ -104,7 +106,7 @@ export function ManageWidgets({
   const anyHidden = WIDGETS.some((w) => hidden.has(w.id));
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" size="sm" />}>
+      <PopoverTrigger render={<Button variant="outline" />}>
         <SlidersHorizontal aria-hidden data-icon="inline-start" strokeWidth={1.75} />
         Manage widgets
       </PopoverTrigger>
@@ -136,7 +138,7 @@ export function ManageWidgets({
   );
 }
 
-/** A titled panel: 14px title with an optional note and label, a control on the right, content below. */
+/** A titled panel: 15px title with an optional note and label, a control on the right, content below. */
 export function Widget({
   title,
   description,
@@ -153,10 +155,10 @@ export function Widget({
   className?: string;
 }) {
   return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col rounded-lg border bg-card", className)}>
-      <div className="flex items-start justify-between gap-3 px-4 pt-3.5 pb-3">
+    <section aria-label={title} className={cn("flex min-w-0 flex-col panel", className)}>
+      <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
         <div className="min-w-0 space-y-0.5">
-          <h2 className="flex flex-wrap items-center gap-2 text-sm leading-6 font-semibold">
+          <h2 className="flex flex-wrap items-center gap-2 text-[15px] leading-6 font-semibold tracking-[-0.006em]">
             {title}
             {badge}
           </h2>
@@ -164,40 +166,51 @@ export function Widget({
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
-      <div className="flex-1 px-4 pb-4">{children}</div>
+      <div className="flex-1 px-5 pb-5">{children}</div>
     </section>
   );
 }
 
 function PanelSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("space-y-4 rounded-lg border bg-card p-4", className)}>
+    <div className={cn("panel space-y-4 p-5", className)}>
       <Skeleton className="h-4 w-36" />
       <Skeleton className="h-full min-h-32 w-full" />
     </div>
   );
 }
 
-/** Same shape as the loaded page: KPI strip, then a wide and a narrow column. */
+const overviewColumns = "grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]";
+const kpiGrid = "grid grid-cols-2 gap-3 md:grid-cols-4";
+
+/** Same shape as the loaded page: the four counts over the wide column, the narrow column beside them. */
 export function HomeSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="space-y-6">
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="space-y-3 bg-card p-4">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-7 w-12" />
-            <Skeleton className="h-3 w-32" />
-          </div>
-        ))}
-      </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <PanelSkeleton className="h-80 lg:col-span-2" />
+    <div role="status" aria-label="Loading" className={overviewColumns}>
+      <div className="space-y-4">
+        <div className={kpiGrid}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="panel space-y-4 p-4">
+              <Skeleton className="size-9" />
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-8 w-12" />
+            </div>
+          ))}
+        </div>
         <PanelSkeleton className="h-80" />
       </div>
+      <PanelSkeleton className="h-80" />
     </div>
   );
 }
+
+export { overviewColumns };
+
+const kpiTone = {
+  neutral: "bg-secondary text-foreground",
+  alert: "bg-destructive/10 text-destructive",
+  warning: "bg-warning/15 text-foreground",
+} as const;
 
 function Kpi({
   href,
@@ -205,31 +218,44 @@ function Kpi({
   label,
   value,
   note,
-  tone,
+  tone = "neutral",
+  filled = false,
 }: {
   href: string;
   icon: typeof Siren;
   label: string;
   value: string;
   note: string;
-  tone?: "alert";
+  tone?: keyof typeof kpiTone;
+  /** The one solid tile on the page: something is waiting for a person. */
+  filled?: boolean;
 }) {
+  const quiet = filled ? "text-primary-foreground" : "text-muted-foreground";
   return (
-    <Link href={href} className={cn("group flex flex-col gap-2.5 bg-card p-4 transition-colors hover:bg-accent/50", rowFocus)}>
-      <span className="order-2 flex items-start justify-between gap-2 text-muted-foreground lg:order-1">
-        <span className="flex min-w-0 items-start gap-2 leading-5">
-          <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", tone === "alert" && "text-destructive")} strokeWidth={1.75} />
-          <span>{label}</span>
+    <Link
+      href={href}
+      className={cn(
+        "group panel flex min-w-0 flex-col p-4 transition-colors motion-reduce:transition-none",
+        filled ? "bg-primary text-primary-foreground hover:bg-primary/90" : "hover:border-input",
+        rowFocus,
+      )}
+    >
+      <span className="flex items-start justify-between gap-2">
+        <span aria-hidden className={cn("grid size-9 place-items-center rounded-lg", filled ? "bg-primary-foreground/15" : kpiTone[tone])}>
+          <Icon className="size-[18px]" strokeWidth={1.75} />
         </span>
-        <ArrowUpRight aria-hidden className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+        <span aria-hidden className={cn("grid size-7 place-items-center rounded-lg", filled ? "bg-primary-foreground/15" : "bg-muted text-muted-foreground group-hover:text-foreground")}>
+          <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none" />
+        </span>
       </span>
-      <span className={cn("order-1 text-[28px] leading-none font-semibold tracking-tight tabular-nums lg:order-2", tone === "alert" && "text-destructive")}>{value}</span>
-      <span className="order-3 text-xs text-muted-foreground">{note}</span>
+      <span className="mt-3 min-h-10 text-sm leading-5 font-medium text-balance">{label}</span>
+      <span className="mt-3 text-4xl leading-10 font-medium tracking-[-0.03em] tabular-nums">{value}</span>
+      <span className={cn("text-xs leading-4", quiet)}>{note}</span>
     </Link>
   );
 }
 
-/** Four counts in one strip. Every number comes from the dashboard API; nothing is estimated. */
+/** Four counts, each a way into its list. Every number comes from the dashboard API; nothing is estimated. */
 export function NeedsAttention({
   open,
   investigating,
@@ -249,16 +275,16 @@ export function NeedsAttention({
   return (
     <section aria-label="Needs attention">
       <h2 className="sr-only">Needs attention</h2>
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-4">
+      <div className={kpiGrid}>
         <Kpi href="/incidents" icon={CircleDashed} label="Open incidents" value={String(open)} note={`${createdLastWeek} created in the last 7 days`} />
-        <Kpi href="/incidents" icon={CircleDot} label="Investigating" value={String(investigating)} note="Being investigated now" />
+        <Kpi href="/incidents" icon={CircleDot} label="Investigating" value={String(investigating)} note="Being investigated now" tone={investigating > 0 ? "warning" : "neutral"} />
         <Kpi
           href="/incidents"
           icon={TriangleAlert}
           label="High or critical, unresolved"
           value={String(criticalOrHigh)}
           note={`Of ${unresolved} unresolved`}
-          tone={criticalOrHigh > 0 ? "alert" : undefined}
+          tone={criticalOrHigh > 0 ? "alert" : "neutral"}
         />
         <Kpi
           href="/approvals"
@@ -266,6 +292,7 @@ export function NeedsAttention({
           label="Actions waiting for approval"
           value={pendingApprovals === null ? "n/a" : String(pendingApprovals)}
           note={pendingApprovals === null ? "Could not load approvals" : pendingApprovals === 0 ? "Nothing to review" : "Nothing runs until approved"}
+          filled={!!pendingApprovals}
         />
       </div>
     </section>

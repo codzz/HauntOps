@@ -143,7 +143,7 @@ export default function NewProjectPage() {
   }
 
   return (
-    <Page crumbs={[{ label: "Projects", href: "/projects", icon: FolderKanban }, { label: "Set up a project" }]} width="narrow">
+    <Page crumbs={[{ label: "Projects", href: "/projects" }, { label: "Set up a project" }]} width="narrow">
     <div className="space-y-6">
       <Steps current={step} />
 

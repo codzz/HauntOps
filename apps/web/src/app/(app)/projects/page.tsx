@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { FolderKanban, FunnelX, GitBranch, Plus, Search, Siren } from "lucide-react";
+import { FunnelX, GitBranch, Plus, Search, Siren } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
-import { Page } from "@/components/page";
+import { CountPill, Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,20 +35,20 @@ function ProjectCard({ p }: { p: Project }) {
   return (
     <Link
       href={`/projects/${p.id}`}
-      className="group flex h-full flex-col rounded-lg border bg-card transition-colors outline-none hover:border-foreground/20 hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="group panel flex h-full flex-col transition-colors outline-none hover:border-input motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring/50"
     >
-      <div className="flex items-start gap-3 p-4">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-md border bg-secondary text-xs font-semibold">
+      <div className="flex items-start gap-3 p-5 pb-4">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-[13px] font-semibold">
           {initials(p.name)}
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="truncate text-sm font-semibold">{p.name}</p>
+          <p className="truncate text-[15px] font-semibold">{p.name}</p>
           <p className="line-clamp-2 min-h-10 text-muted-foreground">{p.description || "No description."}</p>
         </div>
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t px-4 py-2.5 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5" title="Default branch">
-          <GitBranch aria-hidden className="size-3.5" strokeWidth={1.75} />
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t px-5 py-3 text-xs text-muted-foreground">
+        <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]" title="Default branch">
+          <GitBranch aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
           {repositoryLabel(p)} · {p.defaultBranch}
         </span>
         <span className={cn("flex items-center gap-1.5", p.openIncidents > 0 && "text-foreground")}>
@@ -104,7 +104,7 @@ function filterAndSort(projects: Project[], q: string, sort: SortKey, dir: SortD
   });
 }
 
-const crumbs = [{ label: "Projects", icon: FolderKanban }];
+const crumbs = [{ label: "Projects" }];
 
 function CreateProjectLink() {
   return (
@@ -144,7 +144,7 @@ function ProjectsView() {
   return (
     <Page
       crumbs={crumbs}
-      extra={data && <span className="ml-1 rounded bg-secondary px-1.5 text-xs font-medium text-muted-foreground tabular-nums">{data.length}</span>}
+      extra={data && <CountPill>{data.length}</CountPill>}
       actions={<CreateProjectLink />}
     >
       {loading && !data && <LoadingBlock />}
@@ -193,7 +193,7 @@ function ProjectsView() {
               actionIcon={FunnelX}
             />
           ) : (
-            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {shown.map((p) => (
                 <li key={p.id}>
                   <ProjectCard p={p} />

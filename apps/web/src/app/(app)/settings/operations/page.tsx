@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { RotateCcw, Settings } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
 import { Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
@@ -87,7 +87,7 @@ function DateCell({ value }: { value: string }) {
   );
 }
 
-const crumbs = [{ label: "Settings", href: "/settings", icon: Settings }, { label: "Operations" }];
+const crumbs = [{ label: "Settings", href: "/settings" }, { label: "Operations" }];
 
 function OperationsView() {
   const me = useApi<User>("/auth/me");
@@ -136,7 +136,7 @@ function OperationsView() {
       </TableRow>
     </TableHeader>
   );
-  const panel = "overflow-x-auto rounded-md border bg-card";
+  const panel = "panel overflow-x-auto";
   const data = jobs.data;
 
   return (

@@ -83,10 +83,10 @@ export function ReportView({ incidentId, investigationId, refreshKey }: { incide
       {loading && !data && <LoadingBlock rows={3} />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {!loading && !error && !data && (
-        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground">No report yet. It is written when every stage of the investigation has finished.</p>
+        <p className="panel px-4 py-8 text-center text-muted-foreground">No report yet. It is written when every stage of the investigation has finished.</p>
       )}
       {r && (
-        <article className="overflow-hidden rounded-lg border bg-card">
+        <article className="overflow-hidden panel">
           <header className="space-y-2 border-b bg-muted/30 px-5 py-4">
             <p className="text-[15px] leading-6 font-semibold">{r.headline}</p>
             <p className="text-xs text-muted-foreground">

@@ -50,7 +50,7 @@ function OutcomeBadge({ outcome }: { outcome: DetectionOutcome }) {
   );
 }
 
-const panel = "overflow-x-auto rounded-md border bg-card";
+const panel = "panel overflow-x-auto";
 
 interface MorePages {
   /** The first-page path these pages extend; pages for another path are ignored. */

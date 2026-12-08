@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Siren } from "lucide-react";
+import { Plus } from "lucide-react";
 import { SeverityLabel } from "@/components/badges";
 import { DateTimeField } from "@/components/date-time-field";
 import { Page } from "@/components/page";
@@ -194,7 +194,7 @@ function NewIncidentForm() {
 
 export default function NewIncidentPage() {
   return (
-    <Page crumbs={[{ label: "Incidents", href: "/incidents", icon: Siren }, { label: "Create incident" }]} width="narrow">
+    <Page crumbs={[{ label: "Incidents", href: "/incidents" }, { label: "Create incident" }]} width="narrow">
       <Suspense fallback={<LoadingBlock rows={2} />}>
         <NewIncidentForm />
       </Suspense>

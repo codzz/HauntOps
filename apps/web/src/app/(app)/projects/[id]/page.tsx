@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { FolderKanban, Plus, Siren } from "lucide-react";
+import { Plus, Siren } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { IncidentRow } from "@/components/incident-row";
 import { IngestionCard } from "@/components/ingestion-card";
@@ -33,7 +33,7 @@ export default function ProjectDetailPage() {
 
   return (
     <Page
-      crumbs={[{ label: "Projects", href: "/projects", icon: FolderKanban }, ...(p ? [{ label: p.name }] : [{ label: "Project" }])]}
+      crumbs={[{ label: "Projects", href: "/projects" }, ...(p ? [{ label: p.name }] : [{ label: "Project" }])]}
       extra={p && <OriginBadge origin={p.origin} className="ml-2" />}
       actions={
         p && (
@@ -47,8 +47,8 @@ export default function ProjectDetailPage() {
       {project.loading && !p && <LoadingBlock />}
       {project.error && <ErrorBlock message={project.error} onRetry={project.reload} />}
       {p && (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0 space-y-8">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="min-w-0 space-y-4">
             <Section
               title="Recent incidents"
               description={hasIncidents && `${incidents.data!.items.length} of ${incidents.data!.total} incident${incidents.data!.total === 1 ? "" : "s"}`}
@@ -67,7 +67,7 @@ export default function ProjectDetailPage() {
                 <EmptyBlock title="No incidents in this project" description="Submit one to start an investigation." actionHref={`/incidents/new?projectId=${p.id}`} actionLabel="Create incident" actionIcon={Plus} />
               )}
               {incidents.data && incidents.data.items.length > 0 && (
-                <ul className="divide-y overflow-hidden rounded-lg border bg-card">{incidents.data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>
+                <ul className="divide-y overflow-hidden panel">{incidents.data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>
               )}
             </Section>
             <DiscoveryCard project={p} onServicesChanged={() => setServicesVersion((v) => v + 1)} />
@@ -82,9 +82,9 @@ export default function ProjectDetailPage() {
           </div>
 
           {/* Properties rail, like an issue tracker's detail panel. */}
-          <aside aria-label="Project details" className="space-y-6 lg:sticky lg:top-20 lg:self-start">
-            <div className="space-y-3 rounded-lg border bg-card p-4">
-              <h2 className="text-sm font-semibold">Details</h2>
+          <aside aria-label="Project details" className="space-y-4 lg:self-start">
+            <div className="panel space-y-3 p-5">
+              <h2 className="text-[15px] font-semibold">Details</h2>
               {p.description && <p className="text-muted-foreground">{p.description}</p>}
               <Facts
                 className="grid-cols-[6rem_1fr]"

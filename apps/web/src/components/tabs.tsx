@@ -24,7 +24,7 @@ export function Tabs({ tabs, selected, onSelect, label }: {
     refs.current[tab.id]?.focus();
   }
   return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap gap-1 border-b">
+    <div role="tablist" aria-label={label} className="flex flex-wrap gap-1">
       {tabs.map((t, i) => {
         const active = t.id === selected;
         return (
@@ -44,13 +44,13 @@ export function Tabs({ tabs, selected, onSelect, label }: {
               else if (e.key === "End") { e.preventDefault(); move(tabs.length - 1); }
             }}
             className={cn(
-              "-mb-px rounded-t-md border-b-2 px-3 py-2 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              "h-9 rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+              active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-card hover:text-foreground",
             )}
           >
             {t.label}
             {t.badge !== undefined && t.badge !== null && t.badge !== "" && (
-              <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-xs">{t.badge}</span>
+              <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-xs text-foreground">{t.badge}</span>
             )}
           </button>
         );

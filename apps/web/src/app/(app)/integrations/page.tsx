@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Blocks, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { IntegrationCard } from "@/components/integration-card";
 import { DEPLOYMENT_KINDS, DeploymentIntegrationCard, deploymentShownFor, type DeploymentKind } from "@/components/deployment-integration-card";
 import { SOURCE_KINDS, SourceIntegrationCard, type SourceKind } from "@/components/source-integration-card";
@@ -100,7 +100,7 @@ function IntegrationsContent() {
   const projectItems = (projects.data ?? []).map((p) => ({ value: p.id, label: p.name }));
 
   return (
-    <Page crumbs={[{ label: "Integrations", icon: Blocks }]}>
+    <Page crumbs={[{ label: "Integrations" }]}>
     <div className="space-y-10">
       <p className="max-w-[70ch] text-muted-foreground">
         Integrations are optional: a repository and a manually submitted incident are enough to investigate. Credentials are

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { FunnelX, Plus, Search, Siren } from "lucide-react";
+import { FunnelX, Plus, Search } from "lucide-react";
 import { OriginBadge, SeverityBadge, SeverityLabel, SourceLabel, StatusBadge, StatusLabel } from "@/components/badges";
 import { ExportLinks } from "@/components/export-links";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
-import { Page } from "@/components/page";
+import { CountPill, Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -118,7 +118,7 @@ function CreateIncidentLink() {
   );
 }
 
-const crumbs = [{ label: "Incidents", icon: Siren }];
+const crumbs = [{ label: "Incidents" }];
 
 function IncidentsView() {
   const params = useListParams(listConfig);
@@ -175,12 +175,12 @@ function IncidentsView() {
       </TableRow>
     </TableHeader>
   );
-  const panel = "overflow-x-auto rounded-md border bg-card";
+  const panel = "panel overflow-x-auto";
 
   return (
     <Page
       crumbs={crumbs}
-      extra={data && <span className="ml-1 rounded bg-secondary px-1.5 text-xs font-medium text-muted-foreground tabular-nums">{data.total}</span>}
+      extra={data && <CountPill>{data.total}</CountPill>}
       actions={<span className="flex items-center gap-2"><ExportLinks what="incidents" href={(f) => exportPath(params, f)} /><CreateIncidentLink /></span>}
     >
       <div className="space-y-4">
@@ -290,7 +290,7 @@ function IncidentsView() {
                       </div>
                       {isDetectedFromLogs(i.source) && <SourceLabel source={i.source} className="flex text-xs text-muted-foreground" />}
                     </TableCell>
-                    <TableCell className="hidden max-w-48 sm:table-cell">
+                    <TableCell className="hidden max-w-72 sm:table-cell">
                       <p className="truncate">{i.projectName}</p>
                       {i.serviceName && <p className="truncate text-xs text-muted-foreground">{i.serviceName}</p>}
                     </TableCell>
