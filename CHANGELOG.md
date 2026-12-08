@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Fixes from an end-to-end run against real GitHub and Jira:**
+  - **Public GitHub repositories:** every file read cost one GitHub request, so one discovery could use up the 60 requests an hour GitHub allows without a token, and the next investigation could not read code. A branch is now resolved once per job and a full commit id never.
+  - **Unreadable repository:** errors were scored as starting "outside this repository" when the code simply could not be read. That hypothesis now gets no support then, and a rejected hypothesis is never shown as the leading one in the report or in Jira and Slack messages.
+  - **Redaction:** redacting text a second time no longer adds a stray `]` after the marker.
+  - **Web app:** with one project it is preselected on the new incident form, the setup summary reports whether discovery completed or failed, and links such as `/settings#model` scroll to their card.
+
 - **Security fixes** from a deep review (docs/verification/2026-12-08-deep-analysis.md):
   - **Test sandbox:** a test that forked and detached itself could keep running after its run, as the user every later run shares, and read or alter another project's run. Whenever no run is active, the sandbox now kills every leftover process and empties `/tmp` and the work folder.
   - **Sign-in links:** a crafted `?next=` link with a tab or newline could send people to another site after they signed in. Return paths with control characters are now refused.

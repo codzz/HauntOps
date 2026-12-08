@@ -14,7 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api, fieldError } from "@/lib/api";
 import { hostInfo, kindOfUrl, needsServerChoice, type SelfHostedServer } from "@/lib/repository-hosts";
-import type { IntegrationItem, Project } from "@/lib/types";
+import type { Discovery, DiscoveryStatus, IntegrationItem, Project } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
 
 const STEPS = ["Project details", "Repository", "Discovery", "Logs (optional)", "Summary"] as const;
 
@@ -52,6 +53,13 @@ function repositoryNote(kind: Project["repositoryKind"], connected: boolean, has
   return parts.length ? ` (${parts.join(", ")})` : "";
 }
 
+// The summary reports how discovery actually went; it often finishes before the user reaches this step.
+function discoveryNote(status: DiscoveryStatus | undefined): string {
+  if (status === "Completed") return "completed; results are on the project page";
+  if (status === "Failed") return "failed; the project page says why";
+  return "started; results will be on the project page";
+}
+
 export default function NewProjectPage() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
@@ -65,6 +73,7 @@ export default function NewProjectPage() {
   const [ingestToken, setIngestToken] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  const discovery = useApi<Discovery | null>(step === 4 && project ? `/projects/${project.id}/discovery` : null);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -292,7 +301,7 @@ export default function NewProjectPage() {
           <CardContent className="space-y-3 text-sm">
             <ul aria-label="Setup summary" className="list-disc space-y-1 pl-5">
               <li>Repository: {project.repositoryUrl ?? "not connected"}{repositoryNote(project.repositoryKind, connected, github !== null)}</li>
-              <li>Discovery: {readable ? "started; results are on the project page" : "not run"}</li>
+              <li>Discovery: {readable ? discoveryNote(discovery.data?.status) : "not run"}</li>
               <li>Log ingestion: {ingestToken ? "token created" : "not set up"}</li>
             </ul>
             <p className="text-muted-foreground">Next, submit an incident. An investigation uses whatever this project has: logs, the repository, or only the description.</p>

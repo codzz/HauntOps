@@ -36,6 +36,8 @@ _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 # take "password=x" as its value and hide it. Each scan moves past what it read, so redaction stays linear.
 _ASSIGNMENT_KEY = re.compile(r"(?i)(?<![A-Za-z0-9_.-])([\"']?)([A-Za-z0-9_.-]{1,128})([\"']?)(\s*[:=]\s*)")
 _ASSIGNMENT_VALUE = re.compile(r"\"[^\"]*\"|'[^']*'|[^\s;,&\"'}\]]+")
+# A value that is already a marker stays as it is, so redacting twice changes nothing more.
+_MARKER = re.compile(r"\[REDACTED:[a-z-]+\]")
 
 
 def _is_secret_key(key: str, value: str) -> bool:
@@ -49,6 +51,11 @@ def _redact_assignments(text: str) -> str:
     parts: list[str] = []
     pos = 0
     while (key := _ASSIGNMENT_KEY.search(text, pos)) is not None:
+        marker = _MARKER.match(text, key.end())
+        if marker is not None:
+            parts.append(text[pos:marker.end()])
+            pos = marker.end()
+            continue
         value = _ASSIGNMENT_VALUE.match(text, key.end())
         if value is not None and _is_secret_key(key.group(2), value.group(0)):
             parts.append(text[pos:key.end()])

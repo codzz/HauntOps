@@ -64,6 +64,7 @@ class GitHubRepository:
         self._client = httpx.Client(timeout=_TIMEOUT, follow_redirects=False, transport=transport,
                                     headers={"User-Agent": "HauntOps/0.1 (+self-hosted)", "X-GitHub-Api-Version": "2022-11-28"})
         self._trees = TreeCache(self._download)
+        self._resolved: dict[str, str] = {}
 
     @property
     def display_name(self) -> str:
@@ -107,7 +108,17 @@ class GitHubRepository:
     # ---- adapter --------------------------------------------------------------------------------------------------
 
     def resolve(self, ref: str) -> str:
+        # Without a token GitHub allows 60 API requests an hour. A full commit id names itself, and a branch is resolved
+        # once per adapter (one job), so reading many files does not spend one request each.
         check_ref(ref)
+        if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", ref):
+            return ref
+        if ref in self._resolved:
+            return self._resolved[ref]
+        self._resolved[ref] = self._resolve(ref)
+        return self._resolved[ref]
+
+    def _resolve(self, ref: str) -> str:
         response, body, _ = self._get(f"/commits/{quote(ref, safe='')}", accept="application/vnd.github.sha", max_bytes=200)
         self._check(response, f"commit or branch '{ref}'")
         sha = body.decode("ascii", "replace").strip()

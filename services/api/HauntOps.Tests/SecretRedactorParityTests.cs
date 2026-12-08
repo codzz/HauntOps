@@ -32,6 +32,16 @@ public class SecretRedactorParityTests
         Assert.Equal(expected, SecretRedactor.Redact(input));
     }
 
+    /// <summary>Text is redacted at more than one stage: a second pass must leave the markers as they are.</summary>
+    [Theory]
+    [MemberData(nameof(VectorNames))]
+    public void Redacting_twice_changes_nothing_more(string name)
+    {
+        var (input, _) = Vectors.Value[name];
+        var once = SecretRedactor.Redact(input);
+        Assert.Equal(once, SecretRedactor.Redact(once));
+    }
+
     [Theory]
     [InlineData("-token", 1400)]
     [InlineData("a_", 4000)]

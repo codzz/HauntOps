@@ -60,7 +60,8 @@ def build(
     by_id = {e.id: e for e in evidence}
     origin = "Demo" if any(e.origin == "Demo" for e in evidence) or any(s.origin == "Demo" for s in similar) else "Live"
     hypotheses = analyst_output.get("hypotheses") or []
-    leading = hypotheses[0] if hypotheses else None
+    # A rejected hypothesis is listed with its status but never presented as the leading explanation.
+    leading = next((h for h in hypotheses if h.get("status") != "Rejected"), None)
 
     def cite(ids: list[str]) -> list[str]:
         return [refs[i] for i in ids if i in refs]
@@ -116,7 +117,8 @@ def build(
                             f"{leading['status'].lower()}, investigative score {leading['investigativeScore']:.2f}. "
                             f"{leading['explanation']}", 1000)
     else:
-        headline = "No hypothesis could be formed from the available evidence."
+        headline = ("No hypothesis is supported by the available evidence." if hypotheses
+                    else "No hypothesis could be formed from the available evidence.")
 
     content = IncidentReport.model_validate({
         "schemaVersion": 1, "incidentId": incident.id, "investigationId": incident.investigation_id, "generatedAt": now,

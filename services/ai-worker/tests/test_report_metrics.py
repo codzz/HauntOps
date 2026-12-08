@@ -52,3 +52,16 @@ def test_a_run_not_listed_as_a_deployment_is_labelled_a_pipeline() -> None:
                        PEAK, {"kind": "deployment_run", "status": "succeeded", "matchedBy": "default_branch"})
     labels = [t["label"] for t in _build([lint], {})["timeline"]]
     assert "Pipeline succeeded: GitHub Actions Lint #5 succeeded" in labels
+
+
+def test_a_rejected_hypothesis_is_not_reported_as_the_leading_one() -> None:
+    incident = IncidentInfo(uuid.uuid4(), uuid.uuid4(), "Worker errors (test data)", "High", STARTED, STARTED)
+    rejected = {"rank": 1, "id": str(uuid.uuid4()), "kind": "outside_repository", "status": "Rejected", "investigativeScore": 0,
+                "scoreRationale": "Supporting: 0. Contradicting: 0. Score = 0.00.", "explanation": "The errors originate outside this repository.",
+                "supportingEvidenceIds": [], "contradictingEvidenceIds": [], "verificationPlan": [], "missingEvidence": []}
+    _, content, _ = build(incident, evidence=[], source_refs={}, analyst_output={"hypotheses": [rejected]}, stage_outputs={},
+                          test_runs=[], similar=[], now=STARTED)
+    data = content.model_dump(mode="json")
+    assert data["leadingHypothesis"] is None
+    assert "outside this repository" not in data["headline"]
+    assert data["hypotheses"][0]["status"] == "Rejected"  # still listed, with its status

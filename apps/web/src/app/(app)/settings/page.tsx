@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Activity, CircleCheck, KeyRound, LogOut, Settings, UserPlus } from "lucide-react";
 import { ConfirmButton } from "@/components/confirm-button";
 import { OriginBadge } from "@/components/badges";
@@ -311,6 +311,32 @@ function UsersCard({ meId }: { meId: string | null }) {
   );
 }
 
+/**
+ * Links such as /settings#model point at cards that render only after the signed-in user has loaded, too late for the
+ * browser's own jump. Once they render, the target is scrolled into view and kept there while the cards above it load
+ * and grow, until the layout settles (3 s) or the user scrolls.
+ */
+function useScrollToHash(ready: boolean) {
+  useEffect(() => {
+    const id = ready ? decodeURIComponent(window.location.hash.slice(1)) : "";
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    const keep = () => target.scrollIntoView({ block: "start" });
+    keep();
+    const observer = new ResizeObserver(keep);
+    if (target.parentElement) observer.observe(target.parentElement);
+    const stop = () => observer.disconnect();
+    const timer = window.setTimeout(stop, 3000);
+    const events = ["wheel", "touchstart", "keydown"] as const;
+    events.forEach((e) => window.addEventListener(e, stop, { once: true, passive: true }));
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, stop));
+    };
+  }, [ready]);
+}
+
 export default function SettingsPage() {
   const router = useRouter();
   const me = useApi<User>("/auth/me");
@@ -320,6 +346,7 @@ export default function SettingsPage() {
   // Until a password an administrator chose is replaced, the API answers 403 to everything else, so only the account
   // and password cards are shown.
   const ready = me.data !== null && !me.data.mustChangePassword;
+  useScrollToHash(ready);
 
   return (
     <Page crumbs={[{ label: "Settings", icon: Settings }]} width="default">

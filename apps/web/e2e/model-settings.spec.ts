@@ -108,3 +108,15 @@ test("the Ollama preset needs no key and fills in the local endpoint", async ({ 
     provider: "openai-compatible", endpoint: "http://host.docker.internal:11434/v1", apiKey: null,
   });
 });
+
+test("a link to /settings#model opens Settings at the model card", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await fakeModelApi(page);
+  // The Integrations page links here as "Change the model in Settings"; the card renders after the user loads.
+  await page.goto("/settings#model");
+  const card = page.locator("[data-slot=card]").filter({ hasText: "AI model provider" });
+  await expect(card).toBeVisible({ timeout: 15_000 });
+  await expect(card).toBeInViewport();
+});

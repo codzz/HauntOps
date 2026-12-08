@@ -15,12 +15,14 @@ test("the wizard stores a pasted branch link as the repository and reads it with
   await page.getByRole("button", { name: "Create project" }).click();
   // No token: the repository is read anonymously, which works for public repositories.
   await expect(page.getByText(/Reading the repository without a token/)).toBeVisible();
+  // example/shop does not exist, so discovery ends in Failed; the summary reports that outcome, not "started".
+  await expect(page.getByRole("main").getByText("Failed", { exact: true })).toBeVisible({ timeout: 60_000 });
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Skip for now" }).click();
 
   const summary = page.getByRole("list", { name: "Setup summary" });
   await expect(summary).toContainText("Repository: https://github.com/example/shop (read without a token)");
-  await expect(summary).toContainText("Discovery: started");
+  await expect(summary).toContainText("Discovery: failed; the project page says why");
   await expect(page.getByRole("main").getByRole("link", { name: "Integrations" })).toHaveAttribute("href", /\/integrations\?projectId=[0-9a-f-]{36}/);
 });
 

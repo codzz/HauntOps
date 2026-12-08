@@ -74,3 +74,10 @@ def test_long_hostile_lines_are_redacted_quickly(line: str) -> None:
     started = time.perf_counter()
     redact(line)
     assert time.perf_counter() - started < 0.2
+
+
+@pytest.mark.parametrize(("text", "secret"), CASES)
+def test_redacting_twice_changes_nothing_more(text: str, secret: str) -> None:
+    # Text is redacted at ingestion, in evidence and again before a prompt: a second pass must leave markers as they are.
+    once = redact(text)
+    assert redact(once) == once

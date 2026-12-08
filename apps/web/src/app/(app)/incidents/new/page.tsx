@@ -47,7 +47,9 @@ function NewIncidentForm() {
   const router = useRouter();
   const preselected = useSearchParams().get("projectId") ?? "";
   const projects = useApi<Project[]>("/projects");
-  const [projectId, setProjectId] = useState(preselected);
+  const [chosenProjectId, setProjectId] = useState(preselected);
+  // With access to one project there is nothing to choose: it is selected until the user picks otherwise.
+  const projectId = chosenProjectId || (projects.data?.length === 1 ? projects.data[0]!.id : "");
   // A draft survives a reload or an expired session (sign in again returns here), and is cleared once created.
   const [title, setTitle] = useState(() => readDraft().title);
   const [description, setDescription] = useState(() => readDraft().description);

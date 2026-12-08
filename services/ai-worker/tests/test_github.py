@@ -249,3 +249,23 @@ def test_open_repository_reads_anonymously_only_when_no_token_is_stored(conn: ps
     add_github_integration(conn, project, bytes(range(32)))
     with pytest.raises(RepositoryUnavailable, match="cannot be decrypted"):
         open_repository("GitHub", URL, None, lambda kind: integration_secret(conn, project, kind, bytes(32))[0])
+
+
+def test_discovery_of_a_public_repository_uses_few_api_requests(repos_root: Path) -> None:
+    # Without a token GitHub allows 60 API requests an hour: discovery must not spend one per manifest it reads, or the
+    # next investigation cannot read the repository at all.
+    repo, fake = anonymous(repos_root, public=True)
+    discover(repo, "main")
+    api = [r for r in fake.requests if r.url.host == "api.github.com"]
+    assert len(api) <= 2, [str(r.url) for r in api]  # resolve the branch once, then one tarball redirect
+
+
+def test_a_full_commit_id_is_not_resolved_again(repos_root: Path) -> None:
+    repo, fake = anonymous(repos_root, public=True)
+    head = repo.resolve("main")
+    before = len(fake.requests)
+    repo.read_files(head, ["pyproject.toml"], 10_000)
+    repo.list_files(head, 1000)
+    repo.archive(head, 50_000_000)
+    calls = [str(r.url) for r in fake.requests[before:] if r.url.host == "api.github.com" and "/commits/" in r.url.path]
+    assert calls == []

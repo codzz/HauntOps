@@ -137,3 +137,19 @@ def test_the_python_fixture_investigation_stores_ranked_hypotheses_with_evidence
     assert float(top["investigative_score"]) > float(hypotheses[1]["investigative_score"])
     # The targeted step searched the logs before the commit and found no earlier occurrence.
     assert "supports the hypothesis" in run_row["output"]["targetedSteps"][0]["outcome"]
+
+
+def test_errors_are_not_called_outside_the_repository_when_the_repository_could_not_be_read() -> None:
+    # Real run: GitHub's anonymous limit was used up, so no frame could be mapped. That says nothing about where the
+    # errors start, so it must not score the "outside this repository" hypothesis at 0.90.
+    group = row("Log", 0.9, {"kind": "error_group", "service": "ai-worker", "pattern": "TypeError <n>"},
+                provider="log_investigator", title="12 records from ai-worker")
+    output, _, _ = analyse([group], code_output={"status": "unavailable", "limitations": ["GitHub's limit is used up."]},
+                           tests_output={"status": "unavailable", "summary": "no suspect commit"}, errors_before=None)
+    data = output.model_dump(mode="json")
+    jsonschema.validate(data, SCHEMA)
+    outside = next(h for h in data["hypotheses"] if h["kind"] == "outside_repository")
+    assert outside["supportingEvidenceIds"] == []
+    assert outside["investigativeScore"] == 0
+    assert any("could not be read" in c for c in outside["critique"])
+    assert not any("outside this repository" in f for f in data["findings"] if f.startswith("Leading hypothesis"))

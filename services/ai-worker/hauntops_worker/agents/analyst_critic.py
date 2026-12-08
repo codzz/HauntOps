@@ -244,8 +244,10 @@ def analyse(
             d.critique.append("A code change alone reproduces the failure in tests, so no other release change is needed to explain it.")
         drafts.append(d)
 
-    # Analyst 4: the failure starts outside this repository.
-    uncited = [g for g in error_groups if g.id not in cited_logs]
+    # Analyst 4: the failure starts outside this repository. Errors no stack frame maps into the code support it only when
+    # the code was read: an unreadable repository maps nothing, which says nothing about where the errors start.
+    code_read = code_output.get("status") != "unavailable"
+    uncited = [g for g in error_groups if g.id not in cited_logs] if code_read else []
     if error_groups:
         d = Draft(kind="outside_repository", supporting=uncited[:3], contradicting=list(mappings),
                   explanation="The errors originate outside this repository: in a dependency, the runtime, the database or "
@@ -254,7 +256,10 @@ def analyse(
                   plan=["Check the health and recent changes of the services and dependencies the failing requests call."])
         if mappings:
             d.critique.append("Stack frames map into this repository's own code.")
-        if not uncited:
+        if not code_read:
+            d.critique.append("The repository could not be read, so nothing shows whether the errors start in its code or outside it.")
+            d.missing.append("The repository's code, to check whether the stack frames point into it.")
+        elif not uncited:
             d.critique.append("Every error group with stack frames is explained by repository code.")
         drafts.append(d)
 
@@ -333,13 +338,16 @@ def analyse(
             "verificationPlan": d.plan[:10], "status": d.status, "critique": [truncate(c, 500) for c in d.critique][:10],
             "missingEvidence": [truncate(m, 500) for m in dict.fromkeys(d.missing)][:10],
         })
-    if ranked:
-        top = ranked[0]
+    standing = [d for d in ranked if d.status != "Rejected"]
+    if ranked and not standing:
+        findings.append("No hypothesis is supported by the available evidence; every one is rejected.")
+    elif ranked:
+        top = standing[0]
         findings.append(truncate(f"Leading hypothesis ({top.kind.replace('_', ' ')}, score {top.score:.2f}, {top.status.lower()}): "
                                  f"{top.explanation}", 1000))
-        if len(ranked) > 1:
-            findings.append(truncate(f"Runner-up ({ranked[1].kind.replace('_', ' ')}, score {ranked[1].score:.2f}): "
-                                     f"{ranked[1].explanation}", 1000))
+        if len(standing) > 1:
+            findings.append(truncate(f"Runner-up ({standing[1].kind.replace('_', ' ')}, score {standing[1].score:.2f}): "
+                                     f"{standing[1].explanation}", 1000))
     else:
         missing.append("Error groups, stack frames or commits to build a hypothesis from.")
     if not commits:

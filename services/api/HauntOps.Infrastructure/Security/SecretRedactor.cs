@@ -76,6 +76,9 @@ public static class SecretRedactor
     private static readonly Regex AssignmentKey = Build(
         "(?<![" + NameChars + "])([\"']?)([" + NameChars + "]{1,128})([\"']?)(" + Space + "*[:=]" + Space + "*)");
 
+    /// <summary>A value that is already a marker stays as it is, so redacting twice changes nothing more.</summary>
+    private static readonly Regex Marker = Build(@"\G\[REDACTED:[a-z-]+\]");
+
     private static readonly Regex AssignmentValue = Build(
         "\\G(?:\"[^\"]*\"|'[^']*'|[^" + SpaceChars + ";,&\"'}\\]]+)");
 
@@ -106,6 +109,13 @@ public static class SecretRedactor
         {
             var keyEnd = key.Index + key.Length;
             sb.Append(text, pos, keyEnd - pos);
+            var marker = Marker.Match(text, keyEnd);
+            if (marker.Success)
+            {
+                sb.Append(marker.Value);
+                pos = keyEnd + marker.Length;
+                continue;
+            }
             var value = AssignmentValue.Match(text, keyEnd);
             if (value.Success && IsSecretKey(key.Groups[2].Value, value.Value))
             {

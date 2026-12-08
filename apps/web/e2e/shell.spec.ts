@@ -111,3 +111,19 @@ test("earlier investigations of an incident can be opened", async ({ page }) => 
   await page.getByRole("button", { name: "Back to the latest" }).click();
   await expect(page.getByRole("button", { name: "Back to the latest" })).toHaveCount(0);
 });
+
+test("with access to one project, the new incident form has it chosen already", async ({ page }) => {
+  await demo(page);
+  // Only the project list is narrowed to its first project; everything else is the demo as it is.
+  let name = "";
+  await page.route("**/api/v1/projects", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const projects = (await response.json()) as { name: string }[];
+    name = projects[0]!.name;
+    await route.fulfill({ response, json: projects.slice(0, 1) });
+  });
+  await page.goto("/incidents/new");
+  await expect.poll(() => name).not.toBe("");
+  await expect(page.getByLabel("Project")).toHaveText(name);
+});
