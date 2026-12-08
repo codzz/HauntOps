@@ -14,19 +14,18 @@ const container = "mx-auto w-full max-w-[88rem] px-4 md:px-8";
  * The single page header: the trail above, the title large, the page's actions on the right. The last crumb is the
  * page's h1 unless the page renders its own title in the body (detail pages).
  */
-export function PageHeader({ crumbs, actions, extra, titleInBody = false, className }: {
+export function PageHeader({ crumbs, actions, extra, titleInBody = false }: {
   crumbs: Crumb[];
   actions?: React.ReactNode;
   /** Shown right after the title, for example a count or a DEMO DATA label. */
   extra?: React.ReactNode;
   titleInBody?: boolean;
-  className?: string;
 }) {
   const current = crumbs[crumbs.length - 1];
   // A single-section page needs no trail: its title already says where you are.
   const trail = titleInBody ? crumbs : crumbs.slice(0, -1);
   return (
-    <header className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-3", className)}>
+    <header className={cn("flex flex-wrap justify-between gap-x-6 gap-y-3", trail.length > 0 ? "items-end" : "items-center")}>
       <div className="min-w-0 space-y-1">
         {trail.length > 0 && (
           <nav aria-label="Breadcrumb">
@@ -75,13 +74,6 @@ const widths = {
   narrow: "max-w-2xl",
 } as const;
 
-/**
- * Reading pages and forms are asymmetric on large screens: the title holds a column of its own on the left and stays in
- * view, the content takes the measure it needs beside it.
- */
-const split = "xl:grid xl:grid-cols-[14rem_minmax(0,1fr)] 2xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-start xl:gap-8 xl:space-y-0";
-const rail = "xl:sticky xl:top-8 xl:flex-col xl:items-start xl:justify-start";
-
 /** Header plus a width-capped body. Every screen inside the app shell renders exactly one of these. */
 export function Page({ crumbs, actions, extra, titleInBody, width = "wide", children }: {
   crumbs: Crumb[];
@@ -93,9 +85,10 @@ export function Page({ crumbs, actions, extra, titleInBody, width = "wide", chil
 }) {
   return (
     <div className={cn(container, "pt-6 pb-12 md:pt-8")}>
-      <div className={cn("space-y-6", width !== "wide" && split)}>
-        <PageHeader crumbs={crumbs} actions={actions} extra={extra} titleInBody={titleInBody} className={width === "wide" ? undefined : rail} />
-        <div className={cn("min-w-0", widths[width])}>{children}</div>
+      {/* Title and content share one column, so their edges always line up. */}
+      <div className={cn("mx-auto w-full space-y-6", widths[width])}>
+        <PageHeader crumbs={crumbs} actions={actions} extra={extra} titleInBody={titleInBody} />
+        <div className="min-w-0">{children}</div>
       </div>
     </div>
   );

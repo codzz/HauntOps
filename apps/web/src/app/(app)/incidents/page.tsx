@@ -183,10 +183,10 @@ function IncidentsView() {
       extra={data && <CountPill>{data.total}</CountPill>}
       actions={<span className="flex items-center gap-2"><ExportLinks what="incidents" href={(f) => exportPath(params, f)} /><CreateIncidentLink /></span>}
     >
-      <div className="space-y-4">
+      <div className="space-y-3">
         {/* Filter toolbar: every control is 32px high so the row reads as one line. */}
-        <div role="search" className="flex flex-wrap items-center gap-2">
-          <label className="relative w-full sm:w-64">
+        <div role="search" className="panel flex flex-wrap items-center gap-2 p-2">
+          <label className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
             <span className="sr-only">Search incidents</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input aria-label="Search incidents" placeholder="Search title or description" value={text} onChange={(e) => setText(e.target.value)} className="pl-8" />
