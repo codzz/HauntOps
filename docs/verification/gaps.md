@@ -31,10 +31,10 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M5 other repository hosts | **Fixed** (Phase 1): GitLab (gitlab.com and self-hosted), Azure DevOps and GitHub Enterprise Server per project, with connection tests and a private-address guard. Tested against fake APIs; not yet checked against real accounts. Bitbucket is still not supported. |
 | M6 rename services | **Fixed** (0.3.0). |
 | M7 user administration | **Fixed** (disable, administrator role, temporary password). |
-| M8 forgot password, email | **Partly.** Administrators can reset a password; there is still no email or self-service reset. |
+| M8 forgot password, email | **Fixed** (Phase 5). With SMTP configured, people reset their own password from the sign-in page; without it, administrators copy a reset link from Settings (docs/accounts.md). |
 | M9 members | **Fixed** (Phase 5): roles can be changed, and administrators invite people by email or link, optionally into a project. |
 | M10 single sign-on, MFA | **Fixed** (Phase 5): OpenID Connect single sign-on, authenticator-app two-step sign-in with recovery codes, password reset and email change by email. Tested against a fake identity provider and a recording email sender; not yet checked against a real provider or SMTP server. Requiring MFA for everyone, passkeys and SAML are not done. |
-| M11 own name and email | **Partly.** The display name can be changed in Settings; email cannot be changed. |
+| M11 own name and email | **Fixed** (Phase 5). The display name and the email address can be changed in Settings; a new address is confirmed by email (docs/accounts.md). |
 | M12 edit and delete incidents | **Fixed.** |
 | M13 cancel investigations | **Fixed.** |
 | M14 assignee and comments | **Fixed** (0.3.0). |
@@ -53,7 +53,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M27 edit the outgoing text | **Not done.** |
 | M28 retry a failed action | **Fixed** (0.3.0). |
 | M29 hypothesis feedback | **Fixed** (0.3.0): verdicts and an accuracy widget. |
-| M30 report formats, postmortem | **Partly** (0.3.0): a printable postmortem page (print or save as PDF from the browser); the report itself is not editable. |
+| M30 report formats, postmortem | **Fixed** (0.3.0 and Phase 7). A printable postmortem page (print or save as PDF), Markdown download, and report text that project members edit with every version kept (docs/api.md). The structured report (hypotheses, timeline) is not editable. |
 | M31 compare investigations | **Not done.** |
 | M32 new incident extras | **Partly.** A draft is kept across reloads and expired sessions; no attachments, no auto-start. |
 | M33 incident list filters | **Fixed** (0.3.0): source, assignee and creation date. |
