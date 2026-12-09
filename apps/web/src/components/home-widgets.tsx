@@ -3,23 +3,15 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import {
-  Activity,
-  ArrowUpRight,
   ChevronDown,
   CircleCheck,
   CircleDashed,
   CircleDot,
   Eye,
   ListFilter,
-  Moon,
   Plus,
-  ShieldCheck,
-  Siren,
   SlidersHorizontal,
-  Sun,
-  Sunset,
-  TriangleAlert,
-} from "lucide-react";
+  } from "lucide-react";
 import { OriginBadge, SeverityBadge } from "@/components/badges";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -54,40 +46,35 @@ export type WidgetId = (typeof WIDGETS)[number]["id"];
 
 const rowFocus = "outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
-/** The icon follows the local time of day; it is not weather. */
-function DayIcon({ hour }: { hour: number }) {
-  const Icon = hour >= 6 && hour < 17 ? Sun : hour >= 17 && hour < 20 ? Sunset : Moon;
-  return <Icon aria-hidden className="size-3.5 text-warning" strokeWidth={1.75} />;
-}
-
-/** Greeting on the left, the one primary action on the right. */
-export function Greeting({ name, canCreate }: { name: string | null; canCreate: boolean }) {
+/** One quiet line under the page title: who is looking, and when. */
+export function Greeting({ name }: { name: string | null }) {
   const now = useMinute();
   // Before the clock is known (server render, hydration) say nothing time-specific, so nothing mismatches.
   const date = now ? new Date(now) : null;
   const hello = date ? partOfDay(date.getHours()) : "Welcome";
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="space-y-1.5">
-        <p className="text-2xl leading-8 font-semibold tracking-tight">{name ? `${hello}, ${name}` : hello}</p>
-        <p className="flex h-5 items-center gap-1.5 text-muted-foreground">
-          {date && (
-            <>
-              <DayIcon hour={date.getHours()} />
-              <time dateTime={date.toISOString()}>
-                {date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
-              </time>
-            </>
-          )}
-        </p>
-      </div>
-      {canCreate && (
-        <Link href="/incidents/new" data-slot="button" className={buttonVariants({ className: "px-3" })}>
-          <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-          Create incident
-        </Link>
-      )}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] leading-6">
+      <p className="font-medium">{name ? `${hello}, ${name}` : hello}</p>
+      <p className="flex h-6 items-center gap-1.5 text-muted-foreground">
+        {date && (
+          <>
+            <time dateTime={date.toISOString()}>
+              {date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+            </time>
+          </>
+        )}
+      </p>
     </div>
+  );
+}
+
+/** The page's one primary action. */
+export function CreateIncidentAction() {
+  return (
+    <Link href="/incidents/new" data-slot="button" className={buttonVariants({ className: "px-3" })}>
+      <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+      Create incident
+    </Link>
   );
 }
 
@@ -104,7 +91,7 @@ export function ManageWidgets({
   const anyHidden = WIDGETS.some((w) => hidden.has(w.id));
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" size="sm" />}>
+      <PopoverTrigger render={<Button variant="outline" />}>
         <SlidersHorizontal aria-hidden data-icon="inline-start" strokeWidth={1.75} />
         Manage widgets
       </PopoverTrigger>
@@ -136,7 +123,7 @@ export function ManageWidgets({
   );
 }
 
-/** A titled panel: 14px title with an optional note and label, a control on the right, content below. */
+/** A titled panel: 15px title with an optional note and label, a control on the right, content below. */
 export function Widget({
   title,
   description,
@@ -153,8 +140,8 @@ export function Widget({
   className?: string;
 }) {
   return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col rounded-lg border bg-card", className)}>
-      <div className="flex items-start justify-between gap-3 px-4 pt-3.5 pb-3">
+    <section aria-label={title} className={cn("flex min-w-0 flex-col border-t border-foreground/30", className)}>
+      <div className="flex items-start justify-between gap-3 pt-2.5 pb-2">
         <div className="min-w-0 space-y-0.5">
           <h2 className="flex flex-wrap items-center gap-2 text-sm leading-6 font-semibold">
             {title}
@@ -164,72 +151,63 @@ export function Widget({
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
-      <div className="flex-1 px-4 pb-4">{children}</div>
+      <div className="flex-1">{children}</div>
     </section>
   );
 }
 
 function PanelSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("space-y-4 rounded-lg border bg-card p-4", className)}>
+    <div className={cn("space-y-4 border-t pt-3", className)}>
       <Skeleton className="h-4 w-36" />
       <Skeleton className="h-full min-h-32 w-full" />
     </div>
   );
 }
 
-/** Same shape as the loaded page: KPI strip, then a wide and a narrow column. */
+const overviewColumns = "grid items-start gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,1fr)_19rem] 2xl:grid-cols-[minmax(0,1fr)_22rem]";
+const kpiGrid = "grid grid-cols-2 gap-x-4 border-y md:grid-cols-4 md:gap-x-0 md:divide-x";
+
+/** Same shape as the loaded page: the four counts over the wide column, the narrow column beside them. */
 export function HomeSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="space-y-6">
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="space-y-3 bg-card p-4">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-7 w-12" />
-            <Skeleton className="h-3 w-32" />
-          </div>
-        ))}
-      </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <PanelSkeleton className="h-80 lg:col-span-2" />
+    <div role="status" aria-label="Loading" className={overviewColumns}>
+      <div className="space-y-4">
+        <div className={kpiGrid}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-2 py-3 md:px-4 md:first:pl-0">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-7 w-10" />
+            </div>
+          ))}
+        </div>
         <PanelSkeleton className="h-80" />
       </div>
+      <PanelSkeleton className="h-80" />
     </div>
   );
 }
 
-function Kpi({
-  href,
-  icon: Icon,
-  label,
-  value,
-  note,
-  tone,
-}: {
+export { overviewColumns };
+
+function Count({ href, label, value, note, tone }: {
   href: string;
-  icon: typeof Siren;
   label: string;
   value: string;
   note: string;
-  tone?: "alert";
+  /** Set only when the number asks for something: danger to look, action to decide. */
+  tone?: "danger" | "action";
 }) {
   return (
-    <Link href={href} className={cn("group flex flex-col gap-2.5 bg-card p-4 transition-colors hover:bg-accent/50", rowFocus)}>
-      <span className="order-2 flex items-start justify-between gap-2 text-muted-foreground lg:order-1">
-        <span className="flex min-w-0 items-start gap-2 leading-5">
-          <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", tone === "alert" && "text-destructive")} strokeWidth={1.75} />
-          <span>{label}</span>
-        </span>
-        <ArrowUpRight aria-hidden className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
-      </span>
-      <span className={cn("order-1 text-[28px] leading-none font-semibold tracking-tight tabular-nums lg:order-2", tone === "alert" && "text-destructive")}>{value}</span>
-      <span className="order-3 text-xs text-muted-foreground">{note}</span>
+    <Link href={href} className={cn("group flex min-w-0 flex-col py-3 transition-colors hover:bg-muted/60 motion-reduce:transition-none md:px-4 md:first:pl-0", rowFocus)}>
+      <span className="text-[13px] font-medium underline-offset-4 group-hover:underline">{label}</span>
+      <span className={cn("text-2xl leading-9 font-semibold tabular-nums", tone === "danger" && "text-destructive", tone === "action" && "text-primary")}>{value}</span>
+      <span className="text-xs leading-4 text-muted-foreground">{note}</span>
     </Link>
   );
 }
 
-/** Four counts in one strip. Every number comes from the dashboard API; nothing is estimated. */
+/** Four counts, each a way into its list. Every number comes from the dashboard API; nothing is estimated. */
 export function NeedsAttention({
   open,
   investigating,
@@ -249,23 +227,22 @@ export function NeedsAttention({
   return (
     <section aria-label="Needs attention">
       <h2 className="sr-only">Needs attention</h2>
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-4">
-        <Kpi href="/incidents" icon={CircleDashed} label="Open incidents" value={String(open)} note={`${createdLastWeek} created in the last 7 days`} />
-        <Kpi href="/incidents" icon={CircleDot} label="Investigating" value={String(investigating)} note="Being investigated now" />
-        <Kpi
+      <div className={kpiGrid}>
+        <Count href="/incidents" label="Open incidents" value={String(open)} note={`${createdLastWeek} created in the last 7 days`} />
+        <Count href="/incidents" label="Investigating" value={String(investigating)} note="Being investigated now" />
+        <Count
           href="/incidents"
-          icon={TriangleAlert}
           label="High or critical, unresolved"
           value={String(criticalOrHigh)}
           note={`Of ${unresolved} unresolved`}
-          tone={criticalOrHigh > 0 ? "alert" : undefined}
+          tone={criticalOrHigh > 0 ? "danger" : undefined}
         />
-        <Kpi
+        <Count
           href="/approvals"
-          icon={ShieldCheck}
           label="Actions waiting for approval"
           value={pendingApprovals === null ? "n/a" : String(pendingApprovals)}
           note={pendingApprovals === null ? "Could not load approvals" : pendingApprovals === 0 ? "Nothing to review" : "Nothing runs until approved"}
+          tone={pendingApprovals ? "action" : undefined}
         />
       </div>
     </section>
@@ -285,7 +262,7 @@ function IncidentLine({ incident, now }: { incident: Incident; now: number }) {
     <li>
       <Link
         href={`/incidents/${incident.id}`}
-        className={cn("flex min-h-9 flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md px-2 py-1.5 transition-colors hover:bg-accent/60", rowFocus)}
+        className={cn("flex min-h-9 flex-wrap items-center gap-x-2.5 gap-y-1 py-1.5 transition-colors hover:bg-muted/60", rowFocus)}
       >
         <StatusIcon aria-label={incident.status} className={cn("size-4 shrink-0", className)} strokeWidth={2} />
         <span className="flex min-w-0 flex-1 basis-56 items-baseline gap-2">
@@ -308,7 +285,7 @@ export function IncidentList({ incidents, empty }: { incidents: Incident[]; empt
   const now = useMinute();
   if (incidents.length === 0) return <p className="grid min-h-24 place-items-center px-4 text-center text-muted-foreground">{empty}</p>;
   return (
-    <ul className="-mx-2">
+    <ul className="divide-y">
       {incidents.map((i) => <IncidentLine key={i.id} incident={i} now={now} />)}
     </ul>
   );
@@ -381,29 +358,19 @@ export function AgentActivity({ events }: { events: RecentEvent[] }) {
     );
   }
   return (
-    <ol className="-mx-2">
-      {events.slice(0, ACTIVITY_ROWS).map((e, i, shown) => (
-        <li key={e.id} className="relative">
-          {/* A thin rail joins consecutive events, like the incident timeline. */}
-          {i < shown.length - 1 && <span aria-hidden className="absolute top-8 bottom-0 left-[17px] w-px bg-border" />}
-          <Link
-            href={`/incidents/${e.incidentId}`}
-            className={cn("flex gap-2.5 rounded-md px-2 py-2 transition-colors hover:bg-accent/60", rowFocus)}
-          >
-            <span aria-hidden className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border bg-card">
-              <Activity className="size-3 text-muted-foreground" strokeWidth={2} />
+    <ol className="divide-y">
+      {events.slice(0, ACTIVITY_ROWS).map((e) => (
+        <li key={e.id}>
+          <Link href={`/incidents/${e.incidentId}`} className={cn("block py-2 transition-colors hover:bg-muted/60", rowFocus)}>
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="truncate font-medium">{eventLabel({ type: e.type, payload: {} })}</span>
+              <time dateTime={e.createdAt} title={new Date(e.createdAt).toLocaleString()} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                {timeAgo(e.createdAt, now)}
+              </time>
             </span>
-            <span className="min-w-0 flex-1 space-y-0.5">
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="truncate font-medium">{eventLabel({ type: e.type, payload: {} })}</span>
-                <time dateTime={e.createdAt} title={new Date(e.createdAt).toLocaleString()} className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {timeAgo(e.createdAt, now)}
-                </time>
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="min-w-0 truncate text-xs text-muted-foreground">{e.incidentTitle}</span>
-                <OriginBadge origin={e.origin} className="shrink-0" />
-              </span>
+            <span className="flex items-center gap-2">
+              <span className="min-w-0 truncate text-xs text-muted-foreground">{e.incidentTitle}</span>
+              <OriginBadge origin={e.origin} className="shrink-0" />
             </span>
           </Link>
         </li>

@@ -111,7 +111,7 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
   return (
     <div className="space-y-5">
       {/* One line: what the latest investigation is doing, and the single action that starts the next one. */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 py-2 pr-2 pl-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 panel py-2.5 pr-2.5 pl-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {investigation ? (
             <>
@@ -154,7 +154,7 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
       {tab === "summary" && (
         <TabPanel id="summary">
           <div className="space-y-5">
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
               <Card className="gap-4">
                 <CardContent className="space-y-5">
                   <IncidentDetails incident={incident} onChanged={onIncidentChanged} />

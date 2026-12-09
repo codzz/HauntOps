@@ -1,10 +1,10 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { Siren } from "lucide-react";
+
 import { OriginBadge, SeverityBadge, SourceLabel, StatusBadge } from "@/components/badges";
 import { IncidentWorkspace } from "@/components/incident-workspace";
-import { Page } from "@/components/page";
+import { Page, titleClass } from "@/components/page";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { isDetectedFromLogs } from "@/lib/event-labels";
 import type { Incident, Project } from "@/lib/types";
@@ -18,7 +18,7 @@ export default function IncidentDetailPage() {
   const project = useApi<Project>(incident ? `/projects/${incident.projectId}` : null);
 
   const crumbs = [
-    { label: "Incidents", href: "/incidents", icon: Siren },
+    { label: "Incidents", href: "/incidents" },
     ...(incident ? [{ label: incident.projectName, href: `/projects/${incident.projectId}` }, { label: incident.title }] : []),
   ];
 
@@ -29,7 +29,7 @@ export default function IncidentDetailPage() {
       {incident && (
         <div className="space-y-6">
           <div className="space-y-3">
-            <h1 className="text-2xl leading-8 font-semibold tracking-tight text-balance">{incident.title}</h1>
+            <h1 className={titleClass}>{incident.title}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
               <StatusBadge status={incident.status} />
               <SeverityBadge severity={incident.severity} />

@@ -82,7 +82,7 @@ function Verdict({ h, onChanged }: { h: Hypothesis; onChanged: () => void }) {
 function HypothesisCard({ h, onChanged }: { h: Hypothesis; onChanged: () => void }) {
   const leading = h.rank === 1;
   return (
-    <li className={cn("overflow-hidden rounded-lg border bg-card", leading && "border-primary/40 ring-1 ring-primary/15")}>
+    <li className={cn("overflow-hidden panel", leading && "border-primary/40 ring-1 ring-primary/15")}>
       <div className="flex gap-4 p-4">
         <span
           aria-hidden
@@ -152,7 +152,7 @@ export function HypothesisList({ investigationId, refreshKey }: { investigationI
       {loading && !data && <LoadingBlock rows={2} />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && data.length === 0 && (
-        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground">No hypotheses yet. They appear when the analyst and critic stage finishes.</p>
+        <p className="panel px-4 py-8 text-center text-muted-foreground">No hypotheses yet. They appear when the analyst and critic stage finishes.</p>
       )}
       {data && data.length > 0 && <ol className="space-y-3">{data.map((h) => <HypothesisCard key={h.id} h={h} onChanged={reload} />)}</ol>}
       {page.data && <CappedNote shown={page.data.items.length} total={page.data.total} noun="hypotheses" />}

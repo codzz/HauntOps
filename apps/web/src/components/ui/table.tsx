@@ -23,7 +23,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b [&_tr]:border-border", className)}
+      className={cn("[&_tr]:border-b [&_tr]:border-foreground/30", className)}
       {...props}
     />
   )
@@ -64,7 +64,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-8 px-3 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground",
+        "h-8 px-2 first:pl-0 last:pr-0 sm:px-3 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground",
         className
       )}
       {...props}
@@ -76,7 +76,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("h-9 px-3 align-middle text-[13px] whitespace-nowrap", className)}
+      className={cn("h-9 px-2 first:pl-0 last:pr-0 sm:px-3 align-middle text-[13px] whitespace-nowrap", className)}
       {...props}
     />
   )

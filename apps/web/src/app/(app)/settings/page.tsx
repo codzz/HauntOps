@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { Activity, CircleCheck, KeyRound, LogOut, Settings, UserPlus } from "lucide-react";
+import { Activity, CircleCheck, KeyRound, LogOut, UserPlus } from "lucide-react";
 import { ConfirmButton } from "@/components/confirm-button";
 import { OriginBadge } from "@/components/badges";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
@@ -193,7 +193,7 @@ function UsersTable({ version, meId }: { version: number; meId: string | null })
       </TableRow>
     </TableHeader>
   );
-  const panel = "overflow-x-auto rounded-md border bg-card";
+  const panel = "overflow-x-auto";
 
   if (error) return <ErrorBlock message={error} onRetry={reload} />;
   if (!data) {
@@ -349,7 +349,7 @@ export default function SettingsPage() {
   useScrollToHash(ready);
 
   return (
-    <Page crumbs={[{ label: "Settings", icon: Settings }]} width="default">
+    <Page crumbs={[{ label: "Settings" }]} width="default">
     <div className="space-y-6">
 
       <Card>

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { FunnelX, Plus, Search, Siren } from "lucide-react";
+import { FunnelX, Plus, Search } from "lucide-react";
 import { OriginBadge, SeverityBadge, SeverityLabel, SourceLabel, StatusBadge, StatusLabel } from "@/components/badges";
 import { ExportLinks } from "@/components/export-links";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
-import { Page } from "@/components/page";
+import { CountPill, Page } from "@/components/page";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -118,7 +118,7 @@ function CreateIncidentLink() {
   );
 }
 
-const crumbs = [{ label: "Incidents", icon: Siren }];
+const crumbs = [{ label: "Incidents" }];
 
 function IncidentsView() {
   const params = useListParams(listConfig);
@@ -175,18 +175,18 @@ function IncidentsView() {
       </TableRow>
     </TableHeader>
   );
-  const panel = "overflow-x-auto rounded-md border bg-card";
+  const panel = "overflow-x-auto";
 
   return (
     <Page
       crumbs={crumbs}
-      extra={data && <span className="ml-1 rounded bg-secondary px-1.5 text-xs font-medium text-muted-foreground tabular-nums">{data.total}</span>}
+      extra={data && <CountPill>{data.total}</CountPill>}
       actions={<span className="flex items-center gap-2"><ExportLinks what="incidents" href={(f) => exportPath(params, f)} /><CreateIncidentLink /></span>}
     >
-      <div className="space-y-4">
+      <div className="space-y-3">
         {/* Filter toolbar: every control is 32px high so the row reads as one line. */}
         <div role="search" className="flex flex-wrap items-center gap-2">
-          <label className="relative w-full sm:w-64">
+          <label className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
             <span className="sr-only">Search incidents</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input aria-label="Search incidents" placeholder="Search title or description" value={text} onChange={(e) => setText(e.target.value)} className="pl-8" />
@@ -258,7 +258,7 @@ function IncidentsView() {
           loading && (
             <div data-slot="table-panel" className={panel}>
               <Table aria-label="Incidents">{header}</Table>
-              <div className="border-t px-3 py-2">
+              <div className="py-2">
                 <LoadingBlock rows={6} rowClassName="h-10 rounded-sm" />
               </div>
             </div>
@@ -290,7 +290,7 @@ function IncidentsView() {
                       </div>
                       {isDetectedFromLogs(i.source) && <SourceLabel source={i.source} className="flex text-xs text-muted-foreground" />}
                     </TableCell>
-                    <TableCell className="hidden max-w-48 sm:table-cell">
+                    <TableCell className="hidden max-w-72 sm:table-cell">
                       <p className="truncate">{i.projectName}</p>
                       {i.serviceName && <p className="truncate text-xs text-muted-foreground">{i.serviceName}</p>}
                     </TableCell>

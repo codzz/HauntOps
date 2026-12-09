@@ -54,7 +54,7 @@ export function SortableHeader<K extends string>({ label, sortKey, params, align
   );
 }
 
-const footerStrip = "flex h-10 items-center justify-between gap-3 border-t px-3 text-xs text-muted-foreground";
+const footerStrip = "flex h-10 items-center justify-between gap-3 border-t text-xs text-muted-foreground";
 
 /**
  * The table panel's footer strip: "51–100 of 312" on the left; "Rows per page" and the previous and next

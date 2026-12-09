@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bar, BarChart, CartesianGrid, Label, Pie, PieChart, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { OriginBadge } from "@/components/badges";
 import { Widget } from "@/components/home-widgets";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
@@ -99,8 +99,8 @@ export function IncidentTrend({ trends }: { trends: DashboardTrends }) {
                 />
               }
             />
-            <Bar dataKey="created" fill="var(--color-created)" radius={[3, 3, 0, 0]} maxBarSize={14} isAnimationActive={!reduce} />
-            <Bar dataKey="resolved" fill="var(--color-resolved)" radius={[3, 3, 0, 0]} maxBarSize={14} isAnimationActive={!reduce} />
+            <Bar dataKey="created" fill="var(--color-created)" maxBarSize={14} isAnimationActive={!reduce} />
+            <Bar dataKey="resolved" fill="var(--color-resolved)" maxBarSize={14} isAnimationActive={!reduce} />
           </BarChart>
         </ChartContainer>
       )}
@@ -117,67 +117,38 @@ const severityConfig = {
   Low: { label: "Low", color: "var(--chart-5)" },
 } satisfies ChartConfig;
 
-/** Unresolved incidents split by severity: a donut for shape, a legend with exact counts for reading. */
+/** Unresolved incidents split by severity: one bar for the proportion, a list with the exact counts for reading. */
 export function SeverityBreakdown({ trends }: { trends: DashboardTrends }) {
-  const reduce = useReducedMotion();
   const counts = new Map(trends.unresolvedBySeverity.map((s) => [s.severity, s.count]));
-  const rows = SEVERITY_ORDER.map((s) => ({ severity: s, count: counts.get(s) ?? 0, fill: `var(--color-${s})` }));
+  const rows = SEVERITY_ORDER.map((s) => ({ severity: s, count: counts.get(s) ?? 0 }));
   const total = rows.reduce((n, r) => n + r.count, 0);
 
   return (
-    <Widget title="Unresolved by severity" description="Open and investigating incidents" badge={<DemoNote trends={trends} />}>
+    <Widget title="Unresolved by severity" badge={<DemoNote trends={trends} />}>
       {total === 0 ? (
         <ChartEmpty>Nothing is unresolved.</ChartEmpty>
       ) : (
-        <div className="grid grid-cols-[9rem_1fr] items-center gap-5">
-          <ChartContainer
-            config={severityConfig}
+        <>
+          <div
             role="img"
             aria-label={`${total} unresolved: ${rows.map((r) => `${r.count} ${r.severity.toLowerCase()}`).join(", ")}.`}
-            className="aspect-square w-36"
+            className="flex h-2 gap-px"
           >
-            <PieChart>
-              <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="severity" />} />
-              <Pie
-                data={rows.filter((r) => r.count > 0)}
-                dataKey="count"
-                nameKey="severity"
-                innerRadius={46}
-                outerRadius={68}
-                paddingAngle={2}
-                cornerRadius={3}
-                strokeWidth={0}
-                isAnimationActive={!reduce}
-              >
-                <Label
-                  content={({ viewBox }) => {
-                    if (!viewBox || !("cx" in viewBox) || viewBox.cx === undefined || viewBox.cy === undefined) return null;
-                    return (
-                      <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                        <tspan x={viewBox.cx} y={viewBox.cy - 6} className="fill-foreground text-2xl font-semibold tabular-nums">
-                          {total}
-                        </tspan>
-                        <tspan x={viewBox.cx} y={viewBox.cy + 14} className="fill-muted-foreground text-[11px]">
-                          unresolved
-                        </tspan>
-                      </text>
-                    );
-                  }}
-                />
-              </Pie>
-            </PieChart>
-          </ChartContainer>
-          <ul className="space-y-2">
+            {rows.filter((r) => r.count > 0).map((r) => (
+              <span key={r.severity} style={{ flexGrow: r.count, background: severityConfig[r.severity].color }} />
+            ))}
+          </div>
+          <ul className="mt-1 divide-y">
             {rows.map((r) => (
-              <li key={r.severity} className="flex items-center gap-2">
-                <span aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: severityConfig[r.severity].color }} />
+              <li key={r.severity} className="flex items-center gap-2 py-1.5">
+                <span aria-hidden className="size-2 shrink-0" style={{ background: severityConfig[r.severity].color }} />
                 <span className="flex-1">{r.severity}</span>
                 <span className="w-8 text-right font-medium tabular-nums">{r.count}</span>
                 <span className="w-9 text-right text-xs text-muted-foreground tabular-nums">{Math.round((r.count / total) * 100)}%</span>
               </li>
             ))}
           </ul>
-        </div>
+        </>
       )}
     </Widget>
   );
@@ -189,7 +160,7 @@ export function ProjectBreakdown({ trends }: { trends: DashboardTrends }) {
   const max = Math.max(1, ...items.map((p) => p.count));
 
   return (
-    <Widget title="Unresolved by project" description={items.length > 0 ? `Top ${items.length}` : undefined} badge={<DemoNote trends={trends} />}>
+    <Widget title="Unresolved by project" badge={<DemoNote trends={trends} />}>
       {items.length === 0 ? (
         <ChartEmpty>No project has unresolved incidents.</ChartEmpty>
       ) : (
@@ -205,7 +176,7 @@ export function ProjectBreakdown({ trends }: { trends: DashboardTrends }) {
                   <span className="shrink-0 font-medium tabular-nums">{p.count}</span>
                 </span>
                 {/* Length encodes the count relative to the busiest project; the number above is the value. */}
-                <span aria-hidden className="block h-1.5 rounded-full bg-primary" style={{ width: `${Math.max(2, (p.count / max) * 100)}%` }} />
+                <span aria-hidden className="block h-1 bg-chart-1" style={{ width: `${Math.max(2, (p.count / max) * 100)}%` }} />
               </Link>
             </li>
           ))}

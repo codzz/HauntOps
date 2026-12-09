@@ -16,8 +16,8 @@ export const tone = {
   muted: "border-border bg-muted text-muted-foreground",
 } as const;
 
-/** Outlined 24px property chip with a leading state icon. Colour sits on the icon, the label stays readable ink. */
-const chip = "h-6 gap-1.5 rounded-md border-border bg-background px-2 font-medium text-foreground [&>svg]:size-3.5!";
+/** A state as an icon and a word. Colour sits on the icon only, so a table of them stays readable. */
+const chip = "h-6 gap-1.5 border-0 bg-transparent px-0 text-[13px] font-normal text-foreground [&>svg]:size-3.5!";
 
 export const severityIcon: Record<Severity, { icon: typeof SignalHigh; className: string }> = {
   Critical: { icon: OctagonAlert, className: "text-destructive" },
@@ -29,7 +29,7 @@ export const severityIcon: Record<Severity, { icon: typeof SignalHigh; className
 export function SeverityBadge({ severity }: { severity: Severity }) {
   const { icon: Icon, className } = severityIcon[severity];
   return (
-    <Badge variant="outline" className={chip}>
+    <Badge variant="outline" className={cn(chip, severity === "Critical" && "font-semibold text-destructive")}>
       <Icon aria-hidden className={className} strokeWidth={2} />
       {severity}
     </Badge>
@@ -93,7 +93,7 @@ export function OriginBadge({ origin, className }: { origin: DataOrigin; classNa
   return (
     <Badge
       variant="outline"
-      className={cn("h-6 rounded-md px-2 text-[11px] font-semibold tracking-wide", tone.warning, className)}
+      className={cn("h-5 rounded-[3px] px-1.5 text-[10px] font-semibold tracking-wide", tone.warning, className)}
       title={`${label}: not live evidence`}
     >
       {label}

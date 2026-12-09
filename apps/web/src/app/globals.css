@@ -52,36 +52,35 @@
 }
 
 /*
- * Product palette after the observed Plane product guide (docs in DESIGN.md of the reference pack): a pale grey frame,
- * white panels, 1px hairlines, navy ink and one action colour, the green from the logo. Colour beyond that is reserved for
- * state: severity, status and the DEMO DATA label.
+ * An engineer's ledger: a white work area, thin rules and small corners, navy ink and one action colour, the green from the
+ * logo. Colour beyond that means something (severity, status, DEMO DATA). Text keeps at least 7:1 on its surface.
  */
 :root {
-  --frame: #f2f2f3;
+  --frame: #eff1f2;
   --background: #ffffff;
-  --foreground: #131F2F;
+  --foreground: #101a28;
   --card: #ffffff;
-  --card-foreground: #131F2F;
+  --card-foreground: #101a28;
   --popover: #ffffff;
-  --popover-foreground: #131F2F;
-  --primary: #047A62;
+  --popover-foreground: #101a28;
+  --primary: #03604d;
   --primary-foreground: #ffffff;
-  --secondary: #f2f2f3;
-  --secondary-foreground: #131F2F;
-  --muted: #f5f5f6;
-  --muted-foreground: #5d6265;
-  --accent: #efeff0;
-  --accent-foreground: #131F2F;
-  --destructive: #b83a3b;
-  --border: #e1e2e3;
-  --input: #d5d7d9;
-  --ring: #047A62;
-  --chart-1: #34496B;
-  --chart-2: #047A62;
+  --secondary: #eff1f2;
+  --secondary-foreground: #101a28;
+  --muted: #f4f5f6;
+  --muted-foreground: #454d57;
+  --accent: #eceef0;
+  --accent-foreground: #101a28;
+  --destructive: #8a1f23;
+  --border: #e5e7ea;
+  --input: #d3d7dc;
+  --ring: #03604d;
+  --chart-1: #34496b;
+  --chart-2: #047a62;
   --chart-3: #e6a120;
   --chart-4: #b83a3b;
   --chart-5: #5d6265;
-  --radius: 0.375rem;
+  --radius: 0.25rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #313435;
   --sidebar-primary: #047A62;
@@ -90,35 +89,35 @@
   --sidebar-accent-foreground: #131F2F;
   --sidebar-border: #e1e2e3;
   --sidebar-ring: #047A62;
-  --success: #37ae54;
+  --success: #1e7f3c;
   --warning: #e6a120;
 }
 
 .dark {
-  --frame: #0B0F15;
-  --background: #131922;
-  --foreground: #EEF2F6;
-  --card: #18202B;
-  --card-foreground: #EEF2F6;
-  --popover: #18202B;
-  --popover-foreground: #EEF2F6;
-  --primary: #2CC39C;
-  --primary-foreground: #0C1017;
-  --secondary: #1F2935;
-  --secondary-foreground: #EEF2F6;
-  --muted: #1B2430;
-  --muted-foreground: #9AA6B5;
-  --accent: #222D3A;
-  --accent-foreground: #EEF2F6;
-  --destructive: #e5605f;
-  --border: rgb(255 255 255 / 0.09);
-  --input: rgb(255 255 255 / 0.14);
-  --ring: #2CC39C;
-  --chart-1: #8EA6C8;
-  --chart-2: #2CC39C;
+  --frame: #0c0f13;
+  --background: #151a21;
+  --foreground: #eef2f6;
+  --card: #151a21;
+  --card-foreground: #eef2f6;
+  --popover: #1b222b;
+  --popover-foreground: #eef2f6;
+  --primary: #3dd1a9;
+  --primary-foreground: #07110f;
+  --secondary: #202833;
+  --secondary-foreground: #eef2f6;
+  --muted: #1c232c;
+  --muted-foreground: #aab5c2;
+  --accent: #232c37;
+  --accent-foreground: #eef2f6;
+  --destructive: #ff9d9b;
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.15);
+  --ring: #3dd1a9;
+  --chart-1: #8ea6c8;
+  --chart-2: #3dd1a9;
   --chart-3: #f0b23d;
-  --chart-4: #e5605f;
-  --chart-5: #9AA6B5;
+  --chart-4: #ff7a78;
+  --chart-5: #9aa6b5;
   --sidebar: #131922;
   --sidebar-foreground: #D3DAE3;
   --sidebar-primary: #2CC39C;
@@ -129,6 +128,13 @@
   --sidebar-ring: #2CC39C;
   --success: #4cc26a;
   --warning: #f0b23d;
+}
+
+/* A ruled box, used only where something needs to be held together: a form, a record, a settings group. */
+@utility panel {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 @layer base {
