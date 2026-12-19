@@ -8,6 +8,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -18,9 +19,11 @@ from hauntops_worker.config import Settings
 from hauntops_worker.db import connect
 from hauntops_worker.detection import DetectionLimits, claim_next_detection, run_cycle
 from hauntops_worker.discovery import (
+    ClaimedDiscovery,
     claim_next_discovery,
     fail_exhausted_discoveries,
     process_discovery,
+    renew_discovery_lease,
 )
 from hauntops_worker.heartbeat import INTERVAL_SECONDS as HEARTBEAT_SECONDS
 from hauntops_worker.heartbeat import beat, sandbox_reachable
@@ -66,14 +69,15 @@ def build_provider(settings: Settings) -> ModelProvider:
 
 
 class Heartbeat:
-    """Renews the job lease on its own connection until stopped."""
+    """Renews a lease on its own connection until stopped."""
 
-    def __init__(self, settings: Settings, job: ClaimedJob) -> None:
+    def __init__(self, settings: Settings, work: str, renew: Callable[[psycopg.Connection[Any]], bool]) -> None:
         self._settings = settings
-        self._job = job
+        self._work = work
+        self._renew = renew
         self._stop = threading.Event()
         self.lost = threading.Event()
-        self._thread = threading.Thread(target=self._run, name=f"heartbeat-{job.id}", daemon=True)
+        self._thread = threading.Thread(target=self._run, name=f"heartbeat-{work}", daemon=True)
 
     def __enter__(self) -> Heartbeat:
         self._thread.start()
@@ -87,13 +91,30 @@ class Heartbeat:
         with connect(self._settings.database_url.get_secret_value()) as conn:
             while not self._stop.wait(self._settings.heartbeat_interval_seconds):
                 try:
-                    if not renew_lease(conn, self._job.id, self._settings.worker_id, self._settings.lease_seconds):
-                        log.warning("Lost the lease on job %s.", self._job.id)
+                    if not self._renew(conn):
+                        log.warning("Lost the lease on %s.", self._work)
                         self.lost.set()
                         return
                     touch(self._settings.health_file)  # a long job is still a healthy worker
                 except Exception:  # noqa: BLE001
-                    log.exception("Lease renewal failed for job %s.", self._job.id)
+                    log.exception("Lease renewal failed for %s.", self._work)
+
+
+def job_heartbeat(settings: Settings, job: ClaimedJob) -> Heartbeat:
+    return Heartbeat(settings, f"job {job.id}",
+                     lambda conn: renew_lease(conn, job.id, settings.worker_id, settings.lease_seconds))
+
+
+def run_discovery(conn: psycopg.Connection[Any], discovery: ClaimedDiscovery, settings: Settings, key: bytes | None) -> str:
+    """Run one claimed discovery, renewing its lease so a slow repository is not read twice."""
+
+    def renew(other: psycopg.Connection[Any]) -> bool:
+        return renew_discovery_lease(other, discovery.id, settings.worker_id, settings.lease_seconds)
+
+    with Heartbeat(settings, f"discovery {discovery.id}", renew):
+        return process_discovery(conn, discovery, settings.worker_id, settings.repos_root,
+                                 credentials_for(conn, discovery.project_id, key), settings.github_api_base,
+                                 settings.allow_private_hosts, config_for(conn, discovery.project_id))
 
 
 def touch(path: Path | None) -> None:
@@ -198,14 +219,11 @@ def run(settings: Settings, stop: threading.Event) -> None:
                                 stop.wait(settings.poll_interval_seconds)
                             continue
                         log.info("Claimed discovery %s (attempt %d).", discovery.id, discovery.attempts)
-                        log.info("Discovery %s finished: %s.", discovery.id,
-                                 process_discovery(conn, discovery, settings.worker_id, settings.repos_root,
-                                                   credentials_for(conn, discovery.project_id, key), settings.github_api_base,
-                                                   settings.allow_private_hosts, config_for(conn, discovery.project_id)))
+                        log.info("Discovery %s finished: %s.", discovery.id, run_discovery(conn, discovery, settings, key))
                         continue
                     log.info("Claimed job %s (attempt %d of %d).", job.id, job.attempts, job.max_attempts)
                     provider = providers.for_project(conn, job.project_id)
-                    with Heartbeat(settings, job):
+                    with job_heartbeat(settings, job):
                         outcome = process_job(conn, job, provider, settings)
                     log.info("Job %s finished: %s.", job.id, outcome)
         except Exception:  # noqa: BLE001 - database outages: wait and reconnect

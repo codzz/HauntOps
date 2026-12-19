@@ -515,7 +515,7 @@ def sweep() -> None:
         for _ in range(10):
             try:
                 os.kill(-1, signal.SIGKILL)
-            except ProcessLookupError:
+            except (ProcessLookupError, PermissionError):
                 pass
             _reap()
             time.sleep(0.01)
@@ -535,7 +535,7 @@ def sweep() -> None:
             # chain cannot slip between reading /proc and killing. The kernel never signals process 1 this way.
             try:
                 os.kill(-1, signal.SIGKILL)
-            except ProcessLookupError:
+            except (ProcessLookupError, PermissionError):
                 pass
         else:
             for pid in leftover:

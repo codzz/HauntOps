@@ -44,6 +44,11 @@ public sealed class ActionExecutor(HauntOpsDbContext db, SecretProtector protect
             return new ExecutionOutcome(ApprovalStatus.NotExecuted, "not executed: the stored credential cannot be decrypted with the current key. Save it again.", null);
         }
 
+        // The owner approved one destination. If the integration now points elsewhere, nothing is sent.
+        if (approval.DestinationFingerprint != Fingerprint(integration, secret))
+            return new ExecutionOutcome(ApprovalStatus.NotExecuted,
+                $"not executed: {kind} was not set up, or pointed somewhere else, when this action was proposed. Propose it again.", null);
+
         using var payload = JsonDocument.Parse(approval.Payload);
         try
         {
@@ -57,6 +62,38 @@ public sealed class ActionExecutor(HauntOpsDbContext db, SecretProtector protect
             return new ExecutionOutcome(ApprovalStatus.ExecutionFailed,
                 $"{kind} could not be reached ({(ex is TaskCanceledException ? "timed out" : ex.GetType().Name)}). It is unknown whether the action took effect; check {kind} before retrying.", null);
         }
+    }
+
+    /// <summary>
+    /// Where an action would be sent with this integration, or null when that cannot be told (not set up, or the stored
+    /// credential cannot be read). Recorded at proposal and compared before sending.
+    /// </summary>
+    public string? Destination(Integration? integration)
+    {
+        if (integration?.SecretCiphertext is null || !protector.IsConfigured) return null;
+        try
+        {
+            return Fingerprint(integration, protector.Unprotect(integration.SecretCiphertext, IntegrationEndpoints.AssociatedData(integration)));
+        }
+        catch (CryptographicException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// A hash of the address: Jira's site and project (a new token keeps the destination), or Slack's webhook, which is
+    /// itself the address of the channel and is never stored in the clear.
+    /// </summary>
+    private static string Fingerprint(Integration integration, string secret)
+    {
+        var address = secret;
+        if (integration.Kind == IntegrationKind.Jira)
+        {
+            using var config = JsonDocument.Parse(integration.Config);
+            address = $"{config.RootElement.GetProperty("siteUrl").GetString()!.TrimEnd('/')}\n{config.RootElement.GetProperty("projectKey").GetString()}";
+        }
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(address)));
     }
 
     private async Task<ExecutionOutcome> JiraAsync(Integration integration, string token, JsonElement payload, CancellationToken ct)

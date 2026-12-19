@@ -60,11 +60,12 @@ Resolver = Callable[[str, int], list[str]]
 
 
 def _resolve(host: str, port: int) -> list[str]:
-    return sorted({str(info[4][0]) for info in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)})
+    # getaddrinfo's order is the system's preference; keep it.
+    return list(dict.fromkeys(str(info[4][0]) for info in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)))
 
 
 class _GuardedBackend(httpcore.NetworkBackend):
-    """Resolves the host itself, refuses private addresses, and connects to the address it checked (no second lookup)."""
+    """Resolves the host itself, refuses private addresses, and connects to an address it checked (no second lookup)."""
 
     def __init__(self, allow_private: bool, resolve: Resolver) -> None:
         self._inner = httpcore.SyncBackend()
@@ -83,7 +84,13 @@ class _GuardedBackend(httpcore.NetworkBackend):
             raise httpcore.ConnectError(f"The host {host} resolved to a private or local network address, so it was not contacted. "
                                         f"If it is meant to be reachable from this installation, set {SWITCH}=true in .env.")
         # TLS still verifies the certificate against the host name: httpcore passes the original host for SNI.
-        return self._inner.connect_tcp(addresses[0], port, timeout, local_address, socket_options)
+        # A host can have addresses this network cannot route (IPv6 inside Docker), so try each one in turn.
+        for address in addresses[:-1]:
+            try:
+                return self._inner.connect_tcp(address, port, timeout, local_address, socket_options)
+            except (httpcore.ConnectError, httpcore.ConnectTimeout):
+                continue
+        return self._inner.connect_tcp(addresses[-1], port, timeout, local_address, socket_options)
 
     def connect_unix_socket(self, path: str, timeout: float | None = None,
                             socket_options: Iterable[Any] | None = None) -> httpcore.NetworkStream:

@@ -2178,3 +2178,40 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261219094625_ApprovalDestination') THEN
+    ALTER TABLE approvals ADD destination_fingerprint character varying(64);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261219094625_ApprovalDestination') THEN
+    UPDATE approvals a SET status = 'Rejected', decided_at = now(),
+        decision_note = 'Superseded by a newer request for the same action.'
+    WHERE a.status = 'Pending' AND EXISTS (
+        SELECT 1 FROM approvals b
+        WHERE b.status = 'Pending' AND b.incident_id = a.incident_id AND b.action_type = a.action_type
+          AND (b.requested_at, b.id) > (a.requested_at, a.id));
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261219094625_ApprovalDestination') THEN
+    CREATE UNIQUE INDEX ix_approvals_incident_id_action_type ON approvals (incident_id, action_type) WHERE status = 'Pending';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261219094625_ApprovalDestination') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261219094625_ApprovalDestination', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

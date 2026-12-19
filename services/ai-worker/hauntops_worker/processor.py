@@ -166,7 +166,8 @@ def run_stage(conn: psycopg.Connection[Any], ctx: Context, agent: str, compute: 
     Run one agent stage, or reuse its stored output if an earlier attempt already finished it.
     The stage's evidence, output and terminal event are committed together, so a crash mid-stage leaves nothing half-written.
     """
-    if time.monotonic() > ctx.deadline:
+    # The time limit stops evidence gathering. Analysis and report still run, or everything gathered would be lost.
+    if agent not in (ANALYST, REPORT) and time.monotonic() > ctx.deadline:
         raise NonRetryable("The job exceeded its time limit.")
 
     with conn.transaction(), conn.cursor() as cur:

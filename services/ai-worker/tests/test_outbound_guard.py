@@ -86,6 +86,27 @@ def test_a_guarded_transport_connects_to_the_address_it_checked(monkeypatch: pyt
     assert connected == ["8.8.8.8"]
 
 
+def test_a_guarded_transport_tries_the_next_address_when_one_cannot_be_reached(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A host with IPv6 and IPv4 addresses must still work where only IPv4 routes, as in Docker."""
+    import httpcore
+    import httpx
+
+    from hauntops_worker.net.guard import guarded_transport
+
+    connected: list[str] = []
+
+    def connect_tcp(self: object, host: str, port: int, *args: object, **kwargs: object) -> None:
+        connected.append(host)
+        raise httpcore.ConnectError(f"{host} stopped by the test")
+
+    monkeypatch.setattr(httpcore.SyncBackend, "connect_tcp", connect_tcp)
+    resolve = lambda host, port: ["2606:4700:4700::1111", "8.8.8.8"]  # noqa: E731
+    with httpx.Client(transport=guarded_transport(allow_private=False, resolve=resolve)) as client:
+        with pytest.raises(httpx.ConnectError, match="8.8.8.8 stopped by the test"):
+            client.get("https://dual-stack.example.test/x")
+    assert connected == ["2606:4700:4700::1111", "8.8.8.8"]
+
+
 def test_self_hosted_adapters_use_the_guarded_transport() -> None:
     from hauntops_worker.net.guard import GuardedTransport
     from hauntops_worker.repos.github import GitHubRepository
