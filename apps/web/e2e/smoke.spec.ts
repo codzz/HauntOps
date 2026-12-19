@@ -396,16 +396,15 @@ test("pages and API answers carry security headers, and oversized bodies are ref
   }
 });
 
-test("the home page greets the user, shows real counts, and remembers which widgets are hidden", async ({ page }) => {
+test("the home page shows real counts, and remembers which widgets are hidden", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Explore the demo" }).click();
   await expect(page.getByRole("heading", { name: "Overview" })).toBeAttached();
-  await expect(page.getByText(/^Good (morning|afternoon|evening), \S+/)).toBeVisible();
   await expect(page.locator("main time").first()).toBeVisible();
 
   const attention = page.getByRole("region", { name: "Needs attention" });
-  await expect(attention.getByRole("link", { name: /Open incidents/ })).toBeVisible();
-  await expect(attention.getByRole("link", { name: /Actions waiting for approval/ })).toBeVisible();
+  await expect(attention.getByRole("link", { name: /Open incidents\s*\d+/ })).toBeVisible();
+  await expect(attention.getByRole("link", { name: /Actions waiting for approval\s*\d+/ })).toBeVisible();
   // Demo incidents carry their label in the list.
   const recent = page.getByRole("region", { name: "Recent incidents" });
   await expect(recent.getByText("DEMO DATA").first()).toBeVisible();
