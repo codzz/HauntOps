@@ -28,6 +28,8 @@ HauntOps is an open-source, self-hosted incident investigator. An alert from you
 
 Every claim in the result links to a stored piece of evidence. When evidence is missing, the report says so. HauntOps never touches production, and it sends nothing to Jira or Slack until a person approves the exact text.
 
+If HauntOps is useful to you, a star helps other people find it. Questions and ideas are welcome in [Discussions](https://github.com/codzz/HauntOps/discussions), and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to help.
+
 <p align="center">
   <img src="docs/assets/screenshots/root-cause.png" alt="Root cause analysis: ranked hypotheses, each with its investigative score worked out from the evidence behind it" width="900">
   <br><sub>Ranked hypotheses. The score is arithmetic over evidence you can open, not a confidence percentage.</sub>
