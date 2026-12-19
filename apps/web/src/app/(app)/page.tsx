@@ -6,7 +6,6 @@ import { Page } from "@/components/page";
 import {
   AgentActivity,
   CreateIncidentAction,
-  Greeting,
   HomeSkeleton,
   IncidentList,
   InvestigatorAccuracy,
@@ -20,25 +19,21 @@ import {
 } from "@/components/home-widgets";
 import { EmptyBlock, ErrorBlock } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import type { Accuracy, Approval, Dashboard, User } from "@/lib/types";
+import type { Accuracy, Approval, Dashboard } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { useHiddenWidgets } from "@/lib/use-hidden-widgets";
 
 export default function OverviewPage() {
   const dashboard = useApi<Dashboard>("/dashboard");
-  const me = useApi<User>("/auth/me");
   const approvals = useApi<Approval[]>("/approvals?status=Pending");
   const accuracy = useApi<Accuracy>("/insights/accuracy");
   const { hidden, setVisible, showAll } = useHiddenWidgets();
 
   const data = dashboard.data;
-  const firstName = me.data?.displayName.trim().split(/\s+/)[0] ?? null;
   const pending = approvals.data ? approvals.data.length : null;
   const show = (id: WidgetId) => !hidden.has(id);
   const hasProjects = !!data && data.projects > 0;
   const trends = data?.trends;
-  const unresolved = trends ? trends.unresolvedBySeverity.reduce((n, s) => n + s.count, 0) : 0;
-  const createdLastWeek = trends ? trends.daily.slice(-7).reduce((n, d) => n + d.created, 0) : 0;
 
   const wide = hasProjects && trends && [
     show("attention") && (
@@ -47,8 +42,6 @@ export default function OverviewPage() {
         open={data.open}
         investigating={data.investigating}
         criticalOrHigh={data.criticalOrHigh}
-        unresolved={unresolved}
-        createdLastWeek={createdLastWeek}
         pendingApprovals={pending}
       />
     ),
@@ -83,10 +76,6 @@ export default function OverviewPage() {
       width="wide"
     >
       <div className="space-y-5">
-        <div className="-mt-4">
-          <Greeting name={firstName} />
-        </div>
-
         {dashboard.loading && !data && <HomeSkeleton />}
         {dashboard.error && <ErrorBlock message={dashboard.error} onRetry={dashboard.reload} />}
 
@@ -101,7 +90,7 @@ export default function OverviewPage() {
         )}
 
         {hasProjects && WIDGETS.every((w) => hidden.has(w.id)) && (
-          <div className="panel px-6 py-10 text-center">
+          <div className="border-y py-10 text-center">
             <p className="font-medium">All widgets are hidden</p>
             <p className="mt-1 text-muted-foreground">Choose what this page shows.</p>
             <Button variant="outline" className="mt-4" onClick={showAll}>

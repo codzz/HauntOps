@@ -67,7 +67,7 @@ export default function ProjectDetailPage() {
                 <EmptyBlock title="No incidents in this project" description="Submit one to start an investigation." actionHref={`/incidents/new?projectId=${p.id}`} actionLabel="Create incident" actionIcon={Plus} />
               )}
               {incidents.data && incidents.data.items.length > 0 && (
-                <ul className="divide-y overflow-hidden panel">{incidents.data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>
+                <ul className="divide-y border-y">{incidents.data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>
               )}
             </Section>
             <DiscoveryCard project={p} onServicesChanged={() => setServicesVersion((v) => v + 1)} />
@@ -83,7 +83,7 @@ export default function ProjectDetailPage() {
 
           {/* Properties rail, like an issue tracker's detail panel. */}
           <aside aria-label="Project details" className="space-y-4 lg:self-start">
-            <div className="panel space-y-3 p-5">
+            <div className="space-y-3 border-t border-foreground/20 pt-4">
               <h2 className="text-[15px] font-semibold">Details</h2>
               {p.description && <p className="text-muted-foreground">{p.description}</p>}
               <Facts

@@ -111,7 +111,7 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
   return (
     <div className="space-y-5">
       {/* One line: what the latest investigation is doing, and the single action that starts the next one. */}
-      <div className="flex flex-wrap items-center justify-between gap-3 panel py-2.5 pr-2.5 pl-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-y py-2.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {investigation ? (
             <>

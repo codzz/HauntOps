@@ -56,7 +56,7 @@ function HistoryList({ path, query, current, onRestore }: HistoryProps) {
       {revisions.error && <ErrorBlock message={revisions.error} onRetry={revisions.reload} />}
       {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
       {revisions.data && (
-        <ol aria-label="Report versions" className="divide-y rounded-lg border">
+        <ol aria-label="Report versions" className="divide-y border-y">
           {revisions.data.map((r) => {
             const key = r.id ?? "generated";
             const isCurrent = r.id === current;
@@ -120,7 +120,7 @@ export function ReportText({ incidentId, investigationId, report, onSaved }: Pro
   }
 
   return (
-    <section aria-label="Report text" className="panel space-y-3 p-5">
+    <section aria-label="Report text" className="space-y-3 border-t border-foreground/20 pt-4">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-sm font-semibold">Report text</h3>
         <span className="text-xs text-muted-foreground">

@@ -63,14 +63,14 @@ export function IncidentTrend({ trends }: { trends: DashboardTrends }) {
         </ToggleGroup>
       }
     >
-      <dl className="mb-2 flex gap-8">
+      <dl className="mb-2 flex gap-5 text-xs">
         {(["created", "resolved"] as const).map((key) => (
-          <div key={key} className="space-y-1">
-            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div key={key} className="flex items-center gap-1.5">
+            <dt className="flex items-center gap-1.5 text-muted-foreground">
               <span aria-hidden className="size-2 rounded-[2px]" style={{ background: trendConfig[key].color }} />
               {trendConfig[key].label}
             </dt>
-            <dd className="text-2xl leading-none font-semibold tracking-tight tabular-nums">{key === "created" ? created : resolved}</dd>
+            <dd className="font-semibold tabular-nums">{key === "created" ? created : resolved}</dd>
           </div>
         ))}
       </dl>

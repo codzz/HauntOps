@@ -83,18 +83,18 @@ export function ReportView({ incidentId, investigationId, refreshKey }: { incide
       {loading && !data && <LoadingBlock rows={3} />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {!loading && !error && !data && (
-        <p className="panel px-4 py-8 text-center text-muted-foreground">No report yet. It is written when every stage of the investigation has finished.</p>
+        <p className="border-y py-8 text-center text-muted-foreground">No report yet. It is written when every stage of the investigation has finished.</p>
       )}
       {r && (
-        <article className="overflow-hidden panel">
-          <header className="space-y-2 border-b bg-muted/30 px-5 py-4">
+        <article className="border-t border-foreground/20">
+          <header className="space-y-2 border-b py-4">
             <p className="text-[15px] leading-6 font-semibold">{r.headline}</p>
             <p className="text-xs text-muted-foreground">
               Generated {new Date(r.generatedAt).toLocaleString()} from stored records. No model wrote this report; references
               such as E1 point to the evidence list in the downloaded report.
             </p>
           </header>
-          <div className="px-5">
+          <div>
             <Part title="What is known">
               {r.knownFacts.length === 0 ? (
                 <p className="text-muted-foreground">Nothing is established by evidence.</p>

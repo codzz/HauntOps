@@ -26,7 +26,7 @@ import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitl
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { eventLabel } from "@/lib/event-labels";
-import { partOfDay, timeAgo } from "@/lib/format";
+import { timeAgo } from "@/lib/format";
 import type { Accuracy, Incident, IncidentStatus, RecentEvent } from "@/lib/types";
 import { useMinute } from "@/lib/use-clock";
 import { cn } from "@/lib/utils";
@@ -47,27 +47,6 @@ export type WidgetId = (typeof WIDGETS)[number]["id"];
 const rowFocus = "outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
 /** One quiet line under the page title: who is looking, and when. */
-export function Greeting({ name }: { name: string | null }) {
-  const now = useMinute();
-  // Before the clock is known (server render, hydration) say nothing time-specific, so nothing mismatches.
-  const date = now ? new Date(now) : null;
-  const hello = date ? partOfDay(date.getHours()) : "Welcome";
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] leading-6">
-      <p className="font-medium">{name ? `${hello}, ${name}` : hello}</p>
-      <p className="flex h-6 items-center gap-1.5 text-muted-foreground">
-        {date && (
-          <>
-            <time dateTime={date.toISOString()}>
-              {date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
-            </time>
-          </>
-        )}
-      </p>
-    </div>
-  );
-}
-
 /** The page's one primary action. */
 export function CreateIncidentAction() {
   return (
@@ -140,7 +119,7 @@ export function Widget({
   className?: string;
 }) {
   return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col border-t border-foreground/30", className)}>
+    <section aria-label={title} className={cn("flex min-w-0 flex-col border-t border-foreground/20", className)}>
       <div className="flex items-start justify-between gap-3 pt-2.5 pb-2">
         <div className="min-w-0 space-y-0.5">
           <h2 className="flex flex-wrap items-center gap-2 text-sm leading-6 font-semibold">
@@ -166,20 +145,15 @@ function PanelSkeleton({ className }: { className?: string }) {
 }
 
 const overviewColumns = "grid items-start gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,1fr)_19rem] 2xl:grid-cols-[minmax(0,1fr)_22rem]";
-const kpiGrid = "grid grid-cols-2 gap-x-4 border-y md:grid-cols-4 md:gap-x-0 md:divide-x";
+const countRow = "flex flex-wrap gap-x-8 gap-y-1 border-y py-2";
 
 /** Same shape as the loaded page: the four counts over the wide column, the narrow column beside them. */
 export function HomeSkeleton() {
   return (
     <div role="status" aria-label="Loading" className={overviewColumns}>
       <div className="space-y-4">
-        <div className={kpiGrid}>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="space-y-2 py-3 md:px-4 md:first:pl-0">
-              <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-7 w-10" />
-            </div>
-          ))}
+        <div className={countRow}>
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="my-1.5 h-4 w-32" />)}
         </div>
         <PanelSkeleton className="h-80" />
       </div>
@@ -190,61 +164,45 @@ export function HomeSkeleton() {
 
 export { overviewColumns };
 
-function Count({ href, label, value, note, tone }: {
+function Count({ href, label, value, tone }: {
   href: string;
   label: string;
   value: string;
-  note: string;
   /** Set only when the number asks for something: danger to look, action to decide. */
   tone?: "danger" | "action";
 }) {
   return (
-    <Link href={href} className={cn("group flex min-w-0 flex-col py-3 transition-colors hover:bg-muted/60 motion-reduce:transition-none md:px-4 md:first:pl-0", rowFocus)}>
-      <span className="text-[13px] font-medium underline-offset-4 group-hover:underline">{label}</span>
-      <span className={cn("text-2xl leading-9 font-semibold tabular-nums", tone === "danger" && "text-destructive", tone === "action" && "text-primary")}>{value}</span>
-      <span className="text-xs leading-4 text-muted-foreground">{note}</span>
-    </Link>
+    <li>
+      <Link href={href} className={cn("group flex items-baseline gap-2 py-1", rowFocus)}>
+        <span className="underline-offset-4 group-hover:underline">{label}</span>
+        <span className={cn("font-semibold tabular-nums", tone === "danger" && "text-destructive", tone === "action" && "text-primary")}>{value}</span>
+      </Link>
+    </li>
   );
 }
 
-/** Four counts, each a way into its list. Every number comes from the dashboard API; nothing is estimated. */
-export function NeedsAttention({
-  open,
-  investigating,
-  criticalOrHigh,
-  unresolved,
-  createdLastWeek,
-  pendingApprovals,
-}: {
+/** Four counts on one line, each a way into its list. Every number comes from the dashboard API; nothing is estimated. */
+export function NeedsAttention({ open, investigating, criticalOrHigh, pendingApprovals }: {
   open: number;
   investigating: number;
   criticalOrHigh: number;
-  unresolved: number;
-  createdLastWeek: number;
   /** null while loading or when the approvals request failed. */
   pendingApprovals: number | null;
 }) {
   return (
     <section aria-label="Needs attention">
       <h2 className="sr-only">Needs attention</h2>
-      <div className={kpiGrid}>
-        <Count href="/incidents" label="Open incidents" value={String(open)} note={`${createdLastWeek} created in the last 7 days`} />
-        <Count href="/incidents" label="Investigating" value={String(investigating)} note="Being investigated now" />
-        <Count
-          href="/incidents"
-          label="High or critical, unresolved"
-          value={String(criticalOrHigh)}
-          note={`Of ${unresolved} unresolved`}
-          tone={criticalOrHigh > 0 ? "danger" : undefined}
-        />
+      <ul className={countRow}>
+        <Count href="/incidents" label="Open incidents" value={String(open)} />
+        <Count href="/incidents" label="Investigating" value={String(investigating)} />
+        <Count href="/incidents" label="High or critical, unresolved" value={String(criticalOrHigh)} tone={criticalOrHigh > 0 ? "danger" : undefined} />
         <Count
           href="/approvals"
           label="Actions waiting for approval"
-          value={pendingApprovals === null ? "n/a" : String(pendingApprovals)}
-          note={pendingApprovals === null ? "Could not load approvals" : pendingApprovals === 0 ? "Nothing to review" : "Nothing runs until approved"}
+          value={pendingApprovals === null ? "not loaded" : String(pendingApprovals)}
           tone={pendingApprovals ? "action" : undefined}
         />
-      </div>
+      </ul>
     </section>
   );
 }
@@ -353,7 +311,7 @@ export function AgentActivity({ events }: { events: RecentEvent[] }) {
   if (events.length === 0) {
     return (
       <p className="grid min-h-24 place-items-center px-4 text-center text-muted-foreground">
-        No investigations have run. Activity appears here only when real investigation events exist.
+        No investigations have run yet.
       </p>
     );
   }

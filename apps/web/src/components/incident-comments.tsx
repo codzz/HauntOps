@@ -54,7 +54,7 @@ export function IncidentComments({ incidentId }: { incidentId: string }) {
         {comments.data && comments.data.length > 0 && (
           <ol aria-label="Comments" className="space-y-3">
             {comments.data.map((c) => (
-              <li key={c.id} className="space-y-1 rounded-md border p-3">
+              <li key={c.id} className="space-y-1 border-t py-3">
                 <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span className="font-medium text-foreground">{c.authorName ?? "Deleted user"}</span>
                   <time dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleString()}</time>

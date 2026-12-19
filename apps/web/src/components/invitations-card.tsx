@@ -85,9 +85,9 @@ export function InvitationsCard({ emailEnabled }: { emailEnabled: boolean }) {
         {pending.loading && <LoadingBlock rows={1} />}
         {pending.error && <ErrorBlock message={pending.error} onRetry={pending.reload} />}
         {pending.data && pending.data.length > 0 && (
-          <ul aria-label="Pending invitations" className="divide-y rounded-md border">
+          <ul aria-label="Pending invitations" className="divide-y border-y">
             {pending.data.map((i) => (
-              <li key={i.id} className="flex items-center justify-between gap-3 px-3 py-2">
+              <li key={i.id} className="flex items-center justify-between gap-3 py-2">
                 <span>
                   {i.email}
                   <span className="text-muted-foreground">

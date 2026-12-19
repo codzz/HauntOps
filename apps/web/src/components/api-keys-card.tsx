@@ -50,7 +50,7 @@ function CreateForm({ onCreated, onCancel }: { onCreated: (k: CreatedApiKey) => 
   }
 
   return (
-    <form className="space-y-4 rounded-lg border p-4" onSubmit={create} noValidate aria-label="New API key">
+    <form className="space-y-4 border-y py-4" onSubmit={create} noValidate aria-label="New API key">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="api-key-name">Name</Label>
@@ -133,9 +133,9 @@ export function ApiKeysCard() {
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
         {keys.data && keys.data.length === 0 && !creating && <p className="text-muted-foreground">No API keys.</p>}
         {keys.data && keys.data.length > 0 && (
-          <ul aria-label="API keys" className="divide-y rounded-lg border">
+          <ul aria-label="API keys" className="divide-y border-y">
             {keys.data.map((k) => (
-              <li key={k.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+              <li key={k.id} className="flex flex-wrap items-center gap-2 py-2">
                 <span className="font-medium">{k.name}</span>
                 <code className="text-xs text-muted-foreground">hok_{k.prefix}…</code>
                 <Badge variant="outline">{k.scope === "write" ? "Read and write" : "Read only"}</Badge>

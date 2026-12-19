@@ -70,9 +70,9 @@ export function ServicesCard({ projectId, myRole, refreshKey = 0 }: { projectId:
           <p className="text-muted-foreground">No services registered. Add the services that make up this project so incidents and evidence can be mapped to them.</p>
         )}
         {services.data && services.data.length > 0 && (
-          <ul aria-label="Project services" className="divide-y rounded-lg border">
+          <ul aria-label="Project services" className="divide-y border-y">
             {services.data.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 {editing === s.id ? (
                   <form className="flex flex-1 flex-wrap items-center gap-2" noValidate onSubmit={(e) => { e.preventDefault(); void rename(s.id); }}>
                     <Input aria-label={`New name for ${s.name}`} value={newName} onChange={(e) => setNewName(e.target.value)} className="h-8 max-w-56" autoFocus />

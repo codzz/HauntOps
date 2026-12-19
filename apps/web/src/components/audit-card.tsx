@@ -87,10 +87,10 @@ export function AuditCard({ projectId, installation = false }: { projectId?: str
         {error && <ErrorBlock message={error} onRetry={reload} />}
         {data && entries.length === 0 && <p className="text-muted-foreground">Nothing recorded yet.</p>}
         {data && entries.length > 0 && (
-          <div className="rounded-lg border">
+          <div className="border-y">
             <ol aria-label={installation ? "Installation audit trail" : "Audit trail"} className="divide-y">
               {entries.map((a) => (
-                <li key={a.id} className="space-y-0.5 p-3">
+                <li key={a.id} className="space-y-0.5 py-3">
                   <p>
                     <code>{a.action}</code> on {a.targetType} <span className="text-muted-foreground">by {a.actorEmail ?? "system"}</span>
                   </p>
