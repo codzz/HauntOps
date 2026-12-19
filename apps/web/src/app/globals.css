@@ -130,13 +130,6 @@
   --warning: #f0b23d;
 }
 
-/* A ruled box, used only where something needs to be held together: a form, a record, a settings group. */
-@utility panel {
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;

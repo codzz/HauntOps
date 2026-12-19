@@ -137,7 +137,7 @@ function HitPanel({ more, label, children }: {
 }) {
   return (
     <>
-      <div className="panel overflow-hidden">
+      <div className="border-y">
         <ul className="divide-y">{children}</ul>
         <LoadMoreFooter
           countText={`${more.items.length} of ${more.total}`}
@@ -161,7 +161,7 @@ function Results({ q }: { q: string }) {
   if (!data) return null;
   if (incidents.total === 0 && evidence.total === 0) {
     return (
-      <div className="panel px-6 py-12 text-center">
+      <div className="border-y py-12 text-center">
         <p className="text-sm font-semibold">No matches</p>
         <p className="mt-1 text-muted-foreground">Nothing in your projects matches &ldquo;{data.query}&rdquo;. Try another word form or fewer words.</p>
       </div>

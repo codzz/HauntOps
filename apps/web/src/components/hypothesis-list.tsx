@@ -82,8 +82,8 @@ function Verdict({ h, onChanged }: { h: Hypothesis; onChanged: () => void }) {
 function HypothesisCard({ h, onChanged }: { h: Hypothesis; onChanged: () => void }) {
   const leading = h.rank === 1;
   return (
-    <li className={cn("overflow-hidden panel", leading && "border-primary/40 ring-1 ring-primary/15")}>
-      <div className="flex gap-4 p-4">
+    <li className={cn("border-t border-foreground/20", leading && "border-t-2 border-primary")}>
+      <div className="flex gap-4 pt-4 pb-2">
         <span
           aria-hidden
           className={cn(
@@ -130,7 +130,7 @@ function HypothesisCard({ h, onChanged }: { h: Hypothesis; onChanged: () => void
           </div>
         </div>
       </div>
-      <p className="border-t bg-muted/30 px-4 py-2 font-mono text-[11px] text-muted-foreground">{h.scoreRationale}</p>
+      <p className="pb-4 pl-12 font-mono text-[11px] text-muted-foreground">{h.scoreRationale}</p>
     </li>
   );
 }
@@ -152,7 +152,7 @@ export function HypothesisList({ investigationId, refreshKey }: { investigationI
       {loading && !data && <LoadingBlock rows={2} />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && data.length === 0 && (
-        <p className="panel px-4 py-8 text-center text-muted-foreground">No hypotheses yet. They appear when the analyst and critic stage finishes.</p>
+        <p className="border-y py-8 text-center text-muted-foreground">No hypotheses yet. They appear when the analyst and critic stage finishes.</p>
       )}
       {data && data.length > 0 && <ol className="space-y-3">{data.map((h) => <HypothesisCard key={h.id} h={h} onChanged={reload} />)}</ol>}
       {page.data && <CappedNote shown={page.data.items.length} total={page.data.total} noun="hypotheses" />}

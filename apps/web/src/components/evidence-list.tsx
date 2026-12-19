@@ -25,8 +25,8 @@ function EvidenceCard({ item }: { item: Evidence }) {
   const recordCount = typeof item.metadata.recordCount === "number" ? item.metadata.recordCount : null;
   const Icon = typeIcon[item.type] ?? Bug;
   return (
-    <li className="overflow-hidden panel">
-      <div className="flex gap-3 p-4">
+    <li className="border-t border-foreground/20">
+      <div className="flex gap-3 pt-4 pb-2">
         <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-md border bg-secondary">
           <Icon className="size-4 text-muted-foreground" strokeWidth={1.75} />
         </span>
@@ -45,7 +45,7 @@ function EvidenceCard({ item }: { item: Evidence }) {
           )}
         </div>
       </div>
-      <dl className="flex flex-wrap gap-x-6 gap-y-1 border-t bg-muted/30 px-4 py-2.5 text-xs">
+      <dl className="flex flex-wrap gap-x-6 gap-y-1 pb-4 pl-11 text-xs">
         <div className="flex gap-1.5">
           <dt className="text-muted-foreground">Reliability</dt>
           <dd className="font-medium tabular-nums" title="A weight used when ranking hypotheses. Not a probability.">{item.reliability.toFixed(2)}</dd>
@@ -89,7 +89,7 @@ export function EvidenceList({ incidentId, investigationId, refreshKey }: { inci
       {loading && !data && <LoadingBlock rows={3} />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && data.length === 0 && (
-        <p className="panel px-4 py-8 text-center text-muted-foreground">No evidence has been collected for this investigation yet.</p>
+        <p className="border-y py-8 text-center text-muted-foreground">No evidence has been collected for this investigation yet.</p>
       )}
       {data && data.length > 0 && <ul className="space-y-3">{data.map((e) => <EvidenceCard key={e.id} item={e} />)}</ul>}
       {page.data && <CappedNote shown={page.data.items.length} total={page.data.total} noun="evidence items" />}

@@ -109,7 +109,7 @@ function NewIncidentForm() {
       <Card className="gap-0 py-0">
       <CardHeader className="border-b py-4">
         <CardTitle>Describe what happened</CardTitle>
-        <CardDescription>Plain words are enough. The investigation reads logs, code and tests in the selected project and says what it could not find.</CardDescription>
+        <CardDescription>The investigation reads the project&apos;s logs, code and tests.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 py-5">
       <div className="grid gap-5 sm:grid-cols-2">

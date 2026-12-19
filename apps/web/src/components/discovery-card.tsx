@@ -228,9 +228,9 @@ export function DiscoveryCard({ project, onServicesChanged }: { project: Project
               {r.modules.length === 0 ? (
                 <p className="text-muted-foreground">No buildable modules found.</p>
               ) : (
-                <ul aria-label="Discovered modules" className="divide-y rounded-md border">
+                <ul aria-label="Discovered modules" className="divide-y border-y">
                   {r.modules.map((m) => (
-                    <li key={`${m.path}:${m.name}`} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                    <li key={`${m.path}:${m.name}`} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <span className="min-w-0">
                         <span className="font-medium">{m.name}</span>
                         <span className="block text-xs text-muted-foreground">

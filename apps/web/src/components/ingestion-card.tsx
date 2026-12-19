@@ -98,9 +98,9 @@ export function IngestionCard({ projectId }: { projectId: string }) {
           {tokens.error && <ErrorBlock message={tokens.error} onRetry={tokens.reload} />}
           {tokens.data && active.length === 0 && <p className="text-muted-foreground">No active tokens.</p>}
           {active.length > 0 && (
-            <ul className="divide-y rounded-lg border">
+            <ul className="divide-y border-y">
               {active.map((t) => (
-                <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+                <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <span>
                     <span className="font-medium">{t.name}</span> <code className="text-xs">{t.prefix}…</code>
                     <span className="text-muted-foreground"> · created {when(t.createdAt, "")} · last used {when(t.lastUsedAt, "never")}</span>

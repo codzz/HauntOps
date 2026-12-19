@@ -69,7 +69,7 @@ function ProfileForm({ profile, onDone, onCancel }: ProfileFormProps) {
   }
 
   return (
-    <form className="space-y-4 rounded-lg border p-4" onSubmit={save} noValidate aria-label={profile ? `Edit ${profile.name}` : "New model"}>
+    <form className="space-y-4 border-y py-4" onSubmit={save} noValidate aria-label={profile ? `Edit ${profile.name}` : "New model"}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="profile-name">Name</Label>
@@ -178,9 +178,9 @@ export function ModelProfilesCard({ onChanged, refreshKey = 0 }: Props) {
           <p className="text-muted-foreground">No model profiles yet. Every project uses the model above.</p>
         )}
         {profiles.data && profiles.data.length > 0 && (
-          <ul className="divide-y rounded-lg border">
+          <ul className="divide-y border-y">
             {profiles.data.map((p) => (
-              <li key={p.id} className="space-y-1 px-3 py-2">
+              <li key={p.id} className="space-y-1 py-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{p.name}</span>
                   <Badge variant="outline" className={statusTone[p.status]}>{statusText[p.status]}</Badge>

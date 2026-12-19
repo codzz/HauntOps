@@ -183,7 +183,7 @@ function Burst({ incidentId, record, open, onToggle }: {
 }) {
   const logsId = `detection-logs-${record.id}`;
   return (
-    <li className="space-y-4 rounded-lg border p-4">
+    <li className="space-y-4 border-t py-4">
       <div className="flex flex-wrap items-center gap-2">
         <OutcomeBadge outcome={record.outcome} />
         <OriginBadge origin={record.origin} />

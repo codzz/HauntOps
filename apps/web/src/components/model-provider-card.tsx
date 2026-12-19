@@ -98,9 +98,9 @@ function FallbackList({ profiles, value, onChange, error }: FallbackListProps) {
         Tried in this order when the model above (or a project&apos;s own model) cannot answer. Add models under Model profiles.
       </p>
       {value.length > 0 && (
-        <ol aria-labelledby="model-fallbacks-label" className="divide-y rounded-lg border">
+        <ol aria-labelledby="model-fallbacks-label" className="divide-y border-y">
           {value.map((id, i) => (
-            <li key={id} className="flex items-center gap-2 px-3 py-1.5">
+            <li key={id} className="flex items-center gap-2 py-1.5">
               <span className="w-5 text-muted-foreground">{i + 1}.</span>
               <span className="flex-1">{byId.get(id)?.name ?? "A deleted model"}</span>
               {i > 0 && (
