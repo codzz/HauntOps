@@ -12,10 +12,13 @@
   <a href="#what-you-will-see">Screenshots</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#point-it-at-your-own-system">Use your own system</a> ·
-  <a href="docs/submission.md">Kiroween write-up</a>
+  <a href="docs/submission.md">Kiroween write-up</a> ·
+  <a href="https://dev.to/codzz/hauntops-an-incident-investigator-that-has-to-show-its-evidence-136j">Introduction article</a>
 </p>
 
 <p align="center">
+  <a href="https://github.com/codzz/HauntOps/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/codzz/HauntOps/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/codzz/HauntOps/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/codzz/HauntOps"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Self-hosted" src="https://img.shields.io/badge/self--hosted-Docker%20Compose-blue">
   <img alt="No API key needed" src="https://img.shields.io/badge/demo-no%20API%20key%20needed-brightgreen">
