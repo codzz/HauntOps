@@ -17,10 +17,12 @@ HauntOps never changes anything outside itself on its own. Anything that leaves 
 |---|---|
 | `Executed` | The provider accepted it (Jira 201, Slack 200). |
 | `ExecutionFailed` | The provider refused it (its error is recorded), or could not be reached. In the second case the result says it is unknown whether the action took effect. |
-| `NotExecuted` | Nothing was sent: the integration is not configured, the key is missing, or the credential cannot be decrypted. The result starts with `not executed:`. |
+| `NotExecuted` | Nothing was sent: the integration is not configured, the key is missing, the credential cannot be decrypted, or the destination is not the one the action was proposed for. The result starts with `not executed:`. |
 | `Rejected` | An owner rejected it; nothing was sent. |
 
 A project owner can **Try again** on an action that failed or was not executed (for example after fixing the integration): exactly the same payload is sent once more, recorded as `action.retried` in the audit trail. An action that was executed cannot run again.
+
+An action is only ever sent to the destination it was proposed for: the same Jira site and project, or the same Slack webhook. If the integration was set up or pointed elsewhere after the proposal, propose the action again. A new Jira token for the same site and project does not need a new proposal. Only one request for an action can be waiting for each incident.
 
 No outcome is ever simulated. Each step writes an event to the incident timeline (`approval.requested`, `approval.approved`, `approval.rejected`, `action.executed`, `action.failed`, `action.not_executed`).
 

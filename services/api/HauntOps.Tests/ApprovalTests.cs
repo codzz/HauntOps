@@ -142,6 +142,50 @@ public class ApprovalTests(PostgresFixture fixture)
         Assert.Equal(HttpStatusCode.BadRequest, (await owner.PostAsJsonAsync($"/api/v1/incidents/{incidentId}/approvals", new { actionType = "shell.run" })).StatusCode);
     }
 
+    [Theory]
+    [InlineData("slack")]
+    [InlineData("jira")]
+    public async Task An_action_is_not_sent_when_the_destination_changed_after_it_was_proposed(string kind)
+    {
+        var (owner, _) = await fixture.CreateSignedInClientAsync();
+        var (projectId, incidentId) = await IncidentAsync(owner);
+        async Task SetUpAsync(string where) => Assert.Equal(HttpStatusCode.OK, (await owner.PutAsJsonAsync(
+            $"/api/v1/projects/{projectId}/integrations/{kind}",
+            kind == "slack"
+                ? (object)new { secret = SlackWebhook + where, channelLabel = "#incidents" } // the same label, another webhook
+                : new { secret = "test-jira-token-not-real-0000000000", siteUrl = "https://example-site.atlassian.net", email = "ops@example.test", projectKey = where })).StatusCode);
+
+        await SetUpAsync("OPS");
+        var approval = await ProposeAsync(owner, incidentId, kind == "slack" ? "slack.notify" : "jira.create_issue");
+        await SetUpAsync("OTHER");
+        fixture.Http.Respond(_ => throw new InvalidOperationException("nothing may be sent"));
+
+        var approved = await (await owner.PostAsync($"/api/v1/approvals/{approval.GetProperty("id").GetGuid()}/approve", null)).Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal("NotExecuted", approved.GetProperty("status").GetString());
+        Assert.Contains("Propose it again", approved.GetProperty("executionResult").GetString());
+        Assert.Empty(fixture.Http.Requests);
+    }
+
+    [Fact]
+    public async Task The_same_action_proposed_at_once_is_only_waiting_once()
+    {
+        var (owner, _) = await fixture.CreateSignedInClientAsync();
+        var (_, incidentId) = await IncidentAsync(owner);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ =>
+            owner.PostAsJsonAsync($"/api/v1/incidents/{incidentId}/approvals", new { actionType = "slack.notify" })));
+
+        Assert.Single(results, r => r.StatusCode == HttpStatusCode.Created);
+        Assert.Equal(3, results.Count(r => r.StatusCode == HttpStatusCode.Conflict));
+        // The database refuses a second one too, which is what holds when requests really do overlap.
+        await using var db = fixture.CreateDbContext();
+        var first = await db.Approvals.AsNoTracking().SingleAsync(a => a.IncidentId == incidentId);
+        first.Id = Guid.NewGuid();
+        db.Approvals.Add(first);
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+
     [Fact]
     public async Task Audit_entries_cannot_be_changed_or_deleted()
     {

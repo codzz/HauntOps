@@ -8,6 +8,7 @@ using HauntOps.Api.Lists;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace HauntOps.Api.Approvals;
 
@@ -55,7 +56,7 @@ public static partial class ApprovalEndpoints
     public static void MapApprovalEndpoints(this WebApplication app)
     {
         app.MapPost("/api/v1/incidents/{id:guid}/approvals", async (Guid id, ProposeActionRequest request, ClaimsPrincipal principal,
-            HauntOpsDbContext db, CancellationToken ct) =>
+            HauntOpsDbContext db, ActionExecutor executor, CancellationToken ct) =>
         {
             var userId = principal.GetUserId();
             var incident = await db.Incidents.FirstOrDefaultAsync(i => i.Id == id && db.AccessibleProjects(userId).Any(p => p.Id == i.ProjectId), ct);
@@ -68,7 +69,7 @@ public static partial class ApprovalEndpoints
             if (!IssueTypePattern().IsMatch(issueType)) errors["issueType"] = ["Issue type must be 1 to 50 letters, digits or spaces."];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
             if (await db.Approvals.AnyAsync(a => a.IncidentId == id && a.ActionType == request.ActionType && a.Status == ApprovalStatus.Pending, ct))
-                return Results.Problem("This action is already waiting for approval for this incident.", statusCode: StatusCodes.Status409Conflict);
+                return AlreadyWaiting();
 
             var investigation = await db.Investigations.Where(v => v.IncidentId == id).OrderByDescending(v => v.CreatedAt).FirstOrDefaultAsync(ct);
             var report = investigation is null ? null
@@ -92,6 +93,7 @@ public static partial class ApprovalEndpoints
             {
                 Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id, InvestigationId = investigation?.Id,
                 ActionType = request.ActionType!, Destination = destination,
+                DestinationFingerprint = executor.Destination(integration),
                 Reason = string.IsNullOrWhiteSpace(request.Reason) ? "No reason given." : request.Reason.Trim(), Risk = risk,
                 Payload = JsonSerializer.Serialize(payload), Status = ApprovalStatus.Pending, RequestedBy = userId, RequestedAt = now,
                 Origin = demo ? DataOrigin.Demo : DataOrigin.Live
@@ -100,7 +102,14 @@ public static partial class ApprovalEndpoints
             AddEvent(db, approval, "approval.requested", new { approvalId = approval.Id, actionType = approval.ActionType, destination }, now);
             Audit.Record(db, principal, approval.ProjectId, "approval.requested", "approval", approval.Id,
                 new { approval.ActionType, approval.IncidentId, destination });
-            await db.SaveChangesAsync(ct);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                return AlreadyWaiting(); // another request proposed the same action after the check above
+            }
             return Results.Created($"/api/v1/approvals/{approval.Id}", await DtoAsync(db, approval, ct));
         }).RequireAuthorization().RequireRateLimiting("actions");
 
@@ -194,6 +203,9 @@ public static partial class ApprovalEndpoints
             return Results.Ok(await DtoAsync(db, approval, ct));
         }).RequireAuthorization().RequireRateLimiting("actions");
     }
+
+    private static IResult AlreadyWaiting() =>
+        Results.Problem("This action is already waiting for approval for this incident.", statusCode: StatusCodes.Status409Conflict);
 
     /// <summary>Runs an approved action once and records the outcome (event and audit entry), even if the client went away.</summary>
     private static async Task<ApprovalDto> ExecuteAndRecordAsync(HauntOpsDbContext db, ActionExecutor executor, ClaimsPrincipal principal,

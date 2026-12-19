@@ -36,30 +36,39 @@ public sealed class OutboundGuard(IConfiguration configuration)
 
     /// <summary>
     /// A handler that resolves each host itself when it connects, refuses private addresses (unless allowed) and connects to
-    /// the address it checked, so DNS that changes after a check cannot send a request to the internal network. TLS still
+    /// an address it checked, so DNS that changes after a check cannot send a request to the internal network. TLS still
     /// verifies the certificate against the host name.
     /// </summary>
-    public static SocketsHttpHandler CreateGuardedHandler(bool allowPrivate) => new()
+    public static SocketsHttpHandler CreateGuardedHandler(bool allowPrivate,
+        Func<string, CancellationToken, Task<IPAddress[]>>? resolve = null) => new()
     {
         AllowAutoRedirect = false,
         ConnectCallback = async (context, ct) =>
         {
             var host = context.DnsEndPoint.Host;
-            var addresses = IPAddress.TryParse(host, out var literal) ? [literal] : await Dns.GetHostAddressesAsync(host, ct);
+            var addresses = IPAddress.TryParse(host, out var literal) ? [literal] : await (resolve ?? Dns.GetHostAddressesAsync)(host, ct);
             if (addresses.Length == 0) throw new HttpRequestException($"The host {host} could not be resolved.");
             if (!allowPrivate && addresses.Any(IsPrivate))
                 throw new HttpRequestException($"The host {host} resolved to a private or local network address, so it was not contacted. " +
                                                $"If it is meant to be reachable from this installation, set {Switch}=true in .env.");
-            var socket = new Socket(addresses[0].AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-            try
+            // A host can have addresses this network cannot route (IPv6 inside Docker), so try each one in turn.
+            for (var i = 0; ; i++)
             {
-                await socket.ConnectAsync(new IPEndPoint(addresses[0], context.DnsEndPoint.Port), ct);
-                return new NetworkStream(socket, ownsSocket: true);
-            }
-            catch
-            {
-                socket.Dispose();
-                throw;
+                var socket = new Socket(addresses[i].AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+                try
+                {
+                    await socket.ConnectAsync(new IPEndPoint(addresses[i], context.DnsEndPoint.Port), ct);
+                    return new NetworkStream(socket, ownsSocket: true);
+                }
+                catch (SocketException) when (i < addresses.Length - 1)
+                {
+                    socket.Dispose();
+                }
+                catch
+                {
+                    socket.Dispose();
+                    throw;
+                }
             }
         }
     };

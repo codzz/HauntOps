@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using HauntOps.Api.Security;
 using Microsoft.Extensions.Configuration;
 
@@ -66,5 +67,28 @@ public class OutboundGuardTests
         // Nothing listens on port 9: the attempt is made and fails to connect, rather than being refused by the guard.
         var ex = await Assert.ThrowsAnyAsync<HttpRequestException>(() => http.GetAsync("https://127.0.0.1:9/x"));
         Assert.DoesNotContain("HAUNTOPS_ALLOW_PRIVATE_HOSTS", ex.ToString());
+    }
+
+    [Fact]
+    public async Task The_guarded_handler_tries_the_next_address_when_one_cannot_be_reached()
+    {
+        // Only IPv4 listens, and the name resolves to IPv6 first, as a dual-stack host does inside Docker.
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var server = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            using var stream = client.GetStream();
+            await stream.ReadAsync(new byte[4096]);
+            await stream.WriteAsync("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"u8.ToArray());
+        });
+        using var http = new HttpClient(OutboundGuard.CreateGuardedHandler(allowPrivate: true,
+            (_, _) => Task.FromResult(new[] { IPAddress.IPv6Loopback, IPAddress.Loopback })));
+
+        using var response = await http.GetAsync($"http://dual-stack.example.test:{port}/x");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await server;
     }
 }

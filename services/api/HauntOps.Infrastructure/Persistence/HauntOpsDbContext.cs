@@ -249,6 +249,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasKey(x => x.Id);
             e.Property(x => x.ActionType).HasMaxLength(100).IsRequired();
             e.Property(x => x.Destination).HasMaxLength(500).IsRequired();
+            e.Property(x => x.DestinationFingerprint).HasMaxLength(64);
             e.Property(x => x.Payload).HasColumnType("jsonb");
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.Reason).HasMaxLength(1000);
@@ -264,6 +265,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasOne<Investigation>().WithMany().HasForeignKey(x => x.InvestigationId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => new { x.ProjectId, x.Status });
             e.HasIndex(x => x.IncidentId);
+            // One waiting request per action and incident, even when two are proposed at the same moment.
+            e.HasIndex(x => new { x.IncidentId, x.ActionType }).IsUnique().HasFilter("status = 'Pending'");
         });
 
         b.Entity<AuditEvent>(e =>

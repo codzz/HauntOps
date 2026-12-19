@@ -346,6 +346,11 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("destination");
 
+                    b.Property<string>("DestinationFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("destination_fingerprint");
+
                     b.Property<DateTimeOffset?>("ExecutedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("executed_at");
@@ -425,6 +430,11 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("RequestedBy")
                         .HasDatabaseName("ix_approvals_requested_by");
+
+                    b.HasIndex("IncidentId", "ActionType")
+                        .IsUnique()
+                        .HasDatabaseName("ix_approvals_incident_id_action_type")
+                        .HasFilter("status = 'Pending'");
 
                     b.HasIndex("ProjectId", "Status")
                         .HasDatabaseName("ix_approvals_project_id_status");

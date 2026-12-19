@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Fixes from a code review:**
+  - **Approvals:** an approved action is sent only to the destination it was proposed for. One proposed before its integration was set up, or before this upgrade, must be proposed again. The same action can no longer be waiting twice for one incident.
+  - **Slow work:** a discovery that takes longer than its lease is no longer started a second time, and an investigation that reaches its time limit still gets its analysis and report.
+  - **Outbound connections:** a server with several addresses is tried at each of them in turn.
+  - **Test sandbox:** cleaning up no longer fails when the system refuses to signal a process.
+
 - **Fixes from an end-to-end run against real GitHub and Jira:**
   - **Public GitHub repositories:** every file read cost one GitHub request, so one discovery could use up the 60 requests an hour GitHub allows without a token, and the next investigation could not read code. A branch is now resolved once per job and a full commit id never.
   - **Unreadable repository:** errors were scored as starting "outside this repository" when the code simply could not be read. That hypothesis now gets no support then, and a rejected hypothesis is never shown as the leading one in the report or in Jira and Slack messages.

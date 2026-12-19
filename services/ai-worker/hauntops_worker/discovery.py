@@ -72,6 +72,19 @@ def claim_next_discovery(conn: psycopg.Connection[Any], worker_id: str, lease_se
                             project["repository_url"], project["default_branch"])
 
 
+def renew_discovery_lease(conn: psycopg.Connection[Any], record_id: uuid.UUID, worker_id: str, lease_seconds: int) -> bool:
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE project_discovery_records
+            SET lease_expires_at = now() + make_interval(secs => %s)
+            WHERE id = %s AND locked_by = %s AND status = 'Running'
+            """,
+            (lease_seconds, record_id, worker_id),
+        )
+        return cur.rowcount == 1
+
+
 def discover(repo: RepositoryAdapter, branch: str) -> DiscoveryResult:
     """Run every detector over the head of `branch`. Pure function of the repository contents."""
     commit = repo.resolve(branch)

@@ -1448,7 +1448,9 @@ public class ListViewTests(PostgresFixture fixture)
     private static Approval Approval(Guid projectId, Guid incidentId, Guid requestedBy, ApprovalStatus status, DateTimeOffset requestedAt,
         DateTimeOffset? decidedAt = null, DataOrigin origin = DataOrigin.Live) => new()
     {
-        Id = Guid.NewGuid(), ProjectId = projectId, IncidentId = incidentId, ActionType = "slack.notify", Destination = "Slack (not configured)",
+        Id = Guid.NewGuid(), ProjectId = projectId, IncidentId = incidentId, Destination = "Slack (not configured)",
+        // Only one request per action can be waiting for an incident, so each waiting row gets an action of its own.
+        ActionType = status == ApprovalStatus.Pending ? $"test.{Guid.NewGuid():N}" : "slack.notify",
         Reason = "list view test data", Risk = "test", Payload = "{}", Status = status, RequestedBy = requestedBy, RequestedAt = requestedAt,
         DecidedBy = decidedAt is null ? null : requestedBy, DecidedAt = decidedAt, Origin = origin
     };

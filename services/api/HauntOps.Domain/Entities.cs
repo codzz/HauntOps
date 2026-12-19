@@ -235,6 +235,8 @@ public class Approval
     public Guid? InvestigationId { get; set; }
     public string ActionType { get; set; } = "";
     public string Destination { get; set; } = "";
+    /// <summary>Hash of the address the action was proposed for; null when no usable integration existed then.</summary>
+    public string? DestinationFingerprint { get; set; }
     public string Reason { get; set; } = "";
     public string Risk { get; set; } = "";
     public string Payload { get; set; } = "{}";
