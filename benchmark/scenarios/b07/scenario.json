@@ -1,0 +1,93 @@
+{
+  "id": "B07",
+  "language": "csharp",
+  "category": "outside",
+  "title": "Account pages time out everywhere (BENCHMARK DATA)",
+  "description": "Every account endpoint times out from 03:10. A release went out at 02:55.",
+  "severity": "Critical",
+  "occurredAt": "2026-11-23T03:10:00Z",
+  "services": [
+    "accounts"
+  ],
+  "answer": {
+    "kind": "outside_repository"
+  },
+  "logs": {
+    "seed": 1107,
+    "start": "2026-11-23T00:00:00Z",
+    "end": "2026-11-23T04:00:00Z",
+    "traffic": [
+      {
+        "service": "accounts",
+        "method": "GET",
+        "route": "/api/accounts/{id}",
+        "perMinute": 3
+      },
+      {
+        "service": "accounts",
+        "method": "PUT",
+        "route": "/api/accounts/{id}",
+        "perMinute": 1
+      }
+    ],
+    "failures": [
+      {
+        "service": "accounts",
+        "method": "GET",
+        "route": "/api/accounts/{id}",
+        "from": "2026-11-23T00:40:00Z",
+        "to": "2026-11-23T01:05:00Z",
+        "share": 0.3,
+        "durationMs": [
+          30000,
+          30050
+        ],
+        "message": "Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (0x80131904): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding.\n   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()\n   at Accounts.Data.AccountStore.Find(Guid id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      },
+      {
+        "service": "accounts",
+        "method": "GET",
+        "route": "/api/accounts/{id}",
+        "from": "2026-11-23T03:08:00Z",
+        "share": 0.85,
+        "durationMs": [
+          30000,
+          30050
+        ],
+        "message": "Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (0x80131904): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding.\n   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()\n   at Accounts.Data.AccountStore.Find(Guid id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      },
+      {
+        "service": "accounts",
+        "method": "PUT",
+        "route": "/api/accounts/{id}",
+        "from": "2026-11-23T03:08:00Z",
+        "share": 0.85,
+        "durationMs": [
+          30000,
+          30050
+        ],
+        "message": "Unhandled exception while handling PUT /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (0x80131904): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding.\n   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()\n   at Accounts.Data.AccountStore.Find(Guid id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-23T00:39:00Z",
+        "service": "accounts",
+        "level": "warn",
+        "message": "Database primary reports replication lag of 48 seconds"
+      },
+      {
+        "at": "2026-11-23T02:55:00Z",
+        "service": "accounts",
+        "level": "info",
+        "message": "Deployment of accounts 7.3.0 finished"
+      },
+      {
+        "at": "2026-11-23T03:07:00Z",
+        "service": "accounts",
+        "level": "warn",
+        "message": "Database connection reset by peer; reconnecting to the primary"
+      }
+    ]
+  }
+}

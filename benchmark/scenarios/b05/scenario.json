@@ -1,0 +1,62 @@
+{
+  "id": "B05",
+  "language": "csharp",
+  "category": "untested",
+  "title": "Some customers cannot choose a delivery date (BENCHMARK DATA)",
+  "description": "Delivery date selection fails for a share of customers since the morning; most customers are unaffected.",
+  "severity": "Medium",
+  "occurredAt": "2026-11-18T08:05:00Z",
+  "services": [
+    "delivery"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Use the request culture for dates"
+  },
+  "logs": {
+    "seed": 1105,
+    "start": "2026-11-18T06:00:00Z",
+    "end": "2026-11-18T09:30:00Z",
+    "traffic": [
+      {
+        "service": "delivery",
+        "method": "POST",
+        "route": "/api/delivery/slot",
+        "perMinute": 2
+      },
+      {
+        "service": "delivery",
+        "method": "GET",
+        "route": "/api/delivery/windows",
+        "perMinute": 4
+      }
+    ],
+    "failures": [
+      {
+        "service": "delivery",
+        "method": "POST",
+        "route": "/api/delivery/slot",
+        "from": "2026-11-18T08:02:00Z",
+        "share": 0.4,
+        "status": 500,
+        "message": "Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String '25/11/2026' was not recognized as a valid DateOnly.\n   at System.DateOnly.Parse(String s, IFormatProvider provider)\n   at Delivery.DeliveryDateParser.Parse(String value, CultureInfo requestCulture)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-18T07:58:00Z",
+        "service": "delivery",
+        "level": "info",
+        "message": "Deployment of delivery 1.4.0 finished"
+      },
+      {
+        "at": "2026-11-18T06:20:00Z",
+        "service": "delivery",
+        "level": "warn",
+        "message": "Carrier rate table is 26 hours old; using cached rates",
+        "every": 60,
+        "until": "2026-11-18T09:20:00Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "B03",
+  "language": "csharp",
+  "category": "no trace",
+  "title": "Users are signed out and cannot sign back in (BENCHMARK DATA)",
+  "description": "A rise in rejected sessions from 09:15. No errors in the error tracker.",
+  "severity": "High",
+  "occurredAt": "2026-11-12T09:15:00Z",
+  "services": [
+    "identity"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Tighten token clock skew"
+  },
+  "logs": {
+    "seed": 1103,
+    "start": "2026-11-12T07:00:00Z",
+    "end": "2026-11-12T10:30:00Z",
+    "traffic": [
+      {
+        "service": "identity",
+        "method": "POST",
+        "route": "/api/session/refresh",
+        "perMinute": 4
+      },
+      {
+        "service": "identity",
+        "method": "POST",
+        "route": "/api/sign-in",
+        "perMinute": 1,
+        "durationMs": [
+          40,
+          120
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "identity",
+        "method": "POST",
+        "route": "/api/session/refresh",
+        "from": "2026-11-12T09:12:00Z",
+        "share": 0.22,
+        "status": 401,
+        "level": "warn",
+        "message": "Token rejected: token expired"
+      },
+      {
+        "service": "identity",
+        "method": "POST",
+        "route": "/api/sign-in",
+        "from": "2026-11-12T07:00:00Z",
+        "share": 0.03,
+        "status": 401,
+        "level": "warn",
+        "message": "Sign-in rejected: wrong password"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-12T09:08:00Z",
+        "service": "identity",
+        "level": "info",
+        "message": "Deployment of identity 3.0.4 finished"
+      }
+    ]
+  }
+}

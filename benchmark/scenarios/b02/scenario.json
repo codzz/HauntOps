@@ -1,0 +1,61 @@
+{
+  "id": "B02",
+  "language": "csharp",
+  "category": "direct",
+  "title": "Order history fails on the last page (BENCHMARK DATA)",
+  "description": "Support reports that customers with many orders get an error when they scroll to the end of their history.",
+  "severity": "Medium",
+  "occurredAt": "2026-11-09T10:40:00Z",
+  "services": [
+    "orders"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Simplify paging maths"
+  },
+  "logs": {
+    "seed": 1102,
+    "start": "2026-11-09T08:30:00Z",
+    "end": "2026-11-09T11:30:00Z",
+    "traffic": [
+      {
+        "service": "orders",
+        "method": "GET",
+        "route": "/api/orders/history",
+        "perMinute": 3
+      },
+      {
+        "service": "orders",
+        "method": "GET",
+        "route": "/api/orders/{id}",
+        "perMinute": 4
+      }
+    ],
+    "failures": [
+      {
+        "service": "orders",
+        "method": "GET",
+        "route": "/api/orders/history",
+        "from": "2026-11-09T10:35:00Z",
+        "share": 0.18,
+        "message": "Unhandled exception while handling GET /api/orders/history: System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')\n   at System.Collections.Generic.List`1.get_Item(Int32 index)\n   at Orders.History.OrderHistory.Page(Int32 number, Int32 size)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-09T08:45:00Z",
+        "service": "orders",
+        "level": "warn",
+        "message": "Slow query: order lookup took 1840 ms",
+        "every": 35,
+        "until": "2026-11-09T11:20:00Z"
+      },
+      {
+        "at": "2026-11-09T10:31:00Z",
+        "service": "orders",
+        "level": "info",
+        "message": "Released orders 4.2.0"
+      }
+    ]
+  }
+}

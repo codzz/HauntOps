@@ -1,0 +1,84 @@
+{
+  "id": "B01",
+  "language": "csharp",
+  "category": "direct",
+  "title": "Checkout returns HTTP 500 for some orders (BENCHMARK DATA)",
+  "description": "Error rate on POST /api/checkout rose from 14:00. Customers report failed payments.",
+  "severity": "High",
+  "occurredAt": "2026-11-04T14:02:00Z",
+  "services": [
+    "checkout"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Allow orders without a currency"
+  },
+  "logs": {
+    "seed": 1101,
+    "start": "2026-11-04T12:00:00Z",
+    "end": "2026-11-04T15:00:00Z",
+    "traffic": [
+      {
+        "service": "checkout",
+        "method": "POST",
+        "route": "/api/checkout",
+        "perMinute": 2
+      },
+      {
+        "service": "checkout",
+        "method": "GET",
+        "route": "/api/cart",
+        "perMinute": 3
+      },
+      {
+        "service": "payments",
+        "method": "POST",
+        "route": "/api/payments",
+        "perMinute": 2,
+        "durationMs": [
+          80,
+          400
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "checkout",
+        "method": "POST",
+        "route": "/api/checkout",
+        "from": "2026-11-04T14:00:00Z",
+        "share": 0.3,
+        "message": "Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object.\n   at Checkout.Pricing.PriceCalculator.Total(Order order)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      },
+      {
+        "service": "payments",
+        "method": "POST",
+        "route": "/api/payments",
+        "from": "2026-11-04T12:30:00Z",
+        "to": "2026-11-04T13:10:00Z",
+        "share": 0.05,
+        "status": 504,
+        "durationMs": [
+          5000,
+          5000
+        ],
+        "level": "warn",
+        "message": "Card network did not answer within 5000 ms; the client will retry"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-04T13:56:00Z",
+        "service": "checkout",
+        "level": "info",
+        "message": "Deployment of checkout 1.8.0 started"
+      },
+      {
+        "at": "2026-11-04T13:58:30Z",
+        "service": "checkout",
+        "level": "info",
+        "message": "Deployment of checkout 1.8.0 finished"
+      }
+    ]
+  }
+}
