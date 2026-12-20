@@ -1,0 +1,61 @@
+{
+  "id": "D02",
+  "language": "yaml",
+  "category": "deploy",
+  "title": "Refunds API down after release (BENCHMARK DATA)",
+  "description": "The refunds API stops answering after release 1.9.1 at 10:00.",
+  "severity": "High",
+  "occurredAt": "2026-12-01T10:02:00Z",
+  "services": [
+    "refunds-api"
+  ],
+  "answer": {
+    "kind": "deployment",
+    "commitMessage": "Drop unused settings"
+  },
+  "logs": {
+    "seed": 4102,
+    "start": "2026-12-01T08:00:00Z",
+    "end": "2026-12-01T11:00:00Z",
+    "traffic": [
+      {
+        "service": "refunds-api",
+        "method": "POST",
+        "route": "/refunds",
+        "perMinute": 3
+      }
+    ],
+    "failures": [
+      {
+        "service": "refunds-api",
+        "method": "POST",
+        "route": "/refunds",
+        "from": "2026-12-01T10:01:00Z",
+        "share": 1.0,
+        "status": 503,
+        "durationMs": [
+          1,
+          3
+        ],
+        "level": "warn",
+        "message": "Upstream refunds-api unavailable"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-01T09:58:00Z",
+        "service": "refunds-api",
+        "level": "info",
+        "message": "Release 1.9.1 rolling out"
+      },
+      {
+        "at": "2026-12-01T10:00:30Z",
+        "service": "refunds-api",
+        "level": "error",
+        "message": "Startup failed\nTraceback (most recent call last):\n  File \"/srv/app/refundsapi/config.py\", line 13, in load\n    raise MissingSetting(f\"Missing required setting {missing[0]}\")\nrefundsapi.config.MissingSetting: Missing required setting PAYMENTS_URL",
+        "every": 2,
+        "until": "2026-12-01T10:50:00Z"
+      }
+    ]
+  }
+}

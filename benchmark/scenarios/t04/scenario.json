@@ -1,0 +1,47 @@
+{
+  "id": "T04",
+  "language": "typescript",
+  "category": "config",
+  "title": "Checkout fails for every customer (BENCHMARK DATA)",
+  "description": "No customer can start checkout from 14:30.",
+  "severity": "Critical",
+  "occurredAt": "2026-11-22T14:30:00Z",
+  "services": [
+    "checkout-web"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Enable new checkout for everyone"
+  },
+  "logs": {
+    "seed": 3104,
+    "start": "2026-11-22T12:30:00Z",
+    "end": "2026-11-22T15:30:00Z",
+    "traffic": [
+      {
+        "service": "checkout-web",
+        "method": "POST",
+        "route": "/checkout/start",
+        "perMinute": 6
+      }
+    ],
+    "failures": [
+      {
+        "service": "checkout-web",
+        "method": "POST",
+        "route": "/checkout/start",
+        "from": "2026-11-22T14:28:00Z",
+        "share": 1.0,
+        "message": "Error: Not implemented\n    at startNewCheckout (/srv/app/src/checkout.ts:8:3)\n    at startCheckout (/srv/app/src/checkout.ts:12:20)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-22T14:26:00Z",
+        "service": "checkout-web",
+        "level": "info",
+        "message": "Released checkout-web 11.0.0"
+      }
+    ]
+  }
+}

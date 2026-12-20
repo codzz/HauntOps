@@ -1,0 +1,60 @@
+{
+  "id": "T03",
+  "language": "typescript",
+  "category": "no trace",
+  "title": "Valid coupons are rejected as expired (BENCHMARK DATA)",
+  "description": "Customer service reports coupons rejected on their last valid day, from the morning.",
+  "severity": "Medium",
+  "occurredAt": "2026-11-15T08:00:00Z",
+  "services": [
+    "promotions"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Compare coupon dates in local time"
+  },
+  "logs": {
+    "seed": 3103,
+    "start": "2026-11-15T06:00:00Z",
+    "end": "2026-11-15T09:30:00Z",
+    "traffic": [
+      {
+        "service": "promotions",
+        "method": "POST",
+        "route": "/coupons/redeem",
+        "perMinute": 5
+      }
+    ],
+    "failures": [
+      {
+        "service": "promotions",
+        "method": "POST",
+        "route": "/coupons/redeem",
+        "from": "2026-11-15T06:00:00Z",
+        "to": "2026-11-15T07:40:00Z",
+        "share": 0.03,
+        "status": 422,
+        "level": "warn",
+        "message": "Coupon rejected: coupon expired"
+      },
+      {
+        "service": "promotions",
+        "method": "POST",
+        "route": "/coupons/redeem",
+        "from": "2026-11-15T07:40:00Z",
+        "share": 0.3,
+        "status": 422,
+        "level": "warn",
+        "message": "Coupon rejected: coupon expired"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-15T07:38:00Z",
+        "service": "promotions",
+        "level": "info",
+        "message": "Released promotions 2.0.3"
+      }
+    ]
+  }
+}

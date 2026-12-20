@@ -1,0 +1,47 @@
+{
+  "id": "T01",
+  "language": "typescript",
+  "category": "direct",
+  "title": "Cart page errors for some customers (BENCHMARK DATA)",
+  "description": "The cart total fails to load for a share of customers from 12:20.",
+  "severity": "High",
+  "occurredAt": "2026-11-06T12:20:00Z",
+  "services": [
+    "cart"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Support gift items in the cart"
+  },
+  "logs": {
+    "seed": 3101,
+    "start": "2026-11-06T10:00:00Z",
+    "end": "2026-11-06T13:00:00Z",
+    "traffic": [
+      {
+        "service": "cart",
+        "method": "GET",
+        "route": "/cart/total",
+        "perMinute": 6
+      }
+    ],
+    "failures": [
+      {
+        "service": "cart",
+        "method": "GET",
+        "route": "/cart/total",
+        "from": "2026-11-06T12:18:00Z",
+        "share": 0.15,
+        "message": "TypeError: Cannot read properties of undefined (reading 'price')\n    at cartTotal (/srv/app/src/cart.ts:19:14)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-06T12:16:00Z",
+        "service": "cart",
+        "level": "info",
+        "message": "Released cart 5.2.0"
+      }
+    ]
+  }
+}

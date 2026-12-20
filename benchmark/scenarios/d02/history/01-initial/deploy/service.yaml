@@ -1,0 +1,6 @@
+service: refunds-api
+replicas: 3
+env:
+  LOG_LEVEL: info
+  PAYMENTS_URL: "http://payments.internal.example.test"
+  REFUND_LIMIT: "500"

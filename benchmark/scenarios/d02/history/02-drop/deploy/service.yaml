@@ -1,0 +1,5 @@
+service: refunds-api
+replicas: 3
+env:
+  LOG_LEVEL: info
+  REFUND_LIMIT: "500"

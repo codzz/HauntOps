@@ -1,0 +1,57 @@
+{
+  "id": "T02",
+  "language": "typescript",
+  "category": "direct",
+  "title": "Duplicate orders and unhandled rejections (BENCHMARK DATA)",
+  "description": "Customers are charged twice for some orders from 17:05, and the order service logs unhandled promise rejections.",
+  "severity": "Critical",
+  "occurredAt": "2026-11-11T17:05:00Z",
+  "services": [
+    "orders"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Tidy order saving"
+  },
+  "logs": {
+    "seed": 3102,
+    "start": "2026-11-11T15:00:00Z",
+    "end": "2026-11-11T18:00:00Z",
+    "traffic": [
+      {
+        "service": "orders",
+        "method": "POST",
+        "route": "/orders",
+        "perMinute": 5
+      }
+    ],
+    "failures": [
+      {
+        "service": "orders",
+        "method": "POST",
+        "route": "/orders",
+        "from": "2026-11-11T17:02:00Z",
+        "share": 0.12,
+        "status": 201,
+        "level": "error",
+        "message": "Unhandled promise rejection: Error: duplicate key value violates unique constraint \"orders_pkey\"\n    at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:22:13)\n    at saveOrder (/srv/app/src/orders.ts:4:3)\n"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-11T17:00:00Z",
+        "service": "orders",
+        "level": "info",
+        "message": "Released orders 8.1.0"
+      },
+      {
+        "at": "2026-11-11T17:10:00Z",
+        "service": "orders",
+        "level": "warn",
+        "message": "Payment captured twice for one order",
+        "every": 9,
+        "until": "2026-11-11T17:55:00Z"
+      }
+    ]
+  }
+}
