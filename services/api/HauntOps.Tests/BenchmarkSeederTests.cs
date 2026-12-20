@@ -39,8 +39,12 @@ public class BenchmarkSeederTests(PostgresFixture fixture)
             Assert.Equal(DataOrigin.Demo, incident.Origin);
             Assert.Equal(root.GetProperty("occurredAt").GetDateTimeOffset(), incident.OccurredAt);
             Assert.Contains("(BENCHMARK DATA)", incident.Title);
-            var answer = root.GetProperty("answer").GetProperty("commitMessage").GetString()!;
-            Assert.DoesNotContain(answer, incident.Title + incident.Description, StringComparison.OrdinalIgnoreCase);
+            var answer = root.GetProperty("answer");
+            var answerTexts = new List<string>();
+            if (answer.TryGetProperty("commitMessage", out var message)) answerTexts.Add(message.GetString()!);
+            if (answer.TryGetProperty("causeTerms", out var terms)) answerTexts.AddRange(terms.EnumerateArray().Select(t => t.GetString()!));
+            foreach (var text in answerTexts)
+                Assert.DoesNotContain(text, incident.Title + incident.Description, StringComparison.OrdinalIgnoreCase);
 
             var services = root.GetProperty("services").EnumerateArray().Select(s => s.GetString()).Order().ToList();
             Assert.Equal(services, await db.ProjectServices.Where(s => s.ProjectId == project.Id).Select(s => s.Name).OrderBy(n => n).ToListAsync());

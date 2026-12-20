@@ -93,7 +93,7 @@ def resolve_answers(scenarios: list[dict[str, Any]]) -> dict[str, Answer]:
                 if len(matches) != 1:
                     raise SystemExit(f"{s['id']}: expected one commit named {message!r}, found {len(matches)}.")
                 sha = matches[0]
-            answers[s["id"]] = Answer(kind, sha)
+            answers[s["id"]] = Answer(kind, sha, tuple(s["answer"].get("causeTerms", ())))
     return answers
 
 

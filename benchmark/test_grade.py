@@ -15,6 +15,10 @@ def hyp(rank: int, kind: str, explanation: str = "") -> dict[str, object]:
 
 NAMED = f"Commit {SHA[:10]} changed PriceCalculator.Total."
 OTHER = "Commit 0000000000 changed the README."
+# The analyst's fixed wording, copied from the first run's transcripts: it names no system, commit or error.
+STOCK_OUTSIDE = "The errors originate outside this repository: in a dependency, the runtime, the database or another service."
+STOCK_DEPLOYMENT = ("A deployment or release shortly before the errors changed something besides application code "
+                    "(configuration, dependencies or infrastructure).")
 
 
 class GradeTests(unittest.TestCase):
@@ -39,16 +43,36 @@ class GradeTests(unittest.TestCase):
         g = grade([hyp(2, "code_change", NAMED), hyp(1, "code_change", OTHER)], Answer("commit", SHA), True)
         self.assertEqual((TOP3, 2), (g.result, g.rank))
 
-    def test_outside_answer_needs_outside_repository_kind(self) -> None:
-        answer = Answer("outside_repository", None)
-        self.assertEqual(FIRST, grade([hyp(1, "outside_repository")], answer, True).result)
-        self.assertEqual(MISSED, grade([hyp(1, "code_change", NAMED)], answer, True).result)
+    def test_outside_answer_counts_an_outside_hypothesis_that_names_the_cause(self) -> None:
+        answer = Answer("outside_repository", None, ("ECONNREFUSED", "cache server"))
+        named = "Every request fails with ECONNREFUSED to the cache; the cause is outside this repository."
+        self.assertEqual(FIRST, grade([hyp(1, "outside_repository", named)], answer, True).result)
 
-    def test_deployment_answer_counts_a_deployment_or_the_shipped_commit(self) -> None:
+    def test_outside_answer_does_not_count_the_stock_outside_hypothesis(self) -> None:
+        answer = Answer("outside_repository", None, ("SqlException", "failover", "failed over"))
+        self.assertEqual(MISSED, grade([hyp(1, "outside_repository", STOCK_OUTSIDE)], answer, True).result)
+
+    def test_outside_answer_needs_outside_repository_kind(self) -> None:
+        answer = Answer("outside_repository", None, ("ECONNREFUSED",))
+        self.assertEqual(MISSED, grade([hyp(1, "code_change", "ECONNREFUSED after commit X")], answer, True).result)
+
+    def test_outside_answer_matches_the_cause_case_insensitively(self) -> None:
+        answer = Answer("outside_repository", None, ("No space left",))
+        named = "OSError: no space left on device while writing exports."
+        self.assertEqual(FIRST, grade([hyp(1, "outside_repository", named)], answer, True).result)
+
+    def test_deployment_answer_counts_any_hypothesis_naming_the_shipped_commit(self) -> None:
         answer = Answer("deployment", SHA)
-        self.assertEqual(FIRST, grade([hyp(1, "deployment")], answer, True).result)
-        self.assertEqual(FIRST, grade([hyp(1, "code_change", NAMED)], answer, True).result)
+        self.assertEqual(FIRST, grade([hyp(1, "deployment", NAMED)], answer, True).result)
+        self.assertEqual(FIRST, grade([hyp(1, "other_change", NAMED)], answer, True).result)
         self.assertEqual(MISSED, grade([hyp(1, "code_change", OTHER)], answer, True).result)
+
+    def test_deployment_answer_does_not_count_the_stock_deployment_hypothesis(self) -> None:
+        self.assertEqual(MISSED, grade([hyp(1, "deployment", STOCK_DEPLOYMENT)], Answer("deployment", SHA), True).result)
+
+    def test_an_outside_answer_without_cause_terms_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            grade([hyp(1, "outside_repository", STOCK_OUTSIDE)], Answer("outside_repository", None), True)
 
     def test_an_unfinished_investigation_is_missed(self) -> None:
         self.assertEqual(MISSED, grade([hyp(1, "code_change", NAMED)], Answer("commit", SHA), False).result)

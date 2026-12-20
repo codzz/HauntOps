@@ -2,8 +2,12 @@
 Grades one benchmark investigation against its answer, by the rules in docs/benchmark.md:
 
 - A commit answer counts when a code_change or other_change hypothesis names that commit.
-- An outside answer counts when a hypothesis is of kind outside_repository.
-- A deployment answer counts when a hypothesis is of kind deployment, or names the commit the release shipped.
+- An outside answer counts when an outside_repository hypothesis names the outside cause: one of the scenario's
+  cause terms (the failing system or its error) appears in its explanation.
+- A deployment answer counts when a hypothesis of any kind names the commit the release shipped.
+
+A hypothesis that says only "the cause is outside the repository" or "a deployment changed something" names nothing
+and does not count.
 
 "First" means the top-ranked hypothesis counts; "top 3" means the second or third does; otherwise, or when the
 investigation did not complete, the result is "missed". Only the first three hypotheses are looked at.
@@ -23,6 +27,7 @@ SHORT_SHA = 10  # hypotheses name a commit as "Commit <first 10 characters of th
 class Answer:
     kind: str  # commit | outside_repository | deployment
     sha: str | None  # the answer commit, or the commit the release shipped; None for outside_repository
+    cause_terms: tuple[str, ...] = ()  # outside_repository only: names of the failing system or its error
 
 
 @dataclass(frozen=True)
@@ -37,14 +42,21 @@ def names_commit(hypothesis: dict[str, Any], sha: str | None) -> bool:
     return sha[:SHORT_SHA].lower() in str(hypothesis.get("explanation") or "").lower()
 
 
+def names_cause(hypothesis: dict[str, Any], terms: tuple[str, ...]) -> bool:
+    explanation = str(hypothesis.get("explanation") or "").lower()
+    return any(term.lower() in explanation for term in terms)
+
+
 def counts(hypothesis: dict[str, Any], answer: Answer) -> bool:
     kind = hypothesis.get("kind")
     if answer.kind == "commit":
         return kind in COMMIT_KINDS and names_commit(hypothesis, answer.sha)
     if answer.kind == "outside_repository":
-        return kind == "outside_repository"
+        if not answer.cause_terms:
+            raise ValueError("An outside_repository answer needs cause terms.")
+        return kind == "outside_repository" and names_cause(hypothesis, answer.cause_terms)
     if answer.kind == "deployment":
-        return kind == "deployment" or names_commit(hypothesis, answer.sha)
+        return names_commit(hypothesis, answer.sha)
     raise ValueError(f"Unknown answer kind {answer.kind!r}.")
 
 
