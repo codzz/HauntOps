@@ -1,0 +1,121 @@
+[
+  {
+    "id": "19c0b3b2-f4dc-4bb7-8b8b-75bcb814b75b",
+    "investigationId": "36b40c72-ad0e-44d0-9578-0f3a5c5844eb",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "storefront"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "679bd86f-b0c6-466b-8960-5a126879ddaa",
+      "24382239-6504-45da-ad23-aa39e0e444eb"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "9e8e7f45-994a-4037-9dbf-2d0f6970d428",
+    "investigationId": "36b40c72-ad0e-44d0-9578-0f3a5c5844eb",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit aa222090d4 (\"Tune client settings\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by aa222090d4 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "c99a9f1a-103b-4719-917b-0321aca9593f"
+    ],
+    "contradictingEvidenceIds": [
+      "bf9b76f8-32a2-4bec-8455-16234a5f0e80"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "9a5933ab-9014-44a6-8eb9-957b65ef2837",
+    "investigationId": "36b40c72-ad0e-44d0-9578-0f3a5c5844eb",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 42b331815c (\"Remember recent stock answers\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 42b331815c runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "5d008a77-f8b8-490c-8c96-2d4a8fb2f525"
+    ],
+    "contradictingEvidenceIds": [
+      "bf9b76f8-32a2-4bec-8455-16234a5f0e80"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "bb4fa443-40bc-4bae-82d2-ac01c11842e0",
+    "investigationId": "36b40c72-ad0e-44d0-9578-0f3a5c5844eb",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "storefront"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "24382239-6504-45da-ad23-aa39e0e444eb"
+    ],
+    "contradictingEvidenceIds": [
+      "bf9b76f8-32a2-4bec-8455-16234a5f0e80"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

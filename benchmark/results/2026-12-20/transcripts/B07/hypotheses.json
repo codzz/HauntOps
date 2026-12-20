@@ -1,0 +1,91 @@
+[
+  {
+    "id": "726fcea4-8ecb-45e4-87ba-414962701c9d",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "accounts"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "67a4f497-fef0-4076-b9c5-e0f6cb65fd4d",
+      "1f45b29d-6be9-4711-9f35-c54d05779f83"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "5d1d2ebd-c662-471d-a33e-b1ae7d0c0c42",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 1.05,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 1.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "accounts"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "4209f99c-b026-492a-a67d-82759586273d",
+      "e9b7e8fc-943d-453b-80a6-274967a55640"
+    ],
+    "contradictingEvidenceIds": [
+      "40365a3a-1ab0-4765-8f01-4a1e2aa1988c"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "b35c654c-536d-442e-a72a-4abaf9d17798",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 9b0c8fcfe7 (\"Switch to structured JSON logs\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 9b0c8fcfe7 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "ec6057a5-dfcc-4858-b331-7ce52bc09cb4"
+    ],
+    "contradictingEvidenceIds": [
+      "40365a3a-1ab0-4765-8f01-4a1e2aa1988c"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

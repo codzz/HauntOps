@@ -1,0 +1,92 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "5b9cefaf-b0fd-44ce-b622-2964fd075db3",
+    "investigationId": "ea2368ac-9af8-4be4-9b64-527e8be7f893",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/4a25120a-bba9-4edc-af30-134b3d513ad4",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from promotions at 2026-11-15T07:38:00+00:00.",
+    "occurredAt": "2026-11-15T07:38:00+00:00",
+    "collectedAt": "2026-12-20T17:43:15.861663+00:00",
+    "excerpt": "2026-11-15T07:38:00+00:00 INFO promotions Released promotions 2.0.3",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 0,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "4a25120a-bba9-4edc-af30-134b3d513ad4"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "56394403-eac5-492e-8e46-087e6b89dbd0",
+    "investigationId": "ea2368ac-9af8-4be4-9b64-527e8be7f893",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t03@9f044b02cdecf34ef83dd1a7c76a8824c0c56f5c",
+    "title": "Commit 9f044b02cd: Normalise coupon codes",
+    "summary": "Committed 2026-11-15T07:10:00+00:00 (50 minutes before the incident start) by Dana Ops. Changed 1 file(s): src/codes.ts.",
+    "occurredAt": "2026-11-15T07:10:00+00:00",
+    "collectedAt": "2026-12-20T17:43:15.883994+00:00",
+    "excerpt": "diff --git a/src/codes.ts b/src/codes.ts\nnew file mode 100644\nindex 0000000..fdac23f\n--- /dev/null\n+++ b/src/codes.ts\n@@ -0,0 +1,3 @@\n+export function normaliseCode(code: string): string {\n+  return code.trim().toUpperCase();\n+}\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Dana Ops",
+      "commit": "9f044b02cdecf34ef83dd1a7c76a8824c0c56f5c",
+      "parents": [
+        "522eac2cbd7ee8ebaaf55d471ed73d2392641a5e"
+      ],
+      "committedAt": "2026-11-15T07:10:00+00:00",
+      "filesChanged": [
+        "src/codes.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8a96bfc9-3fb9-4f20-b6d0-6d8c85f578ab",
+    "investigationId": "ea2368ac-9af8-4be4-9b64-527e8be7f893",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t03@522eac2cbd7ee8ebaaf55d471ed73d2392641a5e",
+    "title": "Commit 522eac2cbd: Compare coupon dates in local time",
+    "summary": "Committed 2026-11-14T18:20:00+00:00 (13 hours before the incident start) by Lee Builder. Changed 1 file(s): src/coupons.ts.",
+    "occurredAt": "2026-11-14T18:20:00+00:00",
+    "collectedAt": "2026-12-20T17:43:15.883994+00:00",
+    "excerpt": "diff --git a/src/coupons.ts b/src/coupons.ts\nindex eaaa120..ac71de3 100644\n--- a/src/coupons.ts\n+++ b/src/coupons.ts\n@@ -1,6 +1,7 @@\n-export interface Coupon { code: string; validUntil: string } // validUntil: \"YYYY-MM-DD\", the last valid day, in UTC\n+export interface Coupon { code: string; validUntil: string } // validUntil: \"YYYY-MM-DD\", the last valid day\n \n export function isExpired(coupon: Coupon, now: Date): boolean {\n-  const today = now.toISOString().slice(0, 10);\n-  return today > coupon.validUntil;\n+  const [y, m, d] = coupon.validUntil.split(\"-\").map(Number);\n+  const lastDay = new Date(y, m - 1, d);\n+  return now.getTime() > lastDay.getTime();\n }\n",
+    "metadata": {
+      "rank": 1,
+      "author": "Lee Builder",
+      "commit": "522eac2cbd7ee8ebaaf55d471ed73d2392641a5e",
+      "parents": [
+        "6ebe1b3eed30b48b6d2d543f1a9d68d47b4276bf"
+      ],
+      "committedAt": "2026-11-14T18:20:00+00:00",
+      "filesChanged": [
+        "src/coupons.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]
