@@ -16,3 +16,21 @@ python benchmark/generate_logs.py --check
 ```
 
 An answer is either a commit, named by its message, `outside_repository`, or a deployment that shipped a named commit. Each scenario's tests are real. Where a scenario's category says the tests do not cover the change, they genuinely do not.
+
+## Running the benchmark
+
+One command builds a throwaway stack, investigates every incident through the API, grades the ranked hypotheses and writes the results:
+
+```bash
+python benchmark/run.py --start --stop
+```
+
+It needs Python 3.11 or later, git and Docker. The stack uses its own compose project (`hauntops-bench`) and ports (API on 28180, PostgreSQL on 25532), so another HauntOps stack on the same machine is left alone. Set `API_PORT` or `POSTGRES_PORT` to move them. To run some incidents only, add `--only B01 P03`. Against a benchmark stack that is already running, pass `--api http://127.0.0.1:28180` instead of `--start`.
+
+How it works:
+
+- [`docker-compose.benchmark.yml`](docker-compose.benchmark.yml) sets `HAUNTOPS_BENCHMARK_DIR` on the API and the worker. The API then loads each scenario as a project of the demo user, with its incident, services and logs, all labelled BENCHMARK DATA. The worker builds each scenario's repository as `local:<id>`. The answer is never loaded.
+- [`run.py`](run.py) signs in as the demo user, starts every investigation, waits for each to finish and saves its hypotheses, evidence, events and report.
+- [`grade.py`](grade.py) applies the rules in [docs/benchmark.md](../docs/benchmark.md#what-is-measured). The answer commit is found by its message in the rebuilt repository.
+
+Output goes to `benchmark-results/`: `results.md` (the table), `results.json` and `transcripts/<id>/`. Each run records the HauntOps commit, the API version and the model mode. The [Benchmark workflow](../.github/workflows/benchmark.yml) runs the same command in CI with no model and uploads the folder.

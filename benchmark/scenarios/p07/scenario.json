@@ -10,7 +10,11 @@
     "payments"
   ],
   "answer": {
-    "kind": "outside_repository"
+    "kind": "outside_repository",
+    "causeTerms": [
+      "payments provider",
+      "503"
+    ]
   },
   "logs": {
     "seed": 2107,

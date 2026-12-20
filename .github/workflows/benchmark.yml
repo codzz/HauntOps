@@ -1,0 +1,49 @@
+name: Benchmark
+
+# Investigates the 25 benchmark incidents (docs/benchmark.md) on a throwaway stack and uploads the results and
+# transcripts. It measures and never fails on misses: the job fails only when the run itself cannot complete.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - benchmark/**
+      - .github/workflows/benchmark.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    name: Benchmark run
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      # No model: replay mode with no recordings for these incidents, so triage reports that it had no model.
+      HAUNTOPS_MODEL_MODE: replay
+    steps:
+      - uses: actions/checkout@v7
+      - name: Database password for this run
+        run: echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+      - name: Grader tests
+        run: python3 -m unittest discover -s benchmark -p "test_*.py"
+      - name: Run the benchmark
+        run: python3 benchmark/run.py --start --out benchmark-results
+      - name: Stack logs
+        if: always()
+        run: >
+          mkdir -p benchmark-results &&
+          docker compose -p hauntops-bench -f docker-compose.yml -f benchmark/docker-compose.benchmark.yml
+          logs --no-color > benchmark-results/stack.log 2>&1 || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: benchmark-results
+          path: benchmark-results/
+          if-no-files-found: warn
+      - name: Remove the stack
+        if: always()
+        run: docker compose -p hauntops-bench -f docker-compose.yml -f benchmark/docker-compose.benchmark.yml down -v

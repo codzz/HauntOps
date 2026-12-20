@@ -2,7 +2,7 @@
 
 This page will hold the result of running HauntOps against 25 incidents with a known cause, misses included.
 
-**Status: the incident set is frozen. Nothing has been run yet.** The result columns below are empty on purpose. This file was committed with the scenario list before any fixture was built or any investigation was run, so the git history shows the set was not written after seeing the results. If a scenario changes after the first run, the change and the reason go in [Changes to the set](#changes-to-the-set), and both the old and new results stay in this file.
+**Status: the incident set is frozen. No results are published yet.** The result columns below are empty on purpose. This file was committed with the scenario list before any fixture was built or any investigation was run, so the git history shows the set was not written after seeing the results. If a scenario changes after the first run, the change and the reason go in [Changes to the set](#changes-to-the-set), and both the old and new results stay in this file.
 
 Conflict of interest: the people who built HauntOps wrote these scenarios and will grade the runs. That is why every scenario, every transcript and the grader are public, and why one command reproduces a run.
 
@@ -17,8 +17,10 @@ For each incident, the question is where the real cause appears in HauntOps's ra
 How a hypothesis counts as the real cause:
 
 - When the answer is a commit, a `code_change` or `other_change` hypothesis must name that commit.
-- When the answer is "outside the repository", the hypothesis must be of kind `outside_repository`.
-- When the answer is a deployment, either a `deployment` hypothesis or one that names the commit the release shipped counts.
+- When the answer is "outside the repository", an `outside_repository` hypothesis must name the outside cause: one of the scenario's cause terms (the failing system or its error, such as `ECONNREFUSED` or `No space left`) must appear in its explanation.
+- When the answer is a deployment, a hypothesis must name the commit the release shipped.
+
+A hypothesis that only says the cause is outside the repository, or that a deployment changed something, names nothing and does not count.
 
 Results always report "first" and "top 3" separately. "Top 3" is never quoted on its own.
 
@@ -84,4 +86,13 @@ No run yet. When there is one, this section will list for each run: the date, th
 
 ## Changes to the set
 
-None.
+**2026-12-20, grading rules tightened before any result was published.** The first run (HauntOps commit f5856bb, replay mode, no model) showed that HauntOps adds a stock "outside the repository" and a stock "deployment" hypothesis to almost every investigation. Neither names a system, an error or a commit, but under the first rules they counted for every outside and deployment answer. The rules above now require the hypothesis to name the cause, and the four outside scenarios (B07, P07, P08, T06) gained cause terms in their answers. The incidents, logs and repositories did not change.
+
+The same run, graded both ways:
+
+| Rules | First | Top 3 | Missed |
+|---|---|---|---|
+| First rules | 12 | 13 | 0 |
+| Tightened rules | 10 | 11 | 4 |
+
+The difference: B07, P07, P08 and T06 go from first or top 3 to missed, and D02 from first to top 3.

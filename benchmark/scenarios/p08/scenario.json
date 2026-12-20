@@ -10,7 +10,12 @@
     "exports"
   ],
   "answer": {
-    "kind": "outside_repository"
+    "kind": "outside_repository",
+    "causeTerms": [
+      "No space left",
+      "Errno 28",
+      "disk"
+    ]
   },
   "logs": {
     "seed": 2108,

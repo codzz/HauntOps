@@ -10,7 +10,12 @@
     "accounts"
   ],
   "answer": {
-    "kind": "outside_repository"
+    "kind": "outside_repository",
+    "causeTerms": [
+      "SqlException",
+      "failover",
+      "failed over"
+    ]
   },
   "logs": {
     "seed": 1107,

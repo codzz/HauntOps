@@ -1,0 +1,20 @@
+# Benchmark stack: the normal stack plus the benchmark incidents (BENCHMARK DATA). benchmark/run.py --start uses it with
+# its own compose project name and ports, so it never touches another HauntOps stack on the same machine:
+#   docker compose -p hauntops-bench -f docker-compose.yml -f benchmark/docker-compose.benchmark.yml up -d --wait api worker sandbox
+services:
+  api:
+    environment:
+      # The benchmark loads into the demo profile, whose demo user the run script signs in as.
+      HAUNTOPS_PROFILE: demo
+      HAUNTOPS_BENCHMARK_DIR: /benchmark
+    volumes:
+      - ./benchmark/scenarios:/benchmark:ro
+    healthcheck:
+      # Loading every benchmark log at the first start takes longer than the normal start.
+      retries: 60
+
+  worker:
+    environment:
+      HAUNTOPS_BENCHMARK_DIR: /benchmark
+    volumes:
+      - ./benchmark/scenarios:/benchmark:ro
