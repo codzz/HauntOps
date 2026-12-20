@@ -136,7 +136,7 @@ public static class DemoSeeder
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Ingests demo/&lt;fixture&gt;/logs/*.jsonl through the normal ingestion checks. Records already stored are skipped.</summary>
+    /// <summary>Ingests demo/&lt;fixture&gt;/logs/*.jsonl through the normal ingestion checks. A file already stored for the project is skipped.</summary>
     private static async Task SeedLogsAsync(
         HauntOpsDbContext db, Guid projectId, DemoProject spec, string? demoDirectory, ILogger logger, CancellationToken ct)
     {
@@ -150,6 +150,11 @@ public static class DemoSeeder
 
         foreach (var file in Directory.GetFiles(logsDir, "*.jsonl").OrderBy(f => f, StringComparer.Ordinal))
         {
+            // Fixture records may carry no recordId, so ingestion cannot skip them one by one: a file already
+            // loaded for this project is skipped whole, so restarting the API does not load it twice.
+            var source = Path.GetFileName(file);
+            if (await db.LogRecords.AnyAsync(l => l.ProjectId == projectId && l.Source == source, ct)) continue;
+
             var records = new List<LogRecordInput>();
             foreach (var line in await File.ReadAllLinesAsync(file, ct))
             {
@@ -161,7 +166,7 @@ public static class DemoSeeder
             var accepted = 0;
             foreach (var batch in records.Chunk(LogIngestion.MaxRecordsPerRequest))
             {
-                var request = new LogIngestRequest { Source = Path.GetFileName(file), Records = [.. batch] };
+                var request = new LogIngestRequest { Source = source, Records = [.. batch] };
                 var errors = LogIngestion.Validate(request, DateTimeOffset.UtcNow);
                 if (errors.Count > 0)
                     throw new InvalidDataException($"Demo log fixture {file} is invalid: " +
