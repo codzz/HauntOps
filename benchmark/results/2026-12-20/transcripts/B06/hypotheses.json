@@ -1,0 +1,121 @@
+[
+  {
+    "id": "ac895f94-0b05-4c16-a84b-e28f5e50549e",
+    "investigationId": "6179cec2-4d63-42e2-98a8-e9da95265458",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "billing"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "60a240cc-f96c-4b89-a629-40b4fb1ad592",
+      "1d589be4-fdaa-42e4-8ff2-3693b5b427be"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "3ed8c4ef-e6b3-4ed4-a9df-8c5d9f1bb150",
+    "investigationId": "6179cec2-4d63-42e2-98a8-e9da95265458",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 103337c43c (\"Lower pool size for staging\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 103337c43c runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "6ecfb043-7a40-4fcb-8146-16ea1c7e3492"
+    ],
+    "contradictingEvidenceIds": [
+      "3c90e413-29f4-4496-948e-6425f6983b4b"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "71a72d41-7f7c-4579-99ce-88dc8fef48e9",
+    "investigationId": "6179cec2-4d63-42e2-98a8-e9da95265458",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit d0200d16b3 (\"Add a health check endpoint\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by d0200d16b3 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "4bac00b9-0613-4880-9de7-fd64a84e1263"
+    ],
+    "contradictingEvidenceIds": [
+      "3c90e413-29f4-4496-948e-6425f6983b4b"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "9021959b-88c9-4492-a388-ad444dd89ad5",
+    "investigationId": "6179cec2-4d63-42e2-98a8-e9da95265458",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [
+      "billing"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "f068d86b-9aae-45e9-aca8-1c8cfd01dd2a"
+    ],
+    "contradictingEvidenceIds": [
+      "3c90e413-29f4-4496-948e-6425f6983b4b"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

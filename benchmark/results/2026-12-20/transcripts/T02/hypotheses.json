@@ -1,0 +1,122 @@
+[
+  {
+    "id": "eefa94cf-88c4-46b2-8ee0-da3c8731e08c",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit c4d9efe02b changed saveOrder, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "orders"
+    ],
+    "verificationPlan": [
+      "Review the diff of c4d9efe02b for saveOrder.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "14353c70-c251-49c8-893e-6126e86d2a8d",
+      "487af4da-5cc9-487b-b84c-186640d83e8c",
+      "5f8915d7-95e7-4769-804a-2273315bac4a",
+      "6a124074-8fbb-4dfd-9565-fa9e69a3a227"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "dc3e1b5a-1109-4137-95e9-d780c8147e80",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "orders"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "be89bf60-c3ba-49f5-b413-2508ba3e97e6",
+      "5f8915d7-95e7-4769-804a-2273315bac4a"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "97842fce-37ea-4c0f-992c-515703fca975",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 9744690653 (\"Add receipt lines\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 9744690653 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "d5eeda2f-643a-4993-a936-5552ed6889e0"
+    ],
+    "contradictingEvidenceIds": [
+      "487af4da-5cc9-487b-b84c-186640d83e8c"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "fab2cb21-e6cb-46fd-afef-29220c4a8489",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": -0.85,
+    "scoreRationale": "Supporting: 0. Contradicting: 0.85 (Analyzer). Score = -0.85.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Every error group with stack frames is explained by repository code.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [],
+    "contradictingEvidenceIds": [
+      "487af4da-5cc9-487b-b84c-186640d83e8c"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

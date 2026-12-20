@@ -1,0 +1,437 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "2df45d3c-d13a-4e01-bacf-6d0e4f76c674",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/1287d234-60ed-4174-b42f-2f31c2b84a56",
+    "title": "182 records from inventory: \"Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given k\u2026\"",
+    "summary": "182 records at level error from inventory between 2026-11-16T16:28:07+00:00 and 2026-11-16T17:29:56+00:00. Message pattern: Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key <str> was not present in the dictionary. at System.Collections.Generic.Dictionary`<n>.get_Item(TKey key) at Inventory.StockLedger.Reserve(String sku, Int3<n> quantity) at Invent\u2026",
+    "occurredAt": "2026-11-16T16:28:07.029+00:00",
+    "collectedAt": "2026-12-20T17:42:24.391382+00:00",
+    "excerpt": "2026-11-16T16:28:07+00:00 ERROR inventory [req-000947] Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key 'ab-100' was not present in the dictionary.\n   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)\n   at Inventory.StockLedger.Reserve(String sku, Int32 quantity)\n   at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext ht\u2026\n2026-11-16T16:28:17+00:00 ERROR inventory [req-000945] Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key 'ab-100' was not present in the dictionary.\n   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)\n   at Inventory.StockLedger.Reserve(String sku, Int32 quantity)\n   at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext ht\u2026\n2026-11-16T16:28:58+00:00 ERROR inventory [req-000946] Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key 'ab-100' was not present in the dictionary.\n   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)\n   at Inventory.StockLedger.Reserve(String sku, Int32 quantity)\n   at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext ht\u2026\n2026-11-16T16:29:21+00:00 ERROR inventory [req-000955] Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key 'ab-100' was not present in the dictionary.\n   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)\n   at Inventory.StockLedger.Reserve(String sku, Int32 quantity)\n   at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext ht\u2026\n... 177 more records ...\n2026-11-16T17:29:56+00:00 ERROR inventory [req-001435] Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key 'ab-100' was not present in the dictionary.\n   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)\n   at Inventory.StockLedger.Reserve(String sku, Int32 quantity)\n   at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext ht\u2026",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key <str> was not present in the dictionary. at System.Collections.Generic.Dictionary`<n>.get_Item(TKey key) at Inventory.StockLedger.Reserve(String sku, Int3<n> quantity) at Invent\u2026",
+      "service": "inventory",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-16T17:29:56+00:00",
+      "firstSeen": "2026-11-16T16:28:07+00:00",
+      "recordIds": [
+        "1287d234-60ed-4174-b42f-2f31c2b84a56",
+        "de35b276-823c-4e54-b9d8-c64e82e9621b",
+        "9baf1793-616a-4cad-a91f-b2a9dcbaed48",
+        "9234eb56-2758-4f82-97aa-22ac4d52663d",
+        "d53d035c-4fa6-4ee3-ab1b-d195b5132ecb",
+        "f732e5ff-1339-4103-8b5e-bf1c9d6c7153",
+        "fdb3adf8-3d30-4c73-8651-5e0179ca8131",
+        "72da2a79-348e-4f51-9fb6-5e0cac78e57b",
+        "56e8c006-db66-4c24-818f-ee6d62a325c6",
+        "8f989e42-99c2-4e8a-b225-0786baa48ebf",
+        "4175c679-103e-4feb-9bfa-fafbb15d9d12",
+        "14e797bb-40bf-4515-8050-a83d47ccacfe",
+        "db0bf955-bb80-4683-96e8-36fb7fa501fb",
+        "3dc9e4b9-6aab-419f-947f-5919974cf87d",
+        "3f38c310-5c29-45c3-bb8d-0333bf70ae40",
+        "0762e62c-e9d4-4809-9bd5-4385523bb320",
+        "5039fc4d-d941-4e79-8ea3-b0b3952381bc",
+        "e6b0fd5f-3aad-44a4-bfca-1e999a4034be",
+        "91a2c8b1-c924-4bae-b5f5-a668bbaf6ef9",
+        "9ed75005-8c78-4ae2-a00f-77c56f839e7c"
+      ],
+      "requestIds": [
+        "req-000945",
+        "req-000946",
+        "req-000947",
+        "req-000953",
+        "req-000954",
+        "req-000955",
+        "req-000961",
+        "req-000962",
+        "req-000963",
+        "req-000969"
+      ],
+      "recordCount": 182,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "03bc9c70-2e90-4530-99f0-d657b30e31be",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/d70c2d2d-78c7-4018-946a-6f8a366ff9a9",
+    "title": "182 records from inventory: \"POST /api/reservations <n> <n>ms\"",
+    "summary": "182 records at level error from inventory between 2026-11-16T16:28:07+00:00 and 2026-11-16T17:29:56+00:00. Message pattern: POST /api/reservations <n> <n>ms",
+    "occurredAt": "2026-11-16T16:28:07.072+00:00",
+    "collectedAt": "2026-12-20T17:42:24.391382+00:00",
+    "excerpt": "2026-11-16T16:28:07+00:00 ERROR inventory [req-000947] POST /api/reservations 500 43ms\n2026-11-16T16:28:17+00:00 ERROR inventory [req-000945] POST /api/reservations 500 39ms\n2026-11-16T16:28:58+00:00 ERROR inventory [req-000946] POST /api/reservations 500 21ms\n2026-11-16T16:29:21+00:00 ERROR inventory [req-000955] POST /api/reservations 500 26ms\n... 177 more records ...\n2026-11-16T17:29:56+00:00 ERROR inventory [req-001435] POST /api/reservations 500 37ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /api/reservations <n> <n>ms",
+      "service": "inventory",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-16T17:29:56+00:00",
+      "firstSeen": "2026-11-16T16:28:07+00:00",
+      "recordIds": [
+        "d70c2d2d-78c7-4018-946a-6f8a366ff9a9",
+        "f894e59e-2970-426c-aa26-cade29aff391",
+        "4e7ec356-e0cf-43fa-9f7a-6b3f5ec7882a",
+        "31af8270-c37d-45eb-a050-01a6c2ac1825",
+        "2e927277-0311-4ebf-8b46-75d9d6cbf62e",
+        "99c66334-0bbf-4181-a23c-4fdf7d7168d9",
+        "eafb90b8-7a67-4817-961a-34f9589ca854",
+        "4a27c992-a44a-4a9b-a3bf-7eb48754b801",
+        "d7e2fee8-88db-4726-8af7-0da0da6d780a",
+        "b135a8ad-8a8f-4eda-befe-17207f0bbee8",
+        "cf2f8668-f339-4092-b39d-eda2e2394be8",
+        "667333fe-71ec-4e28-b5f0-8897d0a3409f",
+        "d94c4829-d155-4335-8145-ebd72311b21d",
+        "ebeda3e8-e59c-45d5-aa2c-410aed820db0",
+        "f1149d4a-5ec7-4edd-a5e0-9c7c53cc9273",
+        "5db02c24-380e-4489-8568-a2cf891ac876",
+        "ebb4ab39-8e43-4230-bf09-5b1488a21570",
+        "dc103c71-8743-43ff-bc94-859289171f01",
+        "aa59ba4a-7d64-4374-b3ac-931e9814af00",
+        "dc640861-c436-4c86-876c-087fca02020b"
+      ],
+      "requestIds": [
+        "req-000945",
+        "req-000946",
+        "req-000947",
+        "req-000953",
+        "req-000954",
+        "req-000955",
+        "req-000961",
+        "req-000962",
+        "req-000963",
+        "req-000969"
+      ],
+      "recordCount": 182,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0199ebf7-5a2d-4661-a8d6-9554bc996fce",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/577618ea-3b0d-48fb-a6a3-90cef05c9601",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from inventory at 2026-11-16T16:26:00+00:00.",
+    "occurredAt": "2026-11-16T16:26:00+00:00",
+    "collectedAt": "2026-12-20T17:42:24.391382+00:00",
+    "excerpt": "2026-11-16T16:26:00+00:00 INFO inventory Deployment of inventory 2.11.0 finished",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "577618ea-3b0d-48fb-a6a3-90cef05c9601"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d8136cce-800d-4159-ab52-04263c9b4a92",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:b04@55f0794663de2138848d189cffb34e3bd1dae70f:src/Inventory/StockLedger.cs#L7-L13",
+    "title": "Stack frame maps to Inventory.StockLedger.Reserve (src/Inventory/StockLedger.cs:7)",
+    "summary": "Inventory.StockLedger.Reserve is declared at src/Inventory/StockLedger.cs:7. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:24.440472+00:00",
+    "excerpt": "at Inventory.StockLedger.Reserve(String sku, Int32 quantity)",
+    "metadata": {
+      "rank": 0,
+      "commit": "55f0794663de2138848d189cffb34e3bd1dae70f",
+      "analyzer": "tree-sitter-c-sharp 0.24.0",
+      "frameMatch": {
+        "note": "Inventory.StockLedger.Reserve is declared at src/Inventory/StockLedger.cs:7.",
+        "frame": {
+          "raw": "at Inventory.StockLedger.Reserve(String sku, Int32 quantity)",
+          "line": null,
+          "path": null,
+          "symbol": "Inventory.StockLedger.Reserve",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Reserve",
+          "path": "src/Inventory/StockLedger.cs",
+          "endLine": 13,
+          "language": "C#",
+          "container": "Inventory.StockLedger",
+          "startLine": 7,
+          "qualifiedName": "Inventory.StockLedger.Reserve"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "2df45d3c-d13a-4e01-bacf-6d0e4f76c674"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "6938db27-aa88-4003-b8f2-414d4f24ccd4",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:b04@55f0794663de2138848d189cffb34e3bd1dae70f:src/Inventory/StockLedger.cs#L7-L13",
+    "title": "Source of Inventory.StockLedger.Reserve at 55f0794663",
+    "summary": "method Inventory.StockLedger.Reserve in src/Inventory/StockLedger.cs, lines 7-13.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:24.440472+00:00",
+    "excerpt": "    7      public int Reserve(string sku, int quantity)\n    8      {\n    9          var available = _onHand[sku];\n   10          if (available < quantity) throw new InvalidOperationException($\"Cannot reserve {quantity} of {sku}: only {available} on hand.\");\n   11          _onHand[sku] = available - quantity;\n   12          return _onHand[sku];\n   13      }",
+    "metadata": {
+      "rank": 1,
+      "commit": "55f0794663de2138848d189cffb34e3bd1dae70f",
+      "symbol": {
+        "kind": "method",
+        "name": "Reserve",
+        "path": "src/Inventory/StockLedger.cs",
+        "endLine": 13,
+        "language": "C#",
+        "container": "Inventory.StockLedger",
+        "startLine": 7,
+        "qualifiedName": "Inventory.StockLedger.Reserve"
+      },
+      "changedBy": [
+        "55f0794663de2138848d189cffb34e3bd1dae70f"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "c87f0ea7-f14f-4e08-8894-f0e8c7bbf9d7",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:b04@55f0794663de2138848d189cffb34e3bd1dae70f:src/Inventory/ReservationService.cs#L5-L5",
+    "title": "Stack frame maps to Inventory.ReservationService.Reserve (src/Inventory/ReservationService.cs:5)",
+    "summary": "Inventory.ReservationService.Reserve is declared at src/Inventory/ReservationService.cs:5. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:24.440472+00:00",
+    "excerpt": "at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity)",
+    "metadata": {
+      "rank": 2,
+      "commit": "55f0794663de2138848d189cffb34e3bd1dae70f",
+      "analyzer": "tree-sitter-c-sharp 0.24.0",
+      "frameMatch": {
+        "note": "Inventory.ReservationService.Reserve is declared at src/Inventory/ReservationService.cs:5.",
+        "frame": {
+          "raw": "at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity)",
+          "line": null,
+          "path": null,
+          "symbol": "Inventory.ReservationService.Reserve",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Reserve",
+          "path": "src/Inventory/ReservationService.cs",
+          "endLine": 5,
+          "language": "C#",
+          "container": "Inventory.ReservationService",
+          "startLine": 5,
+          "qualifiedName": "Inventory.ReservationService.Reserve"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "2df45d3c-d13a-4e01-bacf-6d0e4f76c674"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "7f1f1195-76c0-4c8a-8393-d91b4d7602e3",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:b04@55f0794663de2138848d189cffb34e3bd1dae70f:src/Inventory/ReservationService.cs#L5-L5",
+    "title": "Source of Inventory.ReservationService.Reserve at 55f0794663",
+    "summary": "method Inventory.ReservationService.Reserve in src/Inventory/ReservationService.cs, lines 5-5.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:24.440472+00:00",
+    "excerpt": "    5      public int Reserve(string rawSku, int quantity) => ledger.Reserve(SkuInput.Normalise(rawSku), quantity);",
+    "metadata": {
+      "rank": 3,
+      "commit": "55f0794663de2138848d189cffb34e3bd1dae70f",
+      "symbol": {
+        "kind": "method",
+        "name": "Reserve",
+        "path": "src/Inventory/ReservationService.cs",
+        "endLine": 5,
+        "language": "C#",
+        "container": "Inventory.ReservationService",
+        "startLine": 5,
+        "qualifiedName": "Inventory.ReservationService.Reserve"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "944a7263-cc8c-4872-9abb-bbd5b66606d0",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b04@55f0794663de2138848d189cffb34e3bd1dae70f",
+    "title": "Commit 55f0794663: Clarify stock ledger messages",
+    "summary": "Committed 2026-11-16T16:05:00+00:00 (25 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Inventory/StockLedger.cs. Changes lines inside Inventory.StockLedger.Reserve, named by stack frames in the logs.",
+    "occurredAt": "2026-11-16T16:05:00+00:00",
+    "collectedAt": "2026-12-20T17:42:24.440472+00:00",
+    "excerpt": "diff --git a/src/Inventory/StockLedger.cs b/src/Inventory/StockLedger.cs\nindex 16340a1..4f13673 100644\n--- a/src/Inventory/StockLedger.cs\n+++ b/src/Inventory/StockLedger.cs\n@@ -7,7 +7,7 @@ public sealed class StockLedger(IDictionary<string, int> onHand)\n     public int Reserve(string sku, int quantity)\n     {\n         var available = _onHand[sku];\n-        if (available < quantity) throw new InvalidOperationException($\"Only {available} left.\");\n+        if (available < quantity) throw new InvalidOperationException($\"Cannot reserve {quantity} of {sku}: only {available} on hand.\");\n         _onHand[sku] = available - quantity;\n         return _onHand[sku];\n     }\n",
+    "metadata": {
+      "rank": 4,
+      "author": "Lee Builder",
+      "commit": "55f0794663de2138848d189cffb34e3bd1dae70f",
+      "parents": [
+        "355637f56b73fcc4711ee7c6e3154afae5a25ca1"
+      ],
+      "committedAt": "2026-11-16T16:05:00+00:00",
+      "filesChanged": [
+        "src/Inventory/StockLedger.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "Inventory.StockLedger.Reserve"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "12b4f447-311f-4015-8cd1-2298d62b2f41",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b04@355637f56b73fcc4711ee7c6e3154afae5a25ca1",
+    "title": "Commit 355637f56b: Normalise SKU casing at the API edge",
+    "summary": "Committed 2026-11-16T15:40:00+00:00 (50 minutes before the incident start) by Dana Ops. Changed 1 file(s): src/Inventory/SkuInput.cs.",
+    "occurredAt": "2026-11-16T15:40:00+00:00",
+    "collectedAt": "2026-12-20T17:42:24.440472+00:00",
+    "excerpt": "diff --git a/src/Inventory/SkuInput.cs b/src/Inventory/SkuInput.cs\nindex 50e12f4..3ff12f6 100644\n--- a/src/Inventory/SkuInput.cs\n+++ b/src/Inventory/SkuInput.cs\n@@ -2,6 +2,6 @@ namespace Inventory;\n \n public static class SkuInput\n {\n-    // SKUs are stored in upper case.\n-    public static string Normalise(string raw) => raw.Trim().ToUpperInvariant();\n+    // SKUs are case-insensitive; normalise them once, at the API edge.\n+    public static string Normalise(string raw) => raw.Trim().ToLowerInvariant();\n }\n",
+    "metadata": {
+      "rank": 5,
+      "author": "Dana Ops",
+      "commit": "355637f56b73fcc4711ee7c6e3154afae5a25ca1",
+      "parents": [
+        "cc95fecff5c63e47ce5813eb4ab901927fd14b40"
+      ],
+      "committedAt": "2026-11-16T15:40:00+00:00",
+      "filesChanged": [
+        "src/Inventory/SkuInput.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4a8de80d-607d-4848-a5cb-7761a317a17a",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/8223cd80-22f0-4810-adef-edc8d3bfdd53",
+    "title": "Tests fail at 55f0794663 and at its parent",
+    "summary": "dotnet-test on tests/Inventory.Tests/Inventory.Tests.csproj. Suspect 55f0794663: 0 passed, 3 failed, 0 skipped. Parent 355637f56b: 0 passed, 3 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:33.914457+00:00",
+    "excerpt": "ystem.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n----- Inner Stack Trace -----\n   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)\n   at Inventory.StockLedger.Reserve(String sku, Int32 quantity) in /work/run-8223cd80-22f0-4810-adef-edc8d3bfdd53-fyj9mpap/src/Inventory/StockLedger.cs:line 9\n   at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity) in /work/run-8223cd80-22f0-4810-adef-edc8d3bfdd53-fyj9mpap/src/Inventory/ReservationService.cs:line 5\n   at ReservationServiceTests.<>c.<Reserving_more_than_on_hand_fails>b__3_0() in /work/run-8223cd80-22f0-4810-adef-edc8d3bfdd53-fyj9mpap/tests/Inventory.Tests/ReservationServiceTests.cs:line 17\n  Failed ReservationServiceTests.Reserving_reduces_stock [< 1 ms]\n  Error Message:\n   System.Collections.Generic.KeyNotFoundException : The given key 'ab-100' was not present in the dictionary.\n  Stack Trace:\n     at System.Collections.Generic.Dictionary`2.get_Item(TKey key)\n   at Inventory.StockLedger.Reserve(String sku, Int32 quantity) in /work/run-8223cd80-22f0-4810-adef-edc8d3bfdd53-fyj9mpap/src/Inventory/StockLedger.cs:line 9\n   at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity) in /work/run-8223cd80-22f0-4810-adef-edc8d3bfdd53-fyj9mpap/src/Inventory/ReservationService.cs:line 5\n   at ReservationServiceTests.Reserving_reduces_stock() in /work/run-8223cd80-22f0-4810-adef-edc8d3bfdd53-fyj9mpap/tests/Inventory.Tests/ReservationServiceTests.cs:line 10\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n  Failed ReservationServiceTests.Sku_case_and_spacing_from_clients_do_not_matter [< 1 ms]\n  Error Message:\n   System.Collections.Generic.KeyNotFoundException : The given key 'ab-100' was not present in the dictionary.\n  Stack Trace:\n     at System.Collections.Generic.Dictionary`2.get_Item(TKey key)\n   at Inventory.StockLedger.Reserve(String sku, Int32 quantity) in /work/run-8223cd80-22f0-4810-adef-edc8d3bfdd53-fyj9mpap/src/Inventory/StockLedger.cs:line 9\n   at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity) in /work/run-8223cd80-22f0-4810-adef-edc8d3bfdd53-fyj9mpap/src/Inventory/ReservationService.cs:line 5\n   at ReservationServiceTests.Sku_case_and_spacing_from_clients_do_not_matter() in /work/run-8223cd80-22f0-4810-adef-edc8d3bfdd53-fyj9mpap/tests/Inventory.Tests/ReservationServiceTests.cs:line 13\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n\nTest Run Failed.\nTotal tests: 3\n     Failed: 3\n Total time: 0.5380 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "metadata": {
+      "plan": "xUnit detected in tests/Inventory.Tests/Inventory.Tests.csproj (PackageReference xunit)",
+      "rank": 0,
+      "runner": "dotnet-test",
+      "target": "tests/Inventory.Tests/Inventory.Tests.csproj",
+      "outcome": "both_fail",
+      "testRunIds": [
+        "8223cd80-22f0-4810-adef-edc8d3bfdd53",
+        "9bacfd1e-e481-4049-9ebf-84156d7da9d3"
+      ],
+      "newlyFailing": [],
+      "parentCommit": "355637f56b73fcc4711ee7c6e3154afae5a25ca1",
+      "suspectCommit": "55f0794663de2138848d189cffb34e3bd1dae70f",
+      "failedAtSuspect": [
+        "ReservationServiceTests.Reserving_more_than_on_hand_fails",
+        "ReservationServiceTests.Reserving_reduces_stock",
+        "ReservationServiceTests.Sku_case_and_spacing_from_clients_do_not_matter"
+      ]
+    },
+    "reliability": 0.8,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d38c3447-e52a-4408-830d-b8eb1c89aac9",
+    "investigationId": "a79f388b-358c-4b63-8bfe-de634ffe0f76",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from inventory in the 24 hours before commit 55f0794663",
+    "summary": "760 records from inventory exist between 2026-11-15T16:05:00+00:00 and 2026-11-16T16:05:00+00:00; 0 match the error pattern \"Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key <str> was not present in the dictionary. at System.Collections.Generic.Diction\".",
+    "occurredAt": "2026-11-16T16:05:00+00:00",
+    "collectedAt": "2026-12-20T17:42:33.919448+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "55f0794663de2138848d189cffb34e3bd1dae70f",
+      "pattern": "Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key <str> was not present in the dictionary. at System.Collections.Generic.Dictionary`<n>.get_Item(TKey key) at Inventory.StockLedger.Reserve(String sku, Int3<n> quantity) at Invent\u2026",
+      "service": "inventory",
+      "windowEnd": "2026-11-16T16:05:00+00:00",
+      "windowStart": "2026-11-15T16:05:00+00:00",
+      "recordsInWindow": 760,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]
