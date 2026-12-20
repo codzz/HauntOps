@@ -1,0 +1,61 @@
+{
+  "id": "B06",
+  "language": "csharp",
+  "category": "config",
+  "title": "Billing requests time out (BENCHMARK DATA)",
+  "description": "Invoice pages time out from 11:20; the database itself reports normal load.",
+  "severity": "High",
+  "occurredAt": "2026-11-20T11:20:00Z",
+  "services": [
+    "billing"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Lower pool size for staging"
+  },
+  "logs": {
+    "seed": 1106,
+    "start": "2026-11-20T09:00:00Z",
+    "end": "2026-11-20T12:30:00Z",
+    "traffic": [
+      {
+        "service": "billing",
+        "method": "GET",
+        "route": "/api/invoices/{id}",
+        "perMinute": 5
+      },
+      {
+        "service": "billing",
+        "method": "GET",
+        "route": "/health",
+        "perMinute": 1,
+        "durationMs": [
+          1,
+          4
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "billing",
+        "method": "GET",
+        "route": "/api/invoices/{id}",
+        "from": "2026-11-20T11:17:00Z",
+        "share": 0.45,
+        "durationMs": [
+          15000,
+          15100
+        ],
+        "message": "Unhandled exception while handling GET /api/invoices/{id}: Npgsql.NpgsqlException: The connection pool has been exhausted, either raise 'Max Pool Size' (currently 2) or 'Timeout' (currently 15 seconds) in your connection string.\n   at Npgsql.PoolingDataSource.Get(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)\n   at Billing.Data.InvoiceRepository.GetAsync(Guid id, CancellationToken ct)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-20T11:14:00Z",
+        "service": "billing",
+        "level": "info",
+        "message": "Deployment of billing 5.0.2 finished"
+      }
+    ]
+  }
+}

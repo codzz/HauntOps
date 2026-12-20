@@ -1,0 +1,53 @@
+{
+  "id": "B04",
+  "language": "csharp",
+  "category": "indirect",
+  "title": "Reservations fail for every product (BENCHMARK DATA)",
+  "description": "The storefront cannot reserve stock from 16:30; orders are stuck before payment.",
+  "severity": "Critical",
+  "occurredAt": "2026-11-16T16:30:00Z",
+  "services": [
+    "inventory"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Normalise SKU casing at the API edge"
+  },
+  "logs": {
+    "seed": 1104,
+    "start": "2026-11-16T14:30:00Z",
+    "end": "2026-11-16T17:30:00Z",
+    "traffic": [
+      {
+        "service": "inventory",
+        "method": "POST",
+        "route": "/api/reservations",
+        "perMinute": 3
+      },
+      {
+        "service": "inventory",
+        "method": "GET",
+        "route": "/api/stock/{sku}",
+        "perMinute": 5
+      }
+    ],
+    "failures": [
+      {
+        "service": "inventory",
+        "method": "POST",
+        "route": "/api/reservations",
+        "from": "2026-11-16T16:28:00Z",
+        "share": 0.95,
+        "message": "Unhandled exception while handling POST /api/reservations: System.Collections.Generic.KeyNotFoundException: The given key 'ab-100' was not present in the dictionary.\n   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)\n   at Inventory.StockLedger.Reserve(String sku, Int32 quantity)\n   at Inventory.ReservationService.Reserve(String rawSku, Int32 quantity)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-16T16:26:00Z",
+        "service": "inventory",
+        "level": "info",
+        "message": "Deployment of inventory 2.11.0 finished"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "B08",
+  "language": "csharp",
+  "category": "direct",
+  "title": "Basket page errors for new visitors (BENCHMARK DATA)",
+  "description": "The basket page shows an error to visitors who have not added anything yet, from 15:30.",
+  "severity": "Medium",
+  "occurredAt": "2026-11-25T15:30:00Z",
+  "services": [
+    "shipping"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Quote shipping per item"
+  },
+  "logs": {
+    "seed": 1108,
+    "start": "2026-11-25T13:30:00Z",
+    "end": "2026-11-25T16:30:00Z",
+    "traffic": [
+      {
+        "service": "shipping",
+        "method": "GET",
+        "route": "/api/shipping/quote",
+        "perMinute": 5
+      }
+    ],
+    "failures": [
+      {
+        "service": "shipping",
+        "method": "GET",
+        "route": "/api/shipping/quote",
+        "from": "2026-11-25T15:27:00Z",
+        "share": 0.2,
+        "message": "Unhandled exception while handling GET /api/shipping/quote: System.DivideByZeroException: Attempted to divide by zero.\n   at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2)\n   at Shipping.ShippingQuote.PerItem(Basket basket)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-25T15:25:00Z",
+        "service": "shipping",
+        "level": "info",
+        "message": "Deployment of shipping 2.7.0 finished"
+      }
+    ]
+  }
+}
