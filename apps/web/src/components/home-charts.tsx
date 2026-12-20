@@ -117,7 +117,7 @@ export function SeverityBreakdown({ trends }: { trends: DashboardTrends }) {
       {total === 0 ? (
         <ChartEmpty>Nothing is unresolved.</ChartEmpty>
       ) : (
-        <div className="space-y-4">
+        <div className="flex h-full flex-col gap-4">
           <p className="flex items-baseline gap-2">
             <span className="text-[44px] leading-none font-bold tracking-[-0.04em] tabular-nums">{total}</span>
             <span className="text-muted-foreground">unresolved</span>
@@ -131,9 +131,9 @@ export function SeverityBreakdown({ trends }: { trends: DashboardTrends }) {
               <span key={r.severity} style={{ flexGrow: r.count, background: severityConfig[r.severity].color }} />
             ))}
           </div>
-          <ul className="space-y-0.5">
+          <ul className="mt-auto divide-y divide-border/70">
             {rows.map((r) => (
-              <li key={r.severity} className="flex h-8 items-center gap-2.5">
+              <li key={r.severity} className="flex h-10 items-center gap-2.5">
                 <span aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: severityConfig[r.severity].color }} />
                 <span className="flex-1">{r.severity}</span>
                 <span className="figures w-8 text-right font-medium">{r.count}</span>
