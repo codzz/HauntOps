@@ -1,0 +1,48 @@
+name: It missed my case
+description: HauntOps could not investigate your incident, or skipped something it should have read.
+labels: ["missed-case"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this when a stage found nothing, a language or test tool was not recognised, or a source of evidence was ignored.
+        Do not paste secrets, tokens, customer names, internal hostnames or real customer logs. Use invented values or scrub them first: this issue is public.
+  - type: textarea
+    id: incident
+    attributes:
+      label: The incident
+      description: What broke, and what kind of signal you had (an alert, an error burst, a stack trace).
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where it fell short
+      options:
+        - Repository discovery (language, framework or test tool not found)
+        - Logs
+        - Metrics
+        - Deployments
+        - Code mapping (stack frame to source or commit)
+        - Test runner
+        - Hypotheses and report
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: stack
+    attributes:
+      label: Your stack
+      description: Languages, frameworks, test tools, log and metric sources, and where the repository is hosted.
+    validations:
+      required: true
+  - type: textarea
+    id: limitation
+    attributes:
+      label: What the report said
+      description: The limitation or "unknown" the report listed, if any, and what you expected instead.
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`.
