@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://hauntops.codzz.com/">Website</a> ·
   <a href="#try-it-in-five-minutes">Try it</a> ·
   <a href="#features">Features</a> ·
   <a href="#what-you-will-see">Screenshots</a> ·
