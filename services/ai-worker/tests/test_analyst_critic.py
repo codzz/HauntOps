@@ -108,6 +108,28 @@ def test_the_targeted_query_adds_evidence_and_respects_log_coverage() -> None:
     assert evidence == [] and "nothing can be concluded" in data["targetedSteps"][0]["outcome"]
 
 
+def other_commit(sha_char: str, minutes: int) -> EvidenceRow:
+    return row("Commit", 0.9, {"commit": sha_char * 40, "touchesSuspects": []},
+               occurred_at=COMMIT_AT.replace(minute=minutes), title=f"Commit {sha_char * 10}: change")
+
+
+def other_change_order(rows: list[EvidenceRow]) -> list[str]:
+    data, _ = run(rows)
+    return [h["explanation"][7:8] for h in data["hypotheses"] if h["kind"] == "other_change"]
+
+
+def test_tied_hypotheses_rank_the_most_recent_commit_first_whatever_the_input_order() -> None:
+    older, newer = other_commit("c", 10), other_commit("d", 40)
+    assert other_change_order([older, newer]) == ["d", "c"]
+    assert other_change_order([newer, older]) == ["d", "c"]
+
+
+def test_tied_hypotheses_with_the_same_commit_time_rank_by_commit_id() -> None:
+    first, second = other_commit("e", 20), other_commit("f", 20)
+    assert other_change_order([second, first]) == ["e", "f"]
+    assert other_change_order([first, second]) == ["e", "f"]
+
+
 def test_no_evidence_means_no_hypotheses() -> None:
     data, evidence = run([])
     assert data["status"] == "unavailable" and data["hypotheses"] == [] and evidence == []
