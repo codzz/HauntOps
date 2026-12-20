@@ -1,0 +1,55 @@
+{
+  "id": "P07",
+  "language": "python",
+  "category": "outside",
+  "title": "Every card payment fails (BENCHMARK DATA)",
+  "description": "All payments fail from 16:45.",
+  "severity": "Critical",
+  "occurredAt": "2026-11-21T16:45:00Z",
+  "services": [
+    "payments"
+  ],
+  "answer": {
+    "kind": "outside_repository"
+  },
+  "logs": {
+    "seed": 2107,
+    "start": "2026-11-21T14:30:00Z",
+    "end": "2026-11-21T17:30:00Z",
+    "traffic": [
+      {
+        "service": "payments",
+        "method": "POST",
+        "route": "/payments",
+        "perMinute": 5,
+        "durationMs": [
+          150,
+          600
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "payments",
+        "method": "POST",
+        "route": "/payments",
+        "from": "2026-11-21T16:44:00Z",
+        "share": 1.0,
+        "status": 502,
+        "durationMs": [
+          40,
+          90
+        ],
+        "message": "Charge failed\nTraceback (most recent call last):\n  File \"/srv/app/payments/payclient.py\", line 11, in charge\n    raise ProviderError(f\"payments provider returned HTTP {response.status_code}\")\npayments.payclient.ProviderError: payments provider returned HTTP 503"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-21T16:40:00Z",
+        "service": "payments",
+        "level": "info",
+        "message": "Released payments 4.0.7"
+      }
+    ]
+  }
+}

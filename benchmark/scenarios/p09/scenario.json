@@ -1,0 +1,69 @@
+{
+  "id": "P09",
+  "language": "python",
+  "category": "no trace",
+  "title": "Order list is very slow (BENCHMARK DATA)",
+  "description": "Customers report the order list takes seconds to load from 10:00. No errors are reported.",
+  "severity": "Medium",
+  "occurredAt": "2026-11-26T10:00:00Z",
+  "services": [
+    "orderlist"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Show product names on order list"
+  },
+  "logs": {
+    "seed": 2109,
+    "start": "2026-11-26T08:00:00Z",
+    "end": "2026-11-26T11:00:00Z",
+    "traffic": [
+      {
+        "service": "orderlist",
+        "method": "GET",
+        "route": "/orders",
+        "perMinute": 8,
+        "durationMs": [
+          40,
+          120
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "orderlist",
+        "method": "GET",
+        "route": "/orders",
+        "from": "2026-11-26T09:58:00Z",
+        "share": 0.9,
+        "status": 200,
+        "durationMs": [
+          1800,
+          6000
+        ]
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-26T09:56:00Z",
+        "service": "orderlist",
+        "level": "info",
+        "message": "Released orderlist 1.7.0"
+      },
+      {
+        "at": "2026-11-26T09:59:00Z",
+        "service": "orderlist",
+        "level": "warn",
+        "message": "Catalogue client: 180 requests in the last minute"
+      },
+      {
+        "at": "2026-11-26T10:00:00Z",
+        "service": "orderlist",
+        "level": "warn",
+        "message": "Catalogue client: 2400 requests in the last minute",
+        "every": 5,
+        "until": "2026-11-26T10:55:00Z"
+      }
+    ]
+  }
+}

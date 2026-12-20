@@ -1,0 +1,77 @@
+{
+  "id": "P08",
+  "language": "python",
+  "category": "outside",
+  "title": "Order exports fail (BENCHMARK DATA)",
+  "description": "Scheduled exports fail from 12:10; partners did not receive the midday file.",
+  "severity": "Medium",
+  "occurredAt": "2026-11-24T12:10:00Z",
+  "services": [
+    "exports"
+  ],
+  "answer": {
+    "kind": "outside_repository"
+  },
+  "logs": {
+    "seed": 2108,
+    "start": "2026-11-24T06:00:00Z",
+    "end": "2026-11-24T13:00:00Z",
+    "traffic": [
+      {
+        "service": "exports",
+        "method": "POST",
+        "route": "/exports",
+        "perMinute": 1,
+        "durationMs": [
+          200,
+          900
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "exports",
+        "method": "POST",
+        "route": "/exports",
+        "from": "2026-11-24T07:10:00Z",
+        "to": "2026-11-24T07:35:00Z",
+        "share": 0.5,
+        "message": "Export failed\nTraceback (most recent call last):\n  File \"/srv/app/exports/export.py\", line 7, in write_csv\n    with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\nOSError: [Errno 28] No space left on device: '/data/exports/orders.csv'"
+      },
+      {
+        "service": "exports",
+        "method": "POST",
+        "route": "/exports",
+        "from": "2026-11-24T12:08:00Z",
+        "share": 1.0,
+        "message": "Export failed\nTraceback (most recent call last):\n  File \"/srv/app/exports/export.py\", line 7, in write_csv\n    with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\nOSError: [Errno 28] No space left on device: '/data/exports/orders.csv'"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-24T07:05:00Z",
+        "service": "exports",
+        "level": "warn",
+        "message": "Volume /data is 97% full"
+      },
+      {
+        "at": "2026-11-24T07:40:00Z",
+        "service": "exports",
+        "level": "info",
+        "message": "Old export files removed: 2.1 GB freed"
+      },
+      {
+        "at": "2026-11-24T09:20:00Z",
+        "service": "exports",
+        "level": "info",
+        "message": "Released exports 2.2.1"
+      },
+      {
+        "at": "2026-11-24T12:00:00Z",
+        "service": "exports",
+        "level": "warn",
+        "message": "Volume /data is 99% full"
+      }
+    ]
+  }
+}

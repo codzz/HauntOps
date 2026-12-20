@@ -1,0 +1,53 @@
+{
+  "id": "P01",
+  "language": "python",
+  "category": "direct",
+  "title": "Orders cannot be routed to a warehouse (BENCHMARK DATA)",
+  "description": "Every new order fails at the routing step from 11:05.",
+  "severity": "Critical",
+  "occurredAt": "2026-11-05T11:05:00Z",
+  "services": [
+    "fulfilment"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Rename region setting"
+  },
+  "logs": {
+    "seed": 2101,
+    "start": "2026-11-05T09:00:00Z",
+    "end": "2026-11-05T12:00:00Z",
+    "traffic": [
+      {
+        "service": "fulfilment",
+        "method": "POST",
+        "route": "/orders/route",
+        "perMinute": 4
+      },
+      {
+        "service": "fulfilment",
+        "method": "GET",
+        "route": "/orders/{id}",
+        "perMinute": 3
+      }
+    ],
+    "failures": [
+      {
+        "service": "fulfilment",
+        "method": "POST",
+        "route": "/orders/route",
+        "from": "2026-11-05T11:03:00Z",
+        "share": 1.0,
+        "message": "Unhandled error on POST /orders/route\nTraceback (most recent call last):\n  File \"/srv/app/shop/routing.py\", line 5, in pick_warehouse\n    region = SETTINGS[\"region_code\"]\nKeyError: 'region_code'"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-05T11:01:00Z",
+        "service": "fulfilment",
+        "level": "info",
+        "message": "Released fulfilment 2.3.0"
+      }
+    ]
+  }
+}

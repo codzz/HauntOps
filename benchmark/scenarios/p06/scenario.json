@@ -1,0 +1,49 @@
+{
+  "id": "P06",
+  "language": "python",
+  "category": "direct",
+  "title": "Parcel tracking events are rejected (BENCHMARK DATA)",
+  "description": "Carrier webhooks fail from 09:30; tracking pages stop updating.",
+  "severity": "High",
+  "occurredAt": "2026-11-19T09:30:00Z",
+  "services": [
+    "tracking"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Update vendored date parser"
+  },
+  "logs": {
+    "seed": 2106,
+    "start": "2026-11-19T07:30:00Z",
+    "end": "2026-11-19T10:30:00Z",
+    "traffic": [
+      {
+        "service": "tracking",
+        "method": "POST",
+        "route": "/webhooks/carrier",
+        "perMinute": 7
+      }
+    ],
+    "failures": [
+      {
+        "service": "tracking",
+        "method": "POST",
+        "route": "/webhooks/carrier",
+        "from": "2026-11-19T09:27:00Z",
+        "share": 0.7,
+        "status": 400,
+        "message": "Rejected carrier event\nTraceback (most recent call last):\n  File \"/srv/app/tracking/events.py\", line 5, in event_time\n    return parse(payload[\"occurred_at\"])\n  File \"/srv/app/vendor/isodate_lite.py\", line 12, in parse\n    raise ValueError(f\"invalid UTC offset {offset!r}\")\nValueError: invalid UTC offset 'Z'",
+        "level": "error"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-19T09:25:00Z",
+        "service": "tracking",
+        "level": "info",
+        "message": "Released tracking 3.8.0"
+      }
+    ]
+  }
+}
