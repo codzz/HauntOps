@@ -1,0 +1,55 @@
+{
+  "id": "T06",
+  "language": "typescript",
+  "category": "outside",
+  "title": "Product pages fail everywhere (BENCHMARK DATA)",
+  "description": "Every product page returns an error from 19:45.",
+  "severity": "Critical",
+  "occurredAt": "2026-11-28T19:45:00Z",
+  "services": [
+    "catalog-web"
+  ],
+  "answer": {
+    "kind": "outside_repository"
+  },
+  "logs": {
+    "seed": 3106,
+    "start": "2026-11-28T17:30:00Z",
+    "end": "2026-11-28T20:30:00Z",
+    "traffic": [
+      {
+        "service": "catalog-web",
+        "method": "GET",
+        "route": "/products/{sku}",
+        "perMinute": 8
+      }
+    ],
+    "failures": [
+      {
+        "service": "catalog-web",
+        "method": "GET",
+        "route": "/products/{sku}",
+        "from": "2026-11-28T19:44:00Z",
+        "share": 1.0,
+        "status": 503,
+        "message": "Error: connect ECONNREFUSED 10.20.4.12:6379\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16)\n"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-28T18:50:00Z",
+        "service": "catalog-web",
+        "level": "info",
+        "message": "Released catalog-web 7.9.0"
+      },
+      {
+        "at": "2026-11-28T19:44:00Z",
+        "service": "catalog-web",
+        "level": "error",
+        "message": "Cache client: connection lost, reconnecting",
+        "every": 1,
+        "until": "2026-11-28T20:25:00Z"
+      }
+    ]
+  }
+}

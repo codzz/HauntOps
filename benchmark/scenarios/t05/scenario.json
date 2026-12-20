@@ -1,0 +1,60 @@
+{
+  "id": "T05",
+  "language": "typescript",
+  "category": "indirect",
+  "title": "Some sign-ups are rejected (BENCHMARK DATA)",
+  "description": "Support reports that some new customers cannot sign up since the afternoon.",
+  "severity": "Medium",
+  "occurredAt": "2026-11-27T15:00:00Z",
+  "services": [
+    "accounts-web"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Share the email validator"
+  },
+  "logs": {
+    "seed": 3105,
+    "start": "2026-11-27T13:00:00Z",
+    "end": "2026-11-27T16:00:00Z",
+    "traffic": [
+      {
+        "service": "accounts-web",
+        "method": "POST",
+        "route": "/signup",
+        "perMinute": 4
+      }
+    ],
+    "failures": [
+      {
+        "service": "accounts-web",
+        "method": "POST",
+        "route": "/signup",
+        "from": "2026-11-27T13:00:00Z",
+        "to": "2026-11-27T14:55:00Z",
+        "share": 0.02,
+        "status": 400,
+        "level": "warn",
+        "message": "ValidationError: invalid email address\n    at handleSignup (/srv/app/src/signup.ts:7:5)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n"
+      },
+      {
+        "service": "accounts-web",
+        "method": "POST",
+        "route": "/signup",
+        "from": "2026-11-27T14:55:00Z",
+        "share": 0.18,
+        "status": 400,
+        "level": "warn",
+        "message": "ValidationError: invalid email address\n    at handleSignup (/srv/app/src/signup.ts:7:5)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-27T14:53:00Z",
+        "service": "accounts-web",
+        "level": "info",
+        "message": "Released accounts-web 4.6.0"
+      }
+    ]
+  }
+}
