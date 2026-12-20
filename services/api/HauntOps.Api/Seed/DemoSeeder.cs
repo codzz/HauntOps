@@ -24,7 +24,8 @@ public static class DemoSeeder
     public static readonly DateTimeOffset DemoOccurredAt = new(2026, 1, 15, 10, 0, 0, TimeSpan.Zero);
     public static readonly DateTimeOffset InventoryOccurredAt = new(2026, 2, 6, 14, 30, 0, TimeSpan.Zero);
 
-    private sealed record DemoProject(
+    /// <summary>One seeded project: its incident, its local repository (local:&lt;FixtureDirectory&gt;) and its logs.</summary>
+    internal sealed record DemoProject(
         string Name, string Description, string FixtureDirectory, string IncidentTitle, string IncidentDescription,
         IncidentSeverity Severity, DateTimeOffset OccurredAt, string[] Services);
 
@@ -59,16 +60,23 @@ public static class DemoSeeder
         HauntOpsDbContext db, IPasswordHasher<User> hasher, string? demoDirectory, ILogger logger, CancellationToken ct)
     {
         var user = await SeedUserAsync(db, hasher, ct);
-        foreach (var spec in Projects)
+        await SeedProjectsAsync(db, user, Projects, demoDirectory, logger, ct);
+    }
+
+    /// <summary>Seeds each project with its incident, repository, services and logs (read from &lt;fixtureRoot&gt;/&lt;fixture&gt;/logs).</summary>
+    internal static async Task SeedProjectsAsync(
+        HauntOpsDbContext db, User user, IEnumerable<DemoProject> projects, string? fixtureRoot, ILogger logger, CancellationToken ct)
+    {
+        foreach (var spec in projects)
         {
             var project = await SeedProjectAndIncidentAsync(db, user, spec, ct);
             await SeedRepositoryAsync(db, project, spec, ct);
             await SeedServicesAsync(db, project.Id, spec, ct);
-            await SeedLogsAsync(db, project.Id, spec, demoDirectory, logger, ct);
+            await SeedLogsAsync(db, project.Id, spec, fixtureRoot, logger, ct);
         }
     }
 
-    private static async Task<User> SeedUserAsync(HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct)
+    internal static async Task<User> SeedUserAsync(HauntOpsDbContext db, IPasswordHasher<User> hasher, CancellationToken ct)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == DemoEmail, ct);
         if (user is not null) return user;

@@ -204,6 +204,14 @@ if (profile == "demo")
         app.Logger,
         CancellationToken.None);
     app.Logger.LogInformation("Demo profile: demo data seeded (labelled DEMO DATA).");
+
+    // Benchmark incidents (benchmark/scenarios), only when a benchmark run asks for them. See benchmark/README.md.
+    var benchmarkDirectory = app.Configuration["HAUNTOPS_BENCHMARK_DIR"];
+    if (!string.IsNullOrWhiteSpace(benchmarkDirectory))
+        await BenchmarkSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<HauntOpsDbContext>(),
+            scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
+            benchmarkDirectory, app.Logger, CancellationToken.None);
 }
 
 if (app.Configuration.GetValue("HAUNTOPS_TRUST_FORWARDED_FOR", true)) app.UseForwardedHeaders();

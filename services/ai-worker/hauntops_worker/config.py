@@ -40,6 +40,8 @@ class Settings(BaseModel):
     repos_root: Path | None = None
     # Demo fixtures (DEMO DATA). When set, fixture repositories are built from <demo_dir>/*/history into repos_root.
     demo_dir: Path | None = None
+    # Benchmark scenarios (BENCHMARK DATA). When set with demo_dir, their repositories are built into repos_root too.
+    benchmark_dir: Path | None = None
     # Test sandbox base URL on the internal network. Unset means no tests are ever run.
     sandbox_url: str | None = None
     # Longer than the sandbox's queue wait (300 s) plus its run limit (240 s), so a queued run is not reported as unreachable.
@@ -88,6 +90,8 @@ class Settings(BaseModel):
             values["sandbox_url"] = env["HAUNTOPS_SANDBOX_URL"].strip()
         if env.get("HAUNTOPS_DEMO_DIR"):
             values["demo_dir"] = Path(env["HAUNTOPS_DEMO_DIR"])
+        if env.get("HAUNTOPS_BENCHMARK_DIR"):
+            values["benchmark_dir"] = Path(env["HAUNTOPS_BENCHMARK_DIR"])
         for field, name in (("detection_cycle_seconds", "HAUNTOPS_DETECTION_CYCLE_SECONDS"),
                             ("detection_max_records", "HAUNTOPS_DETECTION_MAX_RECORDS"),
                             ("detection_cycle_budget_seconds", "HAUNTOPS_DETECTION_CYCLE_BUDGET_SECONDS"),
