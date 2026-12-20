@@ -1,0 +1,93 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "41506861-5801-49c1-bca1-130515181f7b",
+    "investigationId": "1fd7c4ea-3fcf-4d50-ae1e-cb2242089f5b",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/44fe7e1b-277e-49fc-8881-94d159944fe2",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from orderlist at 2026-11-26T09:56:00+00:00.",
+    "occurredAt": "2026-11-26T09:56:00+00:00",
+    "collectedAt": "2026-12-20T17:43:07.759089+00:00",
+    "excerpt": "2026-11-26T09:56:00+00:00 INFO orderlist Released orderlist 1.7.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 0,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "44fe7e1b-277e-49fc-8881-94d159944fe2"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "9b715f8b-4bb3-4e6d-9622-5e60e73c7c9a",
+    "investigationId": "1fd7c4ea-3fcf-4d50-ae1e-cb2242089f5b",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p09@2c3c41ba635061bbae82aade6e15adde4f3539f3",
+    "title": "Commit 2c3c41ba63: Show product names on order list",
+    "summary": "Committed 2026-11-26T09:20:00+00:00 (40 minutes before the incident start) by Dana Ops. Changed 2 file(s): orderlist/orders.py, tests/test_orders.py.",
+    "occurredAt": "2026-11-26T09:20:00+00:00",
+    "collectedAt": "2026-12-20T17:43:07.787459+00:00",
+    "excerpt": "diff --git a/orderlist/orders.py b/orderlist/orders.py\nindex b9a4ad8..85f4a0a 100644\n--- a/orderlist/orders.py\n+++ b/orderlist/orders.py\n@@ -1,5 +1,7 @@\n from dataclasses import dataclass\n \n+from orderlist.catalog import product_name\n+\n \n @dataclass\n class OrderRow:\n@@ -8,4 +10,4 @@ class OrderRow:\n \n \n def list_orders(orders: list[OrderRow]) -> list[dict]:\n-    return [{\"id\": o.id, \"items\": len(o.skus)} for o in orders]\n+    return [{\"id\": o.id, \"items\": len(o.skus), \"names\": [product_name(sku) for sku in o.skus]} for o in orders]\ndiff --git a/tests/test_orders.py b/tests/test_orders.py\nindex d77a8cf..ffb1de0 100644\n--- a/tests/test_orders.py\n+++ b/tests/test_orders.py\n@@ -4,3 +4,7 @@ from orderlist.orders import OrderRow, list_orders\n def test_lists_orders_with_item_counts():\n     rows = list_orders([OrderRow(\"o-1\", [\"AB-1\", \"CD-2\"])])\n     assert rows[0][\"id\"] == \"o-1\" and rows[0][\"items\"] == 2\n+\n+\n+def test_lists_product_names():\n+    assert list_orders([OrderRow(\"o-1\", [\"AB-1\"])])[0][\"names\"] == [\"Teapot\"]\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Dana Ops",
+      "commit": "2c3c41ba635061bbae82aade6e15adde4f3539f3",
+      "parents": [
+        "12c4aa63b4df6c3cde7dfbca68346a341339875d"
+      ],
+      "committedAt": "2026-11-26T09:20:00+00:00",
+      "filesChanged": [
+        "orderlist/orders.py",
+        "tests/test_orders.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "03b7e0e9-d6d3-4d92-92e2-d79756e6eeda",
+    "investigationId": "1fd7c4ea-3fcf-4d50-ae1e-cb2242089f5b",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p09@12c4aa63b4df6c3cde7dfbca68346a341339875d",
+    "title": "Commit 12c4aa63b4: Clamp page sizes",
+    "summary": "Committed 2026-11-25T13:00:00+00:00 (21 hours before the incident start) by Lee Builder. Changed 1 file(s): orderlist/paging.py.",
+    "occurredAt": "2026-11-25T13:00:00+00:00",
+    "collectedAt": "2026-12-20T17:43:07.787459+00:00",
+    "excerpt": "diff --git a/orderlist/paging.py b/orderlist/paging.py\nnew file mode 100644\nindex 0000000..f2cdc70\n--- /dev/null\n+++ b/orderlist/paging.py\n@@ -0,0 +1,2 @@\n+def clamp_page_size(size: int) -> int:\n+    return max(1, min(size, 100))\n",
+    "metadata": {
+      "rank": 1,
+      "author": "Lee Builder",
+      "commit": "12c4aa63b4df6c3cde7dfbca68346a341339875d",
+      "parents": [
+        "8d77925958106f63be0496ee9e265b95782fb51c"
+      ],
+      "committedAt": "2026-11-25T13:00:00+00:00",
+      "filesChanged": [
+        "orderlist/paging.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

@@ -1,0 +1,125 @@
+[
+  {
+    "id": "45cd6af4-4128-4afc-999a-b3a3c1d5149b",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 196997475a changed Orders.History.OrderHistory.Page, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.5,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.75 (Analyzer) + 0.90 (Log) + 0.95 (Reproduction). Contradicting: 0. Score = 3.50.",
+    "status": "Supported",
+    "affectedServices": [
+      "orders"
+    ],
+    "verificationPlan": [
+      "Review the diff of 196997475a for Orders.History.OrderHistory.Page.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [
+      "Logs from orders before the commit, to check whether the error already occurred."
+    ],
+    "supportingEvidenceIds": [
+      "93abe89b-64cf-4db8-87f2-63ca6678b424",
+      "28ddcdcf-4343-4cd1-a0e0-aa7df07bd9db",
+      "72303c70-a7b1-4809-9a2a-565067a2f2fc",
+      "71e98e1c-2576-4050-b335-83a4dbebfd9c"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "9b12a4b1-cd42-4142-9b92-128394714dbd",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 0.45,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0.95 (Reproduction). Score = 0.45.",
+    "status": "Challenged",
+    "affectedServices": [
+      "orders"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records.",
+      "A code change alone reproduces the failure in tests, so no other release change is needed to explain it."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "f974728e-f098-4b70-82e9-6d88a32bbd0d",
+      "72303c70-a7b1-4809-9a2a-565067a2f2fc"
+    ],
+    "contradictingEvidenceIds": [
+      "71e98e1c-2576-4050-b335-83a4dbebfd9c"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "0aacc747-8af4-4302-ac10-7671f9be904a",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit f73bb2935c (\"Add order export to CSV\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by f73bb2935c runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "6ba9c662-6b30-46c1-a825-a7b6b3d9be38"
+    ],
+    "contradictingEvidenceIds": [
+      "28ddcdcf-4343-4cd1-a0e0-aa7df07bd9db"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "1324a589-64b9-4faf-8392-e52615c75a92",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [
+      "orders"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "bbbb37a3-935e-4ad6-bd4f-6adf1cbe967e"
+    ],
+    "contradictingEvidenceIds": [
+      "28ddcdcf-4343-4cd1-a0e0-aa7df07bd9db"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

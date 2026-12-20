@@ -1,0 +1,58 @@
+[
+  {
+    "id": "39745c33-a34a-40b8-b967-93483e6a409c",
+    "investigationId": "7d159dbd-7dbb-43c9-8805-4ceb4162e677",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit 2bde66044f (\"Share the email validator\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 2bde66044f runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "0f21b80f-3739-4e8d-82a7-7c0c1dc54523"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "4670f834-4c10-45b4-8fa5-b18396ef0670",
+    "investigationId": "7d159dbd-7dbb-43c9-8805-4ceb4162e677",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 0.5,
+    "scoreRationale": "Supporting: 0.50 (Log). Contradicting: 0. Score = 0.50.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained.",
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "45ef5879-6e2b-4fe8-ad89-b373ef761a60"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

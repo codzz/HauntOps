@@ -1,0 +1,64 @@
+# Incident report: Some sign-ups are rejected (BENCHMARK DATA)
+
+> **DEMO DATA.** This report is built from demo fixtures, not live evidence.
+
+- Severity: Medium
+- Start: 2026-11-27T15:00:00+00:00
+- Generated: 2026-12-20T17:43:16.073247Z by HauntOps from stored records. No model wrote this report.
+
+## Summary
+
+Leading hypothesis: other change, challenged, investigative score 0.90. Commit 2bde66044f ("Share the email validator") landed in the window before the incident and may have caused it.
+
+The investigative score orders hypotheses by the reliability of supporting minus contradicting evidence. It is not a probability.
+
+## What is known
+
+- Commit 2bde66044f: Share the email validator (E2)
+
+## What remains unknown
+
+- Which services are affected (no error group names one).
+- No affected service was specified on the incident.
+- Metrics (error rate, latency, saturation) for the affected services.
+- Deployment records (CI/CD) for the day before the incident.
+- The log evidence contains no stack frames in a supported format, so errors cannot be mapped to code.
+- Deployment records are not connected, so it is unknown which of these commits were running at the incident.
+- A test result that reproduces the failure.
+
+## Timeline
+
+- 2026-11-27T14:10:00Z: Commit 2bde66044f: Share the email validator (E2)
+- 2026-11-27T14:53:00Z: Log records mention a deployment or release (E1)
+- 2026-11-27T15:00:00Z: Incident start (as reported)
+
+## Hypotheses
+
+1. **Other change** (Challenged, score 0.90): Commit 2bde66044f ("Share the email validator") landed in the window before the incident and may have caused it.
+   - Supporting: E2. Contradicting: none.
+   - Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.
+2. **Release** (Challenged, score 0.50): A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).
+   - Supporting: E1. Contradicting: none.
+   - Supporting: 0.50 (Log). Contradicting: 0. Score = 0.50.
+
+## Next steps
+
+- Check whether code changed by 2bde66044f runs in the failing requests.
+
+## Evidence
+
+| Ref | Type | Title | Source | Reliability | Origin |
+|---|---|---|---|---|---|
+| E1 | Log | Records mentioning a deployment or release (1) | log_records/1bf9a081-da84-4324-9fa4-78440d4ce83d | 0.50 | Demo |
+| E2 | Commit | Commit 2bde66044f: Share the email validator | local:t05@2bde66044f4bdcc55d457311f0394b023df93c56 | 0.90 | Demo |
+
+## Limitations
+
+- triage: No recorded model run matches this triage input (request key 107ef23f4fe8). Replay mode never calls a model, so no model output is available. Record a run in live mode or configure a live model.
+- log investigator: Only error and fatal records are grouped. Warnings and slow requests are not analysed as errors.
+- metrics investigator: No Prometheus is connected to this project. Connect it on the Integrations page to compare metrics with the incident time.
+- deployment investigator: No CI/CD source is connected to this project. Connect GitHub Actions, GitLab CI, Azure Pipelines or Jenkins on the Integrations page.
+- code investigator: Line ranges of suspect symbols are taken at the head commit. Later commits can shift lines, so a change detected in an older commit is approximate.
+- test runner: The code investigator found no commit in the window that changed a symbol named by the stack frames.
+- analyst critic: Some or all evidence is DEMO DATA from the demo fixtures, not live evidence.
+- analyst critic: Tests were not run: No tests were run: there is no suspect commit to test.

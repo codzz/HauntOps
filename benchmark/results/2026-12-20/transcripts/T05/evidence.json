@@ -1,0 +1,62 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "45ef5879-6e2b-4fe8-ad89-b373ef761a60",
+    "investigationId": "7d159dbd-7dbb-43c9-8805-4ceb4162e677",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/1bf9a081-da84-4324-9fa4-78440d4ce83d",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from accounts-web at 2026-11-27T14:53:00+00:00.",
+    "occurredAt": "2026-11-27T14:53:00+00:00",
+    "collectedAt": "2026-12-20T17:43:16.034858+00:00",
+    "excerpt": "2026-11-27T14:53:00+00:00 INFO accounts-web Released accounts-web 4.6.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 0,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "1bf9a081-da84-4324-9fa4-78440d4ce83d"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0f21b80f-3739-4e8d-82a7-7c0c1dc54523",
+    "investigationId": "7d159dbd-7dbb-43c9-8805-4ceb4162e677",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t05@2bde66044f4bdcc55d457311f0394b023df93c56",
+    "title": "Commit 2bde66044f: Share the email validator",
+    "summary": "Committed 2026-11-27T14:10:00+00:00 (50 minutes before the incident start) by Lee Builder. Changed 2 file(s): src/newsletter.ts, src/validate.ts.",
+    "occurredAt": "2026-11-27T14:10:00+00:00",
+    "collectedAt": "2026-12-20T17:43:16.05775+00:00",
+    "excerpt": "diff --git a/src/newsletter.ts b/src/newsletter.ts\nnew file mode 100644\nindex 0000000..fad8726\n--- /dev/null\n+++ b/src/newsletter.ts\n@@ -0,0 +1,5 @@\n+import { isValidEmail } from \"./validate\";\n+\n+export function subscribe(email: string): boolean {\n+  return isValidEmail(email);\n+}\ndiff --git a/src/validate.ts b/src/validate.ts\nindex 3a7b3db..46daab2 100644\n--- a/src/validate.ts\n+++ b/src/validate.ts\n@@ -1,4 +1,5 @@\n-const EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n+// Shared by signup, profile and newsletter forms.\n+const EMAIL = /^[a-z0-9._-]+@[a-z0-9.-]+\\.[a-z]{2,}$/i;\n \n export function isValidEmail(value: string): boolean {\n   return EMAIL.test(value.trim());\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Lee Builder",
+      "commit": "2bde66044f4bdcc55d457311f0394b023df93c56",
+      "parents": [
+        "86b0e9890572d3afb538b9d829e32f7464efa464"
+      ],
+      "committedAt": "2026-11-27T14:10:00+00:00",
+      "filesChanged": [
+        "src/newsletter.ts",
+        "src/validate.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

@@ -1,0 +1,22 @@
+{
+  // Runs the HauntOps demo stack in a GitHub Codespace. See docs/codespaces.md.
+  "name": "HauntOps demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  // The stack is six containers; the test sandbox alone may use 2 CPUs and 4 GB.
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "HauntOps", "onAutoForward": "openBrowser" },
+    "8080": { "label": "API (internal)", "onAutoForward": "ignore" },
+    "5432": { "label": "PostgreSQL (internal)", "onAutoForward": "ignore" }
+  },
+  "postStartCommand": "bash .devcontainer/start.sh"
+}

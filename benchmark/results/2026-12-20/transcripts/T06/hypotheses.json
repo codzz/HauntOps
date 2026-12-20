@@ -1,0 +1,112 @@
+[
+  {
+    "id": "9dbe50f9-8d9b-4bbe-8038-f2acf43d1d2c",
+    "investigationId": "6289fc8d-5714-4da7-a706-cd0bac59c93e",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 2.7,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log) + 0.90 (Log). Contradicting: 0. Score = 2.70.",
+    "status": "Proposed",
+    "affectedServices": [
+      "catalog-web"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "bdb81557-8f1d-437b-8f00-fb59ade8d273",
+      "c2abfc82-8890-43b0-9244-617fb8c374c2",
+      "e485b93a-742a-421f-809e-61446b886103"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "9d898bad-8322-4958-999c-878f9fa1a1e1",
+    "investigationId": "6289fc8d-5714-4da7-a706-cd0bac59c93e",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "catalog-web"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "424af65a-9907-48d9-b304-d03b93b87db3",
+      "bdb81557-8f1d-437b-8f00-fb59ade8d273"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "36517eef-3491-4f9e-8e2e-ceab3a4447ec",
+    "investigationId": "6289fc8d-5714-4da7-a706-cd0bac59c93e",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 42f585fdec (\"Show average ratings\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 42f585fdec runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "f801643b-363b-44e6-b935-7f2229bdd661"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "63a5301a-7e3e-4cd8-b15a-83d767c94746",
+    "investigationId": "6289fc8d-5714-4da7-a706-cd0bac59c93e",
+    "rank": 4,
+    "kind": "other_change",
+    "explanation": "Commit aeb341a802 (\"Add to wishlist\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by aeb341a802 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "7689fa81-d57e-4994-b00c-f94c011a6269"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

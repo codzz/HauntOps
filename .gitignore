@@ -30,6 +30,8 @@ pgdata/
 *.log
 # Database backups contain all incident data (see docs/operations.md)
 *.dump
+# Benchmark run output (benchmark/run.py); published results go in docs/benchmark.md
+benchmark-results/
 
 # NOTE: .kiro/ is intentionally NOT ignored. It is part of the project and the hackathon submission.
 
