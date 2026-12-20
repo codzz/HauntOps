@@ -20,7 +20,7 @@ import { EmailCard } from "@/components/email-card";
 import { InvitationsCard } from "@/components/invitations-card";
 import { SecurityCard } from "@/components/security-card";
 import { SystemStatusCard } from "@/components/system-status-card";
-import { Page } from "@/components/page";
+import { Page, SectionBar } from "@/components/page";
 import { Anchor, SectionNav, type NavGroup } from "@/components/section-nav";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -388,6 +388,10 @@ export default function SettingsPage() {
         </div>
       </aside>
     <div className="min-w-0 max-w-4xl space-y-6">
+      {/* Below lg the column is hidden; the same sections as a row of jump links. */}
+      <div className="lg:hidden">
+        <SectionBar sections={navGroups(ready, me.data).flatMap((g) => g.sections)} />
+      </div>
 
       <Anchor id="account">
       <Card>

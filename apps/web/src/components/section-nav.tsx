@@ -14,7 +14,7 @@ export interface NavGroup {
 }
 
 /**
- * A settings column: grouped jump links to the sections of a long page, with the section in view marked as a grey
+ * A settings column: grouped jump links to the sections of a long page, with the section being read marked as a grey
  * pill. Every section stays rendered; this only moves the page.
  */
 export function SectionNav({ groups, label }: { groups: NavGroup[]; label: string }) {
@@ -22,23 +22,32 @@ export function SectionNav({ groups, label }: { groups: NavGroup[]; label: strin
   const [current, setCurrent] = useState<string | null>(null);
 
   useEffect(() => {
-    const targets = ids.split(",").map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
-    if (targets.length === 0 || typeof IntersectionObserver === "undefined") return;
-    const visible = new Map<string, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) visible.set(e.target.id, e.boundingClientRect.top);
-          else visible.delete(e.target.id);
-        }
-        // The highest section still in the band near the top of the page is the one being read.
-        const first = [...visible.entries()].sort((a, b) => a[1] - b[1])[0];
-        if (first) setCurrent(first[0]);
-      },
-      { rootMargin: "-80px 0px -55% 0px" },
-    );
-    targets.forEach((t) => observer.observe(t));
-    return () => observer.disconnect();
+    const list = ids.split(",").filter(Boolean);
+    if (list.length === 0) return;
+    let frame = 0;
+    // Measured fresh on every scroll: the section being read is the last one whose top has passed the band under the
+    // sticky top bar. At the end of the page the last section wins, even when it is too short to reach the band.
+    const measure = () => {
+      frame = 0;
+      const targets = list.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+      if (targets.length === 0) return;
+      // The page scrolls inside <main> from md and in the document below it.
+      const main = targets[0].closest("main");
+      const scroller = main && main.scrollHeight > main.clientHeight ? main : document.scrollingElement;
+      const atEnd = !!scroller && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4;
+      let next = targets[0].id;
+      for (const t of targets) if (t.getBoundingClientRect().top <= 120) next = t.id;
+      setCurrent(atEnd ? targets[targets.length - 1].id : next);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener("resize", onScroll);
+    };
   }, [ids]);
 
   return (
@@ -51,6 +60,7 @@ export function SectionNav({ groups, label }: { groups: NavGroup[]; label: strin
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
+                  onClick={() => setCurrent(s.id)}
                   aria-current={current === s.id ? "location" : undefined}
                   className={cn(
                     "flex h-8 items-center rounded-md px-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none",

@@ -26,11 +26,13 @@ interface SegmentedControlProps<T extends string> {
  */
 export function SegmentedControl<T extends string>({ label, options, value, onChange, variant = "box", className }: SegmentedControlProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  function move(from: number, step: number) {
-    const next = (from + step + options.length) % options.length;
-    onChange(options[next].value);
-    refs.current[next]?.focus();
+  function go(index: number) {
+    onChange(options[index].value);
+    refs.current[index]?.focus();
   }
+  const move = (from: number, step: number) => go((from + step + options.length) % options.length);
+  // With no option matching the value (for example an unknown URL value), the first stays reachable by Tab.
+  const tabbable = Math.max(0, options.findIndex((o) => o.value === value));
   return (
     <div
       role="radiogroup"
@@ -51,11 +53,13 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             role="radio"
             aria-checked={checked}
             aria-label={o.ariaLabel}
-            tabIndex={checked ? 0 : -1}
+            tabIndex={i === tabbable ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => {
               if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); move(i, 1); }
               else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); move(i, -1); }
+              else if (e.key === "Home") { e.preventDefault(); go(0); }
+              else if (e.key === "End") { e.preventDefault(); go(options.length - 1); }
             }}
             className={cn(
               "px-3 text-[13px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset motion-reduce:transition-none",

@@ -168,7 +168,7 @@ function ProjectsView() {
       {data && data.length > 0 && (
         <div className="space-y-4">
           {/* Toolbar: the filter input and the sort select share one 32px row. */}
-          <div role="search" className="flex flex-wrap items-center gap-2">
+          <div role="search" aria-label="Filter projects" className="flex flex-wrap items-center gap-2">
             <label className="relative w-full sm:w-64">
               <span className="sr-only">Filter projects by name</span>
               <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />

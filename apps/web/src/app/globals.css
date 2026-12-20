@@ -156,25 +156,22 @@
 }
 
 /*
- * A list's table sits in one bordered card: a grey header row, roomy rows, and the first and last columns inset from
- * the card edge. Tables outside a panel (inside settings cards) stay plain.
+ * A list's table sits in one bordered card with a grey header row, and the first and last columns are inset from the
+ * card edge. Heights stay at the design rules' 32px header and 40px rows. Child combinators keep nested tables out.
+ * Unlayered, so the inset wins over the table primitives' own first:pl-0 and last:pr-0.
  */
-/* Unlayered, so these win over the table primitives' own padding and height utilities. */
 [data-slot="table-panel"] {
   @apply overflow-x-auto rounded-card border bg-card;
 }
-[data-slot="table-panel"] thead tr {
+[data-slot="table-panel"] > [data-slot="table-container"] > table > thead > tr {
   @apply border-b border-border bg-muted;
 }
-[data-slot="table-panel"] th {
-  @apply h-10 text-[13px] font-semibold text-foreground/80;
+[data-slot="table-panel"] > [data-slot="table-container"] > table > thead > tr > th {
+  @apply text-[13px] font-semibold text-foreground/80;
 }
-[data-slot="table-panel"] td {
-  @apply h-13;
-}
-[data-slot="table-panel"] :is(th, td):first-child {
+[data-slot="table-panel"] > [data-slot="table-container"] > table > * > tr > :is(th, td):first-child {
   @apply pl-5;
 }
-[data-slot="table-panel"] :is(th, td):last-child {
+[data-slot="table-panel"] > [data-slot="table-container"] > table > * > tr > :is(th, td):last-child {
   @apply pr-5;
 }

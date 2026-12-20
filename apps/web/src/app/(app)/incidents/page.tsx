@@ -40,6 +40,15 @@ const listConfig: ListParamsConfig<SortKey> = {
   defaultPageSize: 50,
 };
 const API_DEFAULT_TAKE = 50;
+
+const STATUSES: readonly string[] = ["Open", "Investigating", "Resolved"];
+const SEVERITIES: readonly string[] = ["Critical", "High", "Medium", "Low"];
+/** A status or severity from the URL is used only when it is one the app knows; anything else counts as unset. */
+function known(name: string, value: string): string {
+  if (name === "status") return STATUSES.includes(value) ? value : "";
+  if (name === "severity") return SEVERITIES.includes(value) ? value : "";
+  return value;
+}
 const FILTERS = ["status", "severity", "projectId", "serviceId", "source", "assignee"] as const;
 
 /** Quick views above the filters: the status filter as one click. */
@@ -88,7 +97,7 @@ function apiPath(params: ListParams<SortKey>): string {
   if (q) qs.set("q", q);
   for (const name of FILTERS) {
     if (name === "serviceId" && !params.get("projectId")) continue;
-    const value = params.get(name);
+    const value = known(name, params.get(name));
     if (value) qs.set(name, value);
   }
   const from = createdFrom(params.get("created"));
@@ -110,7 +119,7 @@ function exportPath(params: ListParams<SortKey>, format: "csv" | "json"): string
   if (q) qs.set("q", q);
   for (const name of FILTERS) {
     if (name === "serviceId" && !params.get("projectId")) continue;
-    const value = params.get(name);
+    const value = known(name, params.get(name));
     if (value) qs.set(name, value);
   }
   const from = createdFrom(params.get("created"));
@@ -135,8 +144,14 @@ function IncidentsView() {
   const q = params.get("q");
   const projectId = params.get("projectId");
   const serviceId = params.get("serviceId");
-  const status = params.get("status");
-  const severity = params.get("severity");
+  const rawStatus = params.get("status");
+  const rawSeverity = params.get("severity");
+  const status = known("status", rawStatus);
+  const severity = known("severity", rawSeverity);
+  // A hand-edited or stale link with an unknown value is cleaned from the URL instead of breaking the filters.
+  useEffect(() => {
+    if (rawStatus !== status || rawSeverity !== severity) update({ status, severity });
+  }, [rawStatus, rawSeverity, status, severity, update]);
   const source = params.get("source");
   const assignee = params.get("assignee");
   const created = params.get("created");
@@ -202,7 +217,7 @@ function IncidentsView() {
           className="-ml-1"
         />
         {/* Filter toolbar: every control is 32px high so the row reads as one line. */}
-        <div role="search" className="flex flex-wrap items-center gap-2">
+        <div role="search" aria-label="Filter incidents" className="flex flex-wrap items-center gap-2">
           <label className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
             <span className="sr-only">Search incidents</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
