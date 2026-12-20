@@ -1,0 +1,47 @@
+name: The ranking was wrong
+description: The investigation finished, but the real cause was ranked low or a wrong hypothesis came first.
+labels: ["ranking"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These reports are how the ranking gets better, so thank you for writing one.
+        Do not paste secrets, tokens, `.env` contents, customer names, internal hostnames or real customer logs. Use invented values or scrub them first: this issue is public.
+  - type: textarea
+    id: real-cause
+    attributes:
+      label: What the real cause was
+      description: How you know, for example the fix that resolved the incident.
+    validations:
+      required: true
+  - type: textarea
+    id: ranking
+    attributes:
+      label: How HauntOps ranked it
+      description: The hypotheses in order, with their investigative scores, and where the real cause appeared (or that it was missing).
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence it had or missed
+      description: Evidence that pointed the wrong way, or evidence you expected and did not see (a log line, a commit, a test result).
+  - type: dropdown
+    id: data
+    attributes:
+      label: Data
+      options:
+        - Demo project (DEMO DATA)
+        - My own project
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model mode and model
+      description: "`replay` or `live`, and for live the provider and model, for example \"OpenAI, gpt-4o-mini\"."
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`.

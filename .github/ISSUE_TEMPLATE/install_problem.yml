@@ -1,0 +1,47 @@
+name: Install problem
+description: The quickstart or Docker Compose setup did not get you to a working demo.
+labels: ["bug", "docker"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste `.env` contents, secrets or tokens. The setup token and passwords in `.env` are private.
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where it stopped
+      options:
+        - Cloning or running the quickstart script
+        - Building the images
+        - Containers not becoming healthy
+        - The web page at 127.0.0.1:3000 does not open
+        - The demo opens but an investigation fails
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and the last lines of its output.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS, Docker version and memory given to Docker
+      placeholder: "e.g. Windows 11, Docker Desktop 4.x, 8 GB"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Container logs
+      description: "`docker compose ps` and `docker compose logs --tail 100 <service>` for the failing service. Remove anything sensitive."
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`.
