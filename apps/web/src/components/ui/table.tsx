@@ -12,7 +12,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     <div data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-[13px]", className)}
+        className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       />
     </div>
@@ -76,7 +76,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("h-9 px-2 first:pl-0 last:pr-0 sm:px-3 align-middle text-[13px] whitespace-nowrap", className)}
+      className={cn("h-9 px-2 first:pl-0 last:pr-0 sm:px-3 align-middle text-sm whitespace-nowrap", className)}
       {...props}
     />
   )

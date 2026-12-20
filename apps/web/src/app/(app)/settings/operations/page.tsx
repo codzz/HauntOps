@@ -140,12 +140,14 @@ function OperationsView() {
   const data = jobs.data;
 
   return (
-    <Page crumbs={crumbs}>
+    <Page
+      crumbs={crumbs}
+      description={<>
+        Investigation jobs across all projects. A dead-lettered job used all its attempts. Retrying requeues the same job:
+        stages that already finished are reused, and the retry is recorded on the incident timeline.
+      </>}
+    >
       <div className="space-y-4">
-        <p className="max-w-[70ch] text-muted-foreground">
-          Investigation jobs across all projects. A dead-lettered job used all its attempts. Retrying requeues the same job:
-          stages that already finished are reused, and the retry is recorded on the incident timeline.
-        </p>
 
         <div className="flex flex-wrap items-center gap-2">
           <Select items={statusItems} value={status} onValueChange={(v) => { if (v) params.update({ status: v === DEFAULT_STATUS ? null : v }); }}>

@@ -47,7 +47,7 @@ function ProjectIntegrations({ project }: { project: Project }) {
       </div>
       <section className="space-y-3" aria-labelledby="sources-heading">
         <div className="space-y-1">
-          <h3 id="sources-heading" className="text-sm font-semibold">Logs and metrics</h3>
+          <h3 id="sources-heading" className="text-base font-bold">Logs and metrics</h3>
           <p className="max-w-[70ch] text-muted-foreground">
             Investigations read the incident&apos;s time window from these sources, alongside logs sent to the log ingestion API.
             HauntOps only reads. A server on a private network is reached only when the installation sets HAUNTOPS_ALLOW_PRIVATE_HOSTS=true.
@@ -62,7 +62,7 @@ function ProjectIntegrations({ project }: { project: Project }) {
       </section>
       <section className="space-y-3" aria-labelledby="cicd-heading">
         <div className="space-y-1">
-          <h3 id="cicd-heading" className="text-sm font-semibold">CI/CD</h3>
+          <h3 id="cicd-heading" className="text-base font-bold">CI/CD</h3>
           <p className="max-w-[70ch] text-muted-foreground">
             Investigations read deployment and pipeline runs from the day before an incident, so a release just before it is weighed as
             evidence. HauntOps only reads.
@@ -100,12 +100,14 @@ function IntegrationsContent() {
   const projectItems = (projects.data ?? []).map((p) => ({ value: p.id, label: p.name }));
 
   return (
-    <Page crumbs={[{ label: "Integrations" }]}>
-    <div className="space-y-10">
-      <p className="max-w-[70ch] text-muted-foreground">
+    <Page
+      crumbs={[{ label: "Integrations" }]}
+      description={<>
         Integrations are optional: a repository and a manually submitted incident are enough to investigate. Credentials are
         encrypted before they are stored and never shown again. Logs arrive through the log ingestion API (docs/log-ingestion.md) or are read from Loki, Elastic or Azure Monitor.
-      </p>
+      </>}
+    >
+    <div className="space-y-10">
 
       <Card>
         <CardHeader><CardTitle>AI model provider</CardTitle></CardHeader>

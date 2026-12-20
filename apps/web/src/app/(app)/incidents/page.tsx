@@ -7,6 +7,7 @@ import { OriginBadge, SeverityBadge, SeverityLabel, SourceLabel, StatusBadge, St
 import { ExportLinks } from "@/components/export-links";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
 import { CountPill, Page } from "@/components/page";
+import { SegmentedControl } from "@/components/segmented";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,14 @@ const listConfig: ListParamsConfig<SortKey> = {
 };
 const API_DEFAULT_TAKE = 50;
 const FILTERS = ["status", "severity", "projectId", "serviceId", "source", "assignee"] as const;
+
+/** Quick views above the filters: the status filter as one click. */
+const views = [
+  { value: "", label: "All" },
+  { value: "Open", label: "Open" },
+  { value: "Investigating", label: "Investigating" },
+  { value: "Resolved", label: "Resolved" },
+] as const;
 
 const sourceItems: { value: string | null; label: string }[] = [
   { value: null, label: "Any source" },
@@ -183,7 +192,15 @@ function IncidentsView() {
       extra={data && <CountPill>{data.total}</CountPill>}
       actions={<span className="flex items-center gap-2"><ExportLinks what="incidents" href={(f) => exportPath(params, f)} /><CreateIncidentLink /></span>}
     >
-      <div className="space-y-3">
+      <div className="space-y-4">
+        <SegmentedControl
+          label="View"
+          variant="pills"
+          options={views}
+          value={(status || "") as (typeof views)[number]["value"]}
+          onChange={(v) => update({ status: v })}
+          className="-ml-1"
+        />
         {/* Filter toolbar: every control is 32px high so the row reads as one line. */}
         <div role="search" className="flex flex-wrap items-center gap-2">
           <label className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
@@ -258,7 +275,7 @@ function IncidentsView() {
           loading && (
             <div data-slot="table-panel" className={panel}>
               <Table aria-label="Incidents">{header}</Table>
-              <div className="py-2">
+              <div className="px-5 py-3">
                 <LoadingBlock rows={6} rowClassName="h-10 rounded-sm" />
               </div>
             </div>

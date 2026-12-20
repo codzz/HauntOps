@@ -137,8 +137,8 @@ function HitPanel({ more, label, children }: {
 }) {
   return (
     <>
-      <div className="border-y">
-        <ul className="divide-y">{children}</ul>
+      <div data-slot="table-panel">
+        <ul className="divide-y divide-border/70">{children}</ul>
         <LoadMoreFooter
           countText={`${more.items.length} of ${more.total}`}
           hasMore={more.hasMore}
@@ -161,7 +161,7 @@ function Results({ q }: { q: string }) {
   if (!data) return null;
   if (incidents.total === 0 && evidence.total === 0) {
     return (
-      <div className="border-y py-12 text-center">
+      <div className="rounded-card border border-dashed py-12 text-center">
         <p className="text-sm font-semibold">No matches</p>
         <p className="mt-1 text-muted-foreground">Nothing in your projects matches &ldquo;{data.query}&rdquo;. Try another word form or fewer words.</p>
       </div>
@@ -175,8 +175,8 @@ function Results({ q }: { q: string }) {
         ) : (
           <HitPanel more={incidents} label="Load more incidents">
             {incidents.items.map((i) => (
-              <li key={i.id} className="flex gap-3 px-4 py-3">
-                <Siren aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+              <li key={i.id} className="flex gap-3 px-5 py-3.5">
+                <Siren aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-1" strokeWidth={1.75} />
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link href={`/incidents/${i.id}`} className="font-medium underline-offset-2 hover:underline">{i.title}</Link>
@@ -197,8 +197,8 @@ function Results({ q }: { q: string }) {
         ) : (
           <HitPanel more={evidence} label="Load more evidence">
             {evidence.items.map((e) => (
-              <li key={e.id} className="flex gap-3 px-4 py-3">
-                <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+              <li key={e.id} className="flex gap-3 px-5 py-3.5">
+                <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-1" strokeWidth={1.75} />
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{e.title}</span>
@@ -265,7 +265,7 @@ function SearchPageInner() {
 
 export default function SearchPage() {
   return (
-    <Page crumbs={[{ label: "Search" }]} width="default">
+    <Page crumbs={[{ label: "Search" }]} width="default" description="Find incidents and evidence across your projects.">
       <Suspense fallback={<LoadingBlock rows={1} />}>
         <SearchPageInner />
       </Suspense>

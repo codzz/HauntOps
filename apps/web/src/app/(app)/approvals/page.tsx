@@ -79,7 +79,7 @@ function DecidedTable({ version }: { version: number }) {
     return loading ? (
       <div data-slot="table-panel" className={panel}>
         <Table aria-label="Decided actions">{header}</Table>
-        <div className="border-t px-3 py-2">
+        <div className="border-t px-5 py-3">
           <LoadingBlock rows={4} rowClassName="h-9 rounded-sm" />
         </div>
       </div>
@@ -151,13 +151,13 @@ function ApprovalsView() {
   const changed = () => setVersion((v) => v + 1);
 
   return (
-    <Page crumbs={crumbs}>
+    <Page crumbs={crumbs} description="Actions the investigator proposed: messages, issues and pull requests. Nothing leaves HauntOps until a project owner approves the exact text.">
       <div className="space-y-10">
         <Section
-          className="max-w-4xl"
+          className="max-w-5xl"
           aria-label="Waiting for approval"
           title={`Waiting for approval${pending.data ? ` (${pending.data.total})` : ""}`}
-          description="Nothing leaves HauntOps until a project owner approves the exact text shown here."
+          description="Check the destination and the exact text, then approve or reject with a note."
         >
           {pending.loading && !pending.data && <LoadingBlock rows={2} />}
           {pending.error && <ErrorBlock message={pending.error} onRetry={pending.reload} />}
@@ -166,7 +166,7 @@ function ApprovalsView() {
           )}
           {pending.data && pending.data.items.length > 0 && (
             <>
-              <ul className="space-y-3">
+              <ul className="space-y-4">
                 {pending.data.items.map((a) => (
                   <ApprovalItem key={a.id} approval={a} canDecide={owned.has(a.projectId)} showIncident onChanged={changed} />
                 ))}

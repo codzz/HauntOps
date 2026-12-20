@@ -120,7 +120,7 @@ export function ReportText({ incidentId, investigationId, report, onSaved }: Pro
   }
 
   return (
-    <section aria-label="Report text" className="space-y-3 border-t border-foreground/20 pt-4">
+    <section aria-label="Report text" className="space-y-3 rounded-card border bg-card px-5 py-4">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-sm font-semibold">Report text</h3>
         <span className="text-xs text-muted-foreground">

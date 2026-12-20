@@ -51,7 +51,7 @@ function Refs({ refs }: { refs: string[] }) {
 /** One report section: a heading in the left column and its content on the right, like a printed document. */
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-2 border-t py-4 first:border-t-0 md:grid-cols-[11rem_1fr] md:gap-6">
+    <div className="grid gap-2 border-t px-5 py-4 first:border-t-0 md:grid-cols-[11rem_1fr] md:gap-6">
       <h3 className="text-xs font-semibold text-muted-foreground md:pt-0.5">{title}</h3>
       <div className="min-w-0">{children}</div>
     </div>
@@ -83,12 +83,12 @@ export function ReportView({ incidentId, investigationId, refreshKey }: { incide
       {loading && !data && <LoadingBlock rows={3} />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {!loading && !error && !data && (
-        <p className="border-y py-8 text-center text-muted-foreground">No report yet. It is written when every stage of the investigation has finished.</p>
+        <p className="rounded-card border border-dashed py-10 text-center text-muted-foreground">No report yet. It is written when every stage of the investigation has finished.</p>
       )}
       {r && (
-        <article className="border-t border-foreground/20">
-          <header className="space-y-2 border-b py-4">
-            <p className="text-[15px] leading-6 font-semibold">{r.headline}</p>
+        <article className="overflow-hidden rounded-card border bg-card">
+          <header className="space-y-2 border-b px-5 py-4">
+            <p className="text-lg leading-7 font-bold tracking-[-0.01em]">{r.headline}</p>
             <p className="text-xs text-muted-foreground">
               Generated {new Date(r.generatedAt).toLocaleString()} from stored records. No model wrote this report; references
               such as E1 point to the evidence list in the downloaded report.

@@ -88,7 +88,7 @@ const time = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric"
 /** Persisted events only. Nothing here is animated or inferred: each line is a stored event. */
 export function Timeline({ events, live, error }: { events: IncidentEvent[]; live: LiveState; error: string | null }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4 rounded-card border bg-card px-5 py-4">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         {/* A real connection state, not decoration. */}
         <span className={live === "live" ? "size-2 rounded-full bg-success" : "size-2 rounded-full bg-muted-foreground/50"} aria-hidden />
@@ -100,7 +100,7 @@ export function Timeline({ events, live, error }: { events: IncidentEvent[]; liv
       <ol aria-label="Investigation timeline" className="relative ml-1 space-y-5 border-l pl-6">
         {events.map((e) => (
           <li key={e.id} className="relative">
-            <span className={`absolute top-1 -left-[29px] size-2.5 rounded-full ring-4 ring-background ${dotClass(e.type)}`} aria-hidden />
+            <span className={`absolute top-1 -left-[29px] size-2.5 rounded-full ring-4 ring-card ${dotClass(e.type)}`} aria-hidden />
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{eventLabel(e)}</span>

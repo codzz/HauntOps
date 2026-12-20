@@ -2,18 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Blocks,
   ChevronDown,
   FolderKanban,
   House,
   LogOut,
+  Plus,
   Search,
   Settings,
   ShieldCheck,
   Siren,
-  SquarePen,
   TextSearch,
 } from "lucide-react";
 import { BrandMark, BrandName } from "@/components/brand";
@@ -74,6 +74,13 @@ function usePendingApprovals(pathname: string): number {
 
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
+/** A 32px sidebar row: grey pill for the current page, a lighter fill on hover. */
+const rowClass = (active: boolean) =>
+  cn(
+    "flex h-8 items-center gap-2.5 rounded-md px-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 motion-reduce:transition-none",
+    active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent/60",
+  );
+
 function NavLink({ item, pathname, count }: { item: Item; pathname: string; count?: number }) {
   const active = isActive(pathname, item.href);
   const Icon = item.icon;
@@ -81,19 +88,11 @@ function NavLink({ item, pathname, count }: { item: Item; pathname: string; coun
   const descriptionId = count ? `nav-count-${item.href.slice(1) || "home"}` : undefined;
   return (
     <>
-      <Link
-        href={item.href}
-        aria-current={active ? "page" : undefined}
-        aria-describedby={descriptionId}
-        className={cn(
-          "flex h-8 items-center gap-2 rounded-lg px-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-          active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent/70",
-        )}
-      >
-        <Icon aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
+      <Link href={item.href} aria-current={active ? "page" : undefined} aria-describedby={descriptionId} className={rowClass(active)}>
+        <Icon aria-hidden className="size-[18px] shrink-0" strokeWidth={1.6} />
         {item.label}
         {!!count && (
-          <span aria-hidden className="ml-auto rounded-full bg-primary px-1.5 text-[11px] leading-4 font-semibold text-primary-foreground tabular-nums">
+          <span aria-hidden className="ml-auto rounded-full bg-primary px-1.5 text-[11px] leading-[18px] font-semibold text-primary-foreground tabular-nums">
             {count > 99 ? "99+" : count}
           </span>
         )}
@@ -103,6 +102,7 @@ function NavLink({ item, pathname, count }: { item: Item; pathname: string; coun
   );
 }
 
+/** A collapsible group with a small uppercase label, like a pinned list. */
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(true);
   return (
@@ -111,10 +111,10 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-7 w-full items-center justify-between rounded-md px-2 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+        className="flex h-7 w-full items-center gap-1 rounded-md px-1 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
       >
+        <ChevronDown aria-hidden className={cn("size-3.5 transition-transform motion-reduce:transition-none", !open && "-rotate-90")} />
         {label}
-        <ChevronDown aria-hidden className={cn("size-3.5 transition-transform", !open && "-rotate-90")} />
       </button>
       {open && children}
     </div>
@@ -123,6 +123,124 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("") || "?";
+}
+
+/** The sidebar's search row: an input that looks like a nav row, with the Ctrl K shortcut that focuses it from anywhere. */
+function SidebarSearch() {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        input.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  function search(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const q = new FormData(e.currentTarget).get("q")?.toString().trim() ?? "";
+    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+    input.current?.blur();
+  }
+  return (
+    <form role="search" onSubmit={search}>
+      <label className="group relative flex h-8 items-center rounded-md transition-colors focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/40 hover:bg-sidebar-accent/60 motion-reduce:transition-none">
+        <span className="sr-only">Quick search</span>
+        <Search aria-hidden className="pointer-events-none absolute left-2 size-[18px] text-sidebar-foreground" strokeWidth={1.6} />
+        <input
+          ref={input}
+          name="q"
+          type="search"
+          placeholder="Search"
+          className="h-full w-full appearance-none bg-transparent pr-14 pl-[2.125rem] text-sm font-medium text-foreground outline-none placeholder:text-sidebar-foreground [&::-webkit-search-cancel-button]:appearance-none"
+        />
+        <kbd aria-hidden className="pointer-events-none absolute right-2 text-xs font-normal text-muted-foreground group-focus-within:hidden">Ctrl K</kbd>
+      </label>
+    </form>
+  );
+}
+
+function AccountMenu({ me, onSignOut }: { me: User | null; onSignOut: () => void }) {
+  const router = useRouter();
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "system" as Theme);
+  const name = me?.displayName ?? "";
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Account menu"
+        className="grid size-7 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2"
+      >
+        {name ? initials(name) : ""}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="truncate">{name || "Signed in"}</DropdownMenuLabel>
+          {me?.email && <DropdownMenuLabel className="-mt-1 truncate font-normal">{me.email}</DropdownMenuLabel>}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => router.push("/settings")}>
+          <Settings aria-hidden strokeWidth={1.75} />
+          Settings
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={theme} onValueChange={(v) => writeTheme(v as Theme)}>
+            <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={onSignOut}>
+          <LogOut aria-hidden strokeWidth={1.75} />
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ProjectLinks({ projects, pathname }: { projects: Project[]; pathname: string }) {
+  return (
+    <ul className="space-y-0.5">
+      {projects.slice(0, 6).map((p) => {
+        const href = `/projects/${p.id}`;
+        const active = pathname === href;
+        return (
+          <li key={p.id}>
+            <Link href={href} aria-current={active ? "page" : undefined} className={cn(rowClass(active), "font-normal")}>
+              <span aria-hidden className="grid size-[18px] shrink-0 place-items-center rounded-[5px] bg-background text-[9px] font-bold text-muted-foreground ring-1 ring-border">
+                {initials(p.name)}
+              </span>
+              <span className="truncate">{p.name}</span>
+              {p.openIncidents > 0 && <span className="ml-auto text-xs text-muted-foreground tabular-nums">{p.openIncidents}</span>}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The demo notice as a small card at the foot of the sidebar, where the reference keeps its setup card. */
+function DemoCard() {
+  return (
+    <div role="note" className="rounded-card border bg-background px-3 py-2 text-xs md:p-3 leading-[1.45] shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+      <p className="flex items-center justify-between gap-2">
+        <strong className="text-[13px] font-bold">Demo profile</strong>
+        <span className="rounded-sm bg-warning/15 px-1.5 py-px text-[10px] font-semibold tracking-wide text-foreground">DEMO DATA</span>
+      </p>
+      <p className="mt-0.5 text-muted-foreground md:hidden">Sample data and recorded runs, not live evidence.</p>
+      <p className="mt-1 hidden text-muted-foreground md:block">
+        Sample projects, incidents and investigation output are <strong className="font-semibold text-foreground">DEMO DATA</strong> or{" "}
+        <strong className="font-semibold text-foreground">recorded runs</strong>, not live evidence.
+      </p>
+    </div>
+  );
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -136,12 +254,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     markSigningOut();
     await api("/auth/logout", { method: "POST" });
     router.push("/login");
-  }
-
-  function search(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const q = new FormData(e.currentTarget).get("q")?.toString().trim() ?? "";
-    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
   }
 
   // A password chosen by an administrator is replaced before anything else: every page leads to Settings until then.
@@ -164,137 +276,78 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (mustChange && !meLoading && pathname !== "/settings") router.replace("/settings");
   }, [mustChange, meLoading, pathname, router]);
-  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "system" as Theme);
   const pending = usePendingApprovals(pathname);
-
-  const name = me.data?.displayName ?? "";
+  const account = <AccountMenu me={me.data ?? null} onSignOut={() => void signOut()} />;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-frame md:h-dvh md:overflow-hidden">
-      {/* Top bar on the frame: product, search, account. */}
-      <div className="grid h-11 shrink-0 grid-cols-[1fr_auto] items-center gap-3 px-3 md:grid-cols-[1fr_minmax(0,360px)_1fr]">
-        <Link href="/" className="flex w-fit items-center gap-2 rounded-md pr-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
-          <BrandMark className="size-6" />
-          <BrandName className="text-sm" />
-        </Link>
-
-        <form role="search" onSubmit={search} className="hidden md:block">
-          <label className="relative block">
-            <span className="sr-only">Quick search</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <input
-              name="q"
-              type="search"
-              placeholder="Search"
-              className="h-7 w-full appearance-none rounded-lg border border-border bg-background pr-2 pl-8 text-[13px] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
-            />
-          </label>
-        </form>
-
-        <div className="flex items-center justify-end gap-2">
-          <NotificationBell />
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label="Account menu"
-              className="grid size-6 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2"
-            >
-              {name ? initials(name) : ""}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel className="truncate">{name || "Signed in"}</DropdownMenuLabel>
-                {me.data?.email && <DropdownMenuLabel className="-mt-1 truncate font-normal">{me.data.email}</DropdownMenuLabel>}
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push("/settings")}>
-                <Settings aria-hidden strokeWidth={1.75} />
-                Settings
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Theme</DropdownMenuLabel>
-                <DropdownMenuRadioGroup value={theme} onValueChange={(v) => writeTheme(v as Theme)}>
-                  <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => void signOut()}>
-                <LogOut aria-hidden strokeWidth={1.75} />
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+    <div className="flex min-h-dvh flex-col bg-background md:h-dvh md:flex-row md:overflow-hidden">
+      <aside className="flex shrink-0 flex-col border-b bg-sidebar md:w-[248px] md:border-r md:border-b-0">
+        {/* Workspace header: the product and what the sidebar is scoped to. */}
+        <div className="flex h-14 items-center gap-2.5 px-3 md:h-auto md:pt-3 md:pb-2">
+          <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1 outline-none hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-ring/60">
+            <BrandMark className="size-7" />
+            <span className="min-w-0 leading-tight">
+              <BrandName className="block text-[15px]" />
+              <span className="block truncate text-xs text-muted-foreground">{config.data?.demoMode ? "Demo workspace" : "All projects"}</span>
+            </span>
+          </Link>
+          <span className="flex items-center gap-1 md:hidden">
+            <NotificationBell />
+            {account}
+          </span>
         </div>
-      </div>
 
-      {/* One white panel inset on the frame: sidebar and content, split by a hairline. */}
-      <div className="mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-background md:flex-row">
-        <aside className="flex shrink-0 flex-col border-b bg-sidebar md:w-62 md:border-r md:border-b-0">
-          <div className="hidden px-3 pt-3 md:block">
-            <Link href="/incidents/new" data-slot="button" className={buttonVariants({ variant: "outline", className: "w-full justify-start font-medium" })}>
-              <SquarePen aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-              New incident
-            </Link>
-          </div>
+        <div className="hidden space-y-1 px-3 md:block">
+          <Link href="/incidents/new" data-slot="button" className={buttonVariants({ className: "mb-2 h-8 w-full justify-start gap-2 px-2.5 font-semibold" })}>
+            <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+            New incident
+          </Link>
+          <SidebarSearch />
+        </div>
 
-          <nav aria-label="Primary" className="flex gap-1 overflow-x-auto p-2 md:flex-1 md:flex-col md:gap-4 md:overflow-y-auto md:p-3">
-            <div className="flex gap-0.5 md:flex-col">
-              {primary.map((i) => <NavLink key={i.href} item={i} pathname={pathname} count={i.href === "/approvals" ? pending : undefined} />)}
-            </div>
+        <nav aria-label="Primary" className="flex gap-1 overflow-x-auto px-3 pb-2 md:mt-0.5 md:flex-1 md:flex-col md:gap-5 md:overflow-y-auto md:pt-0 md:pb-3">
+          <div className="flex gap-0.5 md:flex-col">
+            {primary.map((i) => <NavLink key={i.href} item={i} pathname={pathname} count={i.href === "/approvals" ? pending : undefined} />)}
             <div className="flex gap-0.5 md:hidden">
               {workspace.map((i) => <NavLink key={i.href} item={i} pathname={pathname} />)}
             </div>
+          </div>
+          <div className="hidden md:block">
+            <Group label="Workspace">
+              {workspace.map((i) => <NavLink key={i.href} item={i} pathname={pathname} />)}
+            </Group>
+          </div>
+          {projects.data && projects.data.length > 0 && (
             <div className="hidden md:block">
-              <Group label="Workspace">
-                {workspace.map((i) => <NavLink key={i.href} item={i} pathname={pathname} />)}
+              <Group label="Projects">
+                <ProjectLinks projects={projects.data} pathname={pathname} />
               </Group>
             </div>
-            {projects.data && projects.data.length > 0 && (
-              <div className="hidden md:block">
-                <Group label="Projects">
-                  <ul>
-                    {projects.data.slice(0, 6).map((p) => {
-                      const href = `/projects/${p.id}`;
-                      const active = pathname === href;
-                      return (
-                        <li key={p.id}>
-                          <Link
-                            href={href}
-                            aria-current={active ? "page" : undefined}
-                            className={cn(
-                              "flex h-8 items-center gap-2 rounded-lg px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-                              active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent/70",
-                            )}
-                          >
-                            <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded bg-secondary text-[10px] font-semibold">
-                              {initials(p.name)}
-                            </span>
-                            <span className="truncate">{p.name}</span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </Group>
-              </div>
-            )}
-          </nav>
-
-          {config.data?.demoMode && (
-            <div className="border-t p-2 md:p-3">
-              <div role="note" className="rounded-md border border-warning/50 bg-warning/15 px-2.5 py-2 text-xs leading-4 text-foreground">
-                <strong className="font-semibold">Demo profile.</strong> Sample projects, incidents and investigation output are{" "}
-                <strong className="font-semibold">DEMO DATA</strong> or <strong className="font-semibold">recorded runs</strong>, not live evidence.
-              </div>
-            </div>
           )}
-        </aside>
+        </nav>
 
-        {/* Each page renders its own header (breadcrumb and actions) and body through <Page>. */}
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">{children}</main>
-      </div>
+        {config.data?.demoMode && (
+          <div className="px-3 pb-2 md:px-2.5">
+            <DemoCard />
+          </div>
+        )}
+        {/* Icon row at the foot, as in the reference: notifications, settings and the account menu. */}
+        <div className="hidden h-12 items-center gap-1 border-t px-3 md:flex">
+          {account}
+          <span className="min-w-0 flex-1 truncate pl-1.5 text-[13px] font-medium">{me.data?.displayName}</span>
+          <NotificationBell side="top" align="start" />
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "text-sidebar-foreground" })}
+          >
+            <Settings aria-hidden strokeWidth={1.6} />
+          </Link>
+        </div>
+      </aside>
+
+      {/* Each page renders its own top bar (breadcrumb and actions) and body through <Page>. */}
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">{children}</main>
     </div>
   );
 }

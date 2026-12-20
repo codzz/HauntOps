@@ -10,8 +10,11 @@
   --color-warning: var(--warning);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "Red Hat Display Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-primary-soft: var(--primary-soft);
+  --color-chart-ink: var(--chart-ink);
+  --radius-card: 0.75rem;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -42,90 +45,95 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-sm: calc(var(--radius) * 0.67);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.33);
+  --radius-xl: calc(var(--radius) * 1.67);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 /*
- * An engineer's ledger: a white work area, thin rules and small corners, navy ink and one action colour, the green from the
- * logo. Colour beyond that means something (severity, status, DEMO DATA). Text keeps at least 7:1 on its surface.
+ * A product workspace: a light grey rail beside a white work area, hairline borders, 12px cards and 6px controls, dark
+ * ink and one action colour, the green from the logo. Charts use their own palette (indigo, mint, amber, coral) so data
+ * never looks like a button. Colour beyond that means something (severity, status, DEMO DATA).
  */
 :root {
-  --frame: #eff1f2;
+  --frame: #f6f6f6;
   --background: #ffffff;
-  --foreground: #101a28;
+  --foreground: #2a2a2f;
   --card: #ffffff;
-  --card-foreground: #101a28;
+  --card-foreground: #2a2a2f;
   --popover: #ffffff;
-  --popover-foreground: #101a28;
-  --primary: #03604d;
+  --popover-foreground: #2a2a2f;
+  --primary: #04735c;
   --primary-foreground: #ffffff;
-  --secondary: #eff1f2;
-  --secondary-foreground: #101a28;
-  --muted: #f4f5f6;
-  --muted-foreground: #454d57;
-  --accent: #eceef0;
-  --accent-foreground: #101a28;
-  --destructive: #8a1f23;
-  --border: #e5e7ea;
-  --input: #d3d7dc;
-  --ring: #03604d;
-  --chart-1: #34496b;
-  --chart-2: #047a62;
-  --chart-3: #e6a120;
-  --chart-4: #b83a3b;
-  --chart-5: #5d6265;
-  --radius: 0.25rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #313435;
-  --sidebar-primary: #047A62;
+  --primary-soft: #e6f4ef;
+  --secondary: #f2f2f3;
+  --secondary-foreground: #2a2a2f;
+  --muted: #f6f6f6;
+  --muted-foreground: #5f5f66;
+  --accent: #f0f0f1;
+  --accent-foreground: #2a2a2f;
+  --destructive: #b3261e;
+  --border: #e9e9e9;
+  --input: #dcdcdf;
+  --ring: #04735c;
+  --chart-1: #5b4fe0;
+  --chart-2: #2fb894;
+  --chart-3: #f0a630;
+  --chart-4: #f2603f;
+  --chart-5: #a5a5ad;
+  --chart-ink: #8f8f91;
+  --radius: 0.375rem;
+  --sidebar: #f6f6f6;
+  --sidebar-foreground: #2a2a2f;
+  --sidebar-primary: #04735c;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgb(15 15 16 / 0.07);
-  --sidebar-accent-foreground: #131F2F;
-  --sidebar-border: #e1e2e3;
-  --sidebar-ring: #047A62;
+  --sidebar-accent: #e7e7e9;
+  --sidebar-accent-foreground: #2a2a2f;
+  --sidebar-border: #e9e9e9;
+  --sidebar-ring: #04735c;
   --success: #1e7f3c;
-  --warning: #e6a120;
+  --warning: #d98a00;
 }
 
 .dark {
-  --frame: #0c0f13;
-  --background: #151a21;
-  --foreground: #eef2f6;
-  --card: #151a21;
-  --card-foreground: #eef2f6;
-  --popover: #1b222b;
-  --popover-foreground: #eef2f6;
+  --frame: #202124;
+  --background: #191919;
+  --foreground: #ececee;
+  --card: #1e1e20;
+  --card-foreground: #ececee;
+  --popover: #26272a;
+  --popover-foreground: #ececee;
   --primary: #3dd1a9;
   --primary-foreground: #07110f;
-  --secondary: #202833;
-  --secondary-foreground: #eef2f6;
-  --muted: #1c232c;
-  --muted-foreground: #aab5c2;
-  --accent: #232c37;
-  --accent-foreground: #eef2f6;
+  --primary-soft: rgb(61 209 169 / 0.12);
+  --secondary: #2a2b2f;
+  --secondary-foreground: #ececee;
+  --muted: #232427;
+  --muted-foreground: #a9a9b1;
+  --accent: #2a2b2f;
+  --accent-foreground: #ececee;
   --destructive: #ff9d9b;
-  --border: rgb(255 255 255 / 0.08);
-  --input: rgb(255 255 255 / 0.15);
+  --border: rgb(255 255 255 / 0.09);
+  --input: rgb(255 255 255 / 0.16);
   --ring: #3dd1a9;
-  --chart-1: #8ea6c8;
+  --chart-1: #8b82ff;
   --chart-2: #3dd1a9;
-  --chart-3: #f0b23d;
-  --chart-4: #ff7a78;
-  --chart-5: #9aa6b5;
-  --sidebar: #131922;
-  --sidebar-foreground: #D3DAE3;
-  --sidebar-primary: #2CC39C;
-  --sidebar-primary-foreground: #0C1017;
-  --sidebar-accent: rgb(238 242 246 / 0.07);
-  --sidebar-accent-foreground: #EEF2F6;
-  --sidebar-border: rgb(255 255 255 / 0.09);
-  --sidebar-ring: #2CC39C;
+  --chart-3: #f4b54a;
+  --chart-4: #ff7a5c;
+  --chart-5: #8a8a93;
+  --chart-ink: #8f8f96;
+  --sidebar: #202124;
+  --sidebar-foreground: #dadade;
+  --sidebar-primary: #3dd1a9;
+  --sidebar-primary-foreground: #07110f;
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #f2f2f4;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-ring: #3dd1a9;
   --success: #4cc26a;
   --warning: #f0b23d;
 }
@@ -139,5 +147,34 @@
   }
   html {
     @apply font-sans;
+    font-feature-settings: "tnum" 0;
   }
+  /* Numbers in tables and charts line up: the mono face is used for figures, as in a ledger. */
+  .figures {
+    @apply font-mono text-[12.5px] tracking-[-0.02em] tabular-nums;
+  }
+}
+
+/*
+ * A list's table sits in one bordered card: a grey header row, roomy rows, and the first and last columns inset from
+ * the card edge. Tables outside a panel (inside settings cards) stay plain.
+ */
+/* Unlayered, so these win over the table primitives' own padding and height utilities. */
+[data-slot="table-panel"] {
+  @apply overflow-x-auto rounded-card border bg-card;
+}
+[data-slot="table-panel"] thead tr {
+  @apply border-b border-border bg-muted;
+}
+[data-slot="table-panel"] th {
+  @apply h-10 text-[13px] font-semibold text-foreground/80;
+}
+[data-slot="table-panel"] td {
+  @apply h-13;
+}
+[data-slot="table-panel"] :is(th, td):first-child {
+  @apply pl-5;
+}
+[data-slot="table-panel"] :is(th, td):last-child {
+  @apply pr-5;
 }

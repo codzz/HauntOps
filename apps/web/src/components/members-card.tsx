@@ -70,8 +70,8 @@ export function MembersCard({ projectId, myRole, myUserId }: { projectId: string
   }
 
   return (
-    <section aria-labelledby="members-heading" className="space-y-3 border-t border-foreground/20 pt-4">
-      <h2 id="members-heading" className="flex items-center justify-between text-sm font-semibold">
+    <section aria-labelledby="members-heading" className="space-y-3 rounded-card border bg-card px-5 py-4">
+      <h2 id="members-heading" className="flex items-center justify-between text-base font-bold tracking-[-0.01em]">
         Members
         {members.data && <span className="text-xs font-normal tabular-nums text-muted-foreground">{members.data.length}</span>}
       </h2>

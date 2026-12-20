@@ -21,6 +21,7 @@ import { InvitationsCard } from "@/components/invitations-card";
 import { SecurityCard } from "@/components/security-card";
 import { SystemStatusCard } from "@/components/system-status-card";
 import { Page } from "@/components/page";
+import { Anchor, SectionNav, type NavGroup } from "@/components/section-nav";
 import { ErrorBlock, LoadingBlock } from "@/components/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -337,6 +338,36 @@ function useScrollToHash(ready: boolean) {
   }, [ready]);
 }
 
+/** The settings column: account sections for everyone, administration for administrators. */
+function navGroups(ready: boolean, me: User | null): NavGroup[] {
+  const account = [
+    { id: "account", label: "Profile" },
+    ...(me && (me.hasPassword || me.origin === "Demo") ? [{ id: "password", label: "Password" }] : []),
+    ...(ready ? [
+      { id: "security", label: "Two-step sign-in" },
+      { id: "email", label: "Email" },
+      { id: "notifications", label: "Notifications" },
+      { id: "api-keys", label: "API keys" },
+    ] : []),
+  ];
+  const admin = ready && me?.isAdmin ? [
+    { id: "users", label: "Users" },
+    { id: "invitations", label: "Invitations" },
+    { id: "projects", label: "Projects" },
+    { id: "status", label: "System status" },
+    { id: "model", label: "AI model" },
+    { id: "model-profiles", label: "Model profiles" },
+    { id: "usage", label: "Model usage" },
+    { id: "operations", label: "Operations" },
+    { id: "audit", label: "Audit log" },
+  ] : [];
+  return [
+    { label: "Your account", sections: account },
+    { label: "Administration", sections: admin },
+    { label: "Installation", sections: [{ id: "deployment", label: "Deployment" }] },
+  ];
+}
+
 export default function SettingsPage() {
   const router = useRouter();
   const me = useApi<User>("/auth/me");
@@ -349,9 +380,16 @@ export default function SettingsPage() {
   useScrollToHash(ready);
 
   return (
-    <Page crumbs={[{ label: "Settings" }]} width="default">
-    <div className="space-y-6">
+    <Page crumbs={[{ label: "Settings" }]} description="Your account, and for administrators the people, projects, AI model and health of this installation.">
+    <div className="grid gap-8 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+      <aside className="hidden lg:block">
+        <div className="sticky top-20">
+          <SectionNav label="Settings sections" groups={navGroups(ready, me.data)} />
+        </div>
+      </aside>
+    <div className="min-w-0 max-w-4xl space-y-6">
 
+      <Anchor id="account">
       <Card>
         <CardHeader><CardTitle>Account</CardTitle></CardHeader>
         <CardContent className="space-y-1 text-sm">
@@ -380,6 +418,7 @@ export default function SettingsPage() {
           )}
         </CardContent>
       </Card>
+      </Anchor>
 
       {me.data?.mustChangePassword && (
         <Alert role="alert">
@@ -388,7 +427,7 @@ export default function SettingsPage() {
           </AlertDescription>
         </Alert>
       )}
-      {me.data && (me.data.hasPassword || me.data.origin === "Demo") && <ChangePasswordCard user={me.data} onChanged={me.reload} />}
+      {me.data && (me.data.hasPassword || me.data.origin === "Demo") && <Anchor id="password"><ChangePasswordCard user={me.data} onChanged={me.reload} /></Anchor>}
       {me.data && !me.data.hasPassword && me.data.origin !== "Demo" && (
         <Card>
           <CardHeader><CardTitle>Sign-in</CardTitle></CardHeader>
@@ -397,23 +436,26 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       )}
-      {ready && me.data && <SecurityCard user={me.data} onChanged={me.reload} />}
-      {ready && me.data && <EmailCard user={me.data} onChanged={me.reload} />}
-      {ready && me.data && <AccountNotificationsCard />}
-      {ready && me.data && <ApiKeysCard />}
+      {ready && me.data && <Anchor id="security"><SecurityCard user={me.data} onChanged={me.reload} /></Anchor>}
+      {ready && me.data && <Anchor id="email"><EmailCard user={me.data} onChanged={me.reload} /></Anchor>}
+      {ready && me.data && <Anchor id="notifications"><AccountNotificationsCard /></Anchor>}
+      {ready && me.data && <Anchor id="api-keys"><ApiKeysCard /></Anchor>}
       {/* The users table keeps its sort and page in the URL (useSearchParams), so it renders inside Suspense. */}
       {ready && me.data?.isAdmin && (
-        <Suspense fallback={<LoadingBlock rows={3} />}>
-          <UsersCard meId={me.data?.id ?? null} />
-        </Suspense>
+        <Anchor id="users">
+          <Suspense fallback={<LoadingBlock rows={3} />}>
+            <UsersCard meId={me.data?.id ?? null} />
+          </Suspense>
+        </Anchor>
       )}
-      {ready && me.data?.isAdmin && <InvitationsCard emailEnabled={config.data?.emailEnabled ?? false} />}
-      {ready && me.data?.isAdmin && <AdminProjectsCard meId={me.data.id} />}
-      {ready && me.data?.isAdmin && <SystemStatusCard />}
-      {ready && me.data?.isAdmin && <div id="model"><ModelProviderCard refreshKey={profilesVersion} onSaved={() => setModelVersion((v) => v + 1)} /></div>}
-      {ready && me.data?.isAdmin && <ModelProfilesCard refreshKey={modelVersion} onChanged={() => setProfilesVersion((v) => v + 1)} />}
-      {ready && me.data?.isAdmin && <ModelUsageCard projectId={null} />}
+      {ready && me.data?.isAdmin && <Anchor id="invitations"><InvitationsCard emailEnabled={config.data?.emailEnabled ?? false} /></Anchor>}
+      {ready && me.data?.isAdmin && <Anchor id="projects"><AdminProjectsCard meId={me.data.id} /></Anchor>}
+      {ready && me.data?.isAdmin && <Anchor id="status"><SystemStatusCard /></Anchor>}
+      {ready && me.data?.isAdmin && <Anchor id="model"><ModelProviderCard refreshKey={profilesVersion} onSaved={() => setModelVersion((v) => v + 1)} /></Anchor>}
+      {ready && me.data?.isAdmin && <Anchor id="model-profiles"><ModelProfilesCard refreshKey={modelVersion} onChanged={() => setProfilesVersion((v) => v + 1)} /></Anchor>}
+      {ready && me.data?.isAdmin && <Anchor id="usage"><ModelUsageCard projectId={null} /></Anchor>}
       {ready && me.data?.isAdmin && (
+        <Anchor id="operations">
         <Card>
           <CardHeader><CardTitle>Operations</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm">
@@ -424,10 +466,12 @@ export default function SettingsPage() {
             </Link>
           </CardContent>
         </Card>
+        </Anchor>
       )}
 
-      {ready && me.data?.isAdmin && <AuditCard installation />}
+      {ready && me.data?.isAdmin && <Anchor id="audit"><AuditCard installation /></Anchor>}
 
+      <Anchor id="deployment">
       <Card>
         <CardHeader><CardTitle>Deployment</CardTitle></CardHeader>
         <CardContent className="space-y-1 text-sm">
@@ -443,6 +487,8 @@ export default function SettingsPage() {
           )}
         </CardContent>
       </Card>
+      </Anchor>
+    </div>
     </div>
     </Page>
   );

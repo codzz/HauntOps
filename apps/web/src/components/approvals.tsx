@@ -86,26 +86,31 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
   ];
 
   return (
-    <li className="border-t border-foreground/20">
-      <div className="flex flex-wrap items-center gap-2 pt-3">
-        <span className="text-[15px] font-semibold">{actionLabel(approval.actionType)}</span>
+    <li className="overflow-hidden rounded-card border bg-card">
+      <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3">
+        <span className="text-base font-bold tracking-[-0.01em]">{actionLabel(approval.actionType)}</span>
         <Badge variant="outline" className={`h-6 rounded-md ${status.style}`}>{status.label}</Badge>
         <OriginBadge origin={approval.origin} />
+        <time dateTime={approval.requestedAt} className="ml-auto text-xs text-muted-foreground tabular-nums">
+          Requested {new Date(approval.requestedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+        </time>
       </div>
-      <div className="space-y-4 py-4">
+      <div className="space-y-4 px-5 py-4">
         <Facts items={facts} />
-        <Collapsible className="border-y">
-          <CollapsibleTrigger className="group flex w-full items-center gap-1.5 rounded-md py-2 text-left font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
+        <Collapsible className="overflow-hidden rounded-md border">
+          <CollapsibleTrigger className="group flex w-full items-center gap-1.5 bg-muted/60 px-3 py-2 text-left font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
             <ChevronRight aria-hidden strokeWidth={1.75} className="size-4 transition-transform group-data-panel-open:rotate-90 motion-reduce:transition-none" />
             Exactly what will be sent
           </CollapsibleTrigger>
           <CollapsibleContent>
             {/* Rendered as text: it is built from incident and report content, which may contain untrusted log text. */}
-            <pre className="max-h-64 overflow-auto border-t bg-muted/50 p-3 font-mono text-xs whitespace-pre-wrap break-words">{preview}</pre>
+            <pre className="max-h-64 overflow-auto border-t bg-background p-3 font-mono text-xs leading-5 whitespace-pre-wrap break-words">{preview}</pre>
           </CollapsibleContent>
         </Collapsible>
+      </div>
+      <div className="empty:hidden">
         {approval.status === "Pending" && canDecide && (
-          <div className="space-y-2">
+          <div className="space-y-2 border-t bg-muted/50 px-5 py-4">
             <Label htmlFor={`note-${approval.id}`}>Decision note (required to reject)</Label>
             <Textarea id={`note-${approval.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             <div className="flex flex-wrap gap-2">
@@ -120,9 +125,9 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
             </div>
           </div>
         )}
-        {approval.status === "Pending" && !canDecide && <p className="text-muted-foreground">A project owner must approve this action.</p>}
+        {approval.status === "Pending" && !canDecide && <p className="border-t bg-muted/50 px-5 py-3 text-muted-foreground">A project owner must approve this action.</p>}
         {(approval.status === "ExecutionFailed" || approval.status === "NotExecuted") && canDecide && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 border-t bg-muted/50 px-5 py-3">
             <Button variant="outline" disabled={busy} onClick={() => void decide("retry")}>
               <RotateCcw aria-hidden data-icon="inline-start" strokeWidth={1.75} />
               {busy ? "Trying again…" : "Try again"}
@@ -130,7 +135,7 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
             <span className="text-xs text-muted-foreground">Sends exactly the same payload once more. Check the integration first if it was not set up.</span>
           </div>
         )}
-        {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
+        {error && <div className="px-5 pb-4"><Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert></div>}
       </div>
     </li>
   );

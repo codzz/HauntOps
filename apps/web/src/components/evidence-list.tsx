@@ -25,7 +25,7 @@ function EvidenceCard({ item }: { item: Evidence }) {
   const recordCount = typeof item.metadata.recordCount === "number" ? item.metadata.recordCount : null;
   const Icon = typeIcon[item.type] ?? Bug;
   return (
-    <li className="border-t border-foreground/20">
+    <li className="rounded-card border bg-card px-5">
       <div className="flex gap-3 pt-4 pb-2">
         <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-md border bg-secondary">
           <Icon className="size-4 text-muted-foreground" strokeWidth={1.75} />
@@ -89,7 +89,7 @@ export function EvidenceList({ incidentId, investigationId, refreshKey }: { inci
       {loading && !data && <LoadingBlock rows={3} />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && data.length === 0 && (
-        <p className="border-y py-8 text-center text-muted-foreground">No evidence has been collected for this investigation yet.</p>
+        <p className="rounded-card border border-dashed py-10 text-center text-muted-foreground">No evidence has been collected for this investigation yet.</p>
       )}
       {data && data.length > 0 && <ul className="space-y-3">{data.map((e) => <EvidenceCard key={e.id} item={e} />)}</ul>}
       {page.data && <CappedNote shown={page.data.items.length} total={page.data.total} noun="evidence items" />}
