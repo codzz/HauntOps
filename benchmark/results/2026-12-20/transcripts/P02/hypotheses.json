@@ -1,0 +1,124 @@
+[
+  {
+    "id": "2888dde6-3e6a-4665-bd8d-a47127d5de8c",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 8e01d5f399 changed pricing.discounts.bulk_rate, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 4.2,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.95 (Reproduction) + 0.60 (Log). Contradicting: 0. Score = 4.20.",
+    "status": "Supported",
+    "affectedServices": [
+      "pricing"
+    ],
+    "verificationPlan": [
+      "Review the diff of 8e01d5f399 for pricing.discounts.bulk_rate.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "d318d7a4-f3b3-47b2-909b-96f1bf3bc666",
+      "4b7e0ceb-c12e-4852-a7a4-067ff0e0085b",
+      "54507bf0-870a-4896-898a-e324f431cd8b",
+      "e8e26a6f-8f60-455e-8f5b-bc02ebf4a9b6",
+      "f7a0c504-b6ad-404d-b0a9-55f9cb7d1668"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "cc44f671-7882-4aa6-ba3a-f5c1a30aa6fd",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 0.45,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0.95 (Reproduction). Score = 0.45.",
+    "status": "Challenged",
+    "affectedServices": [
+      "pricing"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records.",
+      "A code change alone reproduces the failure in tests, so no other release change is needed to explain it."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "e3db729b-0293-42f8-845d-58c04caf9022",
+      "4de3858a-d061-45cd-83d2-8aa3c9433708"
+    ],
+    "contradictingEvidenceIds": [
+      "e8e26a6f-8f60-455e-8f5b-bc02ebf4a9b6"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "5a66a30a-fdca-490b-b69f-8abe651a0fa2",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit bbfec80438 (\"Add campaign banner text\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by bbfec80438 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "90bbfc20-8255-4214-bbcc-cacad3a3021f"
+    ],
+    "contradictingEvidenceIds": [
+      "4b7e0ceb-c12e-4852-a7a4-067ff0e0085b"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "ca29af1a-ecb6-4208-99c9-00138690e565",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "pricing"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "4de3858a-d061-45cd-83d2-8aa3c9433708"
+    ],
+    "contradictingEvidenceIds": [
+      "4b7e0ceb-c12e-4852-a7a4-067ff0e0085b"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

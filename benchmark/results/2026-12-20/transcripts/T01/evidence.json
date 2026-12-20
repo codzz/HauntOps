@@ -1,0 +1,326 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "7bbceb2c-13be-4004-8e46-dc2f43b4ae24",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/99600f08-5b86-4292-b314-119d624e22af",
+    "title": "37 records from cart: \"TypeError: Cannot read properties of undefined (reading <str>) at cartTotal (/srv/app/src/cart.ts:<n>:<n>) at Layer.han\u2026\"",
+    "summary": "37 records at level error from cart between 2026-11-06T12:19:36+00:00 and 2026-11-06T12:59:23+00:00. Message pattern: TypeError: Cannot read properties of undefined (reading <str>) at cartTotal (/srv/app/src/cart.ts:<n>:<n>) at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:<n>:<n>)",
+    "occurredAt": "2026-11-06T12:19:36.07+00:00",
+    "collectedAt": "2026-12-20T17:43:07.837362+00:00",
+    "excerpt": "2026-11-06T12:19:36+00:00 ERROR cart [req-000837] TypeError: Cannot read properties of undefined (reading 'price')\n    at cartTotal (/srv/app/src/cart.ts:19:14)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n\n2026-11-06T12:20:49+00:00 ERROR cart [req-000844] TypeError: Cannot read properties of undefined (reading 'price')\n    at cartTotal (/srv/app/src/cart.ts:19:14)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n\n2026-11-06T12:21:38+00:00 ERROR cart [req-000848] TypeError: Cannot read properties of undefined (reading 'price')\n    at cartTotal (/srv/app/src/cart.ts:19:14)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n\n2026-11-06T12:22:29+00:00 ERROR cart [req-000855] TypeError: Cannot read properties of undefined (reading 'price')\n    at cartTotal (/srv/app/src/cart.ts:19:14)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n\n... 32 more records ...\n2026-11-06T12:59:23+00:00 ERROR cart [req-001080] TypeError: Cannot read properties of undefined (reading 'price')\n    at cartTotal (/srv/app/src/cart.ts:19:14)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "TypeError: Cannot read properties of undefined (reading <str>) at cartTotal (/srv/app/src/cart.ts:<n>:<n>) at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:<n>:<n>)",
+      "service": "cart",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-06T12:59:23+00:00",
+      "firstSeen": "2026-11-06T12:19:36+00:00",
+      "recordIds": [
+        "99600f08-5b86-4292-b314-119d624e22af",
+        "3a3287a8-b241-442a-899a-b041d7f48690",
+        "979ad114-3fbf-4a50-bccc-4b0114520dfc",
+        "e07d4737-5756-4beb-a11a-cc980df0b70a",
+        "c6b448ef-f8bd-41d8-8d28-56a199694b47",
+        "12c592dc-8b42-4301-975e-d2fb61da47ff",
+        "4b85c64f-f2b6-4c1e-85fe-522119776116",
+        "e336b8d8-9343-49a0-85eb-92947ff427b2",
+        "f3a735c4-fccb-4787-a09a-aa19aefb30d5",
+        "097b4406-6a68-4d99-bd69-ad69462cb47d",
+        "de13a704-c9e1-459a-b025-266acb97503a",
+        "0a46b80e-bde1-4a4b-88d5-0a4dec9e3711",
+        "9f7ede20-a67c-47cc-ba0d-4a1ef8e044e4",
+        "b4a84c26-88b8-415f-b72b-18f2d46acd6c",
+        "0ac150c2-5936-4e41-945a-cbfb563b76c7",
+        "47d5ca35-4053-4171-a601-374f4ea914a9",
+        "3407feaf-d577-40a7-a94f-c3e664c7d96f",
+        "6829ddaf-6b0e-4be8-ba38-0bda3f67ceef",
+        "70f51844-39ae-4362-9344-85dfdc60bdf7",
+        "7742f674-34eb-43a8-953a-8ddd31fbe98a"
+      ],
+      "requestIds": [
+        "req-000837",
+        "req-000844",
+        "req-000848",
+        "req-000853",
+        "req-000855",
+        "req-000861",
+        "req-000862",
+        "req-000882",
+        "req-000895",
+        "req-000900"
+      ],
+      "recordCount": 37,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d0494ba8-50bd-46c1-b958-e4e3c9d22b38",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/35d047dc-617e-4bce-b38f-8e7f66a3b774",
+    "title": "37 records from cart: \"GET /cart/total <n> <n>ms\"",
+    "summary": "37 records at level error from cart between 2026-11-06T12:19:36+00:00 and 2026-11-06T12:59:23+00:00. Message pattern: GET /cart/total <n> <n>ms",
+    "occurredAt": "2026-11-06T12:19:36.108+00:00",
+    "collectedAt": "2026-12-20T17:43:07.837362+00:00",
+    "excerpt": "2026-11-06T12:19:36+00:00 ERROR cart [req-000837] GET /cart/total 500 38ms\n2026-11-06T12:20:49+00:00 ERROR cart [req-000844] GET /cart/total 500 16ms\n2026-11-06T12:21:38+00:00 ERROR cart [req-000848] GET /cart/total 500 30ms\n2026-11-06T12:22:29+00:00 ERROR cart [req-000855] GET /cart/total 500 42ms\n... 32 more records ...\n2026-11-06T12:59:23+00:00 ERROR cart [req-001080] GET /cart/total 500 33ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /cart/total <n> <n>ms",
+      "service": "cart",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-06T12:59:23+00:00",
+      "firstSeen": "2026-11-06T12:19:36+00:00",
+      "recordIds": [
+        "35d047dc-617e-4bce-b38f-8e7f66a3b774",
+        "8c948f22-cc48-4e0f-8e20-6c0d972382f5",
+        "c9a41724-af36-4251-93a5-c65514958ce7",
+        "a4186c28-8c81-4ba0-b262-b14172b0cb8b",
+        "564074c5-1f57-4157-bdc7-817cfd7fdb25",
+        "f74881d4-a5ed-4ffc-8abe-5e95bff90b9d",
+        "02bc728b-940b-4d63-a40d-b83127283bae",
+        "4c497dfc-9545-4193-bba7-01a633150831",
+        "41dd1890-0ac3-47cf-9d03-facb7aae3e76",
+        "299bb22c-7938-4ec5-919f-08fea1fdcd80",
+        "25b4747c-10b8-46e0-8e2b-87382a682fac",
+        "bb1c6ea0-b52f-4d67-957e-b39f54acbd3d",
+        "38bca5df-d4cb-4581-ab17-0e6a57ab2ac1",
+        "2dba48a2-54ab-4879-851d-ca8a6136a5b9",
+        "33032414-a1ec-44ff-85a5-acf1ed095c94",
+        "aa9b657d-b399-4094-aa69-786cc95c31e0",
+        "6f1e0bb5-a13c-4cfd-bf6a-73e41cd761fd",
+        "43888051-f8bb-48b7-ae45-254755c2dd47",
+        "a49a011a-fcc7-4838-9096-11736e0034c5",
+        "5d4450ff-1843-4841-9d15-7998e69c3fba"
+      ],
+      "requestIds": [
+        "req-000837",
+        "req-000844",
+        "req-000848",
+        "req-000853",
+        "req-000855",
+        "req-000861",
+        "req-000862",
+        "req-000882",
+        "req-000895",
+        "req-000900"
+      ],
+      "recordCount": 37,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "7d628515-bfae-475a-8bd4-2f05c09272e7",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/f07060a7-2c8d-4c31-b69e-1645abcfe2ba",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from cart at 2026-11-06T12:16:00+00:00.",
+    "occurredAt": "2026-11-06T12:16:00+00:00",
+    "collectedAt": "2026-12-20T17:43:07.837362+00:00",
+    "excerpt": "2026-11-06T12:16:00+00:00 INFO cart Released cart 5.2.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "f07060a7-2c8d-4c31-b69e-1645abcfe2ba"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b7448ed9-c89c-4472-a85e-e55a2f5fb64b",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:t01@e0e908641b17f58823f353827a4d0588a66f14b2:src/cart.ts#L15-L22",
+    "title": "Stack frame maps to cartTotal (src/cart.ts:15)",
+    "summary": "Line 19 of src/cart.ts is inside cartTotal. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:07.870121+00:00",
+    "excerpt": "at cartTotal (/srv/app/src/cart.ts:19:14)",
+    "metadata": {
+      "rank": 0,
+      "commit": "e0e908641b17f58823f353827a4d0588a66f14b2",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 19 of src/cart.ts is inside cartTotal.",
+        "frame": {
+          "raw": "at cartTotal (/srv/app/src/cart.ts:19:14)",
+          "line": 19,
+          "path": "/srv/app/src/cart.ts",
+          "symbol": "cartTotal",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "cartTotal",
+          "path": "src/cart.ts",
+          "endLine": 22,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 15,
+          "qualifiedName": "cartTotal"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "7bbceb2c-13be-4004-8e46-dc2f43b4ae24"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "3cb755ea-2a13-41db-a994-c9d8064c2564",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:t01@e0e908641b17f58823f353827a4d0588a66f14b2:src/cart.ts#L15-L22",
+    "title": "Source of cartTotal at e0e908641b",
+    "summary": "function cartTotal in src/cart.ts, lines 15-22.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:07.870121+00:00",
+    "excerpt": "   15  export function cartTotal(cart: CartItem[]): number {\n   16    let total = 0;\n   17    for (const item of cart) {\n   18      const fee = item.giftMessage ? GIFT_WRAP_FEE : 0;\n   19      total += item.product.price * item.quantity + fee;\n   20    }\n   21    return Math.round(total * 100) / 100;\n   22  }",
+    "metadata": {
+      "rank": 1,
+      "commit": "e0e908641b17f58823f353827a4d0588a66f14b2",
+      "symbol": {
+        "kind": "function",
+        "name": "cartTotal",
+        "path": "src/cart.ts",
+        "endLine": 22,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 15,
+        "qualifiedName": "cartTotal"
+      },
+      "changedBy": [
+        "e0e908641b17f58823f353827a4d0588a66f14b2"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0e33f416-ae4b-4ad5-8f7e-7ba4b4dcb322",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t01@e0e908641b17f58823f353827a4d0588a66f14b2",
+    "title": "Commit e0e908641b: Support gift items in the cart",
+    "summary": "Committed 2026-11-06T11:30:00+00:00 (50 minutes before the incident start) by Dana Ops. Changed 2 file(s): src/cart.ts, test/cart.test.ts. Changes lines inside cartTotal, named by stack frames in the logs.",
+    "occurredAt": "2026-11-06T11:30:00+00:00",
+    "collectedAt": "2026-12-20T17:43:07.870121+00:00",
+    "excerpt": "diff --git a/src/cart.ts b/src/cart.ts\nindex a9ecad9..164ae0a 100644\n--- a/src/cart.ts\n+++ b/src/cart.ts\n@@ -1,14 +1,22 @@\n export interface Product { sku: string; price: number }\n-export interface CartItem { product: Product; quantity: number }\n+export interface CartItem { product: Product; quantity: number; giftMessage?: string }\n+\n+export const GIFT_WRAP_FEE = 2.5;\n \n export function addItem(cart: CartItem[], product: Product, quantity = 1): CartItem[] {\n   return [...cart, { product, quantity }];\n }\n \n+// A gift card message is an item of its own; it has no product.\n+export function addGift(cart: CartItem[], message: string): CartItem[] {\n+  return [...cart, { giftMessage: message, quantity: 1 } as CartItem];\n+}\n+\n export function cartTotal(cart: CartItem[]): number {\n   let total = 0;\n   for (const item of cart) {\n-    total += item.product.price * item.quantity;\n+    const fee = item.giftMessage ? GIFT_WRAP_FEE : 0;\n+    total += item.product.price * item.quantity + fee;\n   }\n   return Math.round(total * 100) / 100;\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "e0e908641b17f58823f353827a4d0588a66f14b2",
+      "parents": [
+        "f35030c96b4969887cdb83be1af346a0d3cd0c04"
+      ],
+      "committedAt": "2026-11-06T11:30:00+00:00",
+      "filesChanged": [
+        "src/cart.ts",
+        "test/cart.test.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "cartTotal"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8119e69e-9f1a-4b40-9d3d-fcbcab47300e",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t01@f35030c96b4969887cdb83be1af346a0d3cd0c04",
+    "title": "Commit f35030c96b: Format prices with their currency",
+    "summary": "Committed 2026-11-05T16:00:00+00:00 (20 hours before the incident start) by Lee Builder. Changed 1 file(s): src/format.ts.",
+    "occurredAt": "2026-11-05T16:00:00+00:00",
+    "collectedAt": "2026-12-20T17:43:07.870121+00:00",
+    "excerpt": "diff --git a/src/format.ts b/src/format.ts\nnew file mode 100644\nindex 0000000..e244887\n--- /dev/null\n+++ b/src/format.ts\n@@ -0,0 +1,3 @@\n+export function formatPrice(value: number, currency = \"EUR\"): string {\n+  return `${value.toFixed(2)} ${currency}`;\n+}\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Lee Builder",
+      "commit": "f35030c96b4969887cdb83be1af346a0d3cd0c04",
+      "parents": [
+        "3c3e69f2fc5a3dc0c8b2752a88905bbfc7f8a269"
+      ],
+      "committedAt": "2026-11-05T16:00:00+00:00",
+      "filesChanged": [
+        "src/format.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "39b54b04-5cf1-406e-a5a0-1a0c9f848840",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from cart in the 24 hours before commit e0e908641b",
+    "summary": "540 records from cart exist between 2026-11-05T11:30:00+00:00 and 2026-11-06T11:30:00+00:00; 0 match the error pattern \"TypeError: Cannot read properties of undefined (reading <str>) at cartTotal (/srv/app/src/cart.ts:<n>:<n>) at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:<n>:<n\".",
+    "occurredAt": "2026-11-06T11:30:00+00:00",
+    "collectedAt": "2026-12-20T17:43:11.82493+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "e0e908641b17f58823f353827a4d0588a66f14b2",
+      "pattern": "TypeError: Cannot read properties of undefined (reading <str>) at cartTotal (/srv/app/src/cart.ts:<n>:<n>) at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:<n>:<n>)",
+      "service": "cart",
+      "windowEnd": "2026-11-06T11:30:00+00:00",
+      "windowStart": "2026-11-05T11:30:00+00:00",
+      "recordsInWindow": 540,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

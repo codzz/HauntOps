@@ -1,0 +1,91 @@
+[
+  {
+    "id": "9ec1cb5d-8cd6-436b-ae2a-4ae41fde1103",
+    "investigationId": "1bfcbe00-047e-4a73-86ee-3a7cc28d9a6e",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "payments"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "9f701969-39df-477f-9019-72101c9921e5",
+      "3476eb32-80e1-4351-8334-11b2e1e3983d"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "66bcd8cd-3ed6-4f6d-a729-495ee564d56f",
+    "investigationId": "1bfcbe00-047e-4a73-86ee-3a7cc28d9a6e",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 8a9562c3dc (\"Document retry behaviour\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 8a9562c3dc runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "050c3f2f-2395-4218-8926-1dc0ea31eaed"
+    ],
+    "contradictingEvidenceIds": [
+      "b6704550-2816-4c87-bbbf-a7107793a8cb"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "6b4248ed-bd3f-44b7-8105-c29c3ccfad3d",
+    "investigationId": "1bfcbe00-047e-4a73-86ee-3a7cc28d9a6e",
+    "rank": 3,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "payments"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "3476eb32-80e1-4351-8334-11b2e1e3983d"
+    ],
+    "contradictingEvidenceIds": [
+      "b6704550-2816-4c87-bbbf-a7107793a8cb"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

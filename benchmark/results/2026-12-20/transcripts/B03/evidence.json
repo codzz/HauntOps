@@ -1,0 +1,92 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "57c66a55-2da9-4db2-9f09-3292a5c5fc73",
+    "investigationId": "97b14053-0139-4571-89a0-c665828509d4",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/e25afec0-01f7-4ab2-9cfe-365ff95cf12a",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from identity at 2026-11-12T09:08:00+00:00.",
+    "occurredAt": "2026-11-12T09:08:00+00:00",
+    "collectedAt": "2026-12-20T17:42:24.273057+00:00",
+    "excerpt": "2026-11-12T09:08:00+00:00 INFO identity Deployment of identity 3.0.4 finished",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 0,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "e25afec0-01f7-4ab2-9cfe-365ff95cf12a"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "df22f8d2-54e8-456f-bd20-63be28156738",
+    "investigationId": "97b14053-0139-4571-89a0-c665828509d4",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b03@bce0bd1e866ec0bb0eee14057c151bf3c1ec6984",
+    "title": "Commit bce0bd1e86: Tighten token clock skew",
+    "summary": "Committed 2026-11-12T08:40:00+00:00 (35 minutes before the incident start) by Dana Ops. Changed 1 file(s): src/Identity/Tokens/TokenValidator.cs.",
+    "occurredAt": "2026-11-12T08:40:00+00:00",
+    "collectedAt": "2026-12-20T17:42:24.30559+00:00",
+    "excerpt": "diff --git a/src/Identity/Tokens/TokenValidator.cs b/src/Identity/Tokens/TokenValidator.cs\nindex 8ecaa44..d605fb6 100644\n--- a/src/Identity/Tokens/TokenValidator.cs\n+++ b/src/Identity/Tokens/TokenValidator.cs\n@@ -5,7 +5,7 @@ public sealed record Token(string Subject, DateTimeOffset ExpiresAt);\n public sealed class TokenValidator(TimeProvider clock)\n {\n     // Servers' clocks drift apart; a token is still accepted this long after it expired.\n-    public static readonly TimeSpan AllowedClockSkew = TimeSpan.FromMinutes(5);\n+    public static readonly TimeSpan AllowedClockSkew = TimeSpan.FromSeconds(5);\n \n     public bool IsValid(Token token) => token.ExpiresAt + AllowedClockSkew > clock.GetUtcNow();\n }\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Dana Ops",
+      "commit": "bce0bd1e866ec0bb0eee14057c151bf3c1ec6984",
+      "parents": [
+        "f14ccdd114218f28cea3d98c465eeb04cddd615c"
+      ],
+      "committedAt": "2026-11-12T08:40:00+00:00",
+      "filesChanged": [
+        "src/Identity/Tokens/TokenValidator.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "313defa7-2941-44bf-88a2-e1657e5fc0b0",
+    "investigationId": "97b14053-0139-4571-89a0-c665828509d4",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b03@f14ccdd114218f28cea3d98c465eeb04cddd615c",
+    "title": "Commit f14ccdd114: Log the user agent on sign-in",
+    "summary": "Committed 2026-11-11T15:30:00+00:00 (17 hours before the incident start) by Lee Builder. Changed 1 file(s): src/Identity/SignInLog.cs.",
+    "occurredAt": "2026-11-11T15:30:00+00:00",
+    "collectedAt": "2026-12-20T17:42:24.30559+00:00",
+    "excerpt": "diff --git a/src/Identity/SignInLog.cs b/src/Identity/SignInLog.cs\nindex 4c8b082..1c0cfb9 100644\n--- a/src/Identity/SignInLog.cs\n+++ b/src/Identity/SignInLog.cs\n@@ -1,9 +1,9 @@\n namespace Identity;\n \n-public sealed record SignInAttempt(string User, bool Succeeded);\n+public sealed record SignInAttempt(string User, bool Succeeded, string? UserAgent = null);\n \n public static class SignInLog\n {\n     public static string Describe(SignInAttempt attempt) =>\n-        $\"Sign-in for {attempt.User}: {(attempt.Succeeded ? \"ok\" : \"rejected\")}\";\n+        $\"Sign-in for {attempt.User}: {(attempt.Succeeded ? \"ok\" : \"rejected\")} ({attempt.UserAgent ?? \"unknown agent\"})\";\n }\n",
+    "metadata": {
+      "rank": 1,
+      "author": "Lee Builder",
+      "commit": "f14ccdd114218f28cea3d98c465eeb04cddd615c",
+      "parents": [
+        "47b5c58131238d9154ff9f9aaf6bc04ada58fd84"
+      ],
+      "committedAt": "2026-11-11T15:30:00+00:00",
+      "filesChanged": [
+        "src/Identity/SignInLog.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

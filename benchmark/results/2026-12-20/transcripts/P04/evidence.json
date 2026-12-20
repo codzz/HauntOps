@@ -1,0 +1,64 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "936144df-cc90-4cb4-9d42-92b17f539d17",
+    "investigationId": "d5a46f77-b35b-4cec-acf4-ecd975c3d5b6",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p04@602abae25db22852c203c9b941c8025da77f5865",
+    "title": "Commit 602abae25d: Describe reconciliation results",
+    "summary": "Committed 2026-11-12T16:30:00+00:00 (9 hours before the incident start) by Lee Builder. Changed 1 file(s): refunds/reconcile.py.",
+    "occurredAt": "2026-11-12T16:30:00+00:00",
+    "collectedAt": "2026-12-20T17:43:00.359061+00:00",
+    "excerpt": "diff --git a/refunds/reconcile.py b/refunds/reconcile.py\nindex d15788e..bd17d93 100644\n--- a/refunds/reconcile.py\n+++ b/refunds/reconcile.py\n@@ -3,3 +3,7 @@ from decimal import Decimal\n \n def matches(refunded: Decimal, settled: Decimal) -> bool:\n     return refunded == settled\n+\n+\n+def describe(refunded: Decimal, settled: Decimal) -> str:\n+    return f\"refunded {refunded}, settled {settled}\"\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Lee Builder",
+      "commit": "602abae25db22852c203c9b941c8025da77f5865",
+      "parents": [
+        "10ca1536836f25b9d150ccc1ebae2be004227139"
+      ],
+      "committedAt": "2026-11-12T16:30:00+00:00",
+      "filesChanged": [
+        "refunds/reconcile.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "58b0b876-5114-498a-9d6c-6a4b9d444863",
+    "investigationId": "d5a46f77-b35b-4cec-acf4-ecd975c3d5b6",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p04@10ca1536836f25b9d150ccc1ebae2be004227139",
+    "title": "Commit 10ca153683: Round refunds per line",
+    "summary": "Committed 2026-11-12T14:15:00+00:00 (11 hours before the incident start) by Dana Ops. Changed 1 file(s): refunds/calc.py.",
+    "occurredAt": "2026-11-12T14:15:00+00:00",
+    "collectedAt": "2026-12-20T17:43:00.359061+00:00",
+    "excerpt": "diff --git a/refunds/calc.py b/refunds/calc.py\nindex b156c5d..bd48d55 100644\n--- a/refunds/calc.py\n+++ b/refunds/calc.py\n@@ -2,6 +2,5 @@ from decimal import ROUND_HALF_UP, Decimal\n \n \n def refund_total(lines: list[tuple[int, Decimal]], share: Decimal) -> Decimal:\n-    \"\"\"Refund a share of an order: round once, on the order total.\"\"\"\n-    total = sum((qty * price for qty, price in lines), Decimal(\"0\"))\n-    return (total * share).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n+    \"\"\"Refund a share of an order, rounding each line so receipts show the same amounts.\"\"\"\n+    return sum(((qty * price * share).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP) for qty, price in lines), Decimal(\"0\"))\n",
+    "metadata": {
+      "rank": 1,
+      "author": "Dana Ops",
+      "commit": "10ca1536836f25b9d150ccc1ebae2be004227139",
+      "parents": [
+        "9c29863a8c7842b8573ff61c32ed162b3e8eca82"
+      ],
+      "committedAt": "2026-11-12T14:15:00+00:00",
+      "filesChanged": [
+        "refunds/calc.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

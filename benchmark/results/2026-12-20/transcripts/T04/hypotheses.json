@@ -1,0 +1,124 @@
+[
+  {
+    "id": "17174e3e-d8a9-4b04-b8ff-59d43a3239ce",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "checkout-web"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "f63c07b5-6223-43a5-8a26-a142abb9c19a",
+      "b3b0d741-576f-4b9c-9187-9ff01b770fef"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "f72d1273-42be-481c-acad-644751396643",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit a9278eb61b (\"Enable new checkout for everyone\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.8,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer) + 0.85 (Analyzer). Score = -0.80.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by a9278eb61b runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "52070c3e-b4b9-432d-a7b4-4468831a7008"
+    ],
+    "contradictingEvidenceIds": [
+      "0469f7ad-235b-4500-8c69-42899a30015d",
+      "ca88dca5-6c7d-43cf-9848-34232fb62e42"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "e3b7a56c-59ec-44cd-aeb2-0bcfdea5f99f",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 3b2879df78 (\"Free express shipping over 50\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.8,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer) + 0.85 (Analyzer). Score = -0.80.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 3b2879df78 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "9e77c8cb-ea46-441a-a1ea-fa004b03fb16"
+    ],
+    "contradictingEvidenceIds": [
+      "0469f7ad-235b-4500-8c69-42899a30015d",
+      "ca88dca5-6c7d-43cf-9848-34232fb62e42"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "60a7027f-6802-491f-a05d-85dea6df7aa8",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": -0.8,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer) + 0.85 (Analyzer). Score = -0.80.",
+    "status": "Rejected",
+    "affectedServices": [
+      "checkout-web"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "f6fbdd63-287f-41a8-ae81-ba2b65a4caa3"
+    ],
+    "contradictingEvidenceIds": [
+      "0469f7ad-235b-4500-8c69-42899a30015d",
+      "ca88dca5-6c7d-43cf-9848-34232fb62e42"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

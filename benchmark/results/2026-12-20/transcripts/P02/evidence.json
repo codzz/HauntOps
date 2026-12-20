@@ -1,0 +1,360 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "54507bf0-870a-4896-898a-e324f431cd8b",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/d6568666-e4bd-4473-af45-534083192de7",
+    "title": "65 records from pricing: \"Unhandled error on POST /basket/price Traceback (most recent call last): File <str>, line <n>, in bulk_rate average = f\u2026\"",
+    "summary": "65 records at level error from pricing between 2026-11-07T15:08:41+00:00 and 2026-11-07T15:59:09+00:00. Message pattern: Unhandled error on POST /basket/price Traceback (most recent call last): File <str>, line <n>, in bulk_rate average = float(sum(prices, Decimal(<str>))) / len(prices) ZeroDivisionError: float division by zero",
+    "occurredAt": "2026-11-07T15:08:41.179+00:00",
+    "collectedAt": "2026-12-20T17:42:56.822348+00:00",
+    "excerpt": "2026-11-07T15:08:41+00:00 ERROR pricing [req-000643] Unhandled error on POST /basket/price\nTraceback (most recent call last):\n  File \"/srv/app/pricing/discounts.py\", line 6, in bulk_rate\n    average = float(sum(prices, Decimal(\"0\"))) / len(prices)\nZeroDivisionError: float division by zero\n2026-11-07T15:09:37+00:00 ERROR pricing [req-000647] Unhandled error on POST /basket/price\nTraceback (most recent call last):\n  File \"/srv/app/pricing/discounts.py\", line 6, in bulk_rate\n    average = float(sum(prices, Decimal(\"0\"))) / len(prices)\nZeroDivisionError: float division by zero\n2026-11-07T15:09:49+00:00 ERROR pricing [req-000650] Unhandled error on POST /basket/price\nTraceback (most recent call last):\n  File \"/srv/app/pricing/discounts.py\", line 6, in bulk_rate\n    average = float(sum(prices, Decimal(\"0\"))) / len(prices)\nZeroDivisionError: float division by zero\n2026-11-07T15:09:52+00:00 ERROR pricing [req-000648] Unhandled error on POST /basket/price\nTraceback (most recent call last):\n  File \"/srv/app/pricing/discounts.py\", line 6, in bulk_rate\n    average = float(sum(prices, Decimal(\"0\"))) / len(prices)\nZeroDivisionError: float division by zero\n... 60 more records ...\n2026-11-07T15:59:09+00:00 ERROR pricing [req-000900] Unhandled error on POST /basket/price\nTraceback (most recent call last):\n  File \"/srv/app/pricing/discounts.py\", line 6, in bulk_rate\n    average = float(sum(prices, Decimal(\"0\"))) / len(prices)\nZeroDivisionError: float division by zero",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled error on POST /basket/price Traceback (most recent call last): File <str>, line <n>, in bulk_rate average = float(sum(prices, Decimal(<str>))) / len(prices) ZeroDivisionError: float division by zero",
+      "service": "pricing",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-07T15:59:09+00:00",
+      "firstSeen": "2026-11-07T15:08:41+00:00",
+      "recordIds": [
+        "d6568666-e4bd-4473-af45-534083192de7",
+        "1a2974b5-107d-476d-b99e-fad839299bb0",
+        "b5dfbf2a-7adb-40a9-b6e0-c2417167e5d1",
+        "bfc3112c-1c84-4fd8-a02d-32bb3215f92b",
+        "cb466740-8f22-4e98-9f8d-d780c24f423f",
+        "22a4d323-3424-41b3-af90-e298f33c80bb",
+        "b4949f5e-1a82-4423-af0b-6e3cd576ece1",
+        "cec2f91b-dbc4-4c9a-9f42-4643f2b80963",
+        "5db8d603-05e5-4ba5-aaf5-b4ba5ed1dcdf",
+        "cd4019d6-52dd-4629-9379-0791fc85ed4b",
+        "480b33b5-706a-49b0-ae04-c8fcc386aaa7",
+        "d48d2db9-78c0-4d84-bc53-2f264c6a8032",
+        "64bb6ca1-247c-451d-a511-36c5b22752c9",
+        "b08c7b55-8236-405d-a905-c52776fe47ea",
+        "b050491a-6114-414e-b866-1f477415e929",
+        "0ab5bbfa-fb2d-4504-8675-e5b3dc1b024b",
+        "b7e7ecc6-d51f-48bf-a110-252d21ed3647",
+        "ba887479-296e-41cd-8db7-86b45f74350a",
+        "69144840-e607-4b2a-854b-3d2b873c104c",
+        "191f4464-96f2-492f-9bb6-b4763bfde662"
+      ],
+      "requestIds": [
+        "req-000643",
+        "req-000647",
+        "req-000648",
+        "req-000650",
+        "req-000652",
+        "req-000653",
+        "req-000658",
+        "req-000661",
+        "req-000662",
+        "req-000663"
+      ],
+      "recordCount": 65,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4de3858a-d061-45cd-83d2-8aa3c9433708",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/7fbeef42-611f-4e5a-a6e7-cbe574aefe95",
+    "title": "65 records from pricing: \"POST /basket/price <n> <n>ms\"",
+    "summary": "65 records at level error from pricing between 2026-11-07T15:08:41+00:00 and 2026-11-07T15:59:09+00:00. Message pattern: POST /basket/price <n> <n>ms",
+    "occurredAt": "2026-11-07T15:08:41.233+00:00",
+    "collectedAt": "2026-12-20T17:42:56.822348+00:00",
+    "excerpt": "2026-11-07T15:08:41+00:00 ERROR pricing [req-000643] POST /basket/price 500 54ms\n2026-11-07T15:09:37+00:00 ERROR pricing [req-000647] POST /basket/price 500 58ms\n2026-11-07T15:09:50+00:00 ERROR pricing [req-000650] POST /basket/price 500 27ms\n2026-11-07T15:09:52+00:00 ERROR pricing [req-000648] POST /basket/price 500 58ms\n... 60 more records ...\n2026-11-07T15:59:09+00:00 ERROR pricing [req-000900] POST /basket/price 500 28ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /basket/price <n> <n>ms",
+      "service": "pricing",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-07T15:59:09+00:00",
+      "firstSeen": "2026-11-07T15:08:41+00:00",
+      "recordIds": [
+        "7fbeef42-611f-4e5a-a6e7-cbe574aefe95",
+        "90dc8f9f-53e5-4012-a763-715c88be7a19",
+        "52f95f6b-5958-4634-873b-5338205841a2",
+        "6eda0429-b989-4c01-8527-ee6e348b3bf6",
+        "2e9e87fb-661b-4c93-8c84-49a4b4ce098a",
+        "423b8cc3-f1db-4f40-a500-1011742c7981",
+        "df9bc930-3cd2-45d8-bce6-e58209a91a4e",
+        "31c99d03-3d52-497b-8c8b-ad303c876756",
+        "e6264cad-78e4-4bb1-b831-9e90ce5efe92",
+        "22e1f270-23f5-47af-a7bd-b6da54d80bbf",
+        "56402310-970b-4fa7-a915-54ebef5d39ba",
+        "c89976f3-5366-41ff-8274-64acb722c326",
+        "d739ec21-792a-4204-9c6c-18136f6dda77",
+        "21e2de68-6047-46ef-b36f-1c28d9a708c0",
+        "41b422b5-8fdc-4309-8416-050684af8ae6",
+        "b6c327f1-9df6-44bd-8836-2346f654ce92",
+        "2e116b71-98b3-4c14-ac9a-465352476174",
+        "55aa1746-27a8-488e-80a9-1d9f6255759a",
+        "5cc1861f-7ccb-4640-844e-1b1947b8ce53",
+        "71813933-f2b4-4911-89fe-b4759d15e692"
+      ],
+      "requestIds": [
+        "req-000643",
+        "req-000647",
+        "req-000648",
+        "req-000650",
+        "req-000652",
+        "req-000653",
+        "req-000658",
+        "req-000661",
+        "req-000662",
+        "req-000663"
+      ],
+      "recordCount": 65,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "e3db729b-0293-42f8-845d-58c04caf9022",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/03cc9bdb-6ad0-498e-a7a3-0687558d08f6",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from pricing at 2026-11-07T15:06:00+00:00.",
+    "occurredAt": "2026-11-07T15:06:00+00:00",
+    "collectedAt": "2026-12-20T17:42:56.822348+00:00",
+    "excerpt": "2026-11-07T15:06:00+00:00 INFO pricing Released pricing 1.12.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "03cc9bdb-6ad0-498e-a7a3-0687558d08f6"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4b7e0ceb-c12e-4852-a7a4-067ff0e0085b",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:p02@8e01d5f39993ac80fd43b7ec3242939c52b95da0:pricing/discounts.py#L4-L11",
+    "title": "Stack frame maps to pricing.discounts.bulk_rate (pricing/discounts.py:4)",
+    "summary": "Line 6 of pricing/discounts.py is inside pricing.discounts.bulk_rate. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:56.853098+00:00",
+    "excerpt": "File \"/srv/app/pricing/discounts.py\", line 6, in bulk_rate",
+    "metadata": {
+      "rank": 0,
+      "commit": "8e01d5f39993ac80fd43b7ec3242939c52b95da0",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 6 of pricing/discounts.py is inside pricing.discounts.bulk_rate.",
+        "frame": {
+          "raw": "File \"/srv/app/pricing/discounts.py\", line 6, in bulk_rate",
+          "line": 6,
+          "path": "/srv/app/pricing/discounts.py",
+          "symbol": "bulk_rate",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "bulk_rate",
+          "path": "pricing/discounts.py",
+          "endLine": 11,
+          "language": "Python",
+          "container": "pricing.discounts",
+          "startLine": 4,
+          "qualifiedName": "pricing.discounts.bulk_rate"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "54507bf0-870a-4896-898a-e324f431cd8b"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "397aeb00-0662-4ae4-8638-13f8ff8f4194",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:p02@8e01d5f39993ac80fd43b7ec3242939c52b95da0:pricing/discounts.py#L4-L11",
+    "title": "Source of pricing.discounts.bulk_rate at 8e01d5f399",
+    "summary": "function pricing.discounts.bulk_rate in pricing/discounts.py, lines 4-11.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:56.853098+00:00",
+    "excerpt": "    4  def bulk_rate(prices: list[Decimal]) -> Decimal:\n    5      \"\"\"Discount rate for a basket: 10% when the average item costs under 5, 5% under 20.\"\"\"\n    6      average = float(sum(prices, Decimal(\"0\"))) / len(prices)\n    7      if average < 5:\n    8          return Decimal(\"0.10\")\n    9      if average < 20:\n   10          return Decimal(\"0.05\")\n   11      return Decimal(\"0\")",
+    "metadata": {
+      "rank": 1,
+      "commit": "8e01d5f39993ac80fd43b7ec3242939c52b95da0",
+      "symbol": {
+        "kind": "function",
+        "name": "bulk_rate",
+        "path": "pricing/discounts.py",
+        "endLine": 11,
+        "language": "Python",
+        "container": "pricing.discounts",
+        "startLine": 4,
+        "qualifiedName": "pricing.discounts.bulk_rate"
+      },
+      "changedBy": [
+        "8e01d5f39993ac80fd43b7ec3242939c52b95da0"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d318d7a4-f3b3-47b2-909b-96f1bf3bc666",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p02@8e01d5f39993ac80fd43b7ec3242939c52b95da0",
+    "title": "Commit 8e01d5f399: Bulk discount by average item price",
+    "summary": "Committed 2026-11-07T14:30:00+00:00 (40 minutes before the incident start) by Lee Builder. Changed 1 file(s): pricing/discounts.py. Changes lines inside pricing.discounts.bulk_rate, named by stack frames in the logs.",
+    "occurredAt": "2026-11-07T14:30:00+00:00",
+    "collectedAt": "2026-12-20T17:42:56.853098+00:00",
+    "excerpt": "diff --git a/pricing/discounts.py b/pricing/discounts.py\nindex 7a891fd..5909c52 100644\n--- a/pricing/discounts.py\n+++ b/pricing/discounts.py\n@@ -2,10 +2,10 @@ from decimal import Decimal\n \n \n def bulk_rate(prices: list[Decimal]) -> Decimal:\n-    \"\"\"Discount rate for a basket: 10% from 10 items, 5% from 5.\"\"\"\n-    count = len(prices)\n-    if count >= 10:\n+    \"\"\"Discount rate for a basket: 10% when the average item costs under 5, 5% under 20.\"\"\"\n+    average = float(sum(prices, Decimal(\"0\"))) / len(prices)\n+    if average < 5:\n         return Decimal(\"0.10\")\n-    if count >= 5:\n+    if average < 20:\n         return Decimal(\"0.05\")\n     return Decimal(\"0\")\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "8e01d5f39993ac80fd43b7ec3242939c52b95da0",
+      "parents": [
+        "bbfec80438e3cbd3dfde062d06e5ea14156e8e53"
+      ],
+      "committedAt": "2026-11-07T14:30:00+00:00",
+      "filesChanged": [
+        "pricing/discounts.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "pricing.discounts.bulk_rate"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "90bbfc20-8255-4214-bbcc-cacad3a3021f",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p02@bbfec80438e3cbd3dfde062d06e5ea14156e8e53",
+    "title": "Commit bbfec80438: Add campaign banner text",
+    "summary": "Committed 2026-11-06T12:00:00+00:00 (27 hours before the incident start) by Dana Ops. Changed 1 file(s): pricing/banner.py.",
+    "occurredAt": "2026-11-06T12:00:00+00:00",
+    "collectedAt": "2026-12-20T17:42:56.853098+00:00",
+    "excerpt": "diff --git a/pricing/banner.py b/pricing/banner.py\nnew file mode 100644\nindex 0000000..ab01c97\n--- /dev/null\n+++ b/pricing/banner.py\n@@ -0,0 +1,2 @@\n+def banner_text(campaign: str) -> str:\n+    return f\"{campaign}: save on bulk orders\"\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Dana Ops",
+      "commit": "bbfec80438e3cbd3dfde062d06e5ea14156e8e53",
+      "parents": [
+        "73be3511b2b68e57d7575114196e0acf8ff18a41"
+      ],
+      "committedAt": "2026-11-06T12:00:00+00:00",
+      "filesChanged": [
+        "pricing/banner.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "e8e26a6f-8f60-455e-8f5b-bc02ebf4a9b6",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/27f649e6-1052-462b-bece-7ec8a7e5d92e",
+    "title": "Tests fail at 8e01d5f399 and pass at its parent",
+    "summary": "pytest on the repository root. Suspect 8e01d5f399: 1 passed, 1 failed, 0 skipped. Parent bbfec80438: 2 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:00.197915+00:00",
+    "excerpt": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n______________________ test_empty_basket_has_no_discount _______________________\n\n    def test_empty_basket_has_no_discount():\n>       assert bulk_rate([]) == Decimal(\"0\")\n               ^^^^^^^^^^^^^\n\ntests/test_discounts.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nprices = []\n\n    def bulk_rate(prices: list[Decimal]) -> Decimal:\n        \"\"\"Discount rate for a basket: 10% when the average item costs under 5, 5% under 20.\"\"\"\n>       average = float(sum(prices, Decimal(\"0\"))) / len(prices)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       ZeroDivisionError: float division by zero\n\npricing/discounts.py:6: ZeroDivisionError\n=========================== short test summary info ============================\nFAILED tests/test_discounts.py::test_empty_basket_has_no_discount - ZeroDivisionError: float division by zero\n1 failed, 1 passed in 0.01s\n",
+    "metadata": {
+      "plan": "pytest detected in pyproject.toml (dependency pytest)",
+      "rank": 0,
+      "runner": "pytest",
+      "target": "",
+      "outcome": "reproduced",
+      "testRunIds": [
+        "27f649e6-1052-462b-bece-7ec8a7e5d92e",
+        "135a5e05-7cb8-46f6-989f-45353bc9cadb"
+      ],
+      "newlyFailing": [
+        "tests/test_discounts.py::test_empty_basket_has_no_discount"
+      ],
+      "parentCommit": "bbfec80438e3cbd3dfde062d06e5ea14156e8e53",
+      "suspectCommit": "8e01d5f39993ac80fd43b7ec3242939c52b95da0",
+      "failedAtSuspect": [
+        "tests/test_discounts.py::test_empty_basket_has_no_discount"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f7a0c504-b6ad-404d-b0a9-55f9cb7d1668",
+    "investigationId": "263252cd-baab-45e8-815c-4c0f3f537eca",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from pricing in the 24 hours before commit 8e01d5f399",
+    "summary": "451 records from pricing exist between 2026-11-06T14:30:00+00:00 and 2026-11-07T14:30:00+00:00; 0 match the error pattern \"Unhandled error on POST /basket/price Traceback (most recent call last): File <str>, line <n>, in bulk_rate average = float(sum(prices, Decimal(<str>))) / len(prices) ZeroDivisionError: float division\".",
+    "occurredAt": "2026-11-07T14:30:00+00:00",
+    "collectedAt": "2026-12-20T17:43:00.202754+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "8e01d5f39993ac80fd43b7ec3242939c52b95da0",
+      "pattern": "Unhandled error on POST /basket/price Traceback (most recent call last): File <str>, line <n>, in bulk_rate average = float(sum(prices, Decimal(<str>))) / len(prices) ZeroDivisionError: float division by zero",
+      "service": "pricing",
+      "windowEnd": "2026-11-07T14:30:00+00:00",
+      "windowStart": "2026-11-06T14:30:00+00:00",
+      "recordsInWindow": 451,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

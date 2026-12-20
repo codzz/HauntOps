@@ -1,0 +1,262 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "5f8915d7-95e7-4769-804a-2273315bac4a",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/ca6926c0-d761-4f4a-8168-7894add6f6c4",
+    "title": "41 records from orders: \"Unhandled promise rejection: Error: duplicate key value violates unique constraint <str> at PgOrderRepository.insert (/\u2026\"",
+    "summary": "41 records at level error from orders between 2026-11-11T17:02:17+00:00 and 2026-11-11T17:58:44+00:00. Message pattern: Unhandled promise rejection: Error: duplicate key value violates unique constraint <str> at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:<n>:<n>) at saveOrder (/srv/app/src/orders.ts:<n>:<n>)",
+    "occurredAt": "2026-11-11T17:02:17.458+00:00",
+    "collectedAt": "2026-12-20T17:43:11.863832+00:00",
+    "excerpt": "2026-11-11T17:02:17+00:00 ERROR orders [req-000612] Unhandled promise rejection: Error: duplicate key value violates unique constraint \"orders_pkey\"\n    at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:22:13)\n    at saveOrder (/srv/app/src/orders.ts:4:3)\n\n2026-11-11T17:02:27+00:00 ERROR orders [req-000613] Unhandled promise rejection: Error: duplicate key value violates unique constraint \"orders_pkey\"\n    at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:22:13)\n    at saveOrder (/srv/app/src/orders.ts:4:3)\n\n2026-11-11T17:05:01+00:00 ERROR orders [req-000630] Unhandled promise rejection: Error: duplicate key value violates unique constraint \"orders_pkey\"\n    at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:22:13)\n    at saveOrder (/srv/app/src/orders.ts:4:3)\n\n2026-11-11T17:05:55+00:00 ERROR orders [req-000629] Unhandled promise rejection: Error: duplicate key value violates unique constraint \"orders_pkey\"\n    at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:22:13)\n    at saveOrder (/srv/app/src/orders.ts:4:3)\n\n... 36 more records ...\n2026-11-11T17:58:44+00:00 ERROR orders [req-000895] Unhandled promise rejection: Error: duplicate key value violates unique constraint \"orders_pkey\"\n    at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:22:13)\n    at saveOrder (/srv/app/src/orders.ts:4:3)\n",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled promise rejection: Error: duplicate key value violates unique constraint <str> at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:<n>:<n>) at saveOrder (/srv/app/src/orders.ts:<n>:<n>)",
+      "service": "orders",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-11T17:58:44+00:00",
+      "firstSeen": "2026-11-11T17:02:17+00:00",
+      "recordIds": [
+        "ca6926c0-d761-4f4a-8168-7894add6f6c4",
+        "45a58931-9eea-49ea-b732-20ea0041f3e7",
+        "5c706128-24cd-43ad-82a4-80aabefffd21",
+        "3990c08b-f6a0-4c30-9ace-82c4bb856338",
+        "26581cd5-8f5a-4121-b442-beea0614f74d",
+        "f022e85d-ff01-4072-b86e-817a8d3e2a8b",
+        "3332f453-55c0-4d1c-985c-04a97abdc683",
+        "08cf7726-2cbe-4a9c-aa52-e0b3e10d0d4b",
+        "f941818d-077a-4d70-bbe0-f4fe2b58856a",
+        "c0c14738-fe8d-4278-a18c-4c4136046e0c",
+        "ff03085e-e23b-4d71-9b0e-689a4f3ebcb0",
+        "0ea56960-ea9e-432f-a906-5b6dad91d572",
+        "0e679060-1ad7-4949-a922-e5be61600f7d",
+        "f90bd50b-7adb-494c-93d2-7a5cd45b14d3",
+        "144cc900-83cf-49c3-9356-901dc7b985ca",
+        "e7362388-1302-4da1-b1a8-59bcc0ed9dd5",
+        "d5517fd3-b078-49d9-be86-a70a1578f7b9",
+        "a3fbb6b9-e2c4-41f3-bca9-04447b7e20c6",
+        "a7908485-60cb-4993-ba8a-a6894cb7c3c8",
+        "f4f66037-0df1-4d4d-a953-4569b94289d0"
+      ],
+      "requestIds": [
+        "req-000612",
+        "req-000613",
+        "req-000629",
+        "req-000630",
+        "req-000637",
+        "req-000643",
+        "req-000648",
+        "req-000649",
+        "req-000661",
+        "req-000662"
+      ],
+      "recordCount": 41,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "be89bf60-c3ba-49f5-b413-2508ba3e97e6",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/54c50407-b74c-4973-abb9-f3e3246af95c",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from orders at 2026-11-11T17:00:00+00:00.",
+    "occurredAt": "2026-11-11T17:00:00+00:00",
+    "collectedAt": "2026-12-20T17:43:11.863832+00:00",
+    "excerpt": "2026-11-11T17:00:00+00:00 INFO orders Released orders 8.1.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 1,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "54c50407-b74c-4973-abb9-f3e3246af95c"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "487af4da-5cc9-487b-b84c-186640d83e8c",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:t02@c4d9efe02bad73376de67f53e4e9c12c29e7b6cf:src/orders.ts#L3-L6",
+    "title": "Stack frame maps to saveOrder (src/orders.ts:3)",
+    "summary": "Line 4 of src/orders.ts is inside saveOrder. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:11.893918+00:00",
+    "excerpt": "at saveOrder (/srv/app/src/orders.ts:4:3)",
+    "metadata": {
+      "rank": 0,
+      "commit": "c4d9efe02bad73376de67f53e4e9c12c29e7b6cf",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 4 of src/orders.ts is inside saveOrder.",
+        "frame": {
+          "raw": "at saveOrder (/srv/app/src/orders.ts:4:3)",
+          "line": 4,
+          "path": "/srv/app/src/orders.ts",
+          "symbol": "saveOrder",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "saveOrder",
+          "path": "src/orders.ts",
+          "endLine": 6,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 3,
+          "qualifiedName": "saveOrder"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "5f8915d7-95e7-4769-804a-2273315bac4a"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "6a202b1e-0fc9-4980-9d84-f6ea249f2c05",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:t02@c4d9efe02bad73376de67f53e4e9c12c29e7b6cf:src/orders.ts#L3-L6",
+    "title": "Source of saveOrder at c4d9efe02b",
+    "summary": "function saveOrder in src/orders.ts, lines 3-6.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:11.893918+00:00",
+    "excerpt": "    3  export async function saveOrder(repo: OrderRepository, order: Order): Promise<string> {\n    4    repo.insert(order);\n    5    return order.id;\n    6  }",
+    "metadata": {
+      "rank": 1,
+      "commit": "c4d9efe02bad73376de67f53e4e9c12c29e7b6cf",
+      "symbol": {
+        "kind": "function",
+        "name": "saveOrder",
+        "path": "src/orders.ts",
+        "endLine": 6,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 3,
+        "qualifiedName": "saveOrder"
+      },
+      "changedBy": [
+        "c4d9efe02bad73376de67f53e4e9c12c29e7b6cf"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "14353c70-c251-49c8-893e-6126e86d2a8d",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t02@c4d9efe02bad73376de67f53e4e9c12c29e7b6cf",
+    "title": "Commit c4d9efe02b: Tidy order saving",
+    "summary": "Committed 2026-11-11T16:30:00+00:00 (35 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/orders.ts. Changes lines inside saveOrder, named by stack frames in the logs.",
+    "occurredAt": "2026-11-11T16:30:00+00:00",
+    "collectedAt": "2026-12-20T17:43:11.893918+00:00",
+    "excerpt": "diff --git a/src/orders.ts b/src/orders.ts\nindex c12be6d..479e505 100644\n--- a/src/orders.ts\n+++ b/src/orders.ts\n@@ -1,6 +1,6 @@\n import { Order, OrderRepository } from \"./repository\";\n \n export async function saveOrder(repo: OrderRepository, order: Order): Promise<string> {\n-  await repo.insert(order);\n+  repo.insert(order);\n   return order.id;\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "c4d9efe02bad73376de67f53e4e9c12c29e7b6cf",
+      "parents": [
+        "97446906530b164b9488298cb2ac7a0627a2abaa"
+      ],
+      "committedAt": "2026-11-11T16:30:00+00:00",
+      "filesChanged": [
+        "src/orders.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "saveOrder"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d5eeda2f-643a-4993-a936-5552ed6889e0",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t02@97446906530b164b9488298cb2ac7a0627a2abaa",
+    "title": "Commit 9744690653: Add receipt lines",
+    "summary": "Committed 2026-11-11T10:00:00+00:00 (7 hours before the incident start) by Dana Ops. Changed 1 file(s): src/receipt.ts.",
+    "occurredAt": "2026-11-11T10:00:00+00:00",
+    "collectedAt": "2026-12-20T17:43:11.893918+00:00",
+    "excerpt": "diff --git a/src/receipt.ts b/src/receipt.ts\nnew file mode 100644\nindex 0000000..9331d5a\n--- /dev/null\n+++ b/src/receipt.ts\n@@ -0,0 +1,5 @@\n+import { Order } from \"./repository\";\n+\n+export function receiptLine(order: Order): string {\n+  return `Order ${order.id}: ${order.total.toFixed(2)}`;\n+}\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Dana Ops",
+      "commit": "97446906530b164b9488298cb2ac7a0627a2abaa",
+      "parents": [
+        "96c0976499360605ef2e4b5211f38320d162b026"
+      ],
+      "committedAt": "2026-11-11T10:00:00+00:00",
+      "filesChanged": [
+        "src/receipt.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "6a124074-8fbb-4dfd-9565-fa9e69a3a227",
+    "investigationId": "07278778-a0d0-4262-9b7b-824d9cbd2b98",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from orders in the 24 hours before commit c4d9efe02b",
+    "summary": "450 records from orders exist between 2026-11-10T16:30:00+00:00 and 2026-11-11T16:30:00+00:00; 0 match the error pattern \"Unhandled promise rejection: Error: duplicate key value violates unique constraint <str> at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:<n>:<n>) at saveOrder (/srv/app/src/orders.ts:<n>:<n\".",
+    "occurredAt": "2026-11-11T16:30:00+00:00",
+    "collectedAt": "2026-12-20T17:43:15.824586+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "c4d9efe02bad73376de67f53e4e9c12c29e7b6cf",
+      "pattern": "Unhandled promise rejection: Error: duplicate key value violates unique constraint <str> at PgOrderRepository.insert (/srv/app/src/pg-repository.ts:<n>:<n>) at saveOrder (/srv/app/src/orders.ts:<n>:<n>)",
+      "service": "orders",
+      "windowEnd": "2026-11-11T16:30:00+00:00",
+      "windowStart": "2026-11-10T16:30:00+00:00",
+      "recordsInWindow": 450,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

@@ -1,0 +1,124 @@
+[
+  {
+    "id": "d9bd77d5-2741-4dea-b043-ec3a388ed885",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 7140e258ae changed shop.routing.pick_warehouse, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 4.2,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.95 (Reproduction) + 0.60 (Log). Contradicting: 0. Score = 4.20.",
+    "status": "Supported",
+    "affectedServices": [
+      "fulfilment"
+    ],
+    "verificationPlan": [
+      "Review the diff of 7140e258ae for shop.routing.pick_warehouse.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "b9516e9b-d952-4a48-bf33-318d850d771b",
+      "b1029c35-3a31-4a1e-b4ef-b035b2839d3e",
+      "9900e2a9-d18e-42f0-b57b-bd1a39232278",
+      "ba76e134-d6ff-46d7-8400-4dcf7ea74865",
+      "aa3ee679-4338-437c-9bf0-1aa7abd67ba5"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "28c68834-7520-4498-935c-645676b6fcdc",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 0.45,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0.95 (Reproduction). Score = 0.45.",
+    "status": "Challenged",
+    "affectedServices": [
+      "fulfilment"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records.",
+      "A code change alone reproduces the failure in tests, so no other release change is needed to explain it."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "a5bfd6ef-e194-460a-bef2-890fbe90d0c9",
+      "14182b75-9a3f-49b9-9e68-ab6ef132862d"
+    ],
+    "contradictingEvidenceIds": [
+      "ba76e134-d6ff-46d7-8400-4dcf7ea74865"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "12aa3983-7119-4835-9715-a5be19c0323a",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 9665e081fb (\"Name the fallback carrier\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 9665e081fb runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "15f87c08-ef22-4a07-b31d-12a61418f504"
+    ],
+    "contradictingEvidenceIds": [
+      "b1029c35-3a31-4a1e-b4ef-b035b2839d3e"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "7ecae4ea-4988-4fbe-95e1-f2bc58f40ace",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "fulfilment"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "14182b75-9a3f-49b9-9e68-ab6ef132862d"
+    ],
+    "contradictingEvidenceIds": [
+      "b1029c35-3a31-4a1e-b4ef-b035b2839d3e"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

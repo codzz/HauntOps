@@ -88,6 +88,10 @@ cd HauntOps
 
 On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/smoke-compose.ps1` instead.
 
+No Docker? Run it in GitHub Codespaces instead. It's free within your GitHub account's monthly allowance, and you can share the link while it runs ([docs/codespaces.md](docs/codespaces.md)):
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/codzz/HauntOps?quickstart=1)
+
 The script writes a `.env` with random secrets, builds five containers and waits until they are healthy. The first build takes a few minutes. Then:
 
 1. Open **http://127.0.0.1:3000** and click **Explore the demo**. No password is needed.

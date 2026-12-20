@@ -1,0 +1,372 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "b3b0d741-576f-4b9c-9187-9ff01b770fef",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/c4bb601d-c039-45b1-a950-529bbe637ecd",
+    "title": "372 records from checkout-web: \"Error: Not implemented at startNewCheckout (/srv/app/src/checkout.ts:<n>:<n>) at startCheckout (/srv/app/src/checkout.t\u2026\"",
+    "summary": "372 records at level error from checkout-web between 2026-11-22T14:28:03+00:00 and 2026-11-22T15:29:59+00:00. Message pattern: Error: Not implemented at startNewCheckout (/srv/app/src/checkout.ts:<n>:<n>) at startCheckout (/srv/app/src/checkout.ts:<n>:<n>) at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:<n>:<n>)",
+    "occurredAt": "2026-11-22T14:28:03.439+00:00",
+    "collectedAt": "2026-12-20T17:43:15.95286+00:00",
+    "excerpt": "2026-11-22T14:28:03+00:00 ERROR checkout-web [req-000714] Error: Not implemented\n    at startNewCheckout (/srv/app/src/checkout.ts:8:3)\n    at startCheckout (/srv/app/src/checkout.ts:12:20)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n\n2026-11-22T14:28:08+00:00 ERROR checkout-web [req-000711] Error: Not implemented\n    at startNewCheckout (/srv/app/src/checkout.ts:8:3)\n    at startCheckout (/srv/app/src/checkout.ts:12:20)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n\n2026-11-22T14:28:09+00:00 ERROR checkout-web [req-000709] Error: Not implemented\n    at startNewCheckout (/srv/app/src/checkout.ts:8:3)\n    at startCheckout (/srv/app/src/checkout.ts:12:20)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n\n2026-11-22T14:28:25+00:00 ERROR checkout-web [req-000713] Error: Not implemented\n    at startNewCheckout (/srv/app/src/checkout.ts:8:3)\n    at startCheckout (/srv/app/src/checkout.ts:12:20)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n\n... 367 more records ...\n2026-11-22T15:29:59+00:00 ERROR checkout-web [req-001080] Error: Not implemented\n    at startNewCheckout (/srv/app/src/checkout.ts:8:3)\n    at startCheckout (/srv/app/src/checkout.ts:12:20)\n    at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:95:5)\n",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Error: Not implemented at startNewCheckout (/srv/app/src/checkout.ts:<n>:<n>) at startCheckout (/srv/app/src/checkout.ts:<n>:<n>) at Layer.handle [as handle_request] (/srv/app/node_modules/express/lib/router/layer.js:<n>:<n>)",
+      "service": "checkout-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-22T15:29:59+00:00",
+      "firstSeen": "2026-11-22T14:28:03+00:00",
+      "recordIds": [
+        "c4bb601d-c039-45b1-a950-529bbe637ecd",
+        "69fd18ac-41c4-4eff-a804-410b8b5fb4e4",
+        "a44acf0c-828d-4d1d-8ac7-f791e4c92ec0",
+        "685b02b4-1c59-4e91-b5fa-9be060bf6bce",
+        "a6d51067-74c3-46a8-a057-592c597b1b3f",
+        "f63af22b-6a74-4ec8-a5b5-19f56b293946",
+        "4afd0d3b-3395-48ba-8e7e-e9bfdb6c9beb",
+        "5d726ace-4341-46aa-8485-b538eac75706",
+        "6456ae61-7a1a-489b-a872-b202b23f9de9",
+        "f32f507a-2485-435c-ab94-f066c5fe33c7",
+        "9708a520-2d99-4fd5-95ec-2c4b8cedc75d",
+        "3b2d0d96-9145-47c1-8001-367fa54d3a5f",
+        "10b0687d-5070-4f97-9458-8b8f351a30a9",
+        "912b7f0b-169b-41aa-986c-e81e0fca4dde",
+        "99428853-f80e-4013-9e7c-e3a6cb67c53c",
+        "470dbfd6-245b-4a53-9829-c2c58f95278a",
+        "0496b592-9b87-40b4-b788-1a71636b5074",
+        "8d232028-f86c-4283-b06e-39bdfd16a108",
+        "a1b70d65-fff2-4379-9abb-cb22f33d1330",
+        "ee1a5298-cab6-4a7f-8b7b-6280313d6b8e"
+      ],
+      "requestIds": [
+        "req-000709",
+        "req-000710",
+        "req-000711",
+        "req-000712",
+        "req-000713",
+        "req-000714",
+        "req-000715",
+        "req-000716",
+        "req-000717",
+        "req-000718"
+      ],
+      "recordCount": 372,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f6fbdd63-287f-41a8-ae81-ba2b65a4caa3",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/d831f05d-8548-4218-af7a-f3a3c95e33d3",
+    "title": "372 records from checkout-web: \"POST /checkout/start <n> <n>ms\"",
+    "summary": "372 records at level error from checkout-web between 2026-11-22T14:28:03+00:00 and 2026-11-22T15:29:59+00:00. Message pattern: POST /checkout/start <n> <n>ms",
+    "occurredAt": "2026-11-22T14:28:03.468+00:00",
+    "collectedAt": "2026-12-20T17:43:15.95286+00:00",
+    "excerpt": "2026-11-22T14:28:03+00:00 ERROR checkout-web [req-000714] POST /checkout/start 500 29ms\n2026-11-22T14:28:08+00:00 ERROR checkout-web [req-000711] POST /checkout/start 500 37ms\n2026-11-22T14:28:09+00:00 ERROR checkout-web [req-000709] POST /checkout/start 500 37ms\n2026-11-22T14:28:25+00:00 ERROR checkout-web [req-000713] POST /checkout/start 500 36ms\n... 367 more records ...\n2026-11-22T15:29:59+00:00 ERROR checkout-web [req-001080] POST /checkout/start 500 32ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /checkout/start <n> <n>ms",
+      "service": "checkout-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-22T15:29:59+00:00",
+      "firstSeen": "2026-11-22T14:28:03+00:00",
+      "recordIds": [
+        "d831f05d-8548-4218-af7a-f3a3c95e33d3",
+        "ebf2265e-084f-4291-9942-c8223382c9d7",
+        "ed6a4581-c32f-475e-8dd4-953f12109d7e",
+        "797a3bce-6faa-43a5-a7b0-3a084346bdb4",
+        "3b916d5d-a6ae-4421-896b-9a8296f56086",
+        "38ca11ee-3354-4326-9cb2-45bfb7b7462e",
+        "4cad50be-7076-478b-8428-d67c0a96a188",
+        "985bb59b-9449-4939-ae30-4fd819fcf355",
+        "f7ba25f9-4fed-4763-8f07-0c60ee624721",
+        "9ca5cc9f-f248-4204-bc1b-0e40f11b915c",
+        "bbb860c5-c01f-406c-8e82-f7aba8da7555",
+        "c156882d-e84e-4200-a40a-8a2655a93098",
+        "869802c7-dfc4-41fa-b618-f043862fe706",
+        "6a7ff2be-b2ce-47d4-9a87-8218a9571b39",
+        "716c0424-4910-4abc-a835-46514da0dfb4",
+        "444406bd-ed0d-412a-94b2-e22d7d1164b0",
+        "49e288ef-005d-4e9d-989e-565d84b899fa",
+        "c9b4bc89-261a-499e-9fe5-eea8843bd44c",
+        "32044f4b-2bad-48d0-bb89-1867ccbaf402",
+        "671f34b6-b954-48e3-a575-d04aba8701b6"
+      ],
+      "requestIds": [
+        "req-000709",
+        "req-000710",
+        "req-000711",
+        "req-000712",
+        "req-000713",
+        "req-000714",
+        "req-000715",
+        "req-000716",
+        "req-000717",
+        "req-000718"
+      ],
+      "recordCount": 372,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f63c07b5-6223-43a5-8a26-a142abb9c19a",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/65fec1e7-a537-4d9c-9a3f-53dc2d87c531",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from checkout-web at 2026-11-22T14:26:00+00:00.",
+    "occurredAt": "2026-11-22T14:26:00+00:00",
+    "collectedAt": "2026-12-20T17:43:15.95286+00:00",
+    "excerpt": "2026-11-22T14:26:00+00:00 INFO checkout-web Released checkout-web 11.0.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "65fec1e7-a537-4d9c-9a3f-53dc2d87c531"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0469f7ad-235b-4500-8c69-42899a30015d",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:t04@a9278eb61b7300d333daa3aa964530e968a0def9:src/checkout.ts#L7-L9",
+    "title": "Stack frame maps to startNewCheckout (src/checkout.ts:7)",
+    "summary": "Line 8 of src/checkout.ts is inside startNewCheckout. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:15.989064+00:00",
+    "excerpt": "at startNewCheckout (/srv/app/src/checkout.ts:8:3)",
+    "metadata": {
+      "rank": 0,
+      "commit": "a9278eb61b7300d333daa3aa964530e968a0def9",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 8 of src/checkout.ts is inside startNewCheckout.",
+        "frame": {
+          "raw": "at startNewCheckout (/srv/app/src/checkout.ts:8:3)",
+          "line": 8,
+          "path": "/srv/app/src/checkout.ts",
+          "symbol": "startNewCheckout",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "startNewCheckout",
+          "path": "src/checkout.ts",
+          "endLine": 9,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 7,
+          "qualifiedName": "startNewCheckout"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "b3b0d741-576f-4b9c-9187-9ff01b770fef"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "24fa5151-80a7-4b17-a06c-ef25f3892643",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:t04@a9278eb61b7300d333daa3aa964530e968a0def9:src/checkout.ts#L7-L9",
+    "title": "Source of startNewCheckout at a9278eb61b",
+    "summary": "function startNewCheckout in src/checkout.ts, lines 7-9.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:15.989064+00:00",
+    "excerpt": "    7  export function startNewCheckout(basket: Basket): string {\n    8    throw new Error(\"Not implemented\");\n    9  }",
+    "metadata": {
+      "rank": 1,
+      "commit": "a9278eb61b7300d333daa3aa964530e968a0def9",
+      "symbol": {
+        "kind": "function",
+        "name": "startNewCheckout",
+        "path": "src/checkout.ts",
+        "endLine": 9,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 7,
+        "qualifiedName": "startNewCheckout"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ca88dca5-6c7d-43cf-9848-34232fb62e42",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:t04@a9278eb61b7300d333daa3aa964530e968a0def9:src/checkout.ts#L11-L13",
+    "title": "Stack frame maps to startCheckout (src/checkout.ts:11)",
+    "summary": "Line 12 of src/checkout.ts is inside startCheckout. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:15.989064+00:00",
+    "excerpt": "at startCheckout (/srv/app/src/checkout.ts:12:20)",
+    "metadata": {
+      "rank": 2,
+      "commit": "a9278eb61b7300d333daa3aa964530e968a0def9",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 12 of src/checkout.ts is inside startCheckout.",
+        "frame": {
+          "raw": "at startCheckout (/srv/app/src/checkout.ts:12:20)",
+          "line": 12,
+          "path": "/srv/app/src/checkout.ts",
+          "symbol": "startCheckout",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "startCheckout",
+          "path": "src/checkout.ts",
+          "endLine": 13,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 11,
+          "qualifiedName": "startCheckout"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "b3b0d741-576f-4b9c-9187-9ff01b770fef"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "cae01121-3a57-4de4-a2ae-276ab270e4f5",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:t04@a9278eb61b7300d333daa3aa964530e968a0def9:src/checkout.ts#L11-L13",
+    "title": "Source of startCheckout at a9278eb61b",
+    "summary": "function startCheckout in src/checkout.ts, lines 11-13.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:15.989064+00:00",
+    "excerpt": "   11  export function startCheckout(basket: Basket, newFlow: boolean): string {\n   12    return newFlow ? startNewCheckout(basket) : startClassicCheckout(basket);\n   13  }",
+    "metadata": {
+      "rank": 3,
+      "commit": "a9278eb61b7300d333daa3aa964530e968a0def9",
+      "symbol": {
+        "kind": "function",
+        "name": "startCheckout",
+        "path": "src/checkout.ts",
+        "endLine": 13,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 11,
+        "qualifiedName": "startCheckout"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "52070c3e-b4b9-432d-a7b4-4468831a7008",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t04@a9278eb61b7300d333daa3aa964530e968a0def9",
+    "title": "Commit a9278eb61b: Enable new checkout for everyone",
+    "summary": "Committed 2026-11-22T14:00:00+00:00 (30 minutes before the incident start) by Lee Builder. Changed 1 file(s): config/flags.json.",
+    "occurredAt": "2026-11-22T14:00:00+00:00",
+    "collectedAt": "2026-12-20T17:43:15.989064+00:00",
+    "excerpt": "diff --git a/config/flags.json b/config/flags.json\nindex 4b074bc..a058f22 100644\n--- a/config/flags.json\n+++ b/config/flags.json\n@@ -1,4 +1,4 @@\n {\n-  \"newCheckout\": false,\n+  \"newCheckout\": true,\n   \"expressShipping\": true\n }\n",
+    "metadata": {
+      "rank": 4,
+      "author": "Lee Builder",
+      "commit": "a9278eb61b7300d333daa3aa964530e968a0def9",
+      "parents": [
+        "3b2879df78f2a90b699bd3cf0a4d1bff31e84d76"
+      ],
+      "committedAt": "2026-11-22T14:00:00+00:00",
+      "filesChanged": [
+        "config/flags.json"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "9e77c8cb-ea46-441a-a1ea-fa004b03fb16",
+    "investigationId": "b4351edb-7c18-4257-9993-211a067cb38d",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t04@3b2879df78f2a90b699bd3cf0a4d1bff31e84d76",
+    "title": "Commit 3b2879df78: Free express shipping over 50",
+    "summary": "Committed 2026-11-21T11:00:00+00:00 (27 hours before the incident start) by Dana Ops. Changed 1 file(s): src/shipping.ts.",
+    "occurredAt": "2026-11-21T11:00:00+00:00",
+    "collectedAt": "2026-12-20T17:43:15.989064+00:00",
+    "excerpt": "diff --git a/src/shipping.ts b/src/shipping.ts\nnew file mode 100644\nindex 0000000..edf3823\n--- /dev/null\n+++ b/src/shipping.ts\n@@ -0,0 +1,3 @@\n+export function expressFee(total: number): number {\n+  return total >= 50 ? 0 : 4.99;\n+}\n",
+    "metadata": {
+      "rank": 5,
+      "author": "Dana Ops",
+      "commit": "3b2879df78f2a90b699bd3cf0a4d1bff31e84d76",
+      "parents": [
+        "1ae523baf5919451e216fc95e91cedb5df8ca04e"
+      ],
+      "committedAt": "2026-11-21T11:00:00+00:00",
+      "filesChanged": [
+        "src/shipping.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

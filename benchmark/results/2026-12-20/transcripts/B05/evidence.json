@@ -1,0 +1,356 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "e1deb1d8-6886-47b4-87b7-841dc1de5372",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/48d06a03-2ab2-40ed-a153-50360ce3c907",
+    "title": "39 records from delivery: \"Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String <str> was not recognized as \u2026\"",
+    "summary": "39 records at level error from delivery between 2026-11-18T08:04:42+00:00 and 2026-11-18T09:04:44+00:00. Message pattern: Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String <str> was not recognized as a valid DateOnly. at System.DateOnly.Parse(String s, IFormatProvider provider) at Delivery.DeliveryDateParser.Parse(String value, CultureInfo requestCulture) at Microsoft.AspNetCor\u2026",
+    "occurredAt": "2026-11-18T08:04:42.005+00:00",
+    "collectedAt": "2026-12-20T17:42:33.967227+00:00",
+    "excerpt": "2026-11-18T08:04:42+00:00 ERROR delivery [req-000746] Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String '25/11/2026' was not recognized as a valid DateOnly.\n   at System.DateOnly.Parse(String s, IFormatProvider provider)\n   at Delivery.DeliveryDateParser.Parse(String value, CultureInfo requestCulture)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-18T08:05:06+00:00 ERROR delivery [req-000752] Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String '25/11/2026' was not recognized as a valid DateOnly.\n   at System.DateOnly.Parse(String s, IFormatProvider provider)\n   at Delivery.DeliveryDateParser.Parse(String value, CultureInfo requestCulture)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-18T08:05:18+00:00 ERROR delivery [req-000751] Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String '25/11/2026' was not recognized as a valid DateOnly.\n   at System.DateOnly.Parse(String s, IFormatProvider provider)\n   at Delivery.DeliveryDateParser.Parse(String value, CultureInfo requestCulture)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-18T08:07:41+00:00 ERROR delivery [req-000763] Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String '25/11/2026' was not recognized as a valid DateOnly.\n   at System.DateOnly.Parse(String s, IFormatProvider provider)\n   at Delivery.DeliveryDateParser.Parse(String value, CultureInfo requestCulture)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 34 more records ...\n2026-11-18T09:04:44+00:00 ERROR delivery [req-001105] Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String '25/11/2026' was not recognized as a valid DateOnly.\n   at System.DateOnly.Parse(String s, IFormatProvider provider)\n   at Delivery.DeliveryDateParser.Parse(String value, CultureInfo requestCulture)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String <str> was not recognized as a valid DateOnly. at System.DateOnly.Parse(String s, IFormatProvider provider) at Delivery.DeliveryDateParser.Parse(String value, CultureInfo requestCulture) at Microsoft.AspNetCor\u2026",
+      "service": "delivery",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-18T09:04:44+00:00",
+      "firstSeen": "2026-11-18T08:04:42+00:00",
+      "recordIds": [
+        "48d06a03-2ab2-40ed-a153-50360ce3c907",
+        "0d52fde4-9a73-4017-8cd8-d316e303011e",
+        "8f023c82-c330-42b5-a433-59668ca5890e",
+        "a451022e-234f-444b-80d3-4aa2284023b6",
+        "d423e39c-04fd-4a98-a10f-9a735a055c97",
+        "4473064f-ea53-4a48-9a77-d9fc310b9cf2",
+        "b867956a-5db2-4ea4-8a6c-4548c5560688",
+        "e89b535a-ab1a-4fe8-ab42-21a99a7bdc4c",
+        "48fbebb2-4ad0-4235-8180-3783479c0d1d",
+        "128f9529-fa58-4538-ad34-ece681969ff9",
+        "1699c24a-94ab-48a6-9ad2-89f362c22c81",
+        "7d1823c1-80e9-491d-a455-3733886a6003",
+        "1cada5f0-8f3e-4dda-a530-aad366c9427b",
+        "b1ea1f00-66aa-47fd-95c9-125ffe52cde7",
+        "9ed6e057-7e95-49e5-8535-160a7f98fa5c",
+        "0098b7e0-67a3-4ca5-888a-9480aae6e578",
+        "694d9081-eb92-4482-8ddf-4bfcb0424bd9",
+        "143bcb70-8c17-4f7a-bbe0-eb261f1006d4",
+        "05136d6a-8a53-454b-9b69-40514ed614a6",
+        "2f0b05a7-28d4-48fe-9ac9-576ff53c4c00"
+      ],
+      "requestIds": [
+        "req-000746",
+        "req-000751",
+        "req-000752",
+        "req-000763",
+        "req-000770",
+        "req-000788",
+        "req-000800",
+        "req-000817",
+        "req-000823",
+        "req-000824"
+      ],
+      "recordCount": 39,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "26c69491-562c-45e4-a31b-8a8ce131b022",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/924491f0-34aa-404d-be63-396560347979",
+    "title": "39 records from delivery: \"POST /api/delivery/slot <n> <n>ms\"",
+    "summary": "39 records at level error from delivery between 2026-11-18T08:04:42+00:00 and 2026-11-18T09:04:44+00:00. Message pattern: POST /api/delivery/slot <n> <n>ms",
+    "occurredAt": "2026-11-18T08:04:42.047+00:00",
+    "collectedAt": "2026-12-20T17:42:33.967227+00:00",
+    "excerpt": "2026-11-18T08:04:42+00:00 ERROR delivery [req-000746] POST /api/delivery/slot 500 42ms\n2026-11-18T08:05:06+00:00 ERROR delivery [req-000752] POST /api/delivery/slot 500 32ms\n2026-11-18T08:05:18+00:00 ERROR delivery [req-000751] POST /api/delivery/slot 500 51ms\n2026-11-18T08:07:41+00:00 ERROR delivery [req-000763] POST /api/delivery/slot 500 40ms\n... 34 more records ...\n2026-11-18T09:04:44+00:00 ERROR delivery [req-001105] POST /api/delivery/slot 500 59ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /api/delivery/slot <n> <n>ms",
+      "service": "delivery",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-18T09:04:44+00:00",
+      "firstSeen": "2026-11-18T08:04:42+00:00",
+      "recordIds": [
+        "924491f0-34aa-404d-be63-396560347979",
+        "ec9556da-9ed3-4cca-9d9c-944356f908e5",
+        "a29dbfa0-f0c1-452d-bbb4-fbbb22f8940d",
+        "ee6c8365-c58e-4d7d-8622-2b68eba1d7fa",
+        "71a60759-915f-4f90-8bd9-eb62b0b34dde",
+        "f63f914d-edcc-4b72-83d4-47d8e6a7c32f",
+        "74864d8e-121f-4ca4-87a9-b458800198e2",
+        "de49e5c7-ef32-4f77-863d-f55355205d56",
+        "9c638bf8-c3fe-40bc-987e-b18797e086d1",
+        "2f3cc340-ab4f-4439-b2d5-c302f140046b",
+        "9118e1af-66e6-44d3-a8db-2516beb60b4b",
+        "069aeacb-ae28-41e6-a3e6-6e46636c034c",
+        "891fca2d-3de6-4b01-b7f2-9818d95e86ca",
+        "2630f308-9716-4c5e-8fcd-50bb5fd091a5",
+        "54ece463-e9f5-4972-b25b-762ccf898c81",
+        "3823ca23-8a69-4319-b63c-7ba2ab396da3",
+        "ab9c0a74-7ca2-424e-aeee-aaa5869fee5f",
+        "2e3cf0f3-f0d3-4853-aace-74c8afc2eb60",
+        "99d0a248-7e88-4961-b5a9-6bbc48140c0d",
+        "4b5303f9-cfc4-4463-8a0d-f8ba5a569584"
+      ],
+      "requestIds": [
+        "req-000746",
+        "req-000751",
+        "req-000752",
+        "req-000763",
+        "req-000770",
+        "req-000788",
+        "req-000800",
+        "req-000817",
+        "req-000823",
+        "req-000824"
+      ],
+      "recordCount": 39,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ff9e0e22-dc7a-4641-8279-8d919c224723",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/6ef59d34-2a11-4130-b746-b48f0d0d781a",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from delivery at 2026-11-18T07:58:00+00:00.",
+    "occurredAt": "2026-11-18T07:58:00+00:00",
+    "collectedAt": "2026-12-20T17:42:33.967227+00:00",
+    "excerpt": "2026-11-18T07:58:00+00:00 INFO delivery Deployment of delivery 1.4.0 finished",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "6ef59d34-2a11-4130-b746-b48f0d0d781a"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "c4cb4c1d-3b58-4395-a852-cc24cd1bf24e",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:b05@df02d05344c3b117da6931d33fbce87bc00eabcf:src/Delivery/DeliveryDateParser.cs#L8-L9",
+    "title": "Stack frame maps to Delivery.DeliveryDateParser.Parse (src/Delivery/DeliveryDateParser.cs:8)",
+    "summary": "Only the name Parse matches (1 declaration(s)); the containing type or module differs. Weak match. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:34.002324+00:00",
+    "excerpt": "at System.DateOnly.Parse(String s, IFormatProvider provider)",
+    "metadata": {
+      "rank": 0,
+      "commit": "df02d05344c3b117da6931d33fbce87bc00eabcf",
+      "analyzer": "tree-sitter-c-sharp 0.24.0",
+      "frameMatch": {
+        "note": "Only the name Parse matches (1 declaration(s)); the containing type or module differs. Weak match.",
+        "frame": {
+          "raw": "at System.DateOnly.Parse(String s, IFormatProvider provider)",
+          "line": null,
+          "path": null,
+          "symbol": "System.DateOnly.Parse",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Parse",
+          "path": "src/Delivery/DeliveryDateParser.cs",
+          "endLine": 9,
+          "language": "C#",
+          "container": "Delivery.DeliveryDateParser",
+          "startLine": 8,
+          "qualifiedName": "Delivery.DeliveryDateParser.Parse"
+        },
+        "matchedBy": "name_only",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "e1deb1d8-6886-47b4-87b7-841dc1de5372"
+      ]
+    },
+    "reliability": 0.4,
+    "reliabilityNotes": "Only the short name matches. The frame may refer to a different declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "635fb62e-0034-418d-bed4-3d550d67726c",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:b05@df02d05344c3b117da6931d33fbce87bc00eabcf:src/Delivery/DeliveryDateParser.cs#L8-L9",
+    "title": "Source of Delivery.DeliveryDateParser.Parse at df02d05344",
+    "summary": "method Delivery.DeliveryDateParser.Parse in src/Delivery/DeliveryDateParser.cs, lines 8-9.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:34.002324+00:00",
+    "excerpt": "    8      public static DateOnly Parse(string value, CultureInfo requestCulture) =>\n    9          DateOnly.Parse(value.Trim(), requestCulture);",
+    "metadata": {
+      "rank": 1,
+      "commit": "df02d05344c3b117da6931d33fbce87bc00eabcf",
+      "symbol": {
+        "kind": "method",
+        "name": "Parse",
+        "path": "src/Delivery/DeliveryDateParser.cs",
+        "endLine": 9,
+        "language": "C#",
+        "container": "Delivery.DeliveryDateParser",
+        "startLine": 8,
+        "qualifiedName": "Delivery.DeliveryDateParser.Parse"
+      },
+      "changedBy": [
+        "df02d05344c3b117da6931d33fbce87bc00eabcf"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "bf6ea987-b88b-4f26-8421-b53363677373",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b05@df02d05344c3b117da6931d33fbce87bc00eabcf",
+    "title": "Commit df02d05344: Use the request culture for dates",
+    "summary": "Committed 2026-11-18T07:30:00+00:00 (35 minutes before the incident start) by Dana Ops. Changed 1 file(s): src/Delivery/DeliveryDateParser.cs. Changes lines inside Delivery.DeliveryDateParser.Parse, named by stack frames in the logs.",
+    "occurredAt": "2026-11-18T07:30:00+00:00",
+    "collectedAt": "2026-12-20T17:42:34.002324+00:00",
+    "excerpt": "diff --git a/src/Delivery/DeliveryDateParser.cs b/src/Delivery/DeliveryDateParser.cs\nindex 7e3d065..48de0b7 100644\n--- a/src/Delivery/DeliveryDateParser.cs\n+++ b/src/Delivery/DeliveryDateParser.cs\n@@ -4,7 +4,7 @@ namespace Delivery;\n \n public static class DeliveryDateParser\n {\n-    // Clients send dates as day/month/year.\n+    // Parse dates the way the customer's own locale writes them.\n     public static DateOnly Parse(string value, CultureInfo requestCulture) =>\n-        DateOnly.ParseExact(value.Trim(), \"dd/MM/yyyy\", CultureInfo.InvariantCulture);\n+        DateOnly.Parse(value.Trim(), requestCulture);\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "df02d05344c3b117da6931d33fbce87bc00eabcf",
+      "parents": [
+        "342b8cbf752b26d7fa573108ab9955823b37ba15"
+      ],
+      "committedAt": "2026-11-18T07:30:00+00:00",
+      "filesChanged": [
+        "src/Delivery/DeliveryDateParser.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "Delivery.DeliveryDateParser.Parse"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "fa7f3e51-718c-461b-8c9e-0b1fbbf5a36f",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b05@342b8cbf752b26d7fa573108ab9955823b37ba15",
+    "title": "Commit 342b8cbf75: Expose the delivery window length",
+    "summary": "Committed 2026-11-17T11:00:00+00:00 (21 hours before the incident start) by Lee Builder. Changed 1 file(s): src/Delivery/DeliveryWindow.cs.",
+    "occurredAt": "2026-11-17T11:00:00+00:00",
+    "collectedAt": "2026-12-20T17:42:34.002324+00:00",
+    "excerpt": "diff --git a/src/Delivery/DeliveryWindow.cs b/src/Delivery/DeliveryWindow.cs\nindex d23e193..36446d0 100644\n--- a/src/Delivery/DeliveryWindow.cs\n+++ b/src/Delivery/DeliveryWindow.cs\n@@ -8,5 +8,7 @@ public sealed record DeliveryWindow(DateOnly Earliest, DateOnly Latest)\n         return new(ordered.AddDays(minDays), ordered.AddDays(maxDays));\n     }\n \n+    public int LengthInDays => Latest.DayNumber - Earliest.DayNumber + 1;\n+\n     public bool Contains(DateOnly day) => day >= Earliest && day <= Latest;\n }\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Lee Builder",
+      "commit": "342b8cbf752b26d7fa573108ab9955823b37ba15",
+      "parents": [
+        "ec9bc1e0edbb9f515da5c6bde9f744f901ffc9c7"
+      ],
+      "committedAt": "2026-11-17T11:00:00+00:00",
+      "filesChanged": [
+        "src/Delivery/DeliveryWindow.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "08942476-3ee0-4c3d-841f-c91137557302",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/744601cd-88ca-40fa-a143-0e996be5f58e",
+    "title": "Tests pass at df02d05344 and at its parent",
+    "summary": "dotnet-test on tests/Delivery.Tests/Delivery.Tests.csproj. Suspect df02d05344: 4 passed, 0 failed, 0 skipped. Parent 342b8cbf75: 4 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:43.412384+00:00",
+    "excerpt": "  Determining projects to restore...\n  Restored /work/run-744601cd-88ca-40fa-a143-0e996be5f58e-8pru83hn/src/Delivery/Delivery.csproj (in 55 ms).\n  Restored /work/run-744601cd-88ca-40fa-a143-0e996be5f58e-8pru83hn/tests/Delivery.Tests/Delivery.Tests.csproj (in 97 ms).\n  Delivery -> /work/run-744601cd-88ca-40fa-a143-0e996be5f58e-8pru83hn/src/Delivery/bin/Debug/net10.0/Delivery.dll\n  Delivery.Tests -> /work/run-744601cd-88ca-40fa-a143-0e996be5f58e-8pru83hn/tests/Delivery.Tests/bin/Debug/net10.0/Delivery.Tests.dll\nTest run for /work/run-744601cd-88ca-40fa-a143-0e996be5f58e-8pru83hn/tests/Delivery.Tests/bin/Debug/net10.0/Delivery.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.16)\n[xUnit.net 00:00:00.04]   Discovering: Delivery.Tests\n[xUnit.net 00:00:00.07]   Discovered:  Delivery.Tests\n[xUnit.net 00:00:00.07]   Starting:    Delivery.Tests\n[xUnit.net 00:00:00.12]   Finished:    Delivery.Tests\n  Passed DeliveryWindowTests.Window_contains_its_own_days [2 ms]\n  Passed DeliveryWindowTests.Window_starts_and_ends_relative_to_the_order_date [2 ms]\n  Passed DeliveryWindowTests.Earliest_after_latest_is_rejected [< 1 ms]\n  Passed DeliveryWindowTests.Dates_from_us_clients_are_parsed [5 ms]\n\nTest Run Successful.\nTotal tests: 4\n     Passed: 4\n Total time: 0.5240 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "metadata": {
+      "plan": "xUnit detected in tests/Delivery.Tests/Delivery.Tests.csproj (PackageReference xunit)",
+      "rank": 0,
+      "runner": "dotnet-test",
+      "target": "tests/Delivery.Tests/Delivery.Tests.csproj",
+      "outcome": "both_pass",
+      "testRunIds": [
+        "744601cd-88ca-40fa-a143-0e996be5f58e",
+        "8100b998-ca85-44e6-ad28-f6c3eb8f82c7"
+      ],
+      "newlyFailing": [],
+      "parentCommit": "342b8cbf752b26d7fa573108ab9955823b37ba15",
+      "suspectCommit": "df02d05344c3b117da6931d33fbce87bc00eabcf",
+      "failedAtSuspect": []
+    },
+    "reliability": 0.7,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8c39470a-1051-47c7-b0ff-eb5751a676d7",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from delivery in the 24 hours before commit df02d05344",
+    "summary": "542 records from delivery exist between 2026-11-17T07:30:00+00:00 and 2026-11-18T07:30:00+00:00; 0 match the error pattern \"Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String <str> was not recognized as a valid DateOnly. at System.DateOnly.Parse(String s, IFormatProvider provider) at\".",
+    "occurredAt": "2026-11-18T07:30:00+00:00",
+    "collectedAt": "2026-12-20T17:42:43.417006+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "df02d05344c3b117da6931d33fbce87bc00eabcf",
+      "pattern": "Unhandled exception while handling POST /api/delivery/slot: System.FormatException: String <str> was not recognized as a valid DateOnly. at System.DateOnly.Parse(String s, IFormatProvider provider) at Delivery.DeliveryDateParser.Parse(String value, CultureInfo requestCulture) at Microsoft.AspNetCor\u2026",
+      "service": "delivery",
+      "windowEnd": "2026-11-18T07:30:00+00:00",
+      "windowStart": "2026-11-17T07:30:00+00:00",
+      "recordsInWindow": 542,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]
