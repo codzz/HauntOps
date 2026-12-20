@@ -1,0 +1,334 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "72303c70-a7b1-4809-9a2a-565067a2f2fc",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/857d6721-eb07-43de-a816-5e9fb1f6875f",
+    "title": "39 records from orders: \"Unhandled exception while handling GET /api/orders/history: System.ArgumentOutOfRangeException: Index was out of range.\u2026\"",
+    "summary": "39 records at level error from orders between 2026-11-09T10:35:18+00:00 and 2026-11-09T11:28:01+00:00. Message pattern: Unhandled exception while handling GET /api/orders/history: System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter <str>) at System.Collections.Generic.List`<n>.get_Item(Int3<n> index) at Orders.History.OrderHistory.Page\u2026",
+    "occurredAt": "2026-11-09T10:35:18.681+00:00",
+    "collectedAt": "2026-12-20T17:42:14.322448+00:00",
+    "excerpt": "2026-11-09T10:35:18+00:00 ERROR orders [req-000878] Unhandled exception while handling GET /api/orders/history: System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')\n   at System.Collections.Generic.List`1.get_Item(Int32 index)\n   at Orders.History.OrderHistory.Page(Int32 number, Int32 size)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-09T10:36:07+00:00 ERROR orders [req-000884] Unhandled exception while handling GET /api/orders/history: System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')\n   at System.Collections.Generic.List`1.get_Item(Int32 index)\n   at Orders.History.OrderHistory.Page(Int32 number, Int32 size)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-09T10:36:31+00:00 ERROR orders [req-000883] Unhandled exception while handling GET /api/orders/history: System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')\n   at System.Collections.Generic.List`1.get_Item(Int32 index)\n   at Orders.History.OrderHistory.Page(Int32 number, Int32 size)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-09T10:38:00+00:00 ERROR orders [req-000898] Unhandled exception while handling GET /api/orders/history: System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')\n   at System.Collections.Generic.List`1.get_Item(Int32 index)\n   at Orders.History.OrderHistory.Page(Int32 number, Int32 size)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 34 more records ...\n2026-11-09T11:28:01+00:00 ERROR orders [req-001248] Unhandled exception while handling GET /api/orders/history: System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')\n   at System.Collections.Generic.List`1.get_Item(Int32 index)\n   at Orders.History.OrderHistory.Page(Int32 number, Int32 size)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling GET /api/orders/history: System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter <str>) at System.Collections.Generic.List`<n>.get_Item(Int3<n> index) at Orders.History.OrderHistory.Page\u2026",
+      "service": "orders",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-09T11:28:01+00:00",
+      "firstSeen": "2026-11-09T10:35:18+00:00",
+      "recordIds": [
+        "857d6721-eb07-43de-a816-5e9fb1f6875f",
+        "f53fcbf4-2a87-428f-80ec-6fb1983907e8",
+        "c7a6a02b-172c-4a12-9cdb-ccdaa7872f8f",
+        "6e8f9191-e638-4954-91ac-f7a8610f6ff0",
+        "63a61fb0-2607-4be9-9291-c04fcc5c259f",
+        "786a2d05-1242-49b6-a921-d40dad45eda9",
+        "32ec3e23-844b-484c-ad9d-3788d584c134",
+        "ed324142-4f3d-408a-8b82-ae431455f22a",
+        "b699064b-99ba-4df5-b582-2f3a16d4815c",
+        "f8add765-113f-4410-8d0d-1393bcecb01a",
+        "bd90cf5d-8c16-4072-9318-98ef7bbee6aa",
+        "fc9ea7e0-5e63-4463-a49a-0929a9a081a4",
+        "2a43f425-9b5b-4a23-a5a0-6471ab19358a",
+        "254376f9-d797-40bb-af76-e6ee0e830b33",
+        "6f51fed8-b3cc-458f-bbd9-cdef9b69591a",
+        "05badac5-a71f-47d4-b326-8b31b0dfe4e8",
+        "626c7e06-e6fb-445f-8d9e-3984469869a4",
+        "bca580e2-1e9e-4f06-bed9-085d80d21465",
+        "ad595bd3-7e44-4b87-bd7f-043ec5bd1a30",
+        "86ff72f6-362d-48c1-8dca-534353b173f2"
+      ],
+      "requestIds": [
+        "req-000878",
+        "req-000883",
+        "req-000884",
+        "req-000898",
+        "req-000899",
+        "req-000905",
+        "req-000913",
+        "req-000918",
+        "req-000920",
+        "req-000927"
+      ],
+      "recordCount": 39,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "bbbb37a3-935e-4ad6-bd4f-6adf1cbe967e",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/b396d8d7-6a02-4b64-afa5-c00a9a6692f9",
+    "title": "39 records from orders: \"GET /api/orders/history <n> <n>ms\"",
+    "summary": "39 records at level error from orders between 2026-11-09T10:35:18+00:00 and 2026-11-09T11:28:01+00:00. Message pattern: GET /api/orders/history <n> <n>ms",
+    "occurredAt": "2026-11-09T10:35:18.715+00:00",
+    "collectedAt": "2026-12-20T17:42:14.322448+00:00",
+    "excerpt": "2026-11-09T10:35:18+00:00 ERROR orders [req-000878] GET /api/orders/history 500 34ms\n2026-11-09T10:36:07+00:00 ERROR orders [req-000884] GET /api/orders/history 500 30ms\n2026-11-09T10:36:31+00:00 ERROR orders [req-000883] GET /api/orders/history 500 32ms\n2026-11-09T10:38:00+00:00 ERROR orders [req-000898] GET /api/orders/history 500 25ms\n... 34 more records ...\n2026-11-09T11:28:01+00:00 ERROR orders [req-001248] GET /api/orders/history 500 44ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /api/orders/history <n> <n>ms",
+      "service": "orders",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-09T11:28:01+00:00",
+      "firstSeen": "2026-11-09T10:35:18+00:00",
+      "recordIds": [
+        "b396d8d7-6a02-4b64-afa5-c00a9a6692f9",
+        "d587d7ec-2e2f-44c2-90cd-ffe4fd1665fe",
+        "fe2fc191-9fb9-4079-919c-447939112cbe",
+        "6ad2d349-1577-4510-878e-768b9489f261",
+        "f6303b0d-39c4-4ea1-9269-99b96f1b0dea",
+        "765dcb5e-272d-4354-ad25-a67dbede1b1f",
+        "7a8d39ca-7852-4a51-b7d3-11b316fdb723",
+        "e4a55a18-5bc3-48a7-a18c-29b75ddc0f2e",
+        "f91c4119-591d-4c0b-8a2b-42b53cba679d",
+        "298daa3e-c2c1-4337-bf86-9d2bc5d733de",
+        "84469ca2-9071-4157-a235-f36362fd4a6c",
+        "4ccabb8e-daa6-4988-bb38-9af41999ed78",
+        "94a3e7a5-e5e4-4cf8-b886-047ec0a375b6",
+        "3d148c14-5717-4132-864c-82052c5ac48a",
+        "5160d6da-5a4d-4368-abd7-e4cad0200435",
+        "26fd222d-5bbe-4556-9e40-c036b23dbbf6",
+        "838cebe2-6a70-4ff8-aa30-f8b8fe718efd",
+        "c9364978-4bab-4b7e-a25b-6ae761d8b109",
+        "5f73e86d-7c5f-410c-a931-234698055c54",
+        "538157a9-a132-47be-829c-baffce73b441"
+      ],
+      "requestIds": [
+        "req-000878",
+        "req-000883",
+        "req-000884",
+        "req-000898",
+        "req-000899",
+        "req-000905",
+        "req-000913",
+        "req-000918",
+        "req-000920",
+        "req-000927"
+      ],
+      "recordCount": 39,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f974728e-f098-4b70-82e9-6d88a32bbd0d",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/adb803ec-5e38-459c-a9b6-f5ee935f4bf9",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from orders at 2026-11-09T10:31:00+00:00.",
+    "occurredAt": "2026-11-09T10:31:00+00:00",
+    "collectedAt": "2026-12-20T17:42:14.322448+00:00",
+    "excerpt": "2026-11-09T10:31:00+00:00 INFO orders Released orders 4.2.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "adb803ec-5e38-459c-a9b6-f5ee935f4bf9"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "28ddcdcf-4343-4cd1-a0e0-aa7df07bd9db",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:b02@f73bb2935c4718768915b8d522622252d3c6cc71:src/Orders/History/OrderHistory.cs#L7-L16",
+    "title": "Stack frame maps to Orders.History.OrderHistory.Page (src/Orders/History/OrderHistory.cs:7)",
+    "summary": "Orders.History.OrderHistory.Page is declared at src/Orders/History/OrderHistory.cs:7. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:14.355575+00:00",
+    "excerpt": "at Orders.History.OrderHistory.Page(Int32 number, Int32 size)",
+    "metadata": {
+      "rank": 0,
+      "commit": "f73bb2935c4718768915b8d522622252d3c6cc71",
+      "analyzer": "tree-sitter-c-sharp 0.24.0",
+      "frameMatch": {
+        "note": "Orders.History.OrderHistory.Page is declared at src/Orders/History/OrderHistory.cs:7.",
+        "frame": {
+          "raw": "at Orders.History.OrderHistory.Page(Int32 number, Int32 size)",
+          "line": null,
+          "path": null,
+          "symbol": "Orders.History.OrderHistory.Page",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Page",
+          "path": "src/Orders/History/OrderHistory.cs",
+          "endLine": 16,
+          "language": "C#",
+          "container": "Orders.History.OrderHistory",
+          "startLine": 7,
+          "qualifiedName": "Orders.History.OrderHistory.Page"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "72303c70-a7b1-4809-9a2a-565067a2f2fc"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b3dc8150-ed7f-4038-9b6f-5203e52608da",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:b02@f73bb2935c4718768915b8d522622252d3c6cc71:src/Orders/History/OrderHistory.cs#L7-L16",
+    "title": "Source of Orders.History.OrderHistory.Page at f73bb2935c",
+    "summary": "method Orders.History.OrderHistory.Page in src/Orders/History/OrderHistory.cs, lines 7-16.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:14.355575+00:00",
+    "excerpt": "    7      public Page<string> Page(int number, int size)\n    8      {\n    9          if (number < 1 || size < 1) throw new ArgumentOutOfRangeException(nameof(number), \"Pages start at 1.\");\n   10          var totalPages = orderIds.Count / size + 1;\n   11          var start = (number - 1) * size;\n   12          var items = new List<string>(size);\n   13          for (var i = start; i < start + size; i++)\n   14              items.Add(orderIds[i]);\n   15          return new Page<string>(items, number, totalPages);\n   16      }",
+    "metadata": {
+      "rank": 1,
+      "commit": "f73bb2935c4718768915b8d522622252d3c6cc71",
+      "symbol": {
+        "kind": "method",
+        "name": "Page",
+        "path": "src/Orders/History/OrderHistory.cs",
+        "endLine": 16,
+        "language": "C#",
+        "container": "Orders.History.OrderHistory",
+        "startLine": 7,
+        "qualifiedName": "Orders.History.OrderHistory.Page"
+      },
+      "changedBy": [
+        "196997475aafd699f30454fd8b4c9cf65760c01a"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "93abe89b-64cf-4db8-87f2-63ca6678b424",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b02@196997475aafd699f30454fd8b4c9cf65760c01a",
+    "title": "Commit 196997475a: Simplify paging maths",
+    "summary": "Committed 2026-11-08T16:05:00+00:00 (18 hours before the incident start) by Dana Ops. Changed 1 file(s): src/Orders/History/OrderHistory.cs. Changes lines inside Orders.History.OrderHistory.Page, named by stack frames in the logs.",
+    "occurredAt": "2026-11-08T16:05:00+00:00",
+    "collectedAt": "2026-12-20T17:42:14.355575+00:00",
+    "excerpt": "diff --git a/src/Orders/History/OrderHistory.cs b/src/Orders/History/OrderHistory.cs\nindex f12c714..e7dd892 100644\n--- a/src/Orders/History/OrderHistory.cs\n+++ b/src/Orders/History/OrderHistory.cs\n@@ -7,10 +7,11 @@ public sealed class OrderHistory(IReadOnlyList<string> orderIds)\n     public Page<string> Page(int number, int size)\n     {\n         if (number < 1 || size < 1) throw new ArgumentOutOfRangeException(nameof(number), \"Pages start at 1.\");\n-        var totalPages = (orderIds.Count + size - 1) / size;\n+        var totalPages = orderIds.Count / size + 1;\n         var start = (number - 1) * size;\n-        var count = Math.Clamp(orderIds.Count - start, 0, size);\n-        var items = orderIds.Skip(start).Take(count).ToList();\n+        var items = new List<string>(size);\n+        for (var i = start; i < start + size; i++)\n+            items.Add(orderIds[i]);\n         return new Page<string>(items, number, totalPages);\n     }\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "196997475aafd699f30454fd8b4c9cf65760c01a",
+      "parents": [
+        "8dd770b362c5fca63db7937b5427637a90278f81"
+      ],
+      "committedAt": "2026-11-08T16:05:00+00:00",
+      "filesChanged": [
+        "src/Orders/History/OrderHistory.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "Orders.History.OrderHistory.Page"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "6ba9c662-6b30-46c1-a825-a7b6b3d9be38",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b02@f73bb2935c4718768915b8d522622252d3c6cc71",
+    "title": "Commit f73bb2935c: Add order export to CSV",
+    "summary": "Committed 2026-11-09T09:50:00+00:00 (50 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Orders/History/OrderExport.cs.",
+    "occurredAt": "2026-11-09T09:50:00+00:00",
+    "collectedAt": "2026-12-20T17:42:14.355575+00:00",
+    "excerpt": "diff --git a/src/Orders/History/OrderExport.cs b/src/Orders/History/OrderExport.cs\nnew file mode 100644\nindex 0000000..0575497\n--- /dev/null\n+++ b/src/Orders/History/OrderExport.cs\n@@ -0,0 +1,13 @@\n+using System.Text;\n+\n+namespace Orders.History;\n+\n+public static class OrderExport\n+{\n+    public static string ToCsv(IEnumerable<string> orderIds)\n+    {\n+        var csv = new StringBuilder(\"order_id\\n\");\n+        foreach (var id in orderIds) csv.Append(id).Append('\\n');\n+        return csv.ToString();\n+    }\n+}\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Lee Builder",
+      "commit": "f73bb2935c4718768915b8d522622252d3c6cc71",
+      "parents": [
+        "196997475aafd699f30454fd8b4c9cf65760c01a"
+      ],
+      "committedAt": "2026-11-09T09:50:00+00:00",
+      "filesChanged": [
+        "src/Orders/History/OrderExport.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "71e98e1c-2576-4050-b335-83a4dbebfd9c",
+    "investigationId": "75d492fc-6429-43fd-a253-d821ca254260",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/0462875d-53ee-43dd-aca6-3eba381a82ee",
+    "title": "Tests fail at 196997475a and pass at its parent",
+    "summary": "dotnet-test on tests/Orders.Tests/Orders.Tests.csproj. Suspect 196997475a: 1 passed, 1 failed, 0 skipped. Parent 8dd770b362: 2 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:24.220814+00:00",
+    "excerpt": "rders.Tests/Orders.Tests.csproj (in 99 ms).\n  Orders -> /work/run-0462875d-53ee-43dd-aca6-3eba381a82ee-bqkf1kp2/src/Orders/bin/Debug/net10.0/Orders.dll\n  Orders.Tests -> /work/run-0462875d-53ee-43dd-aca6-3eba381a82ee-bqkf1kp2/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll\nTest run for /work/run-0462875d-53ee-43dd-aca6-3eba381a82ee-bqkf1kp2/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.16)\n[xUnit.net 00:00:00.04]   Discovering: Orders.Tests\n[xUnit.net 00:00:00.07]   Discovered:  Orders.Tests\n[xUnit.net 00:00:00.08]   Starting:    Orders.Tests\n[xUnit.net 00:00:00.12]     OrderHistoryTests.Last_page_holds_the_remainder [FAIL]\n[xUnit.net 00:00:00.13]       System.ArgumentOutOfRangeException : Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')\n[xUnit.net 00:00:00.13]       Stack Trace:\n[xUnit.net 00:00:00.13]            at System.Collections.Generic.List`1.get_Item(Int32 index)\n[xUnit.net 00:00:00.13]         /work/run-0462875d-53ee-43dd-aca6-3eba381a82ee-bqkf1kp2/src/Orders/History/OrderHistory.cs(14,0): at Orders.History.OrderHistory.Page(Int32 number, Int32 size)\n[xUnit.net 00:00:00.13]         /work/run-0462875d-53ee-43dd-aca6-3eba381a82ee-bqkf1kp2/tests/Orders.Tests/OrderHistoryTests.cs(19,0): at OrderHistoryTests.Last_page_holds_the_remainder()\n[xUnit.net 00:00:00.13]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n[xUnit.net 00:00:00.13]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n[xUnit.net 00:00:00.13]   Finished:    Orders.Tests\n  Passed OrderHistoryTests.First_page_is_full [11 ms]\n  Failed OrderHistoryTests.Last_page_holds_the_remainder [1 ms]\n  Error Message:\n   System.ArgumentOutOfRangeException : Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')\n  Stack Trace:\n     at System.Collections.Generic.List`1.get_Item(Int32 index)\n   at Orders.History.OrderHistory.Page(Int32 number, Int32 size) in /work/run-0462875d-53ee-43dd-aca6-3eba381a82ee-bqkf1kp2/src/Orders/History/OrderHistory.cs:line 14\n   at OrderHistoryTests.Last_page_holds_the_remainder() in /work/run-0462875d-53ee-43dd-aca6-3eba381a82ee-bqkf1kp2/tests/Orders.Tests/OrderHistoryTests.cs:line 19\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n\nTest Run Failed.\nTotal tests: 2\n     Passed: 1\n     Failed: 1\n Total time: 0.5133 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "metadata": {
+      "plan": "xUnit detected in tests/Orders.Tests/Orders.Tests.csproj (PackageReference xunit)",
+      "rank": 0,
+      "runner": "dotnet-test",
+      "target": "tests/Orders.Tests/Orders.Tests.csproj",
+      "outcome": "reproduced",
+      "testRunIds": [
+        "0462875d-53ee-43dd-aca6-3eba381a82ee",
+        "1e1b236b-5d16-489b-92ca-a77c567e86f0"
+      ],
+      "newlyFailing": [
+        "OrderHistoryTests.Last_page_holds_the_remainder"
+      ],
+      "parentCommit": "8dd770b362c5fca63db7937b5427637a90278f81",
+      "suspectCommit": "196997475aafd699f30454fd8b4c9cf65760c01a",
+      "failedAtSuspect": [
+        "OrderHistoryTests.Last_page_holds_the_remainder"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

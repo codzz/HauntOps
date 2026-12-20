@@ -99,6 +99,16 @@ def _ts(dt: datetime) -> str:
     return dt.isoformat(timespec="seconds")
 
 
+KIND_ORDER = ("code_change", "deployment", "other_change", "outside_repository")
+
+
+def _rank_key(d: Draft) -> tuple[float, int, float, str]:
+    """Higher score first, then kind. Equal scores of one kind go to the most recent commit, the change closest to the
+    incident, then to the lower commit id, so the order never depends on the order the evidence arrived in."""
+    committed = max((e.occurred_at for e in d.supporting if e.type == "Commit" and e.occurred_at), default=None)
+    return (-d.score, KIND_ORDER.index(d.kind), -committed.timestamp() if committed else 0.0, d.commit or "")
+
+
 def _dedupe(rows: list[EvidenceRow]) -> list[EvidenceRow]:
     seen: set[str] = set()
     return [r for r in rows if not (r.id in seen or seen.add(r.id))]  # type: ignore[func-returns-value]
@@ -328,7 +338,7 @@ def analyse(
         else:
             d.status = "Proposed"
 
-    ranked = sorted(drafts, key=lambda d: (-d.score, ["code_change", "deployment", "other_change", "outside_repository"].index(d.kind)))
+    ranked = sorted(drafts, key=_rank_key)
     hypotheses = []
     for rank, d in enumerate(ranked, start=1):
         hypotheses.append({

@@ -1,0 +1,124 @@
+[
+  {
+    "id": "f873ce06-6390-4900-b664-b1d9ba9c5d19",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit df02d05344 changed Delivery.DeliveryDateParser.Parse, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 2.8,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.40 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 2.80.",
+    "status": "Proposed",
+    "affectedServices": [
+      "delivery"
+    ],
+    "verificationPlan": [
+      "Review the diff of df02d05344 for Delivery.DeliveryDateParser.Parse.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure."
+    ],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "bf6ea987-b88b-4f26-8421-b53363677373",
+      "c4cb4c1d-3b58-4395-a852-cc24cd1bf24e",
+      "e1deb1d8-6886-47b4-87b7-841dc1de5372",
+      "8c39470a-1051-47c7-b0ff-eb5751a676d7"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "4633a717-4220-4040-bb6f-e31ee64e8f5b",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "delivery"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "ff9e0e22-dc7a-4641-8279-8d919c224723",
+      "26c69491-562c-45e4-a31b-8a8ce131b022"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "0a2e1125-02f1-4432-a891-f3527d58023a",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 342b8cbf75 (\"Expose the delivery window length\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.5,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.40 (Analyzer). Score = 0.50.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 342b8cbf75 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "fa7f3e51-718c-461b-8c9e-0b1fbbf5a36f"
+    ],
+    "contradictingEvidenceIds": [
+      "c4cb4c1d-3b58-4395-a852-cc24cd1bf24e"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "e68fc979-f01f-4dc8-b48f-b25370ed3486",
+    "investigationId": "b094193a-6bef-42db-92eb-cadbf7514923",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.5,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.40 (Analyzer). Score = 0.50.",
+    "status": "Challenged",
+    "affectedServices": [
+      "delivery"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "26c69491-562c-45e4-a31b-8a8ce131b022"
+    ],
+    "contradictingEvidenceIds": [
+      "c4cb4c1d-3b58-4395-a852-cc24cd1bf24e"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

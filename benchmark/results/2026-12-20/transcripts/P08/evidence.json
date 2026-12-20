@@ -1,0 +1,310 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "32d7c99c-bcae-418c-8f99-6b449723df90",
+    "investigationId": "c58d60b7-f6f8-4a30-8b9a-770071e47331",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/f6a00610-503f-4d0c-99cc-a84a3831e786",
+    "title": "52 records from exports: \"Export failed Traceback (most recent call last): File <str>, line <n>, in write_csv with target.open(<str>, newline=<st\u2026\"",
+    "summary": "52 records at level error from exports between 2026-11-24T12:08:49+00:00 and 2026-11-24T12:59:03+00:00. Message pattern: Export failed Traceback (most recent call last): File <str>, line <n>, in write_csv with target.open(<str>, newline=<str>, encoding=<str>) as handle: OSError: [Errno <n>] No space left on device: <str>",
+    "occurredAt": "2026-11-24T12:08:49.978+00:00",
+    "collectedAt": "2026-12-20T17:43:04.164662+00:00",
+    "excerpt": "2026-11-24T12:08:49+00:00 ERROR exports [req-000369] Export failed\nTraceback (most recent call last):\n  File \"/srv/app/exports/export.py\", line 7, in write_csv\n    with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\nOSError: [Errno 28] No space left on device: '/data/exports/orders.csv'\n2026-11-24T12:09:55+00:00 ERROR exports [req-000370] Export failed\nTraceback (most recent call last):\n  File \"/srv/app/exports/export.py\", line 7, in write_csv\n    with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\nOSError: [Errno 28] No space left on device: '/data/exports/orders.csv'\n2026-11-24T12:10:04+00:00 ERROR exports [req-000371] Export failed\nTraceback (most recent call last):\n  File \"/srv/app/exports/export.py\", line 7, in write_csv\n    with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\nOSError: [Errno 28] No space left on device: '/data/exports/orders.csv'\n2026-11-24T12:11:11+00:00 ERROR exports [req-000372] Export failed\nTraceback (most recent call last):\n  File \"/srv/app/exports/export.py\", line 7, in write_csv\n    with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\nOSError: [Errno 28] No space left on device: '/data/exports/orders.csv'\n... 47 more records ...\n2026-11-24T12:59:03+00:00 ERROR exports [req-000420] Export failed\nTraceback (most recent call last):\n  File \"/srv/app/exports/export.py\", line 7, in write_csv\n    with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\nOSError: [Errno 28] No space left on device: '/data/exports/orders.csv'",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Export failed Traceback (most recent call last): File <str>, line <n>, in write_csv with target.open(<str>, newline=<str>, encoding=<str>) as handle: OSError: [Errno <n>] No space left on device: <str>",
+      "service": "exports",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-24T12:59:03+00:00",
+      "firstSeen": "2026-11-24T12:08:49+00:00",
+      "recordIds": [
+        "f6a00610-503f-4d0c-99cc-a84a3831e786",
+        "9f0c4201-21a6-4c96-b336-a77de7fc4434",
+        "f615e460-47a9-4dfc-bbde-c906236235ce",
+        "ca24d52e-4fdc-4129-8d2d-d26f14328286",
+        "5b58419f-05fa-4330-b611-aea1d55616fa",
+        "91480ffb-d2a6-4426-96a0-d7054ee68418",
+        "128d09b4-36fe-4958-b3c5-09ba69a07a7b",
+        "eb74f762-0556-41b1-a54a-5a8bcb98bb7d",
+        "55f7bfc6-7750-4138-9515-d9384aad9d14",
+        "9cbe5643-87ef-4334-87f7-0f93d13e2e6a",
+        "12158317-e892-4eda-af61-33805de425aa",
+        "548336cf-e05b-4e06-a639-5fe92490ec00",
+        "ec7fd8dc-2d3e-4ea8-8b84-f9da8ac1b230",
+        "94d41fc5-68e7-43ea-b262-7104aa040d44",
+        "f2c5ba0b-d209-4d97-9a0f-18d842780c42",
+        "88e09ed8-fc39-4ec6-b61e-3db706bd1398",
+        "2bce48d5-829c-4340-9554-ddccc266f529",
+        "417f827d-acb7-4db9-8a84-2d63b3186fbc",
+        "70040c44-b710-4596-b2eb-78ed83e822ba",
+        "36f32f23-661a-4620-9e16-5356ae92b1cd"
+      ],
+      "requestIds": [
+        "req-000369",
+        "req-000370",
+        "req-000371",
+        "req-000372",
+        "req-000373",
+        "req-000374",
+        "req-000375",
+        "req-000376",
+        "req-000377",
+        "req-000378"
+      ],
+      "recordCount": 52,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d33a9f1c-f40d-4e32-9f69-2a9dd8ccd997",
+    "investigationId": "c58d60b7-f6f8-4a30-8b9a-770071e47331",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/36bd5477-e367-497e-9569-14a5e2311997",
+    "title": "52 records from exports: \"POST /exports <n> <n>ms\"",
+    "summary": "52 records at level error from exports between 2026-11-24T12:08:50+00:00 and 2026-11-24T12:59:03+00:00. Message pattern: POST /exports <n> <n>ms",
+    "occurredAt": "2026-11-24T12:08:50.038+00:00",
+    "collectedAt": "2026-12-20T17:43:04.164662+00:00",
+    "excerpt": "2026-11-24T12:08:50+00:00 ERROR exports [req-000369] POST /exports 500 60ms\n2026-11-24T12:09:55+00:00 ERROR exports [req-000370] POST /exports 500 27ms\n2026-11-24T12:10:04+00:00 ERROR exports [req-000371] POST /exports 500 32ms\n2026-11-24T12:11:11+00:00 ERROR exports [req-000372] POST /exports 500 19ms\n... 47 more records ...\n2026-11-24T12:59:03+00:00 ERROR exports [req-000420] POST /exports 500 51ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /exports <n> <n>ms",
+      "service": "exports",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-24T12:59:03+00:00",
+      "firstSeen": "2026-11-24T12:08:50+00:00",
+      "recordIds": [
+        "36bd5477-e367-497e-9569-14a5e2311997",
+        "44bcb60b-f4a6-4279-a0c6-7191b01e6091",
+        "5f263850-5694-49bc-a705-45989a043547",
+        "d2d3dcab-b8a0-44e6-8ebc-c6b7797e2896",
+        "50986918-13e4-4d8f-bd28-4b3c607b9c7e",
+        "8cc0e4e6-2962-4041-bc5f-b3cd2af08108",
+        "99eaf63f-1ee9-4250-8e09-ba98743acec1",
+        "ae7eb1af-f604-44b4-a61b-7f6238e7f10b",
+        "12b5423f-b065-4068-bd3e-2be0ebbf7811",
+        "56457d4c-8caf-4fd5-a04e-fe26a094c21d",
+        "65904a5e-0760-4edc-88b1-bc6c0cf2b47d",
+        "6f2e0881-6dcb-4149-8de8-cc39d907c326",
+        "e3de8381-2952-4988-989e-c1bfcf2677d3",
+        "21f08bd4-b68a-4ea9-a0fb-703c9cee4b0a",
+        "6f8717ab-6d2e-41b4-9797-3dd872491e31",
+        "839249c4-79a2-44e7-b78c-4919b19d8e74",
+        "e1077acc-3ed0-4f2b-91fd-fc7043efb232",
+        "1184ff8b-1100-4cd0-85f0-e02c54cdd703",
+        "37faba05-fa93-44b7-a967-be0f6e7cd3ca",
+        "6e7a7524-1723-4dcb-a9f3-9664f2eca0ee"
+      ],
+      "requestIds": [
+        "req-000369",
+        "req-000370",
+        "req-000371",
+        "req-000372",
+        "req-000373",
+        "req-000374",
+        "req-000375",
+        "req-000376",
+        "req-000377",
+        "req-000378"
+      ],
+      "recordCount": 52,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "92df9849-3878-4ab2-9854-ae48062232d3",
+    "investigationId": "c58d60b7-f6f8-4a30-8b9a-770071e47331",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:p08@4183244bdb144739d4e07daadac7272c6d0fec4e:exports/export.py#L5-L11",
+    "title": "Stack frame maps to exports.export.write_csv (exports/export.py:5)",
+    "summary": "Line 7 of exports/export.py is inside exports.export.write_csv. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:04.195044+00:00",
+    "excerpt": "File \"/srv/app/exports/export.py\", line 7, in write_csv",
+    "metadata": {
+      "rank": 0,
+      "commit": "4183244bdb144739d4e07daadac7272c6d0fec4e",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 7 of exports/export.py is inside exports.export.write_csv.",
+        "frame": {
+          "raw": "File \"/srv/app/exports/export.py\", line 7, in write_csv",
+          "line": 7,
+          "path": "/srv/app/exports/export.py",
+          "symbol": "write_csv",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "write_csv",
+          "path": "exports/export.py",
+          "endLine": 11,
+          "language": "Python",
+          "container": "exports.export",
+          "startLine": 5,
+          "qualifiedName": "exports.export.write_csv"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "32d7c99c-bcae-418c-8f99-6b449723df90"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "322e385c-4023-497a-98aa-d4df738009d4",
+    "investigationId": "c58d60b7-f6f8-4a30-8b9a-770071e47331",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:p08@4183244bdb144739d4e07daadac7272c6d0fec4e:exports/export.py#L5-L11",
+    "title": "Source of exports.export.write_csv at 4183244bdb",
+    "summary": "function exports.export.write_csv in exports/export.py, lines 5-11.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:04.195044+00:00",
+    "excerpt": "    5  def write_csv(rows: list[dict], target: Path) -> Path:\n    6      target.parent.mkdir(parents=True, exist_ok=True)\n    7      with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\n    8          writer = csv.DictWriter(handle, fieldnames=list(rows[0]) if rows else [\"id\"])\n    9          writer.writeheader()\n   10          writer.writerows(rows)\n   11      return target",
+    "metadata": {
+      "rank": 1,
+      "commit": "4183244bdb144739d4e07daadac7272c6d0fec4e",
+      "symbol": {
+        "kind": "function",
+        "name": "write_csv",
+        "path": "exports/export.py",
+        "endLine": 11,
+        "language": "Python",
+        "container": "exports.export",
+        "startLine": 5,
+        "qualifiedName": "exports.export.write_csv"
+      },
+      "changedBy": [
+        "4183244bdb144739d4e07daadac7272c6d0fec4e"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8dbb9229-f23d-4768-93d9-39b70fe180ba",
+    "investigationId": "c58d60b7-f6f8-4a30-8b9a-770071e47331",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p08@4183244bdb144739d4e07daadac7272c6d0fec4e",
+    "title": "Commit 4183244bdb: Write exports as UTF-8",
+    "summary": "Committed 2026-11-24T08:55:00+00:00 (3 hours before the incident start) by Dana Ops. Changed 1 file(s): exports/export.py. Changes lines inside exports.export.write_csv, named by stack frames in the logs.",
+    "occurredAt": "2026-11-24T08:55:00+00:00",
+    "collectedAt": "2026-12-20T17:43:04.195044+00:00",
+    "excerpt": "diff --git a/exports/export.py b/exports/export.py\nindex 8ecdaff..8114827 100644\n--- a/exports/export.py\n+++ b/exports/export.py\n@@ -4,7 +4,7 @@ from pathlib import Path\n \n def write_csv(rows: list[dict], target: Path) -> Path:\n     target.parent.mkdir(parents=True, exist_ok=True)\n-    with target.open(\"w\", newline=\"\") as handle:\n+    with target.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\n         writer = csv.DictWriter(handle, fieldnames=list(rows[0]) if rows else [\"id\"])\n         writer.writeheader()\n         writer.writerows(rows)\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "4183244bdb144739d4e07daadac7272c6d0fec4e",
+      "parents": [
+        "b79df3619fb399aaccb8e8acff0e944dd03295c0"
+      ],
+      "committedAt": "2026-11-24T08:55:00+00:00",
+      "filesChanged": [
+        "exports/export.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "exports.export.write_csv"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "068d1bac-7695-4e6a-a9d3-46ad078d9172",
+    "investigationId": "c58d60b7-f6f8-4a30-8b9a-770071e47331",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/d0ff3bec-ff19-4c4d-91ef-459231f40702",
+    "title": "Tests pass at 4183244bdb and at its parent",
+    "summary": "pytest on the repository root. Suspect 4183244bdb: 2 passed, 0 failed, 0 skipped. Parent b79df3619f: 2 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:43:07.635845+00:00",
+    "excerpt": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "metadata": {
+      "plan": "pytest detected in pyproject.toml (dependency pytest)",
+      "rank": 0,
+      "runner": "pytest",
+      "target": "",
+      "outcome": "both_pass",
+      "testRunIds": [
+        "d0ff3bec-ff19-4c4d-91ef-459231f40702",
+        "45e61ac4-319f-47b3-8002-3b8d4670938f"
+      ],
+      "newlyFailing": [],
+      "parentCommit": "b79df3619fb399aaccb8e8acff0e944dd03295c0",
+      "suspectCommit": "4183244bdb144739d4e07daadac7272c6d0fec4e",
+      "failedAtSuspect": []
+    },
+    "reliability": 0.7,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "97ce82f2-3cf2-4a07-8abc-a11f2cdb32e1",
+    "investigationId": "c58d60b7-f6f8-4a30-8b9a-770071e47331",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "12 matching error record(s) from exports in the 24 hours before commit 4183244bdb",
+    "summary": "189 records from exports exist between 2026-11-23T08:55:00+00:00 and 2026-11-24T08:55:00+00:00; 12 match the error pattern \"Export failed Traceback (most recent call last): File <str>, line <n>, in write_csv with target.open(<str>, newline=<str>, encoding=<str>) as handle: OSError: [Errno <n>] No space left on device: <str\".",
+    "occurredAt": "2026-11-24T08:55:00+00:00",
+    "collectedAt": "2026-12-20T17:43:07.640762+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "4183244bdb144739d4e07daadac7272c6d0fec4e",
+      "pattern": "Export failed Traceback (most recent call last): File <str>, line <n>, in write_csv with target.open(<str>, newline=<str>, encoding=<str>) as handle: OSError: [Errno <n>] No space left on device: <str>",
+      "service": "exports",
+      "windowEnd": "2026-11-24T08:55:00+00:00",
+      "windowStart": "2026-11-23T08:55:00+00:00",
+      "recordsInWindow": 189,
+      "matchingRecordIds": [
+        "905db1f5-1037-49c9-899b-07ed51b72a49",
+        "888099e1-6517-440d-89f6-8cc14258cb24",
+        "6cba32e0-3429-4097-9ff6-17d3a61f37d6",
+        "e7ad8aff-7da3-4b18-b2b7-bd1cb2a97b31",
+        "e521db66-023e-47d5-b641-294f4a64e692",
+        "bd8f3ea5-d687-4c98-adfd-faef2f661d28",
+        "fd6b0cf9-6f72-4cc0-a791-fa35e2c2066d",
+        "b7d81462-d883-4e31-a943-bf8bef2b7a41",
+        "7b55d7ec-d1f5-4f43-8a4d-04cb886ede63",
+        "56211ed4-c49a-4f5b-b610-92daf047308f",
+        "23523825-6b9f-4adc-82a3-265968f30859",
+        "2b56b8ed-7d76-496e-b107-0fe48fb8db5f"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "Targeted log query by the analyst. Matching records were found. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

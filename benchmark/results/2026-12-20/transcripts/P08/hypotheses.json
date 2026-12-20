@@ -1,0 +1,66 @@
+[
+  {
+    "id": "5353a07c-d783-4d95-b9b2-e427d6e71a51",
+    "investigationId": "c58d60b7-f6f8-4a30-8b9a-770071e47331",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 4183244bdb changed exports.export.write_csv, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 1.8,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log). Contradicting: 0.85 (Log). Score = 1.80.",
+    "status": "Challenged",
+    "affectedServices": [
+      "exports"
+    ],
+    "verificationPlan": [
+      "Review the diff of 4183244bdb for exports.export.write_csv.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure.",
+      "Records with the same error pattern exist before the commit."
+    ],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "8dbb9229-f23d-4768-93d9-39b70fe180ba",
+      "92df9849-3878-4ab2-9854-ae48062232d3",
+      "32d7c99c-bcae-418c-8f99-6b449723df90"
+    ],
+    "contradictingEvidenceIds": [
+      "97ce82f2-3cf2-4a07-8abc-a11f2cdb32e1"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "d0a8504d-c159-457b-9806-14a67c55daad",
+    "investigationId": "c58d60b7-f6f8-4a30-8b9a-770071e47331",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "exports"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "d33a9f1c-f40d-4e32-9f69-2a9dd8ccd997"
+    ],
+    "contradictingEvidenceIds": [
+      "92df9849-3878-4ab2-9854-ae48062232d3"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

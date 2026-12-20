@@ -1,0 +1,122 @@
+[
+  {
+    "id": "180f5ca3-6e05-451d-b679-0ede11aa0dcd",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit e0e908641b changed cartTotal, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "cart"
+    ],
+    "verificationPlan": [
+      "Review the diff of e0e908641b for cartTotal.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "0e33f416-ae4b-4ad5-8f7e-7ba4b4dcb322",
+      "b7448ed9-c89c-4472-a85e-e55a2f5fb64b",
+      "7bbceb2c-13be-4004-8e46-dc2f43b4ae24",
+      "39b54b04-5cf1-406e-a5a0-1a0c9f848840"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "313ad699-1a03-4fca-b37a-b8d30f49eba6",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "cart"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "7d628515-bfae-475a-8bd4-2f05c09272e7",
+      "7bbceb2c-13be-4004-8e46-dc2f43b4ae24"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "0c1e1c1a-c72f-47bf-b25e-dea7d6594c65",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit f35030c96b (\"Format prices with their currency\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by f35030c96b runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "8119e69e-9f1a-4b40-9d3d-fcbcab47300e"
+    ],
+    "contradictingEvidenceIds": [
+      "b7448ed9-c89c-4472-a85e-e55a2f5fb64b"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "05befe23-0c75-4e20-814e-e2b5714ca52f",
+    "investigationId": "012c419e-42d3-45e1-8276-02c664a0cb17",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "cart"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "d0494ba8-50bd-46c1-b958-e4e3c9d22b38"
+    ],
+    "contradictingEvidenceIds": [
+      "b7448ed9-c89c-4472-a85e-e55a2f5fb64b"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

@@ -1,0 +1,362 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "9900e2a9-d18e-42f0-b57b-bd1a39232278",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/7b9cd0ec-09d3-4f5c-ac93-187eed9d64ff",
+    "title": "228 records from fulfilment: \"Unhandled error on POST /orders/route Traceback (most recent call last): File <str>, line <n>, in pick_warehouse region\u2026\"",
+    "summary": "228 records at level error from fulfilment between 2026-11-05T11:03:15+00:00 and 2026-11-05T11:59:24+00:00. Message pattern: Unhandled error on POST /orders/route Traceback (most recent call last): File <str>, line <n>, in pick_warehouse region = SETTINGS[<str>] KeyError: <str>",
+    "occurredAt": "2026-11-05T11:03:15.211+00:00",
+    "collectedAt": "2026-12-20T17:42:53.405784+00:00",
+    "excerpt": "2026-11-05T11:03:15+00:00 ERROR fulfilment [req-000864] Unhandled error on POST /orders/route\nTraceback (most recent call last):\n  File \"/srv/app/shop/routing.py\", line 5, in pick_warehouse\n    region = SETTINGS[\"region_code\"]\nKeyError: 'region_code'\n2026-11-05T11:03:19+00:00 ERROR fulfilment [req-000863] Unhandled error on POST /orders/route\nTraceback (most recent call last):\n  File \"/srv/app/shop/routing.py\", line 5, in pick_warehouse\n    region = SETTINGS[\"region_code\"]\nKeyError: 'region_code'\n2026-11-05T11:03:24+00:00 ERROR fulfilment [req-000865] Unhandled error on POST /orders/route\nTraceback (most recent call last):\n  File \"/srv/app/shop/routing.py\", line 5, in pick_warehouse\n    region = SETTINGS[\"region_code\"]\nKeyError: 'region_code'\n2026-11-05T11:03:54+00:00 ERROR fulfilment [req-000862] Unhandled error on POST /orders/route\nTraceback (most recent call last):\n  File \"/srv/app/shop/routing.py\", line 5, in pick_warehouse\n    region = SETTINGS[\"region_code\"]\nKeyError: 'region_code'\n... 223 more records ...\n2026-11-05T11:59:24+00:00 ERROR fulfilment [req-001256] Unhandled error on POST /orders/route\nTraceback (most recent call last):\n  File \"/srv/app/shop/routing.py\", line 5, in pick_warehouse\n    region = SETTINGS[\"region_code\"]\nKeyError: 'region_code'",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled error on POST /orders/route Traceback (most recent call last): File <str>, line <n>, in pick_warehouse region = SETTINGS[<str>] KeyError: <str>",
+      "service": "fulfilment",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-05T11:59:24+00:00",
+      "firstSeen": "2026-11-05T11:03:15+00:00",
+      "recordIds": [
+        "7b9cd0ec-09d3-4f5c-ac93-187eed9d64ff",
+        "772e54e1-f18d-42cb-9385-1d02992d7184",
+        "d7b5d91d-a7c3-46bd-92b9-4a845f16d7cd",
+        "06ca6a05-a55f-49d7-aa4b-1517b41d4012",
+        "0302f941-915d-43ac-b06f-d1d18e90978a",
+        "4d2a17ae-2af6-494f-a358-6a364337b4cc",
+        "3e5528df-e04d-4800-9976-ade26a3b17e8",
+        "400c9a6a-b69e-4125-9af0-f8462e546628",
+        "5190d841-1b4c-4c7b-a72a-6e6d5f310f2b",
+        "a8a83dbb-a96f-4c59-bf43-0d1d8d0443a4",
+        "86861702-08f3-4165-a0d9-24af049cca33",
+        "3bdedebd-01fb-4963-835a-ed5774f6d97a",
+        "923ee7c2-12ba-4a5c-8ba6-fc79d46e0b94",
+        "b21789e1-8992-4e3b-9f9c-de0aef83d8e1",
+        "4ee949dc-e7b1-48cd-b103-51b3dc0bb8bb",
+        "a071938e-f72c-474a-9ed9-f7d531dd5650",
+        "0c1bd752-ca62-4b1c-890a-1444b382b22d",
+        "648a6ea8-c09a-4e82-8db8-f184cf6d187c",
+        "0b613d6a-2994-4d39-b3bc-722723312498",
+        "899d64c0-63c5-44a1-af65-64b431b72390"
+      ],
+      "requestIds": [
+        "req-000862",
+        "req-000863",
+        "req-000864",
+        "req-000865",
+        "req-000869",
+        "req-000870",
+        "req-000871",
+        "req-000872",
+        "req-000876",
+        "req-000877"
+      ],
+      "recordCount": 228,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "14182b75-9a3f-49b9-9e68-ab6ef132862d",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/78a8fff4-cb85-42be-bb96-1dd65e86fbcb",
+    "title": "228 records from fulfilment: \"POST /orders/route <n> <n>ms\"",
+    "summary": "228 records at level error from fulfilment between 2026-11-05T11:03:15+00:00 and 2026-11-05T11:59:24+00:00. Message pattern: POST /orders/route <n> <n>ms",
+    "occurredAt": "2026-11-05T11:03:15.243+00:00",
+    "collectedAt": "2026-12-20T17:42:53.405784+00:00",
+    "excerpt": "2026-11-05T11:03:15+00:00 ERROR fulfilment [req-000864] POST /orders/route 500 32ms\n2026-11-05T11:03:19+00:00 ERROR fulfilment [req-000863] POST /orders/route 500 15ms\n2026-11-05T11:03:24+00:00 ERROR fulfilment [req-000865] POST /orders/route 500 20ms\n2026-11-05T11:03:54+00:00 ERROR fulfilment [req-000862] POST /orders/route 500 28ms\n... 223 more records ...\n2026-11-05T11:59:24+00:00 ERROR fulfilment [req-001256] POST /orders/route 500 23ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /orders/route <n> <n>ms",
+      "service": "fulfilment",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-05T11:59:24+00:00",
+      "firstSeen": "2026-11-05T11:03:15+00:00",
+      "recordIds": [
+        "78a8fff4-cb85-42be-bb96-1dd65e86fbcb",
+        "a0ec451e-30d6-430c-b2e9-de6eaaae0e1d",
+        "d04bd1fd-e24b-41f9-9c88-d00e606eed5c",
+        "319753d7-d672-4ab2-8b07-0ba7b8b841da",
+        "3b30ee60-4a1d-4287-aea9-5d5181443969",
+        "b186c1dd-8512-4320-8f94-cbfb3d1e1a19",
+        "6946505c-dd3d-45d0-896c-0b63bdaa9fac",
+        "d9e8131d-a4a6-413b-aeb3-9a7d34435bbd",
+        "ad3a3e16-9b15-4916-8d8a-07f2bfb6676e",
+        "1e776e24-7fa3-4420-9f52-4c2977cfca33",
+        "cdf5787a-888e-4a3f-b252-b9376e823909",
+        "834caaac-e089-40b3-969b-f32e93c89149",
+        "8d985a73-30cc-446f-9dc3-405272ce2953",
+        "faa6b527-5a40-4e6b-810a-7f521bd433f1",
+        "4b3f9f9b-fbfc-4687-9759-ce9914d8a8a8",
+        "b35af3ae-0a4f-45c1-911c-aeada0192a92",
+        "918f5986-119e-4c17-b986-f7ab79b4a2ab",
+        "7b4041e4-479f-426a-8ff6-35d52345370e",
+        "62f8e612-7108-46bf-b8fb-e2fb4b94f7eb",
+        "f97edbec-b139-47cc-9cac-c10bc0e75405"
+      ],
+      "requestIds": [
+        "req-000862",
+        "req-000863",
+        "req-000864",
+        "req-000865",
+        "req-000869",
+        "req-000870",
+        "req-000871",
+        "req-000872",
+        "req-000876",
+        "req-000877"
+      ],
+      "recordCount": 228,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a5bfd6ef-e194-460a-bef2-890fbe90d0c9",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/0e9e6d4f-48e9-49fe-9f22-dd5412a63f38",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from fulfilment at 2026-11-05T11:01:00+00:00.",
+    "occurredAt": "2026-11-05T11:01:00+00:00",
+    "collectedAt": "2026-12-20T17:42:53.405784+00:00",
+    "excerpt": "2026-11-05T11:01:00+00:00 INFO fulfilment Released fulfilment 2.3.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "0e9e6d4f-48e9-49fe-9f22-dd5412a63f38"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b1029c35-3a31-4a1e-b4ef-b035b2839d3e",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:p01@9665e081fbf6866c9ad895ca003b96a64839c190:shop/routing.py#L4-L8",
+    "title": "Stack frame maps to shop.routing.pick_warehouse (shop/routing.py:4)",
+    "summary": "Line 5 of shop/routing.py is inside shop.routing.pick_warehouse. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:53.439112+00:00",
+    "excerpt": "File \"/srv/app/shop/routing.py\", line 5, in pick_warehouse",
+    "metadata": {
+      "rank": 0,
+      "commit": "9665e081fbf6866c9ad895ca003b96a64839c190",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 5 of shop/routing.py is inside shop.routing.pick_warehouse.",
+        "frame": {
+          "raw": "File \"/srv/app/shop/routing.py\", line 5, in pick_warehouse",
+          "line": 5,
+          "path": "/srv/app/shop/routing.py",
+          "symbol": "pick_warehouse",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "pick_warehouse",
+          "path": "shop/routing.py",
+          "endLine": 8,
+          "language": "Python",
+          "container": "shop.routing",
+          "startLine": 4,
+          "qualifiedName": "shop.routing.pick_warehouse"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "9900e2a9-d18e-42f0-b57b-bd1a39232278"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ae010be3-188c-4568-a4ad-2048b5a67b25",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:p01@9665e081fbf6866c9ad895ca003b96a64839c190:shop/routing.py#L4-L8",
+    "title": "Source of shop.routing.pick_warehouse at 9665e081fb",
+    "summary": "function shop.routing.pick_warehouse in shop/routing.py, lines 4-8.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:53.439112+00:00",
+    "excerpt": "    4  def pick_warehouse(order_country: str) -> str:\n    5      region = SETTINGS[\"region_code\"]\n    6      if order_country in (\"DE\", \"AT\", \"CH\"):\n    7          region = \"eu-central\"\n    8      return SETTINGS[\"warehouses\"][region]",
+    "metadata": {
+      "rank": 1,
+      "commit": "9665e081fbf6866c9ad895ca003b96a64839c190",
+      "symbol": {
+        "kind": "function",
+        "name": "pick_warehouse",
+        "path": "shop/routing.py",
+        "endLine": 8,
+        "language": "Python",
+        "container": "shop.routing",
+        "startLine": 4,
+        "qualifiedName": "shop.routing.pick_warehouse"
+      },
+      "changedBy": [
+        "7140e258aecf2422e10934e43795c3fea52d19e1"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b9516e9b-d952-4a48-bf33-318d850d771b",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p01@7140e258aecf2422e10934e43795c3fea52d19e1",
+    "title": "Commit 7140e258ae: Rename region setting",
+    "summary": "Committed 2026-11-05T10:20:00+00:00 (45 minutes before the incident start) by Lee Builder. Changed 1 file(s): shop/routing.py. Changes lines inside shop.routing.pick_warehouse, named by stack frames in the logs.",
+    "occurredAt": "2026-11-05T10:20:00+00:00",
+    "collectedAt": "2026-12-20T17:42:53.439112+00:00",
+    "excerpt": "diff --git a/shop/routing.py b/shop/routing.py\nindex 412dc76..3fda32a 100644\n--- a/shop/routing.py\n+++ b/shop/routing.py\n@@ -2,7 +2,7 @@ from shop.settings import SETTINGS\n \n \n def pick_warehouse(order_country: str) -> str:\n-    region = SETTINGS[\"region\"]\n+    region = SETTINGS[\"region_code\"]\n     if order_country in (\"DE\", \"AT\", \"CH\"):\n         region = \"eu-central\"\n     return SETTINGS[\"warehouses\"][region]\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "7140e258aecf2422e10934e43795c3fea52d19e1",
+      "parents": [
+        "f8d80b8a263c572b371ee39c375a8b8e6eeec895"
+      ],
+      "committedAt": "2026-11-05T10:20:00+00:00",
+      "filesChanged": [
+        "shop/routing.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "shop.routing.pick_warehouse"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "15f87c08-ef22-4a07-b31d-12a61418f504",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p01@9665e081fbf6866c9ad895ca003b96a64839c190",
+    "title": "Commit 9665e081fb: Name the fallback carrier",
+    "summary": "Committed 2026-11-05T10:45:00+00:00 (20 minutes before the incident start) by Dana Ops. Changed 1 file(s): shop/labels.py.",
+    "occurredAt": "2026-11-05T10:45:00+00:00",
+    "collectedAt": "2026-12-20T17:42:53.439112+00:00",
+    "excerpt": "diff --git a/shop/labels.py b/shop/labels.py\nindex d4ad5ac..f1fd502 100644\n--- a/shop/labels.py\n+++ b/shop/labels.py\n@@ -1,2 +1,2 @@\n def carrier_for(warehouse: str) -> str:\n-    return {\"WH-DUB\": \"AnPost\", \"WH-FRA\": \"DHL\"}.get(warehouse, \"Standard\")\n+    return {\"WH-DUB\": \"AnPost\", \"WH-FRA\": \"DHL\"}.get(warehouse, \"Standard post\")\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Dana Ops",
+      "commit": "9665e081fbf6866c9ad895ca003b96a64839c190",
+      "parents": [
+        "7140e258aecf2422e10934e43795c3fea52d19e1"
+      ],
+      "committedAt": "2026-11-05T10:45:00+00:00",
+      "filesChanged": [
+        "shop/labels.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ba76e134-d6ff-46d7-8400-4dcf7ea74865",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/8c45cf69-cabb-4885-b1de-8efe8c845de0",
+    "title": "Tests fail at 7140e258ae and pass at its parent",
+    "summary": "pytest on the repository root. Suspect 7140e258ae: 0 passed, 2 failed, 0 skipped. Parent f8d80b8a26: 2 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:56.779561+00:00",
+    "excerpt": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n_____________________________ test_default_region ______________________________\n\n    def test_default_region():\n>       assert pick_warehouse(\"IE\") == \"WH-DUB\"\n               ^^^^^^^^^^^^^^^^^^^^\n\ntests/test_routing.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\norder_country = 'IE'\n\n    def pick_warehouse(order_country: str) -> str:\n>       region = SETTINGS[\"region_code\"]\n                 ^^^^^^^^^^^^^^^^^^^^^^^\nE       KeyError: 'region_code'\n\nshop/routing.py:5: KeyError\n___________________ test_central_europe_ships_from_frankfurt ___________________\n\n    def test_central_europe_ships_from_frankfurt():\n>       assert pick_warehouse(\"DE\") == \"WH-FRA\"\n               ^^^^^^^^^^^^^^^^^^^^\n\ntests/test_routing.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\norder_country = 'DE'\n\n    def pick_warehouse(order_country: str) -> str:\n>       region = SETTINGS[\"region_code\"]\n                 ^^^^^^^^^^^^^^^^^^^^^^^\nE       KeyError: 'region_code'\n\nshop/routing.py:5: KeyError\n=========================== short test summary info ============================\nFAILED tests/test_routing.py::test_default_region - KeyError: 'region_code'\nFAILED tests/test_routing.py::test_central_europe_ships_from_frankfurt - KeyError: 'region_code'\n2 failed in 0.02s\n",
+    "metadata": {
+      "plan": "pytest detected in pyproject.toml (dependency pytest)",
+      "rank": 0,
+      "runner": "pytest",
+      "target": "",
+      "outcome": "reproduced",
+      "testRunIds": [
+        "8c45cf69-cabb-4885-b1de-8efe8c845de0",
+        "0da920df-96c5-4e85-8b2a-d9f6e6d974d2"
+      ],
+      "newlyFailing": [
+        "tests/test_routing.py::test_central_europe_ships_from_frankfurt",
+        "tests/test_routing.py::test_default_region"
+      ],
+      "parentCommit": "f8d80b8a263c572b371ee39c375a8b8e6eeec895",
+      "suspectCommit": "7140e258aecf2422e10934e43795c3fea52d19e1",
+      "failedAtSuspect": [
+        "tests/test_routing.py::test_central_europe_ships_from_frankfurt",
+        "tests/test_routing.py::test_default_region"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "aa3ee679-4338-437c-9bf0-1aa7abd67ba5",
+    "investigationId": "9ed79c29-714f-4030-a23b-b3c9343ec706",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from fulfilment in the 24 hours before commit 7140e258ae",
+    "summary": "560 records from fulfilment exist between 2026-11-04T10:20:00+00:00 and 2026-11-05T10:20:00+00:00; 0 match the error pattern \"Unhandled error on POST /orders/route Traceback (most recent call last): File <str>, line <n>, in pick_warehouse region = SETTINGS[<str>] KeyError: <str>\".",
+    "occurredAt": "2026-11-05T10:20:00+00:00",
+    "collectedAt": "2026-12-20T17:42:56.784215+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "7140e258aecf2422e10934e43795c3fea52d19e1",
+      "pattern": "Unhandled error on POST /orders/route Traceback (most recent call last): File <str>, line <n>, in pick_warehouse region = SETTINGS[<str>] KeyError: <str>",
+      "service": "fulfilment",
+      "windowEnd": "2026-11-05T10:20:00+00:00",
+      "windowStart": "2026-11-04T10:20:00+00:00",
+      "recordsInWindow": 560,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

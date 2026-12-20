@@ -1,0 +1,327 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "1f45b29d-6be9-4711-9f35-c54d05779f83",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/7bd56720-dbb9-4c67-8c54-9a20d7388052",
+    "title": "186 records from accounts: \"Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (<n>x8<n>): Execution \u2026\"",
+    "summary": "186 records at level error from accounts between 2026-11-23T03:08:07+00:00 and 2026-11-23T03:59:40+00:00. Message pattern: Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (<n>x8<n>): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding. at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader() at Accounts\u2026",
+    "occurredAt": "2026-11-23T03:08:07.909+00:00",
+    "collectedAt": "2026-12-20T17:42:43.585476+00:00",
+    "excerpt": "2026-11-23T03:08:07+00:00 ERROR accounts [req-000753] Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (0x80131904): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding.\n   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()\n   at Accounts.Data.AccountStore.Find(Guid id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-23T03:08:36+00:00 ERROR accounts [req-000756] Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (0x80131904): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding.\n   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()\n   at Accounts.Data.AccountStore.Find(Guid id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-23T03:08:48+00:00 ERROR accounts [req-000755] Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (0x80131904): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding.\n   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()\n   at Accounts.Data.AccountStore.Find(Guid id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-23T03:09:06+00:00 ERROR accounts [req-000759] Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (0x80131904): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding.\n   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()\n   at Accounts.Data.AccountStore.Find(Guid id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 181 more records ...\n2026-11-23T03:59:40+00:00 ERROR accounts [req-000960] Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (0x80131904): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding.\n   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader()\n   at Accounts.Data.AccountStore.Find(Guid id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (<n>x8<n>): Execution Timeout Expired. The timeout period elapsed prior to completion of the operation or the server is not responding. at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader() at Accounts\u2026",
+      "service": "accounts",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-23T03:59:40+00:00",
+      "firstSeen": "2026-11-23T03:08:07+00:00",
+      "recordIds": [
+        "7bd56720-dbb9-4c67-8c54-9a20d7388052",
+        "0bae42b2-08ca-409e-ae79-8f1cf579094a",
+        "b90131bf-3a99-441b-ba74-2d03851028bf",
+        "4a9c8386-9c1e-46bf-a06d-751524bfb314",
+        "fde4725a-6658-4142-9311-d1654e55c041",
+        "c8ded8f2-306e-46ac-8c3b-7956fa9983fd",
+        "e7badf4d-ab5d-49de-a198-bd3f6f1eb127",
+        "5d0fafae-8866-49da-9a98-ede4c9e02573",
+        "d3eca943-2499-4c7c-918f-a5763bde274e",
+        "374576e3-23c7-4aaa-8bb2-6e2397b0c9dc",
+        "688cf458-73ad-4663-9f80-873c2bafd2d1",
+        "0583fd3a-6d8e-4983-96d6-e88b8f81c79f",
+        "30524f96-a344-4236-8f4f-0c9548f61848",
+        "d7db1c9d-ecfe-4065-b1b7-93d615ed8c35",
+        "44b46e63-984e-41d0-8a8d-e1d3fe05c631",
+        "bae3f735-3bb3-4513-a551-c7198232bbc2",
+        "b97707f2-5d0b-47fe-84fe-40612f4fbd4b",
+        "166f36d5-0967-4e56-8fb2-d9dfc434860b",
+        "9a85f9c6-6224-48a8-ae64-55298fc26907",
+        "91ae78f4-11e0-4061-8656-bf003b86a082"
+      ],
+      "requestIds": [
+        "req-000753",
+        "req-000755",
+        "req-000756",
+        "req-000757",
+        "req-000758",
+        "req-000759",
+        "req-000761",
+        "req-000762",
+        "req-000763",
+        "req-000764"
+      ],
+      "recordCount": 186,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "e9b7e8fc-943d-453b-80a6-274967a55640",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/46558f77-b5ca-420c-8c00-58e9ca0cce47",
+    "title": "138 records from accounts: \"GET /api/accounts/{id} <n> <n>ms\"",
+    "summary": "138 records at level error from accounts between 2026-11-23T03:08:37+00:00 and 2026-11-23T04:00:01+00:00. Message pattern: GET /api/accounts/{id} <n> <n>ms",
+    "occurredAt": "2026-11-23T03:08:37.957+00:00",
+    "collectedAt": "2026-12-20T17:42:43.585476+00:00",
+    "excerpt": "2026-11-23T03:08:37+00:00 ERROR accounts [req-000753] GET /api/accounts/{id} 500 30048ms\n2026-11-23T03:09:18+00:00 ERROR accounts [req-000755] GET /api/accounts/{id} 500 30007ms\n2026-11-23T03:09:36+00:00 ERROR accounts [req-000759] GET /api/accounts/{id} 500 30036ms\n2026-11-23T03:09:45+00:00 ERROR accounts [req-000758] GET /api/accounts/{id} 500 30049ms\n... 133 more records ...\n2026-11-23T04:00:01+00:00 ERROR accounts [req-000959] GET /api/accounts/{id} 500 30049ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /api/accounts/{id} <n> <n>ms",
+      "service": "accounts",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-23T04:00:01+00:00",
+      "firstSeen": "2026-11-23T03:08:37+00:00",
+      "recordIds": [
+        "46558f77-b5ca-420c-8c00-58e9ca0cce47",
+        "9343cd9f-f821-43dd-87c8-7e8cb50492cd",
+        "63e3eb0a-7512-4ea7-9639-39b17044c351",
+        "cb554104-2c2d-4ee6-8db2-6c8528118e19",
+        "11a34bbf-a16f-4337-adcb-622d6846e328",
+        "3ab04f41-f74a-472d-8fb1-742fe2d492bc",
+        "dfbc2771-4554-437f-b1a3-343b99c879d3",
+        "646fb57e-9568-4948-b73e-bb7992342155",
+        "0e4a358d-d429-4de3-b7b8-f6af3dbcb950",
+        "5cf29f67-7abc-4aa4-a690-89f8871c3028",
+        "f38d4c87-ec2c-44ae-a8ad-04e95c15006e",
+        "81f9625e-0ab0-4888-8560-ba323e3a7e2c",
+        "827ce0d6-7899-4fab-a750-205bae7277bf",
+        "9898c912-52bf-43d4-a631-118f8b16c138",
+        "6ee8cc89-94e3-4d39-bfee-6d1eaebe577a",
+        "417a0ea0-1b4d-4026-86db-77fefc0a1ee4",
+        "8cc081a4-7a0a-4ddb-8083-1cfbae63e10e",
+        "52d81368-38fb-470a-9e71-11bd3112bafe",
+        "a82aba76-a972-492a-90f5-ee09d38fb5d2",
+        "d96ad7e5-bac1-4264-a3e1-e99d79faa041"
+      ],
+      "requestIds": [
+        "req-000753",
+        "req-000755",
+        "req-000757",
+        "req-000758",
+        "req-000759",
+        "req-000761",
+        "req-000762",
+        "req-000763",
+        "req-000765",
+        "req-000766"
+      ],
+      "recordCount": 138,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4209f99c-b026-492a-a67d-82759586273d",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/00c6f1ed-7936-43ae-8748-456d7f15a5ca",
+    "title": "48 records from accounts: \"PUT /api/accounts/{id} <n> <n>ms\"",
+    "summary": "48 records at level error from accounts between 2026-11-23T03:09:06+00:00 and 2026-11-23T04:00:10+00:00. Message pattern: PUT /api/accounts/{id} <n> <n>ms",
+    "occurredAt": "2026-11-23T03:09:06.824+00:00",
+    "collectedAt": "2026-12-20T17:42:43.585476+00:00",
+    "excerpt": "2026-11-23T03:09:06+00:00 ERROR accounts [req-000756] PUT /api/accounts/{id} 500 30000ms\n2026-11-23T03:11:06+00:00 ERROR accounts [req-000764] PUT /api/accounts/{id} 500 30023ms\n2026-11-23T03:12:18+00:00 ERROR accounts [req-000768] PUT /api/accounts/{id} 500 30008ms\n2026-11-23T03:12:35+00:00 ERROR accounts [req-000772] PUT /api/accounts/{id} 500 30024ms\n... 43 more records ...\n2026-11-23T04:00:10+00:00 ERROR accounts [req-000960] PUT /api/accounts/{id} 500 30000ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 2,
+      "pattern": "PUT /api/accounts/{id} <n> <n>ms",
+      "service": "accounts",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-23T04:00:10+00:00",
+      "firstSeen": "2026-11-23T03:09:06+00:00",
+      "recordIds": [
+        "00c6f1ed-7936-43ae-8748-456d7f15a5ca",
+        "980cf443-b58c-45ba-9efb-8442bfe3dafb",
+        "91892783-2d55-4e25-abc7-c53452dde0ae",
+        "099d4e76-745e-47ae-a642-91fa54911d70",
+        "29e5f655-29eb-4df6-8e1e-f59c8365a724",
+        "4ec96c04-5bb2-4b2a-978f-aa7b530e2349",
+        "bf84a38d-8c14-45dc-8201-0e1029430e71",
+        "f61c9653-c1f3-49c5-8a8f-7e8982d9d832",
+        "2c5cdb03-ab1f-4078-98e9-60e805c15ac8",
+        "90fa4537-5e9e-4b15-bf3e-e26273d9844b",
+        "63593576-178e-4fa5-9171-21ff729258af",
+        "0879db2a-7847-474a-8d6b-476e002756a9",
+        "2f891122-1ac8-42b9-bf0d-3df2e9147fd7",
+        "1b3795e6-d1a2-46ed-8b95-10e6e7fb3c25",
+        "c0157d11-0239-4ca3-bdb5-4624b69499c5",
+        "79332c25-9baa-449f-987c-e0f5b34b33e5",
+        "3422857f-49df-4469-8ce2-a5131571433f",
+        "dea485a8-7e2d-446a-94e8-6a8dc5a2c56f",
+        "b7117003-dcaa-46de-a5fb-06c0b8ac675d",
+        "4f9c12ab-0323-4bbb-b4ad-028740a181b3"
+      ],
+      "requestIds": [
+        "req-000756",
+        "req-000764",
+        "req-000768",
+        "req-000772",
+        "req-000776",
+        "req-000780",
+        "req-000784",
+        "req-000788",
+        "req-000792",
+        "req-000796"
+      ],
+      "recordCount": 48,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "67a4f497-fef0-4076-b9c5-e0f6cb65fd4d",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/3d572c4a-597b-4dc2-8d7c-cdea5a3c0863",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from accounts at 2026-11-23T02:55:00+00:00.",
+    "occurredAt": "2026-11-23T02:55:00+00:00",
+    "collectedAt": "2026-12-20T17:42:43.585476+00:00",
+    "excerpt": "2026-11-23T02:55:00+00:00 INFO accounts Deployment of accounts 7.3.0 finished",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 3,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "3d572c4a-597b-4dc2-8d7c-cdea5a3c0863"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "40365a3a-1ab0-4765-8f01-4a1e2aa1988c",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:b07@9b0c8fcfe7a9b456bc564ae095c15be01a0ca484:src/Accounts/Data/AccountStore.cs#L12-L12",
+    "title": "Stack frame maps to Accounts.Data.AccountStore.Find (src/Accounts/Data/AccountStore.cs:12)",
+    "summary": "Accounts.Data.AccountStore.Find is declared at src/Accounts/Data/AccountStore.cs:12. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:43.61854+00:00",
+    "excerpt": "at Accounts.Data.AccountStore.Find(Guid id)",
+    "metadata": {
+      "rank": 0,
+      "commit": "9b0c8fcfe7a9b456bc564ae095c15be01a0ca484",
+      "analyzer": "tree-sitter-c-sharp 0.24.0",
+      "frameMatch": {
+        "note": "Accounts.Data.AccountStore.Find is declared at src/Accounts/Data/AccountStore.cs:12.",
+        "frame": {
+          "raw": "at Accounts.Data.AccountStore.Find(Guid id)",
+          "line": null,
+          "path": null,
+          "symbol": "Accounts.Data.AccountStore.Find",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Find",
+          "path": "src/Accounts/Data/AccountStore.cs",
+          "endLine": 12,
+          "language": "C#",
+          "container": "Accounts.Data.AccountStore",
+          "startLine": 12,
+          "qualifiedName": "Accounts.Data.AccountStore.Find"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "1f45b29d-6be9-4711-9f35-c54d05779f83"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "84cfcd2c-d91c-4723-849e-e73fe6f99e3f",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:b07@9b0c8fcfe7a9b456bc564ae095c15be01a0ca484:src/Accounts/Data/AccountStore.cs#L12-L12",
+    "title": "Source of Accounts.Data.AccountStore.Find at 9b0c8fcfe7",
+    "summary": "method Accounts.Data.AccountStore.Find in src/Accounts/Data/AccountStore.cs, lines 12-12.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-20T17:42:43.61854+00:00",
+    "excerpt": "   12      public Account Find(Guid id) => queries.QuerySingle(id) ?? throw new KeyNotFoundException($\"No account {id}.\");",
+    "metadata": {
+      "rank": 1,
+      "commit": "9b0c8fcfe7a9b456bc564ae095c15be01a0ca484",
+      "symbol": {
+        "kind": "method",
+        "name": "Find",
+        "path": "src/Accounts/Data/AccountStore.cs",
+        "endLine": 12,
+        "language": "C#",
+        "container": "Accounts.Data.AccountStore",
+        "startLine": 12,
+        "qualifiedName": "Accounts.Data.AccountStore.Find"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ec6057a5-dfcc-4858-b331-7ce52bc09cb4",
+    "investigationId": "0e29a989-f030-4caa-8497-63a9ae863272",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b07@9b0c8fcfe7a9b456bc564ae095c15be01a0ca484",
+    "title": "Commit 9b0c8fcfe7: Switch to structured JSON logs",
+    "summary": "Committed 2026-11-23T02:40:00+00:00 (30 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Accounts/LogSetup.cs.",
+    "occurredAt": "2026-11-23T02:40:00+00:00",
+    "collectedAt": "2026-12-20T17:42:43.61854+00:00",
+    "excerpt": "diff --git a/src/Accounts/LogSetup.cs b/src/Accounts/LogSetup.cs\nindex 5edac6b..6cf4452 100644\n--- a/src/Accounts/LogSetup.cs\n+++ b/src/Accounts/LogSetup.cs\n@@ -1,6 +1,10 @@\n+using System.Text.Json;\n+\n namespace Accounts;\n \n public static class LogSetup\n {\n-    public static string Format(string level, string message) => $\"{DateTime.UtcNow:O} {level} {message}\";\n+    // Structured output, one JSON object per line.\n+    public static string Format(string level, string message) =>\n+        JsonSerializer.Serialize(new { timestamp = DateTime.UtcNow, level, message });\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "9b0c8fcfe7a9b456bc564ae095c15be01a0ca484",
+      "parents": [
+        "032592efed9565e22bcdaf218434f8781f026537"
+      ],
+      "committedAt": "2026-11-23T02:40:00+00:00",
+      "filesChanged": [
+        "src/Accounts/LogSetup.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

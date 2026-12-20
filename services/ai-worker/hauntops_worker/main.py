@@ -124,21 +124,28 @@ def touch(path: Path | None) -> None:
 
 
 def build_demo_repositories(settings: Settings) -> None:
-    """Build the demo fixture repositories (DEMO DATA) from their committed snapshots. Deterministic, so rebuilding is safe."""
+    """
+    Build the demo fixture repositories (DEMO DATA), and the benchmark ones (BENCHMARK DATA) when benchmark_dir is set,
+    from their committed snapshots. Deterministic, so rebuilding is safe.
+    """
     if settings.demo_dir is None or settings.repos_root is None:
         return
     script = settings.demo_dir / "build_fixture_repos.py"
     if not script.is_file():
         log.warning("Demo fixture builder not found at %s; demo projects will report that their repository is unavailable.", script)
         return
-    try:
-        proc = subprocess.run([sys.executable, str(script), str(settings.repos_root), "--source", str(settings.demo_dir)],
-                              capture_output=True, text=True, timeout=120, check=True)
-    except (subprocess.SubprocessError, OSError) as ex:
-        log.error("Building demo fixture repositories failed: %s", ex)
-        return
-    for line in proc.stdout.splitlines():
-        log.info("Demo fixture repository (DEMO DATA) built: %s", line)
+    sources = [(settings.demo_dir, "Demo fixture repository (DEMO DATA)")]
+    if settings.benchmark_dir is not None:
+        sources.append((settings.benchmark_dir, "Benchmark repository (BENCHMARK DATA)"))
+    for source, label in sources:
+        try:
+            proc = subprocess.run([sys.executable, str(script), str(settings.repos_root), "--source", str(source)],
+                                  capture_output=True, text=True, timeout=300, check=True)
+        except (subprocess.SubprocessError, OSError) as ex:
+            log.error("Building repositories from %s failed: %s", source, ex)
+            continue
+        for line in proc.stdout.splitlines():
+            log.info("%s built: %s", label, line)
 
 
 def detection_limits(settings: Settings) -> DetectionLimits:
