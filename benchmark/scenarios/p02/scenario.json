@@ -1,0 +1,55 @@
+{
+  "id": "P02",
+  "language": "python",
+  "category": "direct",
+  "title": "Basket page fails for new sessions (BENCHMARK DATA)",
+  "description": "Opening an empty basket returns an error from 15:10.",
+  "severity": "Medium",
+  "occurredAt": "2026-11-07T15:10:00Z",
+  "services": [
+    "pricing"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Bulk discount by average item price"
+  },
+  "logs": {
+    "seed": 2102,
+    "start": "2026-11-07T13:00:00Z",
+    "end": "2026-11-07T16:00:00Z",
+    "traffic": [
+      {
+        "service": "pricing",
+        "method": "POST",
+        "route": "/basket/price",
+        "perMinute": 5
+      }
+    ],
+    "failures": [
+      {
+        "service": "pricing",
+        "method": "POST",
+        "route": "/basket/price",
+        "from": "2026-11-07T15:08:00Z",
+        "share": 0.25,
+        "message": "Unhandled error on POST /basket/price\nTraceback (most recent call last):\n  File \"/srv/app/pricing/discounts.py\", line 6, in bulk_rate\n    average = float(sum(prices, Decimal(\"0\"))) / len(prices)\nZeroDivisionError: float division by zero"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-07T15:06:00Z",
+        "service": "pricing",
+        "level": "info",
+        "message": "Released pricing 1.12.0"
+      },
+      {
+        "at": "2026-11-07T13:30:00Z",
+        "service": "pricing",
+        "level": "warn",
+        "message": "Exchange rates are 3 hours old",
+        "every": 60,
+        "until": "2026-11-07T15:50:00Z"
+      }
+    ]
+  }
+}

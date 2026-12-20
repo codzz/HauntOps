@@ -1,0 +1,52 @@
+{
+  "id": "P05",
+  "language": "python",
+  "category": "config",
+  "title": "Product pages show stock as unavailable (BENCHMARK DATA)",
+  "description": "Stock lookups fail from 13:40; the stock service itself reports normal latency.",
+  "severity": "High",
+  "occurredAt": "2026-11-17T13:40:00Z",
+  "services": [
+    "storefront"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Tune client settings"
+  },
+  "logs": {
+    "seed": 2105,
+    "start": "2026-11-17T11:30:00Z",
+    "end": "2026-11-17T14:30:00Z",
+    "traffic": [
+      {
+        "service": "storefront",
+        "method": "GET",
+        "route": "/products/{sku}",
+        "perMinute": 6
+      }
+    ],
+    "failures": [
+      {
+        "service": "storefront",
+        "method": "GET",
+        "route": "/products/{sku}",
+        "from": "2026-11-17T13:37:00Z",
+        "share": 0.6,
+        "status": 502,
+        "durationMs": [
+          300,
+          320
+        ],
+        "message": "Stock lookup failed\nTraceback (most recent call last):\n  File \"/srv/app/stockclient/client.py\", line 15, in fetch_stock\n    response = httpx.get(f\"{cfg['base_url']}/stock/{sku}\", timeout=cfg[\"timeout\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx.ReadTimeout: timed out"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-17T13:35:00Z",
+        "service": "storefront",
+        "level": "info",
+        "message": "Released storefront 9.4.1"
+      }
+    ]
+  }
+}

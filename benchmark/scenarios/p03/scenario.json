@@ -1,0 +1,53 @@
+{
+  "id": "P03",
+  "language": "python",
+  "category": "indirect",
+  "title": "Shipping labels cannot be printed (BENCHMARK DATA)",
+  "description": "The warehouse reports that label printing fails for every order since mid-morning.",
+  "severity": "High",
+  "occurredAt": "2026-11-10T10:25:00Z",
+  "services": [
+    "crm"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Load addresses lazily"
+  },
+  "logs": {
+    "seed": 2103,
+    "start": "2026-11-10T08:00:00Z",
+    "end": "2026-11-10T11:30:00Z",
+    "traffic": [
+      {
+        "service": "crm",
+        "method": "GET",
+        "route": "/labels/{order}",
+        "perMinute": 3
+      },
+      {
+        "service": "crm",
+        "method": "GET",
+        "route": "/customers/{id}",
+        "perMinute": 6
+      }
+    ],
+    "failures": [
+      {
+        "service": "crm",
+        "method": "GET",
+        "route": "/labels/{order}",
+        "from": "2026-11-10T10:22:00Z",
+        "share": 1.0,
+        "message": "Unhandled error on GET /labels/{order}\nTraceback (most recent call last):\n  File \"/srv/app/crm/labels.py\", line 6, in shipping_label\n    return \"\\n\".join([customer.name, *address_lines(customer.address)])\n  File \"/srv/app/crm/formatting.py\", line 2, in address_lines\n    lines = [address[\"street\"], f\"{address['postcode']} {address['city']}\"]\nTypeError: 'NoneType' object is not subscriptable"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-10T10:20:00Z",
+        "service": "crm",
+        "level": "info",
+        "message": "Released crm 6.1.0"
+      }
+    ]
+  }
+}

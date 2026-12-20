@@ -1,0 +1,4 @@
+stock_api:
+  base_url: http://stock.internal.example.test
+  timeout: 3
+  retries: 1

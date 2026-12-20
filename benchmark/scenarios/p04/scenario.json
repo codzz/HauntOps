@@ -1,0 +1,63 @@
+{
+  "id": "P04",
+  "language": "python",
+  "category": "no trace",
+  "title": "Refund reconciliation reports mismatches (BENCHMARK DATA)",
+  "description": "Finance reports that the nightly reconciliation flags hundreds of refunds since the latest release.",
+  "severity": "Medium",
+  "occurredAt": "2026-11-13T02:00:00Z",
+  "services": [
+    "refunds"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Round refunds per line"
+  },
+  "logs": {
+    "seed": 2104,
+    "start": "2026-11-13T00:00:00Z",
+    "end": "2026-11-13T03:00:00Z",
+    "traffic": [
+      {
+        "service": "refunds",
+        "method": "POST",
+        "route": "/refunds",
+        "perMinute": 3
+      }
+    ],
+    "failures": [
+      {
+        "service": "refunds",
+        "method": "POST",
+        "route": "/refunds",
+        "from": "2026-11-13T00:00:00Z",
+        "share": 0.02,
+        "status": 409,
+        "level": "warn",
+        "message": "Refund rejected: order already fully refunded"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-11-13T02:00:00Z",
+        "service": "refunds",
+        "level": "info",
+        "message": "Reconciliation job started for 2026-11-12"
+      },
+      {
+        "at": "2026-11-13T02:01:00Z",
+        "service": "refunds",
+        "level": "warn",
+        "message": "Refund amount mismatch: refunded 0.54, settled 0.53",
+        "every": 1,
+        "until": "2026-11-13T02:40:00Z"
+      },
+      {
+        "at": "2026-11-13T02:41:00Z",
+        "service": "refunds",
+        "level": "warn",
+        "message": "Reconciliation job finished with 212 mismatches"
+      }
+    ]
+  }
+}
