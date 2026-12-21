@@ -6,8 +6,10 @@ export interface Crumb {
   href?: string;
 }
 
-/** The horizontal frame shared by every page. */
-const container = "w-full max-w-[96rem] px-4 md:px-8";
+/** The horizontal frame shared by every page: it spans the content area, so the top bar's rule reaches the edge. */
+const container = "w-full px-4 md:px-8";
+/** How wide a page's content may grow, on any screen. */
+const frame = "max-w-[96rem]";
 
 /** The trail in the top bar: the workspace first, then the path to the current page. */
 function Trail({ crumbs }: { crumbs: Crumb[] }) {
@@ -60,13 +62,13 @@ export function PageHeader({ crumbs, actions, extra, description, titleInBody = 
   return (
     <>
       <div className="sticky top-0 z-20 -mx-4 border-b bg-background px-4 md:-mx-8 md:px-8">
-        <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
+        <div className={cn("flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5", frame)}>
           <Trail crumbs={crumbs} />
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       </div>
       {!titleInBody && current && (
-        <header className="space-y-1 pt-7">
+        <header className={cn("space-y-1 pt-7", frame)}>
           <div className="flex min-w-0 flex-wrap items-baseline gap-3">
             <h1 className={titleClass}>{current.label}</h1>
             {extra}
@@ -88,7 +90,7 @@ export function CountPill({ children }: { children: React.ReactNode }) {
 
 const widths = {
   /** Lists and dashboards. */
-  wide: "",
+  wide: frame,
   /** Reading and settings pages. */
   default: "max-w-5xl",
   /** Forms. */

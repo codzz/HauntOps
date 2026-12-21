@@ -103,17 +103,21 @@ function NewIncidentForm() {
   }
 
   const field = (key: string) => fieldError(error, key);
+  const chosen = projects.data?.find((p) => p.id === projectId) ?? null;
+  const hasServices = !!services.data && services.data.length > 0;
 
   return (
-    <form onSubmit={submit} noValidate>
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+    <form onSubmit={submit} noValidate className="min-w-0">
       <Card className="gap-0 py-0">
       <CardHeader className="border-b py-4">
         <CardTitle>Describe what happened</CardTitle>
         <CardDescription>The investigation reads the project&apos;s logs, code and tests.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 py-5">
-      <div className="grid gap-5 sm:grid-cols-2">
-      <div className="space-y-2 sm:col-span-2">
+      {/* Short choices share a row; the free-text fields that need room span both columns. */}
+      <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+      <div className="space-y-2">
         <Label htmlFor="project">Project</Label>
         <Select items={projectItems} value={projectId || null} onValueChange={(v) => { setProjectId(v ?? ""); setServiceId(""); }}>
           <SelectTrigger id="project" aria-invalid={!!field("projectId")}>
@@ -124,41 +128,6 @@ function NewIncidentForm() {
           </SelectContent>
         </Select>
         {field("projectId") && <p className="text-sm text-destructive">{field("projectId")}</p>}
-      </div>
-      {services.data && services.data.length > 0 && (
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="service">Affected service (optional)</Label>
-          <Select items={serviceItems} value={serviceId || null} onValueChange={(v) => setServiceId(v ?? "")}>
-            <SelectTrigger id="service" aria-invalid={!!field("serviceId")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {serviceItems.map((i) => <SelectItem key={i.value ?? "none"} value={i.value}>{i.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          {field("serviceId") && <p className="text-sm text-destructive">{field("serviceId")}</p>}
-        </div>
-      )}
-      <div className="space-y-2 sm:col-span-2">
-        <Label htmlFor="title">Title</Label>
-        <Input id="title" placeholder="For example: checkout returns HTTP 500 after the release" value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={!!field("title")} />
-        {field("title") && <p className="text-sm text-destructive">{field("title")}</p>}
-      </div>
-      <div className="space-y-2 sm:col-span-2">
-        <Label htmlFor="description">What happened?</Label>
-        <Textarea id="description" rows={6} className="min-h-32" placeholder="Symptoms, error messages, who noticed it and what changed recently." value={description} onChange={(e) => setDescription(e.target.value)} aria-invalid={!!field("description")} />
-        {field("description") && <p className="text-sm text-destructive">{field("description")}</p>}
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="occurredAt">When did it start? (optional, your local time)</Label>
-        <DateTimeField
-          id="occurredAt"
-          value={occurredAt}
-          onChange={({ value, error: partError }) => { setOccurredAt(value); setOccurredAtError(partError); }}
-          invalid={!!(occurredAtError || field("occurredAt"))}
-        />
-        <p className="text-xs leading-4 text-muted-foreground">Chooses which logs and changes are investigated. Without it, the 6 hours before now are used.</p>
-        {(occurredAtError ?? field("occurredAt")) && <p className="text-sm text-destructive">{occurredAtError ?? field("occurredAt")}</p>}
       </div>
       <div className="space-y-2">
         <Label htmlFor="severity">Severity</Label>
@@ -172,6 +141,41 @@ function NewIncidentForm() {
             ))}
           </SelectContent>
         </Select>
+      </div>
+      <div className="space-y-2 sm:col-span-2">
+        <Label htmlFor="title">Title</Label>
+        <Input id="title" placeholder="For example: checkout returns HTTP 500 after the release" value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={!!field("title")} />
+        {field("title") && <p className="text-sm text-destructive">{field("title")}</p>}
+      </div>
+      <div className="space-y-2 sm:col-span-2">
+        <Label htmlFor="description">What happened?</Label>
+        <Textarea id="description" rows={6} className="min-h-32" placeholder="Symptoms, error messages, who noticed it and what changed recently." value={description} onChange={(e) => setDescription(e.target.value)} aria-invalid={!!field("description")} />
+        {field("description") && <p className="text-sm text-destructive">{field("description")}</p>}
+      </div>
+      {hasServices && (
+        <div className="space-y-2">
+          <Label htmlFor="service">Affected service (optional)</Label>
+          <Select items={serviceItems} value={serviceId || null} onValueChange={(v) => setServiceId(v ?? "")}>
+            <SelectTrigger id="service" aria-invalid={!!field("serviceId")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {serviceItems.map((i) => <SelectItem key={i.value ?? "none"} value={i.value}>{i.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {field("serviceId") && <p className="text-sm text-destructive">{field("serviceId")}</p>}
+        </div>
+      )}
+      <div className="space-y-2">
+        <Label htmlFor="occurredAt">When did it start? (optional, your local time)</Label>
+        <DateTimeField
+          id="occurredAt"
+          value={occurredAt}
+          onChange={({ value, error: partError }) => { setOccurredAt(value); setOccurredAtError(partError); }}
+          invalid={!!(occurredAtError || field("occurredAt"))}
+        />
+        <p className="text-xs leading-4 text-muted-foreground">Chooses which logs and changes are investigated. Without it, the 6 hours before now are used.</p>
+        {(occurredAtError ?? field("occurredAt")) && <p className="text-sm text-destructive">{occurredAtError ?? field("occurredAt")}</p>}
       </div>
       </div>
       {error && Object.keys(error.fieldErrors).length === 0 && (
@@ -189,12 +193,41 @@ function NewIncidentForm() {
       </CardFooter>
       </Card>
     </form>
+    <NextSteps project={chosen} />
+    </div>
+  );
+}
+
+/** Beside the form on wide screens, under it on narrow ones: what creating the incident sets in motion. */
+function NextSteps({ project }: { project: Project | null }) {
+  const start = !project
+    ? "Choose a project to see whether it investigates new incidents on its own."
+    : project.autoInvestigate
+      ? `${project.name} investigates new incidents on its own, so an investigation starts right away.`
+      : "Start the investigation from the incident page. This project does not investigate new incidents on its own.";
+  const steps = [
+    start,
+    "Follow each stage live: what it examined, what it found and what it could not check.",
+    "Nothing is sent to Slack or Jira until a project owner approves it.",
+  ];
+  return (
+    <aside aria-label="What happens next" className="rounded-card border bg-muted/40 p-5 text-sm xl:sticky xl:top-20">
+      <h2 className="font-semibold">What happens next</h2>
+      <ol className="mt-3 space-y-3">
+        {steps.map((text, i) => (
+          <li key={i} className="flex gap-3">
+            <span aria-hidden className="figures flex size-5 shrink-0 items-center justify-center rounded-full border bg-background text-xs text-muted-foreground">{i + 1}</span>
+            <span className="leading-5 text-muted-foreground">{text}</span>
+          </li>
+        ))}
+      </ol>
+    </aside>
   );
 }
 
 export default function NewIncidentPage() {
   return (
-    <Page crumbs={[{ label: "Incidents", href: "/incidents" }, { label: "Create incident" }]} width="narrow">
+    <Page crumbs={[{ label: "Incidents", href: "/incidents" }, { label: "Create incident" }]} width="default">
       <Suspense fallback={<LoadingBlock rows={2} />}>
         <NewIncidentForm />
       </Suspense>

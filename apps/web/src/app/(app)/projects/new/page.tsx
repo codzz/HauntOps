@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Blocks, FolderKanban, KeyRound, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Blocks, Check, FolderKanban, KeyRound, Plus } from "lucide-react";
 import { DiscoveryCard } from "@/components/discovery-card";
 import { ServerChoice } from "@/components/server-choice";
 import { Page } from "@/components/page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,19 +19,58 @@ import { useApi } from "@/lib/use-api";
 
 const STEPS = ["Project details", "Repository", "Discovery", "Logs (optional)", "Summary"] as const;
 
+/** Progress bars above the step on narrow screens; a numbered list beside it from lg. */
 function Steps({ current }: { current: number }) {
   return (
-    <ol aria-label="Setup steps" className="grid grid-cols-5 gap-2">
+    <div className="space-y-2 lg:sticky lg:top-20">
+    <ol aria-label="Setup steps" className="grid grid-cols-5 gap-2 lg:grid-cols-1 lg:gap-1">
       {STEPS.map((s, i) => (
-        <li key={s} aria-current={i === current ? "step" : undefined} className="space-y-1.5">
-          <span aria-hidden className={i <= current ? "block h-1 rounded-full bg-primary" : "block h-1 rounded-full bg-border"} />
-          <span className={i === current ? "block truncate text-xs font-medium" : "block truncate text-xs text-muted-foreground"}>
-            {i + 1}. {s}
+        <li key={s} aria-current={i === current ? "step" : undefined} className="space-y-1.5 lg:flex lg:items-center lg:gap-3 lg:space-y-0 lg:py-1.5">
+          <span aria-hidden className={i <= current ? "block h-1 rounded-full bg-primary lg:hidden" : "block h-1 rounded-full bg-border lg:hidden"} />
+          <span
+            aria-hidden
+            className={
+              i < current ? "hidden size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground lg:flex"
+                : i === current ? "figures hidden size-6 shrink-0 items-center justify-center rounded-full border-2 border-primary text-xs font-semibold text-primary lg:flex"
+                : "figures hidden size-6 shrink-0 items-center justify-center rounded-full border text-xs text-muted-foreground lg:flex"
+            }
+          >
+            {i < current ? <Check className="size-3.5" strokeWidth={2.25} /> : i + 1}
+          </span>
+          {/* Five labels do not fit a phone's width: there the line below names the current step instead. */}
+          <span className={i === current ? "sr-only text-sm font-medium lg:not-sr-only lg:block lg:truncate" : "sr-only text-sm text-muted-foreground lg:not-sr-only lg:block lg:truncate"}>
+            {s}
           </span>
         </li>
       ))}
     </ol>
+    <p aria-hidden className="text-sm lg:hidden">
+      <span className="text-muted-foreground">Step {current + 1} of {STEPS.length} · </span>
+      <span className="font-medium">{STEPS[current]}</span>
+    </p>
+    </div>
   );
+}
+
+/** One wizard step: a card with the step's name, its content, and its buttons in the footer. */
+function StepCard({ title, description, footer, onSubmit, children }: {
+  title: string;
+  description?: React.ReactNode;
+  footer?: React.ReactNode;
+  onSubmit?: (e: React.FormEvent) => void;
+  children: React.ReactNode;
+}) {
+  const card = (
+    <Card className="gap-0 py-0">
+      <CardHeader className="border-b py-4">
+        <CardTitle>{title}</CardTitle>
+        {description && <CardDescription className="max-w-[70ch]">{description}</CardDescription>}
+      </CardHeader>
+      <CardContent className="space-y-4 py-5">{children}</CardContent>
+      {footer && <CardFooter className="flex-wrap">{footer}</CardFooter>}
+    </Card>
+  );
+  return onSubmit ? <form onSubmit={onSubmit} noValidate className="min-w-0">{card}</form> : <div className="min-w-0">{card}</div>;
 }
 
 function Problem({ error }: { error: ApiError | null }) {
@@ -143,74 +182,42 @@ export default function NewProjectPage() {
   }
 
   return (
-    <Page crumbs={[{ label: "Projects", href: "/projects" }, { label: "Set up a project" }]} width="narrow">
-    <div className="space-y-6">
+    <Page crumbs={[{ label: "Projects", href: "/projects" }, { label: "Set up a project" }]} width="default">
+    <div className="grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
       <Steps current={step} />
 
       {step === 0 && (
-        <form className="space-y-4" onSubmit={details} noValidate>
+        <StepCard
+          title="Project details"
+          onSubmit={details}
+          footer={
+            <Button type="submit">
+              Next
+              <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />
+            </Button>
+          }
+        >
           <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
             <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!fieldError(error, "name")} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="description">Description (optional)</Label>
-            <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Textarea id="description" className="min-h-24" value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
           <Problem error={error} />
-          <Button type="submit">
-            Next
-            <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />
-          </Button>
-        </form>
+        </StepCard>
       )}
 
       {step === 1 && (
-        <form className="space-y-4" onSubmit={repository} noValidate>
-          <p className="text-sm text-muted-foreground">
+        <StepCard
+          title="Repository"
+          description={<>
             A repository lets HauntOps map errors to code, list recent changes and run your tests in an isolated sandbox.
             It is optional: incidents and logs can be investigated without one. You can connect it later on the project page.
-          </p>
-          <div className="space-y-2">
-            <Label htmlFor="repositoryUrl">Repository URL (optional)</Label>
-            <Input id="repositoryUrl" value={repositoryUrl} placeholder="https://github.com/owner/repo or https://gitlab.com/group/project"
-                   onChange={(e) => setRepositoryUrl(e.target.value)} aria-invalid={!!fieldError(error, "repositoryUrl")} />
-            <p className="text-xs text-muted-foreground">GitHub, GitHub Enterprise, GitLab (gitlab.com or self-hosted) and Azure DevOps.</p>
-          </div>
-          {needsServerChoice(repositoryUrl) && <ServerChoice name="wizard-server" value={server} onChange={setServer} />}
-          <div className="space-y-2">
-            <Label htmlFor="defaultBranch">Default branch</Label>
-            <Input id="defaultBranch" value={defaultBranch} onChange={(e) => setDefaultBranch(e.target.value)} aria-invalid={!!fieldError(error, "defaultBranch")} />
-          </div>
-          {typed && (
-            <Card>
-              <CardHeader><CardTitle className="text-base">{typed.label} access</CardTitle></CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <p>
-                  HauntOps only reads the repository. {typed.tokenHelp} It is encrypted before it is stored and never shown again.
-                  Public repositories need no token. You can also add it later on the Integrations page.
-                </p>
-                {github && github.status !== "Connected" && (
-                  <Alert variant="destructive" role="alert">
-                    <AlertTitle>The token did not work</AlertTitle>
-                    <AlertDescription>{github.lastCheckResult ?? "The connection test failed."} Enter a new token and try again, or continue without one.</AlertDescription>
-                  </Alert>
-                )}
-                {connected && (
-                  <Alert role="status"><AlertTitle>{typed.label} token connected</AlertTitle><AlertDescription>{github?.lastCheckResult}</AlertDescription></Alert>
-                )}
-                <div className="space-y-2">
-                  <Label htmlFor="github-token">{github ? "New token" : "Token (optional now)"}</Label>
-                  <Input id="github-token" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
-                </div>
-              </CardContent>
-            </Card>
-          )}
-          {repositoryUrl.trim() && !typed && !needsServerChoice(repositoryUrl) && (
-            <p className="text-sm text-muted-foreground">This address is not a repository HauntOps can read. It is saved, and discovery will say so.</p>
-          )}
-          <Problem error={error} />
-          <div className="flex gap-2">
+          </>}
+          onSubmit={repository}
+          footer={<>
             <Button type="button" variant="outline" disabled={busy} onClick={() => { setError(null); setStep(0); }}>
               <ArrowLeft aria-hidden data-icon="inline-start" strokeWidth={1.75} />
               Back
@@ -226,12 +233,60 @@ export default function NewProjectPage() {
                 Continue without a working token
               </Button>
             )}
+          </>}
+        >
+          {/* The URL needs the width; the branch is short and sits beside it on wide screens. */}
+          <div className="grid gap-x-4 gap-y-4 xl:grid-cols-[minmax(0,1fr)_14rem]">
+          <div className="space-y-2">
+            <Label htmlFor="repositoryUrl">Repository URL (optional)</Label>
+            <Input id="repositoryUrl" value={repositoryUrl} placeholder="https://github.com/owner/repo or https://gitlab.com/group/project"
+                   onChange={(e) => setRepositoryUrl(e.target.value)} aria-invalid={!!fieldError(error, "repositoryUrl")} />
+            <p className="text-xs text-muted-foreground">GitHub, GitHub Enterprise, GitLab (gitlab.com or self-hosted) and Azure DevOps.</p>
           </div>
-        </form>
+          <div className="space-y-2">
+            <Label htmlFor="defaultBranch">Default branch</Label>
+            <Input id="defaultBranch" value={defaultBranch} onChange={(e) => setDefaultBranch(e.target.value)} aria-invalid={!!fieldError(error, "defaultBranch")} />
+          </div>
+          </div>
+          {needsServerChoice(repositoryUrl) && <ServerChoice name="wizard-server" value={server} onChange={setServer} />}
+          {typed && (
+            <section aria-label={`${typed.label} access`} className="space-y-3 rounded-lg border bg-muted/30 p-4">
+                <h3 className="font-semibold">{typed.label} access</h3>
+                <p>
+                  HauntOps only reads the repository. {typed.tokenHelp} It is encrypted before it is stored and never shown again.
+                  Public repositories need no token. You can also add it later on the Integrations page.
+                </p>
+                {github && github.status !== "Connected" && (
+                  <Alert variant="destructive" role="alert">
+                    <AlertTitle>The token did not work</AlertTitle>
+                    <AlertDescription>{github.lastCheckResult ?? "The connection test failed."} Enter a new token and try again, or continue without one.</AlertDescription>
+                  </Alert>
+                )}
+                {connected && (
+                  <Alert role="status"><AlertTitle>{typed.label} token connected</AlertTitle><AlertDescription>{github?.lastCheckResult}</AlertDescription></Alert>
+                )}
+                <div className="space-y-2">
+                  <Label htmlFor="github-token">{github ? "New token" : "Token (optional now)"}</Label>
+                  <Input id="github-token" type="password" autoComplete="off" className="xl:max-w-md" value={token} onChange={(e) => setToken(e.target.value)} />
+                </div>
+            </section>
+          )}
+          {repositoryUrl.trim() && !typed && !needsServerChoice(repositoryUrl) && (
+            <p className="text-sm text-muted-foreground">This address is not a repository HauntOps can read. It is saved, and discovery will say so.</p>
+          )}
+          <Problem error={error} />
+        </StepCard>
       )}
 
-      {step === 2 && project && (
-        <div className="space-y-4">
+      {step === 2 && project && (() => {
+        const next = (
+          <Button onClick={() => setStep(3)}>
+            Next
+            <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />
+          </Button>
+        );
+        const notes = (
+          <>
           {project.repositoryKind === "None" && <p className="text-sm text-muted-foreground">No repository connected, so there is nothing to discover yet.</p>}
           {saved && github && (
             <Alert role="status">
@@ -252,21 +307,35 @@ export default function NewProjectPage() {
               <Link href={`/integrations?projectId=${project.id}`} className="underline underline-offset-2">Integrations page</Link>.
             </p>
           )}
-          {readable && <DiscoveryCard project={project} onServicesChanged={() => undefined} />}
-          <Button onClick={() => setStep(3)}>
-            Next
-            <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />
-          </Button>
-        </div>
-      )}
+          </>
+        );
+        // Discovery has its own card; framing it in a step card as well would draw a card inside a card.
+        return readable ? (
+          <div className="min-w-0 space-y-4 text-sm">
+            {notes}
+            <DiscoveryCard project={project} onServicesChanged={() => undefined} />
+            {next}
+          </div>
+        ) : (
+          <StepCard title="Discovery" footer={next}>{notes}</StepCard>
+        );
+      })()}
 
       {step === 3 && project && (
-        <div className="space-y-4 text-sm">
-          <p>
+        <StepCard
+          title="Logs (optional)"
+          description={<>
             Logs make investigations much stronger: HauntOps groups errors, follows request ids and maps stack traces to code.
             Send them with a project token, either as structured JSON or from an OpenTelemetry exporter (OTLP/HTTP, JSON).
             A token can only write logs to this project.
-          </p>
+          </>}
+          footer={
+            <Button onClick={() => setStep(4)}>
+              {ingestToken ? "Next" : "Skip for now"}
+              <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />
+            </Button>
+          }
+        >
           {ingestToken ? (
             <Alert role="status">
               <AlertTitle>New ingestion token</AlertTitle>
@@ -286,26 +355,13 @@ export default function NewProjectPage() {
             </Button>
           )}
           <Problem error={error} />
-          <div className="flex gap-2">
-            <Button onClick={() => setStep(4)}>
-              {ingestToken ? "Next" : "Skip for now"}
-              <ArrowRight aria-hidden data-icon="inline-end" strokeWidth={1.75} />
-            </Button>
-          </div>
-        </div>
+        </StepCard>
       )}
 
       {step === 4 && project && (
-        <Card>
-          <CardHeader><CardTitle>{project.name} is ready</CardTitle></CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <ul aria-label="Setup summary" className="list-disc space-y-1 pl-5">
-              <li>Repository: {project.repositoryUrl ?? "not connected"}{repositoryNote(project.repositoryKind, connected, github !== null)}</li>
-              <li>Discovery: {readable ? discoveryNote(discovery.data?.status) : "not run"}</li>
-              <li>Log ingestion: {ingestToken ? "token created" : "not set up"}</li>
-            </ul>
-            <p className="text-muted-foreground">Next, submit an incident. An investigation uses whatever this project has: logs, the repository, or only the description.</p>
-            <div className="flex flex-wrap gap-2">
+        <StepCard
+          title={`${project.name} is ready`}
+          footer={<>
               <Link href={`/incidents/new?projectId=${project.id}`} data-slot="button" className={buttonVariants()}>
                 <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                 Create an incident
@@ -318,9 +374,15 @@ export default function NewProjectPage() {
                 <Blocks aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                 Integrations
               </Link>
-            </div>
-          </CardContent>
-        </Card>
+          </>}
+        >
+            <ul aria-label="Setup summary" className="list-disc space-y-1 pl-5">
+              <li>Repository: {project.repositoryUrl ?? "not connected"}{repositoryNote(project.repositoryKind, connected, github !== null)}</li>
+              <li>Discovery: {readable ? discoveryNote(discovery.data?.status) : "not run"}</li>
+              <li>Log ingestion: {ingestToken ? "token created" : "not set up"}</li>
+            </ul>
+            <p className="text-muted-foreground">Next, submit an incident. An investigation uses whatever this project has: logs, the repository, or only the description.</p>
+        </StepCard>
       )}
     </div>
     </Page>
