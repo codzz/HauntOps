@@ -424,7 +424,7 @@ export function InvestigatorAccuracy({ accuracy }: { accuracy: Accuracy | null }
         <div className="space-y-4">
           <p className="flex items-baseline gap-2">
             <span className="text-[44px] leading-none font-bold tracking-[-0.04em] tabular-nums">{accuracy.topHypothesisConfirmed}</span>
-            <span className="text-muted-foreground">of {accuracy.judged} judged investigations had the cause ranked first</span>
+            <span className="text-muted-foreground">of {accuracy.judged} judged: the leading hypothesis was the cause</span>
           </p>
           <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 border-t pt-3 text-sm">
             <dt className="text-muted-foreground">Investigations judged</dt>
