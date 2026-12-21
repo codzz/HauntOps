@@ -141,7 +141,7 @@ These screenshots come from the demo project. All the data in them is simulated 
   <tr>
     <td width="50%">
       <img src="docs/assets/screenshots/overview.png" alt="Overview dashboard with incident activity and severity widgets">
-      <p><b>An overview you can arrange.</b> Open and investigating incidents, waiting approvals, activity over time, severity and project breakdowns, and the investigator's accuracy from the team's verdicts. Show or hide each widget.</p>
+      <p><b>An overview you can arrange.</b> Open and investigating incidents, waiting approvals, activity over the last 7, 14 or 30 days, severity and project breakdowns, and the investigator's accuracy from the team's verdicts. Show or hide each widget.</p>
     </td>
     <td width="50%">
       <img src="docs/assets/screenshots/postmortem.png" alt="Printable postmortem with the confirmed root cause and timeline">
