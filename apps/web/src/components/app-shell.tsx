@@ -284,7 +284,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const account = <AccountMenu me={me.data ?? null} onSignOut={() => void signOut()} />;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background md:h-dvh md:flex-row md:overflow-hidden">
+    <div className="relative flex min-h-dvh flex-col bg-background md:h-dvh md:flex-row md:overflow-hidden">
       {/*
         One sidebar for every width. Below md it wraps into a top bar (brand and account on one line, navigation and the
         demo note below); from md it is a column with the account row at its foot. Order classes move the account row,
@@ -355,7 +355,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Each page renders its own top bar (breadcrumb and actions) and body through <Page>. */}
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">{children}</main>
+      {/* relative: absolutely positioned descendants (sr-only labels, hidden form inputs) must scroll and clip with the
+          content. Without it they are placed against the page, which then grows a second scrollbar of empty space. */}
+      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">{children}</main>
     </div>
   );
 }
