@@ -120,7 +120,7 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
             <span className="min-w-0">
               <span className="block font-bold">Latest investigation: {status}</span>
               {/* The configured mode, not a claim about the output: "recorded run" labels appear only on events that replayed one. */}
-              <span className="block text-[13px] text-muted-foreground" title="Model mode the investigation was queued with">
+              <span className="block text-[13px] text-muted-foreground">
                 {investigation.modelOrigin === "Recorded" ? "Replay mode" : "Live model mode"}
                 {investigation.completedAt && <> · finished {new Date(investigation.completedAt).toLocaleString()}</>}
               </span>

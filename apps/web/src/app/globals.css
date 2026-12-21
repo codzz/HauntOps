@@ -148,6 +148,52 @@
   html {
     @apply font-sans;
     font-feature-settings: "tnum" 0;
+    color-scheme: light;
+    /* Thin scrollbars in the app's own greys instead of the platform's grey slab. */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+    color: var(--foreground);
+  }
+  /* The browser's own clear button on search fields: the app draws its own controls. */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  /* Chrome paints autofilled fields pale yellow; keep them on the field colour. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--foreground);
+    box-shadow: 0 0 0 1000px var(--background) inset;
+    caret-color: var(--foreground);
+    transition: background-color 9999s ease-out 0s;
+  }
+  html.dark input:-webkit-autofill,
+  html.dark input:-webkit-autofill:hover,
+  html.dark input:-webkit-autofill:focus {
+    box-shadow: 0 0 0 1000px color-mix(in oklab, var(--input) 30%, var(--background)) inset;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  /* Text areas grow with their text, so the corner grip is not needed where that is supported. */
+  @supports (field-sizing: content) {
+    textarea {
+      resize: none;
+    }
   }
   /* Numbers in tables and charts line up: the mono face is used for figures, as in a ledger. */
   .figures {

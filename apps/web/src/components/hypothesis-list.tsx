@@ -1,5 +1,6 @@
 "use client";
 
+import { Hint } from "@/components/ui/tooltip";
 import { useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { OriginBadge, tone } from "@/components/badges";
@@ -100,10 +101,12 @@ function HypothesisCard({ h, onChanged }: { h: Hypothesis; onChanged: () => void
               <Badge variant="outline" className={cn("h-6 rounded-md", statusStyles[h.status])}>{h.status}</Badge>
               <OriginBadge origin={h.origin} />
             </div>
-            <span className="text-right" title="Heuristic ranking value. Not a probability.">
+            <Hint label="Heuristic ranking value. Not a probability.">
+            <span tabIndex={0} className="cursor-help rounded-md text-right outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
               <span className="block text-lg leading-6 font-semibold tabular-nums">{h.investigativeScore.toFixed(2)}</span>
-              <span className="block text-[11px] text-muted-foreground">Investigative score</span>
+              <span className="block text-[11px] text-muted-foreground underline decoration-dotted underline-offset-3">Investigative score</span>
             </span>
+            </Hint>
           </div>
           <p className="leading-6">{h.explanation}</p>
           <Verdict h={h} onChanged={onChanged} />

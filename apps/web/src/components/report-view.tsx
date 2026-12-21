@@ -42,7 +42,7 @@ function Refs({ refs }: { refs: string[] }) {
   return (
     <span className="ml-1 inline-flex gap-1 align-middle">
       {refs.map((r) => (
-        <span key={r} className="rounded border bg-background px-1 font-mono text-[10px] leading-4 text-muted-foreground" title="Evidence reference in the downloaded report">({r})</span>
+        <span key={r} className="rounded border bg-background px-1 font-mono text-[10px] leading-4 text-muted-foreground"><span className="sr-only">Evidence reference </span>({r})</span>
       ))}
     </span>
   );

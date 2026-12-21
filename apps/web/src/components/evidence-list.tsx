@@ -1,5 +1,6 @@
 "use client";
 
+import { Hint } from "@/components/ui/tooltip";
 import { Activity, Bug, Rocket, FileCode2, FlaskConical, GitCommitHorizontal, ScrollText, Search } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { CappedNote, ErrorBlock, LoadingBlock } from "@/components/states";
@@ -48,7 +49,11 @@ function EvidenceCard({ item }: { item: Evidence }) {
       <dl className="flex flex-wrap gap-x-6 gap-y-1 pb-4 pl-11 text-xs">
         <div className="flex gap-1.5">
           <dt className="text-muted-foreground">Reliability</dt>
-          <dd className="font-medium tabular-nums" title="A weight used when ranking hypotheses. Not a probability.">{item.reliability.toFixed(2)}</dd>
+          <dd>
+            <Hint label="A weight used when ranking hypotheses. Not a probability.">
+              <span tabIndex={0} className="cursor-help rounded-sm font-medium tabular-nums underline decoration-dotted decoration-muted-foreground/60 underline-offset-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/50">{item.reliability.toFixed(2)}</span>
+            </Hint>
+          </dd>
         </div>
         <div className="flex gap-1.5">
           <dt className="text-muted-foreground">Collected by</dt>
@@ -60,9 +65,11 @@ function EvidenceCard({ item }: { item: Evidence }) {
         </div>
         <div className="flex min-w-0 gap-1.5">
           <dt className="text-muted-foreground">Source</dt>
-          <dd className="min-w-0 truncate font-mono" title={item.sourceRef ?? undefined}>
-            {item.sourceRef ?? "None recorded"}{recordCount !== null && ` (${recordCount} records)`}
-          </dd>
+          <Hint label={item.sourceRef ?? "None recorded"} className="font-mono break-all">
+            <dd tabIndex={0} className="min-w-0 truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 font-mono">
+              {item.sourceRef ?? "None recorded"}{recordCount !== null && ` (${recordCount} records)`}
+            </dd>
+          </Hint>
         </div>
         {item.reliabilityNotes && (
           <div className="flex w-full gap-1.5">

@@ -1,5 +1,6 @@
 "use client";
 
+import { avatarTone, initials } from "@/lib/initials";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -126,9 +127,6 @@ function Group({ label, collapsible = true, children }: { label: string; collaps
   );
 }
 
-function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("") || "?";
-}
 
 /** The sidebar's search row: an input that looks like a nav row, with the Ctrl K shortcut that focuses it from anywhere. */
 function SidebarSearch() {
@@ -177,7 +175,7 @@ function AccountMenu({ me, onSignOut }: { me: User | null; onSignOut: () => void
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        className="grid size-7 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2"
+        className={cn("grid size-7 place-items-center rounded-full text-[11px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2", name ? avatarTone(me?.id ?? name) : "bg-muted")}
       >
         {name ? initials(name) : ""}
       </DropdownMenuTrigger>
@@ -219,7 +217,7 @@ function ProjectLinks({ projects, pathname }: { projects: Project[]; pathname: s
         return (
           <li key={p.id}>
             <Link href={href} aria-current={active ? "page" : undefined} className={cn(rowClass(active), "font-normal")}>
-              <span aria-hidden className="grid size-[18px] shrink-0 place-items-center rounded-[5px] bg-background text-[9px] font-bold text-muted-foreground ring-1 ring-border">
+              <span aria-hidden className={cn("grid size-[18px] shrink-0 place-items-center rounded-[5px] text-[9px] font-bold", avatarTone(p.id))}>
                 {initials(p.name)}
               </span>
               <span className="truncate">{p.name}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Hint } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { RotateCcw } from "lucide-react";
@@ -197,7 +198,7 @@ function OperationsView() {
                         {j.incidentTitle}
                       </Link>
                       {j.lastError && (
-                        <p className="truncate font-mono text-xs text-muted-foreground" title={j.lastError}>{j.lastError}</p>
+                        <Hint label={j.lastError} className="font-mono break-all"><p tabIndex={0} className="truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 font-mono text-xs text-muted-foreground">{j.lastError}</p></Hint>
                       )}
                     </TableCell>
                     <TableCell className="hidden max-w-48 truncate sm:table-cell">{j.projectName}</TableCell>

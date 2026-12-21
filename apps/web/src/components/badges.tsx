@@ -94,7 +94,6 @@ export function OriginBadge({ origin, className }: { origin: DataOrigin; classNa
     <Badge
       variant="outline"
       className={cn("h-5 rounded-[3px] px-1.5 text-[10px] font-semibold tracking-wide", tone.warning, className)}
-      title={`${label}: not live evidence`}
     >
       {label}
     </Badge>

@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, Eye, Plus } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
 import { IncidentTrend, ProjectBreakdown, RANGES, SeverityBreakdown, type Range } from "@/components/home-charts";
 import { Page } from "@/components/page";
 import { SegmentedControl } from "@/components/segmented";
 import {
   AgentActivity,
-  AgentActivityIcon,
   CreateIncidentAction,
   HomeSkeleton,
   IncidentList,
@@ -125,7 +124,7 @@ export default function OverviewPage() {
                   />
                 ),
                 show("activity") && (
-                  <Widget key="activity" title="Agent activity" description="Latest investigation steps" icon={AgentActivityIcon} flush>
+                  <Widget key="activity" title="Agent activity" description="Latest investigation steps" kind="list" flush>
                     <AgentActivity events={data.recentEvents} />
                   </Widget>
                 ),
@@ -140,7 +139,7 @@ export default function OverviewPage() {
                   </div>
                 ),
                 show("resolved") && (
-                  <Widget key="resolved" title="Recently resolved" description="Closed with a resolution note" icon={CircleCheck} flush>
+                  <Widget key="resolved" title="Recently resolved" description="Closed with a resolution note" kind="list" flush>
                     <IncidentList incidents={data.recentlyResolved} empty="No resolved incidents yet." compact />
                   </Widget>
                 ),

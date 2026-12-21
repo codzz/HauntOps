@@ -1,5 +1,6 @@
 "use client";
 
+import { avatarTone, initials } from "@/lib/initials";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { FunnelX, GitBranch, Plus, Search } from "lucide-react";
@@ -28,9 +29,6 @@ function repositoryLabel(p: Project) {
   return p.repositoryUrl ? "Repository not readable" : "No repository";
 }
 
-function initials(name: string) {
-  return name.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w)).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
-}
 
 /** A project as a card: name and description on top, a rule, then repository, languages and the open count. */
 function ProjectCard({ p }: { p: Project }) {
@@ -40,7 +38,7 @@ function ProjectCard({ p }: { p: Project }) {
       className="group flex h-full flex-col overflow-hidden rounded-card border bg-card transition-colors outline-none hover:border-input hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
     >
       <span className="flex items-start gap-3 px-5 pt-4 pb-3.5">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-[13px] font-bold text-primary">
+        <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-lg text-[13px] font-bold", avatarTone(p.id))}>
           {initials(p.name)}
         </span>
         <span className="min-w-0 flex-1">
@@ -52,9 +50,9 @@ function ProjectCard({ p }: { p: Project }) {
       </span>
       <span className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-t px-5 py-3.5">
         <span className="min-w-0 space-y-1 text-xs leading-5 text-muted-foreground">
-          <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]" title="Repository and default branch">
+          <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]">
             <GitBranch aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
-            <span className="truncate">{repositoryLabel(p)} · {p.defaultBranch}</span>
+            <span className="truncate"><span className="sr-only">Repository and default branch: </span>{repositoryLabel(p)} · {p.defaultBranch}</span>
           </span>
           <span className="flex items-center gap-2">
             <span className="truncate">

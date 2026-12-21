@@ -1,22 +1,19 @@
 "use client";
 
+import { Hint } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { useId, useState } from "react";
 import {
+  ChartColumnBig,
   ChevronDown,
   CircleCheck,
   CircleDashed,
   CircleDot,
   Eye,
+  List as ListIcon,
   ListFilter,
   Plus,
-  ShieldCheck,
   SlidersHorizontal,
-  Siren,
-  Sparkles,
-  Target,
-  TriangleAlert,
-  type LucideIcon,
 } from "lucide-react";
 import { OriginBadge, SeverityBadge } from "@/components/badges";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -112,10 +109,17 @@ export function ManageWidgets({
  * A report card: 12px corners and a hairline border, a header with an icon, a bold title and a grey subtitle, a rule,
  * then the content. `flush` lets lists run to the card edges (their rows carry the inset).
  */
+export type WidgetKind = "chart" | "list";
+
+function KindIcon({ kind }: { kind: WidgetKind }) {
+  const Icon = kind === "list" ? ListIcon : ChartColumnBig;
+  return <Icon aria-hidden className="size-4 shrink-0 text-chart-1" strokeWidth={1.75} />;
+}
+
 export function Widget({
   title,
   description,
-  icon: Icon,
+  kind = "chart",
   badge,
   action,
   flush = false,
@@ -124,7 +128,8 @@ export function Widget({
 }: {
   title: string;
   description?: string;
-  icon?: LucideIcon;
+  /** What the card shows, drawn as one small type icon the same way on every card, as report cards do. */
+  kind?: WidgetKind;
   badge?: React.ReactNode;
   action?: React.ReactNode;
   flush?: boolean;
@@ -136,7 +141,7 @@ export function Widget({
       <div className="flex items-start justify-between gap-3 border-b px-5 pt-3.5 pb-3">
         <div className="min-w-0">
           <h2 className="flex flex-wrap items-center gap-2 text-base leading-6 font-bold tracking-[-0.01em]">
-            {Icon && <Icon aria-hidden className="size-4 shrink-0 text-chart-1" strokeWidth={2} />}
+            <KindIcon kind={kind} />
             {title}
             {badge}
           </h2>
@@ -178,12 +183,11 @@ export function HomeSkeleton() {
 
 export { overviewColumns };
 
-function Metric({ href, label, value, note, icon: Icon, tone }: {
+function Metric({ href, label, value, note, tone }: {
   href: string;
   label: string;
   value: string;
   note: string;
-  icon: LucideIcon;
   /** Set only when the number asks for something: danger to look, action to decide. */
   tone?: "danger" | "action";
 }) {
@@ -196,10 +200,7 @@ function Metric({ href, label, value, note, icon: Icon, tone }: {
           rowFocus,
         )}
       >
-        <span className="flex items-center gap-2 text-sm font-semibold">
-          <Icon aria-hidden className="size-4 shrink-0 text-chart-1" strokeWidth={2} />
-          <span className="underline-offset-4 group-hover:underline">{label}</span>
-        </span>
+        <span className="text-sm font-semibold underline-offset-4 group-hover:underline">{label}</span>
         <span
           className={cn(
             "mt-3 text-[44px] leading-none font-bold tracking-[-0.04em] tabular-nums",
@@ -228,17 +229,16 @@ export function NeedsAttention({ open, investigating, criticalOrHigh, pendingApp
     <section aria-label="Needs attention">
       <h2 className="sr-only">Needs attention</h2>
       <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric href="/incidents?status=Open" label="Open incidents" value={String(open)} icon={CircleDashed}
+        <Metric href="/incidents?status=Open" label="Open incidents" value={String(open)}
           note={`Across ${projects} project${projects === 1 ? "" : "s"}`} />
-        <Metric href="/incidents?status=Investigating" label="Investigating" value={String(investigating)} icon={CircleDot}
+        <Metric href="/incidents?status=Investigating" label="Investigating" value={String(investigating)}
           note="An investigation is running or queued" />
-        <Metric href="/incidents" label="High or critical, unresolved" value={String(criticalOrHigh)} icon={TriangleAlert}
+        <Metric href="/incidents" label="High or critical, unresolved" value={String(criticalOrHigh)}
           note="Open or investigating" tone={criticalOrHigh > 0 ? "danger" : undefined} />
         <Metric
           href="/approvals"
           label="Actions waiting for approval"
           value={pendingApprovals === null ? "–" : String(pendingApprovals)}
-          icon={ShieldCheck}
           note={pendingApprovals === null ? "Could not load approvals" : "Nothing is sent until someone approves"}
           tone={pendingApprovals ? "action" : undefined}
         />
@@ -257,9 +257,11 @@ function IncidentLine({ incident, now, compact }: { incident: Incident; now: num
   const at = incident.resolvedAt ?? incident.createdAt;
   const { icon: StatusIcon, className } = statusIcon[incident.status];
   const time = (
-    <time dateTime={at} title={new Date(at).toLocaleString()} className="shrink-0 text-xs text-muted-foreground tabular-nums">
-      {timeAgo(at, now)}
-    </time>
+    <Hint label={new Date(at).toLocaleString()}>
+      <time dateTime={at} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+        {timeAgo(at, now)}
+      </time>
+    </Hint>
   );
   if (compact) {
     return (
@@ -320,7 +322,7 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
     <Widget
       title="Recent incidents"
       description="The latest incidents in every project"
-      icon={Siren}
+      kind="list"
       flush
       className="h-full"
       action={
@@ -371,7 +373,6 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
 /** The API returns the ten latest events; the home page shows the newest few, the incident page has the full timeline. */
 const ACTIVITY_ROWS = 5;
 
-export const AgentActivityIcon = Sparkles;
 
 export function AgentActivity({ events }: { events: RecentEvent[] }) {
   const now = useMinute();
@@ -389,9 +390,11 @@ export function AgentActivity({ events }: { events: RecentEvent[] }) {
           <Link href={`/incidents/${e.incidentId}`} className={cn("block px-5 py-2.5 transition-colors hover:bg-muted/60", rowFocus)}>
             <span className="flex items-baseline justify-between gap-2">
               <span className="truncate font-medium">{eventLabel({ type: e.type, payload: {} })}</span>
-              <time dateTime={e.createdAt} title={new Date(e.createdAt).toLocaleString()} className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                {timeAgo(e.createdAt, now)}
-              </time>
+              <Hint label={new Date(e.createdAt).toLocaleString()}>
+                <time dateTime={e.createdAt} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {timeAgo(e.createdAt, now)}
+                </time>
+              </Hint>
             </span>
             <span className="flex items-center gap-2">
               <span className="min-w-0 truncate text-xs text-muted-foreground">{e.incidentTitle}</span>
@@ -410,7 +413,7 @@ export function AgentActivity({ events }: { events: RecentEvent[] }) {
  */
 export function InvestigatorAccuracy({ accuracy }: { accuracy: Accuracy | null }) {
   return (
-    <Widget title="Investigator accuracy" description="From your verdicts on hypotheses" icon={Target}>
+    <Widget title="Investigator accuracy" description="From your verdicts on hypotheses">
       {!accuracy ? (
         <p className="text-muted-foreground">Could not load.</p>
       ) : accuracy.judged === 0 ? (

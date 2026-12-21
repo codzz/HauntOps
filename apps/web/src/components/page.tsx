@@ -51,7 +51,7 @@ export function PageHeader({ crumbs, actions, extra, description, titleInBody = 
   const current = crumbs[crumbs.length - 1];
   return (
     <>
-      <div className="sticky top-0 z-20 -mx-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:-mx-8 md:px-8">
+      <div className="sticky top-0 z-20 -mx-4 border-b bg-background px-4 md:-mx-8 md:px-8">
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
           <Trail crumbs={crumbs} />
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

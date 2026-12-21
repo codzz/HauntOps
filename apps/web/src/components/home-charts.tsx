@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ChartColumn, FolderKanban, Gauge } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { OriginBadge } from "@/components/badges";
 import { Widget } from "@/components/home-widgets";
@@ -48,7 +47,6 @@ export function IncidentTrend({ trends, range }: { trends: DashboardTrends; rang
     <Widget
       title="Incident activity"
       description={`Created and resolved per day, last ${range} days (UTC)`}
-      icon={ChartColumn}
       badge={<DemoNote trends={trends} />}
       className="md:col-span-2"
     >
@@ -113,7 +111,7 @@ export function SeverityBreakdown({ trends }: { trends: DashboardTrends }) {
   const total = rows.reduce((n, r) => n + r.count, 0);
 
   return (
-    <Widget title="Unresolved by severity" description="Open and investigating incidents" icon={Gauge} badge={<DemoNote trends={trends} />}>
+    <Widget title="Unresolved by severity" description="Open and investigating incidents" badge={<DemoNote trends={trends} />}>
       {total === 0 ? (
         <ChartEmpty>Nothing is unresolved.</ChartEmpty>
       ) : (
@@ -153,7 +151,7 @@ export function ProjectBreakdown({ trends }: { trends: DashboardTrends }) {
   const max = Math.max(1, ...items.map((p) => p.count));
 
   return (
-    <Widget title="Unresolved by project" description="Projects with the most open work" icon={FolderKanban} badge={<DemoNote trends={trends} />}>
+    <Widget title="Unresolved by project" description="Projects with the most open work" badge={<DemoNote trends={trends} />}>
       {items.length === 0 ? (
         <ChartEmpty>No project has unresolved incidents.</ChartEmpty>
       ) : (
