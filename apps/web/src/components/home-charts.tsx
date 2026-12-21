@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { OriginBadge } from "@/components/badges";
 import { Widget } from "@/components/home-widgets";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { DashboardTrends, Severity } from "@/lib/types";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -26,16 +24,20 @@ function ChartEmpty({ children }: { children: React.ReactNode }) {
   return <p className="grid min-h-40 place-items-center px-4 text-center text-muted-foreground">{children}</p>;
 }
 
-const RANGES = [7, 14, 30] as const;
+/** The ranges the overview's date control offers, in days. */
+export const RANGES = [7, 14, 30] as const;
+export type Range = (typeof RANGES)[number];
 
 const trendConfig = {
   created: { label: "Created", color: "var(--chart-1)" },
   resolved: { label: "Resolved", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
-/** Incidents created and resolved per day. Totals double as the legend. */
-export function IncidentTrend({ trends }: { trends: DashboardTrends }) {
-  const [range, setRange] = useState<number>(14);
+/** Axis labels small and grey, as on a report. */
+const axisTick = { fill: "var(--chart-ink)", fontSize: 11.5, fontWeight: 500 };
+
+/** Incidents created and resolved per day over the board's range. Totals double as the legend. */
+export function IncidentTrend({ trends, range }: { trends: DashboardTrends; range: Range }) {
   const reduce = useReducedMotion();
   const data = trends.daily.slice(-Math.min(range, trends.days));
   const created = data.reduce((n, d) => n + d.created, 0);
@@ -46,31 +48,16 @@ export function IncidentTrend({ trends }: { trends: DashboardTrends }) {
       title="Incident activity"
       description={`Created and resolved per day, last ${range} days (UTC)`}
       badge={<DemoNote trends={trends} />}
-      action={
-        <ToggleGroup
-          aria-label="Time range"
-          variant="outline"
-          size="sm"
-          spacing={0}
-          value={[String(range)]}
-          onValueChange={(v: string[]) => v[0] && setRange(Number(v[0]))}
-        >
-          {RANGES.map((r) => (
-            <ToggleGroupItem key={r} value={String(r)} aria-label={`Last ${r} days`} className="px-2.5 tabular-nums">
-              {r}d
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      }
+      className="md:col-span-2"
     >
-      <dl className="mb-2 flex gap-5 text-xs">
+      <dl className="mb-3 flex flex-wrap gap-x-8 gap-y-2">
         {(["created", "resolved"] as const).map((key) => (
-          <div key={key} className="flex items-center gap-1.5">
-            <dt className="flex items-center gap-1.5 text-muted-foreground">
-              <span aria-hidden className="size-2 rounded-[2px]" style={{ background: trendConfig[key].color }} />
+          <div key={key} className="space-y-0.5">
+            <dt className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+              <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: trendConfig[key].color }} />
               {trendConfig[key].label}
             </dt>
-            <dd className="font-semibold tabular-nums">{key === "created" ? created : resolved}</dd>
+            <dd className="text-2xl leading-7 font-bold tracking-[-0.02em] tabular-nums">{key === "created" ? created : resolved}</dd>
           </div>
         ))}
       </dl>
@@ -81,14 +68,14 @@ export function IncidentTrend({ trends }: { trends: DashboardTrends }) {
           config={trendConfig}
           role="img"
           aria-label={`${plural(created, "incident")} created and ${resolved} resolved in the last ${range} days.`}
-          className="aspect-auto h-60 w-full"
+          className="aspect-auto h-64 w-full"
         >
-          <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={2} barCategoryGap="22%">
-            <CartesianGrid vertical={false} strokeDasharray="3 4" />
-            <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={10} minTickGap={28} tickFormatter={shortDay} />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={28} tickMargin={4} />
+          <BarChart data={data} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barGap={2} barCategoryGap="24%">
+            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={10} minTickGap={28} tickFormatter={shortDay} tick={axisTick} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={28} tickMargin={6} tick={axisTick} />
             <ChartTooltip
-              cursor={{ fill: "var(--muted)", opacity: 0.6 }}
+              cursor={{ fill: "var(--muted)", opacity: 0.8 }}
               content={
                 <ChartTooltipContent
                   indicator="dot"
@@ -99,8 +86,8 @@ export function IncidentTrend({ trends }: { trends: DashboardTrends }) {
                 />
               }
             />
-            <Bar dataKey="created" fill="var(--color-created)" maxBarSize={14} isAnimationActive={!reduce} />
-            <Bar dataKey="resolved" fill="var(--color-resolved)" maxBarSize={14} isAnimationActive={!reduce} />
+            <Bar dataKey="created" fill="var(--color-created)" radius={[3, 3, 0, 0]} maxBarSize={18} isAnimationActive={!reduce} />
+            <Bar dataKey="resolved" fill="var(--color-resolved)" radius={[3, 3, 0, 0]} maxBarSize={18} isAnimationActive={!reduce} />
           </BarChart>
         </ChartContainer>
       )}
@@ -111,10 +98,11 @@ export function IncidentTrend({ trends }: { trends: DashboardTrends }) {
 const SEVERITY_ORDER: Severity[] = ["Critical", "High", "Medium", "Low"];
 
 const severityConfig = {
-  Critical: { label: "Critical", color: "var(--chart-4)" },
-  High: { label: "High", color: "var(--chart-3)" },
-  Medium: { label: "Medium", color: "var(--chart-1)" },
-  Low: { label: "Low", color: "var(--chart-5)" },
+  // The same scale as the severity labels in lists: red for critical down to green for low.
+  Critical: { label: "Critical", color: "var(--destructive)" },
+  High: { label: "High", color: "color-mix(in oklch, var(--destructive), var(--warning))" },
+  Medium: { label: "Medium", color: "var(--warning)" },
+  Low: { label: "Low", color: "var(--primary)" },
 } satisfies ChartConfig;
 
 /** Unresolved incidents split by severity: one bar for the proportion, a list with the exact counts for reading. */
@@ -124,31 +112,35 @@ export function SeverityBreakdown({ trends }: { trends: DashboardTrends }) {
   const total = rows.reduce((n, r) => n + r.count, 0);
 
   return (
-    <Widget title="Unresolved by severity" badge={<DemoNote trends={trends} />}>
+    <Widget title="Unresolved by severity" description="Open and investigating incidents" badge={<DemoNote trends={trends} />}>
       {total === 0 ? (
         <ChartEmpty>Nothing is unresolved.</ChartEmpty>
       ) : (
-        <>
+        <div className="flex h-full flex-col gap-4">
+          <p className="flex items-baseline gap-2">
+            <span className="text-[44px] leading-none font-bold tracking-[-0.04em] tabular-nums">{total}</span>
+            <span className="text-muted-foreground">unresolved</span>
+          </p>
           <div
             role="img"
             aria-label={`${total} unresolved: ${rows.map((r) => `${r.count} ${r.severity.toLowerCase()}`).join(", ")}.`}
-            className="flex h-2 gap-px"
+            className="flex h-2.5 gap-0.5 overflow-hidden rounded-full"
           >
             {rows.filter((r) => r.count > 0).map((r) => (
               <span key={r.severity} style={{ flexGrow: r.count, background: severityConfig[r.severity].color }} />
             ))}
           </div>
-          <ul className="mt-1 divide-y">
+          <ul className="mt-1 divide-y divide-border/70">
             {rows.map((r) => (
-              <li key={r.severity} className="flex items-center gap-2 py-1.5">
-                <span aria-hidden className="size-2 shrink-0" style={{ background: severityConfig[r.severity].color }} />
+              <li key={r.severity} className="flex h-10 items-center gap-2.5">
+                <span aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: severityConfig[r.severity].color }} />
                 <span className="flex-1">{r.severity}</span>
-                <span className="w-8 text-right font-medium tabular-nums">{r.count}</span>
-                <span className="w-9 text-right text-xs text-muted-foreground tabular-nums">{Math.round((r.count / total) * 100)}%</span>
+                <span className="figures w-8 text-right font-medium">{r.count}</span>
+                <span className="figures w-10 text-right text-muted-foreground">{Math.round((r.count / total) * 100)}%</span>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </Widget>
   );
@@ -160,11 +152,11 @@ export function ProjectBreakdown({ trends }: { trends: DashboardTrends }) {
   const max = Math.max(1, ...items.map((p) => p.count));
 
   return (
-    <Widget title="Unresolved by project" badge={<DemoNote trends={trends} />}>
+    <Widget title="Unresolved by project" description="Projects with the most open work" badge={<DemoNote trends={trends} />}>
       {items.length === 0 ? (
         <ChartEmpty>No project has unresolved incidents.</ChartEmpty>
       ) : (
-        <ol className="space-y-2">
+        <ol className="-my-1 space-y-1.5">
           {items.map((p) => (
             <li key={p.projectId}>
               <Link
@@ -173,10 +165,10 @@ export function ProjectBreakdown({ trends }: { trends: DashboardTrends }) {
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="truncate">{p.name}</span>
-                  <span className="shrink-0 font-medium tabular-nums">{p.count}</span>
+                  <span className="figures shrink-0 font-medium">{p.count}</span>
                 </span>
                 {/* Length encodes the count relative to the busiest project; the number above is the value. */}
-                <span aria-hidden className="block h-1 bg-chart-1" style={{ width: `${Math.max(2, (p.count / max) * 100)}%` }} />
+                <span aria-hidden className="block h-1.5 rounded-full bg-chart-1" style={{ width: `${Math.max(2, (p.count / max) * 100)}%` }} />
               </Link>
             </li>
           ))}

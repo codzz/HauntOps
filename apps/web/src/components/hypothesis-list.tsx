@@ -1,5 +1,6 @@
 "use client";
 
+import { Hint } from "@/components/ui/tooltip";
 import { useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { OriginBadge, tone } from "@/components/badges";
@@ -82,7 +83,7 @@ function Verdict({ h, onChanged }: { h: Hypothesis; onChanged: () => void }) {
 function HypothesisCard({ h, onChanged }: { h: Hypothesis; onChanged: () => void }) {
   const leading = h.rank === 1;
   return (
-    <li className={cn("border-t border-foreground/20", leading && "border-t-2 border-primary")}>
+    <li className={cn("rounded-card border bg-card px-5", leading && "border-primary/60 shadow-[inset_3px_0_0_var(--primary)]")}>
       <div className="flex gap-4 pt-4 pb-2">
         <span
           aria-hidden
@@ -100,10 +101,12 @@ function HypothesisCard({ h, onChanged }: { h: Hypothesis; onChanged: () => void
               <Badge variant="outline" className={cn("h-6 rounded-md", statusStyles[h.status])}>{h.status}</Badge>
               <OriginBadge origin={h.origin} />
             </div>
-            <span className="text-right" title="Heuristic ranking value. Not a probability.">
+            <Hint label="Heuristic ranking value. Not a probability.">
+            <span tabIndex={0} className="cursor-help rounded-md text-right outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
               <span className="block text-lg leading-6 font-semibold tabular-nums">{h.investigativeScore.toFixed(2)}</span>
-              <span className="block text-[11px] text-muted-foreground">Investigative score</span>
+              <span className="block text-[11px] text-muted-foreground underline decoration-dotted underline-offset-3">Investigative score</span>
             </span>
+            </Hint>
           </div>
           <p className="leading-6">{h.explanation}</p>
           <Verdict h={h} onChanged={onChanged} />
@@ -152,7 +155,7 @@ export function HypothesisList({ investigationId, refreshKey }: { investigationI
       {loading && !data && <LoadingBlock rows={2} />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && data.length === 0 && (
-        <p className="border-y py-8 text-center text-muted-foreground">No hypotheses yet. They appear when the analyst and critic stage finishes.</p>
+        <p className="rounded-card border border-dashed py-10 text-center text-muted-foreground">No hypotheses yet. They appear when the analyst and critic stage finishes.</p>
       )}
       {data && data.length > 0 && <ol className="space-y-3">{data.map((h) => <HypothesisCard key={h.id} h={h} onChanged={reload} />)}</ol>}
       {page.data && <CappedNote shown={page.data.items.length} total={page.data.total} noun="hypotheses" />}

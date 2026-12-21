@@ -7,6 +7,7 @@ import { OriginBadge, SeverityBadge, SeverityLabel, SourceLabel, StatusBadge, St
 import { ExportLinks } from "@/components/export-links";
 import { EmptyPage, ListPagination, SortableHeader } from "@/components/list-controls";
 import { CountPill, Page } from "@/components/page";
+import { SegmentedControl } from "@/components/segmented";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,7 +40,24 @@ const listConfig: ListParamsConfig<SortKey> = {
   defaultPageSize: 50,
 };
 const API_DEFAULT_TAKE = 50;
+
+const STATUSES: readonly string[] = ["Open", "Investigating", "Resolved"];
+const SEVERITIES: readonly string[] = ["Critical", "High", "Medium", "Low"];
+/** A status or severity from the URL is used only when it is one the app knows; anything else counts as unset. */
+function known(name: string, value: string): string {
+  if (name === "status") return STATUSES.includes(value) ? value : "";
+  if (name === "severity") return SEVERITIES.includes(value) ? value : "";
+  return value;
+}
 const FILTERS = ["status", "severity", "projectId", "serviceId", "source", "assignee"] as const;
+
+/** Quick views above the filters: the status filter as one click. */
+const views = [
+  { value: "", label: "All" },
+  { value: "Open", label: "Open" },
+  { value: "Investigating", label: "Investigating" },
+  { value: "Resolved", label: "Resolved" },
+] as const;
 
 const sourceItems: { value: string | null; label: string }[] = [
   { value: null, label: "Any source" },
@@ -79,7 +97,7 @@ function apiPath(params: ListParams<SortKey>): string {
   if (q) qs.set("q", q);
   for (const name of FILTERS) {
     if (name === "serviceId" && !params.get("projectId")) continue;
-    const value = params.get(name);
+    const value = known(name, params.get(name));
     if (value) qs.set(name, value);
   }
   const from = createdFrom(params.get("created"));
@@ -101,7 +119,7 @@ function exportPath(params: ListParams<SortKey>, format: "csv" | "json"): string
   if (q) qs.set("q", q);
   for (const name of FILTERS) {
     if (name === "serviceId" && !params.get("projectId")) continue;
-    const value = params.get(name);
+    const value = known(name, params.get(name));
     if (value) qs.set(name, value);
   }
   const from = createdFrom(params.get("created"));
@@ -126,8 +144,14 @@ function IncidentsView() {
   const q = params.get("q");
   const projectId = params.get("projectId");
   const serviceId = params.get("serviceId");
-  const status = params.get("status");
-  const severity = params.get("severity");
+  const rawStatus = params.get("status");
+  const rawSeverity = params.get("severity");
+  const status = known("status", rawStatus);
+  const severity = known("severity", rawSeverity);
+  // A hand-edited or stale link with an unknown value is cleaned from the URL instead of breaking the filters.
+  useEffect(() => {
+    if (rawStatus !== status || rawSeverity !== severity) update({ status, severity });
+  }, [rawStatus, rawSeverity, status, severity, update]);
   const source = params.get("source");
   const assignee = params.get("assignee");
   const created = params.get("created");
@@ -168,14 +192,17 @@ function IncidentsView() {
     <TableHeader>
       <TableRow>
         <SortableHeader label="Title" sortKey="title" params={params} className="w-full" />
-        <SortableHeader label="Project" sortKey="project" params={params} className="hidden sm:table-cell" />
+        <SortableHeader label="Project" sortKey="project" params={params} className="hidden w-48 @xl:table-cell @5xl:w-60" />
         <SortableHeader label="Severity" sortKey="severity" params={params} />
         <SortableHeader label="Status" sortKey="status" params={params} />
-        <SortableHeader label="Created" sortKey="createdAt" params={params} align="right" className="hidden sm:table-cell" />
+        <SortableHeader label="Created" sortKey="createdAt" params={params} align="right" className="hidden @3xl:table-cell" />
       </TableRow>
     </TableHeader>
   );
-  const panel = "overflow-x-auto";
+  // Columns follow the panel's own width, so the title keeps its room beside a wide sidebar too.
+  const panel = "@container overflow-x-auto";
+  // In a narrow table severity and status show as icons, so the title keeps its room; the words stay for screen readers.
+  const narrowLabel = "sr-only @md:not-sr-only";
 
   return (
     <Page
@@ -183,10 +210,23 @@ function IncidentsView() {
       extra={data && <CountPill>{data.total}</CountPill>}
       actions={<span className="flex items-center gap-2"><ExportLinks what="incidents" href={(f) => exportPath(params, f)} /><CreateIncidentLink /></span>}
     >
-      <div className="space-y-3">
+      <div className="space-y-4">
+        <SegmentedControl
+          label="View"
+          variant="pills"
+          options={views}
+          value={(status || "") as (typeof views)[number]["value"]}
+          onChange={(v) => update({ status: v })}
+          className="-ml-1"
+        />
         {/* Filter toolbar: every control is 32px high so the row reads as one line. */}
-        <div role="search" className="flex flex-wrap items-center gap-2">
-          <label className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
+        {/* On a phone the filters line up two to a row at equal widths instead of wrapping ragged. */}
+        <div
+          role="search"
+          aria-label="Filter incidents"
+          className="grid grid-cols-2 items-center gap-2 max-sm:*:data-[slot=select-trigger]:w-full max-sm:*:data-[slot=select-trigger]:max-w-none sm:flex sm:flex-wrap"
+        >
+          <label className="relative col-span-2 w-full sm:w-auto sm:min-w-56 sm:flex-1">
             <span className="sr-only">Search incidents</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input aria-label="Search incidents" placeholder="Search title or description" value={text} onChange={(e) => setText(e.target.value)} className="pl-8" />
@@ -258,7 +298,7 @@ function IncidentsView() {
           loading && (
             <div data-slot="table-panel" className={panel}>
               <Table aria-label="Incidents">{header}</Table>
-              <div className="py-2">
+              <div className="px-5 py-3">
                 <LoadingBlock rows={6} rowClassName="h-10 rounded-sm" />
               </div>
             </div>
@@ -290,13 +330,13 @@ function IncidentsView() {
                       </div>
                       {isDetectedFromLogs(i.source) && <SourceLabel source={i.source} className="flex text-xs text-muted-foreground" />}
                     </TableCell>
-                    <TableCell className="hidden max-w-72 sm:table-cell">
+                    <TableCell className="hidden w-48 max-w-48 @xl:table-cell @5xl:w-60 @5xl:max-w-60">
                       <p className="truncate">{i.projectName}</p>
                       {i.serviceName && <p className="truncate text-xs text-muted-foreground">{i.serviceName}</p>}
                     </TableCell>
-                    <TableCell><SeverityBadge severity={i.severity} /></TableCell>
-                    <TableCell><StatusBadge status={i.status} /></TableCell>
-                    <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
+                    <TableCell><SeverityBadge severity={i.severity} labelClassName={narrowLabel} /></TableCell>
+                    <TableCell><StatusBadge status={i.status} labelClassName={narrowLabel} /></TableCell>
+                    <TableCell className="hidden text-right text-muted-foreground tabular-nums @3xl:table-cell">
                       <time dateTime={i.createdAt}>{date.format(new Date(i.createdAt))}</time>
                     </TableCell>
                   </TableRow>

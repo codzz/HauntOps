@@ -105,9 +105,19 @@ Everything in the demo is simulated and labelled **DEMO DATA** in the UI and in 
 
 ## What you will see
 
-These screenshots come from the demo project. All the data in them is simulated and labelled DEMO DATA.
+These screenshots come from the demo profile. All the data in them is simulated; the demo projects and their incidents are labelled DEMO DATA.
 
 <table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/screenshots/project-setup.png" alt="Project setup wizard on the Repository step, with the steps listed beside it">
+      <p><b>Set up a project in five steps.</b> Name it, connect a repository on GitHub, GitLab or Azure DevOps with a read-only token, let discovery find its languages, tests and services, and optionally create a token for sending logs. Every step except the name can be skipped and done later.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/assets/screenshots/create-incident.png" alt="Create incident form with the project, severity, title and description filled in, and what happens next beside it">
+      <p><b>Report an incident in one form.</b> Pick the project and severity, describe what happened and, if you know it, when it started: that sets which logs and changes are investigated. The side panel says whether the project starts an investigation on its own.</p>
+    </td>
+  </tr>
   <tr>
     <td width="50%">
       <img src="docs/assets/screenshots/live-investigation.png" alt="Live investigation timeline">
@@ -141,7 +151,7 @@ These screenshots come from the demo project. All the data in them is simulated 
   <tr>
     <td width="50%">
       <img src="docs/assets/screenshots/overview.png" alt="Overview dashboard with incident activity and severity widgets">
-      <p><b>An overview you can arrange.</b> Open and investigating incidents, waiting approvals, activity over time, severity and project breakdowns, and the investigator's accuracy from the team's verdicts. Show or hide each widget.</p>
+      <p><b>An overview you can arrange.</b> Open and investigating incidents, waiting approvals, activity over the last 7, 14 or 30 days, severity and project breakdowns, and the investigator's accuracy from the team's verdicts. Show or hide each widget.</p>
     </td>
     <td width="50%">
       <img src="docs/assets/screenshots/postmortem.png" alt="Printable postmortem with the confirmed root cause and timeline">

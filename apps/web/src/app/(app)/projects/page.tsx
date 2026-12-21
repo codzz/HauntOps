@@ -1,5 +1,6 @@
 "use client";
 
+import { avatarTone, initials } from "@/lib/initials";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { FunnelX, GitBranch, Plus, Search } from "lucide-react";
@@ -28,36 +29,50 @@ function repositoryLabel(p: Project) {
   return p.repositoryUrl ? "Repository not readable" : "No repository";
 }
 
-function ProjectRow({ p }: { p: Project }) {
+
+/** A project as a card: name and description on top, a rule, then repository, languages and the open count. */
+function ProjectCard({ p }: { p: Project }) {
   return (
     <Link
       href={`/projects/${p.id}`}
-      className="group grid gap-x-8 gap-y-1.5 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)_5rem] md:items-baseline"
+      className="group flex h-full flex-col overflow-hidden rounded-card border bg-card transition-colors outline-none hover:border-input hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
     >
-      <span className="min-w-0">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm font-semibold underline-offset-4 group-hover:underline">{p.name}</span>
-          <OriginBadge origin={p.origin} className="shrink-0" />
+      <span className="flex items-start gap-3 px-5 pt-4 pb-3.5">
+        <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-lg text-[13px] font-bold", avatarTone(p.id))}>
+          {initials(p.name)}
         </span>
-        <span className="block truncate text-muted-foreground">{p.description || "No description."}</span>
-      </span>
-      <span className="min-w-0 text-xs leading-5 text-muted-foreground">
-        <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]" title="Default branch">
-          <GitBranch aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
-          {repositoryLabel(p)} · {p.defaultBranch}
-        </span>
-        <span className="block">
-          {p.languages.length > 0 ? (
-            <>
-              <span className="sr-only">Languages: </span>
-              {p.languages.join(", ")}
-            </>
-          ) : (
-            "Languages not discovered"
-          )}
+        <span className="min-w-0 flex-1">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-base font-bold tracking-[-0.01em] underline-offset-4 group-hover:underline">{p.name}</span>
+          </span>
+          <span className="mt-0.5 line-clamp-2 text-[13px] text-muted-foreground">{p.description || "No description."}</span>
         </span>
       </span>
-      <span className={cn("tabular-nums md:text-right", p.openIncidents > 0 ? "font-medium" : "text-muted-foreground")}>{p.openIncidents} open</span>
+      <span className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-t px-5 py-3.5">
+        <span className="min-w-0 space-y-1 text-xs leading-5 text-muted-foreground">
+          <span className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]">
+            <GitBranch aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
+            <span className="truncate"><span className="sr-only">Repository and default branch: </span>{repositoryLabel(p)} · {p.defaultBranch}</span>
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="truncate">
+              {p.languages.length > 0 ? (
+                <>
+                  <span className="sr-only">Languages: </span>
+                  {p.languages.join(", ")}
+                </>
+              ) : (
+                "Languages not discovered"
+              )}
+            </span>
+            <OriginBadge origin={p.origin} className="shrink-0" />
+          </span>
+        </span>
+        <span className="text-right">
+          <span className={cn("block text-2xl leading-7 font-bold tabular-nums", p.openIncidents === 0 && "text-muted-foreground")}>{p.openIncidents}</span>
+          <span className="block text-xs text-muted-foreground">open</span>
+        </span>
+      </span>
     </Link>
   );
 }
@@ -134,9 +149,10 @@ function ProjectsView() {
     <Page
       crumbs={crumbs}
       extra={data && <CountPill>{data.length}</CountPill>}
+      description="Each project brings a repository, its services and its incidents together."
       actions={<CreateProjectLink />}
     >
-      {loading && !data && <LoadingBlock />}
+      {loading && !data && <LoadingBlock rows={2} rowClassName="h-32 w-full rounded-card" />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && data.length === 0 && (
         <EmptyBlock
@@ -150,7 +166,7 @@ function ProjectsView() {
       {data && data.length > 0 && (
         <div className="space-y-4">
           {/* Toolbar: the filter input and the sort select share one 32px row. */}
-          <div role="search" className="flex flex-wrap items-center gap-2">
+          <div role="search" aria-label="Filter projects" className="flex flex-wrap items-center gap-2">
             <label className="relative w-full sm:w-64">
               <span className="sr-only">Filter projects by name</span>
               <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -182,10 +198,10 @@ function ProjectsView() {
               actionIcon={FunnelX}
             />
           ) : (
-            <ul className="divide-y border-y">
+            <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {shown.map((p) => (
-                <li key={p.id}>
-                  <ProjectRow p={p} />
+                <li key={p.id} className="min-w-0">
+                  <ProjectCard p={p} />
                 </li>
               ))}
             </ul>

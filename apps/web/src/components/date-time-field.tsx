@@ -1,5 +1,6 @@
 "use client";
 
+import { Hint } from "@/components/ui/tooltip";
 import { useRef, useState } from "react";
 import { CalendarDays, Clock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -115,9 +116,11 @@ export function DateTimeField({ id, value, onChange, invalid }: {
         />
       </div>
       {(date || time) && (
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Clear start time" title="Clear start time" onClick={clear}>
-          <X aria-hidden strokeWidth={1.75} />
-        </Button>
+        <Hint label="Clear start time">
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Clear start time" onClick={clear}>
+            <X aria-hidden strokeWidth={1.75} />
+          </Button>
+        </Hint>
       )}
     </div>
   );

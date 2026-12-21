@@ -31,7 +31,7 @@ const LANGUAGE_COLOURS = ["bg-primary", "bg-chart-2", "bg-chart-3", "bg-chart-4"
 function Group({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("space-y-2", className)}>
-      <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</h3>
+      <h3 className="text-[13px] font-semibold text-foreground/80">{title}</h3>
       {children}
     </div>
   );
@@ -40,7 +40,7 @@ function Group({ title, children, className }: { title: string; children: React.
 function DetectionList({ label, items }: { label: string; items: Detection[] }) {
   return (
     <div className="space-y-1.5">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-[13px] font-semibold text-foreground/80">{label}</dt>
       <dd>
         {items.length === 0 ? (
           <span className="text-muted-foreground">None detected</span>

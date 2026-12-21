@@ -24,7 +24,7 @@ function permissionNow(): Permission {
  * jobs that used all their attempts. Checked every 30 seconds. With the browser's permission, a new one also raises a
  * browser notification while HauntOps is open in a tab.
  */
-export function NotificationBell() {
+export function NotificationBell({ side = "bottom", align = "end" }: { side?: "bottom" | "top" | "right"; align?: "start" | "end" } = {}) {
   const router = useRouter();
   const [data, setData] = useState<NotificationList | null>(null);
   const [open, setOpen] = useState(false);
@@ -78,7 +78,7 @@ export function NotificationBell() {
           </span>
         )}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-96 max-w-[calc(100vw-1rem)] p-0">
+      <PopoverContent side={side} align={align} className="w-96 max-w-[calc(100vw-1rem)] p-0">
         <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
           <h2 className="text-sm font-semibold">Notifications</h2>
           {unread > 0 && (

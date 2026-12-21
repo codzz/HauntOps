@@ -1,17 +1,20 @@
 "use client";
 
+import { Hint } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { useId, useState } from "react";
 import {
+  ChartColumnBig,
   ChevronDown,
   CircleCheck,
   CircleDashed,
   CircleDot,
   Eye,
+  List as ListIcon,
   ListFilter,
   Plus,
   SlidersHorizontal,
-  } from "lucide-react";
+} from "lucide-react";
 import { OriginBadge, SeverityBadge } from "@/components/badges";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -102,104 +105,141 @@ export function ManageWidgets({
   );
 }
 
-/** A titled panel: 15px title with an optional note and label, a control on the right, content below. */
+/**
+ * A report card: 12px corners and a hairline border, a header with an icon, a bold title and a grey subtitle, a rule,
+ * then the content. `flush` lets lists run to the card edges (their rows carry the inset).
+ */
+export type WidgetKind = "chart" | "list";
+
+function KindIcon({ kind }: { kind: WidgetKind }) {
+  const Icon = kind === "list" ? ListIcon : ChartColumnBig;
+  return <Icon aria-hidden className="size-4 shrink-0 text-chart-1" strokeWidth={1.75} />;
+}
+
 export function Widget({
   title,
   description,
+  kind = "chart",
   badge,
   action,
+  flush = false,
   children,
   className,
 }: {
   title: string;
   description?: string;
+  /** What the card shows, drawn as one small type icon the same way on every card, as report cards do. */
+  kind?: WidgetKind;
   badge?: React.ReactNode;
   action?: React.ReactNode;
+  flush?: boolean;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col border-t border-foreground/20", className)}>
-      <div className="flex items-start justify-between gap-3 pt-2.5 pb-2">
-        <div className="min-w-0 space-y-0.5">
-          <h2 className="flex flex-wrap items-center gap-2 text-sm leading-6 font-semibold">
+    <section aria-label={title} className={cn("flex min-w-0 flex-col overflow-hidden rounded-card border bg-card", className)}>
+      <div className="flex items-start justify-between gap-3 border-b px-5 pt-3.5 pb-3">
+        <div className="min-w-0">
+          <h2 className="flex flex-wrap items-center gap-2 text-base leading-6 font-bold tracking-[-0.01em]">
+            <KindIcon kind={kind} />
             {title}
             {badge}
           </h2>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
+          {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
-      <div className="flex-1">{children}</div>
+      <div className={cn("flex-1", flush ? "py-1" : "px-5 py-4")}>{children}</div>
     </section>
   );
 }
 
 function PanelSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("space-y-4 border-t pt-3", className)}>
+    <div className={cn("space-y-4 rounded-card border p-5", className)}>
       <Skeleton className="h-4 w-36" />
       <Skeleton className="h-full min-h-32 w-full" />
     </div>
   );
 }
 
-const overviewColumns = "grid items-start gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,1fr)_19rem] 2xl:grid-cols-[minmax(0,1fr)_22rem]";
-const countRow = "flex flex-wrap gap-x-8 gap-y-1 border-y py-2";
+/** The board grid: three columns on wide screens, a card may span two. Dense flow fills the holes a hidden card leaves. */
+const overviewColumns = "grid grid-flow-row-dense items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3";
 
-/** Same shape as the loaded page: the four counts over the wide column, the narrow column beside them. */
+/** Same shape as the loaded page: four metric cards, then the board. */
 export function HomeSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className={overviewColumns}>
-      <div className="space-y-4">
-        <div className={countRow}>
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="my-1.5 h-4 w-32" />)}
-        </div>
+    <div role="status" aria-label="Loading" className="space-y-8">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => <PanelSkeleton key={i} className="h-36" />)}
+      </div>
+      <div className={overviewColumns}>
+        <PanelSkeleton className="h-80 md:col-span-2" />
         <PanelSkeleton className="h-80" />
       </div>
-      <PanelSkeleton className="h-80" />
     </div>
   );
 }
 
 export { overviewColumns };
 
-function Count({ href, label, value, tone }: {
+function Metric({ href, label, value, note, tone }: {
   href: string;
   label: string;
   value: string;
+  note: string;
   /** Set only when the number asks for something: danger to look, action to decide. */
   tone?: "danger" | "action";
 }) {
   return (
-    <li>
-      <Link href={href} className={cn("group flex items-baseline gap-2 py-1", rowFocus)}>
-        <span className="underline-offset-4 group-hover:underline">{label}</span>
-        <span className={cn("font-semibold tabular-nums", tone === "danger" && "text-destructive", tone === "action" && "text-primary")}>{value}</span>
+    <li className="min-w-0">
+      <Link
+        href={href}
+        className={cn(
+          "group flex h-full flex-col rounded-card border bg-card px-5 pt-4 pb-4 transition-colors hover:border-input hover:bg-muted/40 motion-reduce:transition-none",
+          rowFocus,
+        )}
+      >
+        <span className="text-sm font-semibold underline-offset-4 group-hover:underline">{label}</span>
+        <span
+          className={cn(
+            "mt-3 text-[44px] leading-none font-bold tracking-[-0.04em] tabular-nums",
+            tone === "danger" && "text-destructive",
+            tone === "action" && "text-primary",
+          )}
+        >
+          {value}
+        </span>
+        <span className="mt-2 text-[13px] text-muted-foreground">{note}</span>
       </Link>
     </li>
   );
 }
 
-/** Four counts on one line, each a way into its list. Every number comes from the dashboard API; nothing is estimated. */
-export function NeedsAttention({ open, investigating, criticalOrHigh, pendingApprovals }: {
+/** Four metric cards, each a way into its list. Every number comes from the dashboard API; nothing is estimated. */
+export function NeedsAttention({ open, investigating, criticalOrHigh, pendingApprovals, projects }: {
   open: number;
   investigating: number;
   criticalOrHigh: number;
   /** null while loading or when the approvals request failed. */
   pendingApprovals: number | null;
+  projects: number;
 }) {
   return (
     <section aria-label="Needs attention">
       <h2 className="sr-only">Needs attention</h2>
-      <ul className={countRow}>
-        <Count href="/incidents" label="Open incidents" value={String(open)} />
-        <Count href="/incidents" label="Investigating" value={String(investigating)} />
-        <Count href="/incidents" label="High or critical, unresolved" value={String(criticalOrHigh)} tone={criticalOrHigh > 0 ? "danger" : undefined} />
-        <Count
+      <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric href="/incidents?status=Open" label="Open incidents" value={String(open)}
+          note={`Across ${projects} project${projects === 1 ? "" : "s"}`} />
+        <Metric href="/incidents?status=Investigating" label="Investigating" value={String(investigating)}
+          note="An investigation is running or queued" />
+        <Metric href="/incidents" label="High or critical, unresolved" value={String(criticalOrHigh)}
+          note="Open or investigating" tone={criticalOrHigh > 0 ? "danger" : undefined} />
+        <Metric
           href="/approvals"
           label="Actions waiting for approval"
-          value={pendingApprovals === null ? "not loaded" : String(pendingApprovals)}
+          value={pendingApprovals === null ? "–" : String(pendingApprovals)}
+          note={pendingApprovals === null ? "Could not load approvals" : "Nothing is sent until someone approves"}
           tone={pendingApprovals ? "action" : undefined}
         />
       </ul>
@@ -213,23 +253,46 @@ const statusIcon: Record<IncidentStatus, { icon: typeof CircleDot; className: st
   Resolved: { icon: CircleCheck, className: "text-success" },
 };
 
-function IncidentLine({ incident, now }: { incident: Incident; now: number }) {
+function IncidentLine({ incident, now, compact }: { incident: Incident; now: number; compact: boolean }) {
   const at = incident.resolvedAt ?? incident.createdAt;
   const { icon: StatusIcon, className } = statusIcon[incident.status];
+  const time = (
+    <Hint label={new Date(at).toLocaleString()}>
+      <time dateTime={at} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+        {timeAgo(at, now)}
+      </time>
+    </Hint>
+  );
+  if (compact) {
+    return (
+      <li>
+        <Link href={`/incidents/${incident.id}`} className={cn("flex items-start gap-2.5 px-5 py-2.5 transition-colors hover:bg-muted/60", rowFocus)}>
+          <StatusIcon aria-label={incident.status} className={cn("mt-0.5 size-4 shrink-0", className)} strokeWidth={2} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{incident.title}</span>
+            <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="min-w-0 truncate">{incident.projectName}</span>
+              <span aria-hidden>·</span>
+              {time}
+            </span>
+          </span>
+          <SeverityBadge severity={incident.severity} />
+        </Link>
+      </li>
+    );
+  }
   return (
     <li>
       <Link
         href={`/incidents/${incident.id}`}
-        className={cn("flex min-h-9 flex-wrap items-center gap-x-2.5 gap-y-1 py-1.5 transition-colors hover:bg-muted/60", rowFocus)}
+        className={cn("flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1 px-5 py-2 transition-colors hover:bg-muted/60", rowFocus)}
       >
         <StatusIcon aria-label={incident.status} className={cn("size-4 shrink-0", className)} strokeWidth={2} />
         <span className="flex min-w-0 flex-1 basis-56 items-baseline gap-2">
-          <span className="max-w-[65%] shrink-0 truncate font-medium">{incident.title}</span>
+          <span className="max-w-[70%] shrink-0 truncate font-medium">{incident.title}</span>
           <span className="min-w-0 truncate text-xs text-muted-foreground">{incident.projectName}</span>
         </span>
-        <time dateTime={at} title={new Date(at).toLocaleString()} className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {timeAgo(at, now)}
-        </time>
+        {time}
         <span className="flex shrink-0 items-center gap-1.5">
           <OriginBadge origin={incident.origin} />
           <SeverityBadge severity={incident.severity} />
@@ -239,12 +302,12 @@ function IncidentLine({ incident, now }: { incident: Incident; now: number }) {
   );
 }
 
-export function IncidentList({ incidents, empty }: { incidents: Incident[]; empty: React.ReactNode }) {
+export function IncidentList({ incidents, empty, compact = false }: { incidents: Incident[]; empty: React.ReactNode; compact?: boolean }) {
   const now = useMinute();
-  if (incidents.length === 0) return <p className="grid min-h-24 place-items-center px-4 text-center text-muted-foreground">{empty}</p>;
+  if (incidents.length === 0) return <p className="grid min-h-24 place-items-center px-5 text-center text-muted-foreground">{empty}</p>;
   return (
-    <ul className="divide-y">
-      {incidents.map((i) => <IncidentLine key={i.id} incident={i} now={now} />)}
+    <ul className="divide-y divide-border/70">
+      {incidents.map((i) => <IncidentLine key={i.id} incident={i} now={now} compact={compact} />)}
     </ul>
   );
 }
@@ -258,6 +321,10 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
   return (
     <Widget
       title="Recent incidents"
+      description="The latest incidents in every project"
+      kind="list"
+      flush
+      className="h-full"
       action={
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -306,25 +373,28 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
 /** The API returns the ten latest events; the home page shows the newest few, the incident page has the full timeline. */
 const ACTIVITY_ROWS = 5;
 
+
 export function AgentActivity({ events }: { events: RecentEvent[] }) {
   const now = useMinute();
   if (events.length === 0) {
     return (
-      <p className="grid min-h-24 place-items-center px-4 text-center text-muted-foreground">
+      <p className="grid min-h-24 place-items-center px-5 text-center text-muted-foreground">
         No investigations have run yet.
       </p>
     );
   }
   return (
-    <ol className="divide-y">
+    <ol className="divide-y divide-border/70">
       {events.slice(0, ACTIVITY_ROWS).map((e) => (
         <li key={e.id}>
-          <Link href={`/incidents/${e.incidentId}`} className={cn("block py-2 transition-colors hover:bg-muted/60", rowFocus)}>
+          <Link href={`/incidents/${e.incidentId}`} className={cn("block px-5 py-2.5 transition-colors hover:bg-muted/60", rowFocus)}>
             <span className="flex items-baseline justify-between gap-2">
               <span className="truncate font-medium">{eventLabel({ type: e.type, payload: {} })}</span>
-              <time dateTime={e.createdAt} title={new Date(e.createdAt).toLocaleString()} className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                {timeAgo(e.createdAt, now)}
-              </time>
+              <Hint label={new Date(e.createdAt).toLocaleString()}>
+                <time dateTime={e.createdAt} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {timeAgo(e.createdAt, now)}
+                </time>
+              </Hint>
             </span>
             <span className="flex items-center gap-2">
               <span className="min-w-0 truncate text-xs text-muted-foreground">{e.incidentTitle}</span>
@@ -351,16 +421,22 @@ export function InvestigatorAccuracy({ accuracy }: { accuracy: Accuracy | null }
           No verdicts yet. On an investigation&apos;s Root cause analysis tab, mark whether a hypothesis was the cause.
         </p>
       ) : (
-        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-sm" aria-label="Investigator accuracy">
-          <dt className="text-muted-foreground">Investigations judged</dt>
-          <dd className="text-right font-semibold tabular-nums">{accuracy.judged}</dd>
-          <dt className="text-muted-foreground">Cause ranked first</dt>
-          <dd className="text-right font-semibold tabular-nums">{accuracy.topHypothesisConfirmed}</dd>
-          <dt className="text-muted-foreground">Cause in the top three</dt>
-          <dd className="text-right font-semibold tabular-nums">{accuracy.confirmedInTopThree}</dd>
-          <dt className="text-muted-foreground">No hypothesis was the cause</dt>
-          <dd className="text-right font-semibold tabular-nums">{accuracy.noneConfirmed}</dd>
-        </dl>
+        <div className="space-y-4">
+          <p className="flex items-baseline gap-2">
+            <span className="text-[44px] leading-none font-bold tracking-[-0.04em] tabular-nums">{accuracy.topHypothesisConfirmed}</span>
+            <span className="text-muted-foreground">of {accuracy.judged} judged: the leading hypothesis was the cause</span>
+          </p>
+          <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 border-t pt-3 text-sm">
+            <dt className="text-muted-foreground">Investigations judged</dt>
+            <dd className="figures text-right">{accuracy.judged}</dd>
+            <dt className="text-muted-foreground">Cause ranked first</dt>
+            <dd className="figures text-right">{accuracy.topHypothesisConfirmed}</dd>
+            <dt className="text-muted-foreground">Cause in the top three</dt>
+            <dd className="figures text-right">{accuracy.confirmedInTopThree}</dd>
+            <dt className="text-muted-foreground">No hypothesis was the cause</dt>
+            <dd className="figures text-right">{accuracy.noneConfirmed}</dd>
+          </dl>
+        </div>
       )}
     </Widget>
   );

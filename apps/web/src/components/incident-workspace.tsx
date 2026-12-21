@@ -111,22 +111,25 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
   return (
     <div className="space-y-5">
       {/* One line: what the latest investigation is doing, and the single action that starts the next one. */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-y py-2.5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border bg-card px-5 py-3.5 shadow-[0_1px_3px_rgb(0_0_0/0.05)]">
+        <div className="flex min-w-0 items-center gap-3">
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-muted">
+            {investigation ? <InvestigationIcon status={status} /> : <Play className="size-4 text-muted-foreground" strokeWidth={1.75} />}
+          </span>
           {investigation ? (
-            <>
-              <span className="flex items-center gap-2 font-medium">
-                <InvestigationIcon status={status} />
-                Latest investigation: {status}
-              </span>
+            <span className="min-w-0">
+              <span className="block font-bold">Latest investigation: {status}</span>
               {/* The configured mode, not a claim about the output: "recorded run" labels appear only on events that replayed one. */}
-              <span className="text-muted-foreground" title="Model mode the investigation was queued with">
+              <span className="block text-[13px] text-muted-foreground">
                 {investigation.modelOrigin === "Recorded" ? "Replay mode" : "Live model mode"}
                 {investigation.completedAt && <> · finished {new Date(investigation.completedAt).toLocaleString()}</>}
               </span>
-            </>
+            </span>
           ) : (
-            <span className="text-muted-foreground">No investigation has run for this incident.</span>
+            <span className="min-w-0">
+              <span className="block font-bold">Not investigated yet</span>
+              <span className="block text-[13px] text-muted-foreground">No investigation has run for this incident.</span>
+            </span>
           )}
         </div>
         <div className="flex flex-wrap gap-2">

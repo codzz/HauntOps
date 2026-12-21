@@ -1,5 +1,6 @@
 "use client";
 
+import { Hint } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { RotateCcw } from "lucide-react";
@@ -140,12 +141,14 @@ function OperationsView() {
   const data = jobs.data;
 
   return (
-    <Page crumbs={crumbs}>
+    <Page
+      crumbs={crumbs}
+      description={<>
+        Investigation jobs across all projects. A dead-lettered job used all its attempts. Retrying requeues the same job:
+        stages that already finished are reused, and the retry is recorded on the incident timeline.
+      </>}
+    >
       <div className="space-y-4">
-        <p className="max-w-[70ch] text-muted-foreground">
-          Investigation jobs across all projects. A dead-lettered job used all its attempts. Retrying requeues the same job:
-          stages that already finished are reused, and the retry is recorded on the incident timeline.
-        </p>
 
         <div className="flex flex-wrap items-center gap-2">
           <Select items={statusItems} value={status} onValueChange={(v) => { if (v) params.update({ status: v === DEFAULT_STATUS ? null : v }); }}>
@@ -195,7 +198,7 @@ function OperationsView() {
                         {j.incidentTitle}
                       </Link>
                       {j.lastError && (
-                        <p className="truncate font-mono text-xs text-muted-foreground" title={j.lastError}>{j.lastError}</p>
+                        <Hint label={j.lastError} className="font-mono break-all"><p tabIndex={0} className="truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 font-mono text-xs text-muted-foreground">{j.lastError}</p></Hint>
                       )}
                     </TableCell>
                     <TableCell className="hidden max-w-48 truncate sm:table-cell">{j.projectName}</TableCell>

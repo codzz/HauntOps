@@ -54,8 +54,8 @@ export function EmptyBlock({
   actionIcon?: LucideIcon;
 }) {
   return (
-    <div className="flex flex-col items-start border-y py-8">
-      <p className="text-[15px] font-semibold">{title}</p>
+    <div className="flex flex-col items-center rounded-card border border-dashed bg-muted/30 px-6 py-12 text-center">
+      <p className="text-base font-bold">{title}</p>
       <p className="mt-1 max-w-md text-muted-foreground">{description}</p>
       {actionHref && actionLabel && (
         <Link href={actionHref} data-slot="button" className={buttonVariants({ className: "mt-4 px-3" })}>
