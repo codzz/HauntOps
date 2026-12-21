@@ -18,7 +18,15 @@ function Trail({ crumbs }: { crumbs: Crumb[] }) {
         {all.map((c, i) => {
           const last = i === all.length - 1;
           return (
-            <li key={`${c.label}-${i}`} className={cn("flex min-w-0 items-center gap-1.5", !last && i > 0 && "hidden sm:flex")}>
+            <li
+              key={`${c.label}-${i}`}
+              className={cn(
+                "flex min-w-0 items-center gap-1.5",
+                // Short section names never truncate; long names (a project, an incident) give way first, the page last.
+                c.label.length <= 16 ? "shrink-0" : last ? "shrink" : "max-w-56 shrink-[4]",
+                !last && i > 0 && "hidden sm:flex",
+              )}
+            >
               {c.href && !last ? (
                 <Link href={c.href} className="truncate rounded-sm py-0.5 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                   {c.label}
@@ -162,7 +170,7 @@ export function DetailTable({ rows, className }: { rows: { label: string; value:
  */
 export function SectionBar({ sections }: { sections: { id: string; label: string }[] }) {
   return (
-    <nav aria-label="On this page" className="-mx-1 overflow-x-auto overflow-y-hidden border-b">
+    <nav aria-label="On this page" className="-mx-1 overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <ul className="flex gap-1 px-1">
         {sections.map((s) => (
           <li key={s.id}>

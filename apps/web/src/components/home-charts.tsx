@@ -98,10 +98,11 @@ export function IncidentTrend({ trends, range }: { trends: DashboardTrends; rang
 const SEVERITY_ORDER: Severity[] = ["Critical", "High", "Medium", "Low"];
 
 const severityConfig = {
-  Critical: { label: "Critical", color: "var(--chart-4)" },
-  High: { label: "High", color: "var(--chart-3)" },
-  Medium: { label: "Medium", color: "var(--chart-1)" },
-  Low: { label: "Low", color: "var(--chart-5)" },
+  // The same scale as the severity labels in lists: red for critical down to green for low.
+  Critical: { label: "Critical", color: "var(--destructive)" },
+  High: { label: "High", color: "color-mix(in oklch, var(--destructive), var(--warning))" },
+  Medium: { label: "Medium", color: "var(--warning)" },
+  Low: { label: "Low", color: "var(--primary)" },
 } satisfies ChartConfig;
 
 /** Unresolved incidents split by severity: one bar for the proportion, a list with the exact counts for reading. */
@@ -129,7 +130,7 @@ export function SeverityBreakdown({ trends }: { trends: DashboardTrends }) {
               <span key={r.severity} style={{ flexGrow: r.count, background: severityConfig[r.severity].color }} />
             ))}
           </div>
-          <ul className="mt-auto divide-y divide-border/70">
+          <ul className="mt-1 divide-y divide-border/70">
             {rows.map((r) => (
               <li key={r.severity} className="flex h-10 items-center gap-2.5">
                 <span aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: severityConfig[r.severity].color }} />

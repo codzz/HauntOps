@@ -158,7 +158,7 @@ function SidebarSearch() {
           ref={input}
           name="q"
           type="search"
-          placeholder="Search"
+          placeholder="Quick search"
           className="h-full w-full appearance-none bg-transparent pr-14 pl-[2.125rem] text-sm font-medium text-foreground outline-none placeholder:text-sidebar-foreground [&::-webkit-search-cancel-button]:appearance-none"
         />
         <kbd aria-hidden className="pointer-events-none absolute right-2 text-xs font-normal text-muted-foreground group-focus-within:hidden">Ctrl K</kbd>
@@ -310,7 +310,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <SidebarSearch />
         </div>
 
-        <nav aria-label="Primary" className="order-3 flex w-full gap-1 overflow-x-auto px-3 pb-2 md:mt-0.5 md:min-h-0 md:flex-1 md:flex-col md:gap-5 md:overflow-y-auto md:pt-0 md:pb-3">
+        <nav aria-label="Primary" className="order-3 flex w-full gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-0.5 md:min-h-0 md:flex-1 md:flex-col md:gap-5 md:overflow-y-auto md:pt-0 md:pb-3">
           <div className="flex gap-0.5 md:flex-col">
             {primary.map((i) => <NavLink key={i.href} item={i} pathname={pathname} count={i.href === "/approvals" ? pending : undefined} />)}
             <div className="flex gap-0.5 md:hidden">

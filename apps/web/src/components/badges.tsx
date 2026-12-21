@@ -26,12 +26,17 @@ export const severityIcon: Record<Severity, { icon: typeof SignalHigh; className
   Low: { icon: SignalLow, className: "text-primary" },
 };
 
-export function SeverityBadge({ severity }: { severity: Severity }) {
+interface LabelClassProps {
+  /** Classes for the word beside the icon, for example to keep it for screen readers only in a narrow table. */
+  labelClassName?: string;
+}
+
+export function SeverityBadge({ severity, labelClassName }: { severity: Severity } & LabelClassProps) {
   const { icon: Icon, className } = severityIcon[severity];
   return (
     <Badge variant="outline" className={cn(chip, severity === "Critical" && "font-semibold text-destructive")}>
       <Icon aria-hidden className={className} strokeWidth={2} />
-      {severity}
+      <span className={labelClassName}>{severity}</span>
     </Badge>
   );
 }
@@ -42,12 +47,12 @@ export const statusIcon: Record<IncidentStatus, { icon: typeof CircleDot; classN
   Resolved: { icon: CircleCheck, className: "text-success" },
 };
 
-export function StatusBadge({ status }: { status: IncidentStatus }) {
+export function StatusBadge({ status, labelClassName }: { status: IncidentStatus } & LabelClassProps) {
   const { icon: Icon, className } = statusIcon[status];
   return (
     <Badge variant="outline" className={chip}>
       <Icon aria-hidden className={className} strokeWidth={2} />
-      {status}
+      <span className={labelClassName}>{status}</span>
     </Badge>
   );
 }

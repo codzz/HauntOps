@@ -67,7 +67,23 @@ export default function ProjectDetailPage() {
         <div className="space-y-6">
           {p.description && <p className="-mt-2 max-w-[72ch] text-[15px] leading-6 text-muted-foreground">{p.description}</p>}
           <SectionBar sections={sections(p)} />
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
+            {/* Properties rail, like an issue tracker's detail panel: first in reading order, beside the cards from xl. */}
+            <aside aria-label="Project details" className="grid content-start items-start gap-6 md:grid-cols-2 xl:order-last xl:grid-cols-1 xl:self-start">
+              <section className="overflow-hidden rounded-card border bg-card">
+                <h2 className="border-b px-5 pt-3.5 pb-3 text-base font-bold tracking-[-0.01em]">Details</h2>
+                <DetailTable
+                  rows={[
+                    { label: "Repository", value: p.repositoryUrl ? <span className="break-all">{p.repositoryUrl.replace(/^https?:\/\//, "")}</span> : "Not connected" },
+                    { label: "Branch", value: <span className="font-mono text-[13px]">{p.defaultBranch}</span> },
+                    { label: "Languages", value: p.languages.length > 0 ? p.languages.join(", ") : "Not discovered" },
+                    { label: "Open", value: `${p.openIncidents} incident${p.openIncidents === 1 ? "" : "s"}` },
+                    { label: "Your role", value: p.myRole ?? "None" },
+                  ]}
+                />
+              </section>
+              <MembersCard projectId={p.id} myRole={p.myRole} myUserId={me.data?.id ?? null} />
+            </aside>
             <div className="min-w-0 space-y-6">
               <section id="incidents" aria-label="Recent incidents" className="scroll-mt-28 overflow-hidden rounded-card border bg-card">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 pt-3.5 pb-3">
@@ -94,7 +110,7 @@ export default function ProjectDetailPage() {
                   </div>
                 )}
                 {incidents.data && incidents.data.items.length > 0 && (
-                  <ul className="divide-y divide-border/70 [&_a]:px-5">{incidents.data.items.map((i) => <IncidentRow key={i.id} incident={i} />)}</ul>
+                  <ul className="@container divide-y divide-border/70 [&_a]:px-5">{incidents.data.items.map((i) => <IncidentRow key={i.id} incident={i} showProject={false} />)}</ul>
                 )}
               </section>
               <Anchor id="repository"><DiscoveryCard project={p} onServicesChanged={() => setServicesVersion((v) => v + 1)} /></Anchor>
@@ -114,22 +130,6 @@ export default function ProjectDetailPage() {
               {p.myRole === "Owner" && <Anchor id="audit"><AuditCard projectId={p.id} /></Anchor>}
             </div>
 
-            {/* Properties rail, like an issue tracker's detail panel. */}
-            <aside aria-label="Project details" className="space-y-6 lg:self-start">
-              <section className="overflow-hidden rounded-card border bg-card">
-                <h2 className="border-b px-5 pt-3.5 pb-3 text-base font-bold tracking-[-0.01em]">Details</h2>
-                <DetailTable
-                  rows={[
-                    { label: "Repository", value: p.repositoryUrl ?? "Not connected" },
-                    { label: "Branch", value: <span className="font-mono text-[13px]">{p.defaultBranch}</span> },
-                    { label: "Languages", value: p.languages.length > 0 ? p.languages.join(", ") : "Not discovered" },
-                    { label: "Open", value: `${p.openIncidents} incident${p.openIncidents === 1 ? "" : "s"}` },
-                    { label: "Your role", value: p.myRole ?? "None" },
-                  ]}
-                />
-              </section>
-              <MembersCard projectId={p.id} myRole={p.myRole} myUserId={me.data?.id ?? null} />
-            </aside>
           </div>
         </div>
       )}

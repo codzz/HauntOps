@@ -38,7 +38,7 @@ function ProjectIntegrations({ project }: { project: Project }) {
           <AlertDescription>{list.data.credentialStorageProblem} Integrations can be viewed but not saved until it is set.</AlertDescription>
         </Alert>
       )}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {list.data.items.filter((item) => shownFor(item.kind, project.repositoryKind)).map((item) => (
           <IntegrationCard key={`${item.kind}-${version}`} projectId={project.id} item={item} canManage={project.myRole === "Owner"}
                            storageAvailable={list.data!.credentialStorageAvailable} onChanged={() => setVersion((v) => v + 1)}
@@ -104,7 +104,7 @@ function IntegrationsContent() {
       crumbs={[{ label: "Integrations" }]}
       description={<>
         Integrations are optional: a repository and a manually submitted incident are enough to investigate. Credentials are
-        encrypted before they are stored and never shown again. Logs arrive through the log ingestion API (docs/log-ingestion.md) or are read from Loki, Elastic or Azure Monitor.
+        encrypted before they are stored and never shown again. Logs arrive through the log ingestion API or are read from Loki, Elastic or Azure Monitor.
       </>}
     >
     <div className="space-y-10">
@@ -138,7 +138,7 @@ function IntegrationsContent() {
             <div className="flex items-center gap-2">
               <Label htmlFor="integration-project" className="text-muted-foreground">Project</Label>
               <Select items={projectItems} value={project.id} onValueChange={(v) => { if (v) { setSelected(v); router.replace(`/integrations?projectId=${v}`, { scroll: false }); } }}>
-                <SelectTrigger id="integration-project" className="w-64 max-w-full">
+                <SelectTrigger id="integration-project" className="w-80 max-w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
