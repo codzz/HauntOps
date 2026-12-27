@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://hauntops.codzz.com/">Website</a> ·
+  <a href="https://3000-agrlpzzhzdldl7isxk7zr3c6a4.instabox.tech/">Live demo</a> ·
   <a href="#try-it-in-five-minutes">Try it</a> ·
   <a href="#features">Features</a> ·
   <a href="#how-it-differs">How it differs</a> ·
@@ -33,7 +34,9 @@ It checks its answers by running something rather than by trusting a model: your
 
 Every claim in the result links to a stored piece of evidence. When evidence is missing, the report says so. HauntOps never touches production, and it sends nothing to Jira or Slack until a person approves the exact text.
 
-**Run the demo** (Docker only; no account, API key or model):
+**[Open the live demo](https://3000-agrlpzzhzdldl7isxk7zr3c6a4.instabox.tech/)** and click **Explore the demo**. There is nothing to install and no account to create. It runs on a free machine that sleeps when nobody is using it, so the first page can take up to a minute, and it is sometimes offline for a while after heavy use. Everyone shares one demo account, so don't enter real credentials or data.
+
+**Run it yourself** (Docker only; no account, API key or model):
 
 ```bash
 git clone https://github.com/codzz/HauntOps.git && cd HauntOps && ./scripts/quickstart.sh
