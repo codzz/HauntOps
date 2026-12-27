@@ -1,12 +1,28 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-27)
+
+Everything since the `v0.1.0` tag. The app already called itself 0.3.0 when `v0.1.0` was tagged, so this release continues from 0.3.0. From here on, the tag and the version shown under System status are the same.
+
+**Before you upgrade:** back up the database first (docs/operations.md). A migration runs at startup. If the same action is waiting for approval twice on one incident, only the newest request stays; the older one is rejected with a note. Actions proposed before the upgrade must be proposed again.
 
 - **Fixes from a code review:**
   - **Approvals:** an approved action is sent only to the destination it was proposed for. One proposed before its integration was set up, or before this upgrade, must be proposed again. The same action can no longer be waiting twice for one incident.
   - **Slow work:** a discovery that takes longer than its lease is no longer started a second time, and an investigation that reaches its time limit still gets its analysis and report.
   - **Outbound connections:** a server with several addresses is tried at each of them in turn.
   - **Test sandbox:** cleaning up no longer fails when the system refuses to signal a process.
+- **Security:** `Microsoft.Bcl.Cryptography` is pinned to 10.0.16, which fixes a denial-of-service advisory (GHSA-jhxf-6qff-p2jg). It came in through MailKit.
+- **Tied hypotheses rank the same way every run.** Equal scores now go to the most recent commit; before, the order depended on which evidence arrived first.
+- **New page design.** A sidebar with projects and their open incidents, an Overview board with a 7, 14 or 30 day range, table panels, quick status views on Incidents, and jump links in Settings. An unknown status or severity in an Incidents link no longer crashes the page.
+- **A published benchmark.** 25 simulated incidents with known causes, frozen before the first run. Without a model, HauntOps ranked the cause first in 11, second or third in 10, and missed 4: all four incidents whose cause was outside the repository. Method, results and transcripts are in docs/benchmark.md.
+- **Try it without installing.** A live demo is linked from the README, and the demo runs in GitHub Codespaces (docs/codespaces.md).
+- **Sandbox image builds are more reliable.** Java downloads are retried, and a failed download stops the build instead of leaving packages out of the image.
+- **Docs:** a demo recording in the README, a walkthrough of one incident (docs/walkthrough-http-500.md), a comparison with similar projects, and a contributing guide.
+- **Dependencies** updated, including Next.js 16.5.3 and the .NET 10.0.16 packages.
+
+## 0.1.0 (2026-12-19)
+
+The first tagged release (`v0.1.0`). It contains the changes below and everything in 0.3.0 and 0.2.0, which were never tagged.
 
 - **Fixes from an end-to-end run against real GitHub and Jira:**
   - **Public GitHub repositories:** every file read cost one GitHub request, so one discovery could use up the 60 requests an hour GitHub allows without a token, and the next investigation could not read code. A branch is now resolved once per job and a full commit id never.
