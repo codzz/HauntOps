@@ -82,7 +82,7 @@ Languages: 8 C# (.NET, xUnit), 9 Python (pytest), 6 TypeScript (Jest), and 2 whe
 
 ## Results
 
-### 2026-12-27: HauntOps commit 60d1019, replay mode, no model
+### 2026-12-27: HauntOps commit 60d1019 (pull request branch), replay mode, no model
 
 | First | Top 3 (second or third) | Missed |
 |---|---|---|
