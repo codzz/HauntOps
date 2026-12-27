@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The "outside the repository" hypothesis names what failed.** When the logs report a full disk, a refused connection, an unavailable database or another standard failure of another system, the hypothesis says so, quotes the log line and cites it. Before, it always used the same general wording. See docs/hypotheses.md.
+
 ## 0.4.0 (2026-12-27)
 
 Everything since the `v0.1.0` tag. The app already called itself 0.3.0 when `v0.1.0` was tagged, so this release continues from 0.3.0. From here on, the tag and the version shown under System status are the same.

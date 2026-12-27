@@ -99,6 +99,18 @@ def _ts(dt: datetime) -> str:
     return dt.isoformat(timespec="seconds")
 
 
+def _named_outside_failure(error_groups: list[EvidenceRow]) -> EvidenceRow | None:
+    """The largest error group that reports a failure of another system, unless it is background noise: fewer than half
+    as many records as the largest error group."""
+    def count(e: EvidenceRow) -> int:
+        return int(e.metadata.get("recordCount") or 0)
+
+    named = max((g for g in error_groups if g.metadata.get("outsideFailure")), key=count, default=None)
+    if named is None or count(named) * 2 < max(count(g) for g in error_groups):
+        return None
+    return named
+
+
 KIND_ORDER = ("code_change", "deployment", "other_change", "outside_repository")
 
 
@@ -258,11 +270,18 @@ def analyse(
     # the code was read: an unreadable repository maps nothing, which says nothing about where the errors start.
     code_read = code_output.get("status") != "unavailable"
     uncited = [g for g in error_groups if g.id not in cited_logs] if code_read else []
+    # A group that reports a failure of another system names the cause and is cited, even when its frames pass through the
+    # repository's code: that code made the call that failed. The frame mappings still count against the hypothesis.
+    named = _named_outside_failure(error_groups) if code_read else None
     if error_groups:
-        d = Draft(kind="outside_repository", supporting=uncited[:3], contradicting=list(mappings),
-                  explanation="The errors originate outside this repository: in a dependency, the runtime, the database or "
-                              "another service.",
-                  services=sorted({str(g.metadata.get("service")) for g in uncited[:3] if g.metadata.get("service")}),
+        supporting = _dedupe([*([named] if named else []), *uncited[:3]])
+        explanation = "The errors originate outside this repository: in a dependency, the runtime, the database or another service."
+        if named:
+            failure = named.metadata["outsideFailure"]
+            explanation = f"The errors originate outside this repository: {failure['what']}. The log says: \"{failure['quote']}\"."
+        d = Draft(kind="outside_repository", supporting=supporting, contradicting=list(mappings),
+                  explanation=truncate(explanation, 2000),
+                  services=sorted({str(g.metadata.get("service")) for g in supporting if g.metadata.get("service")}),
                   plan=["Check the health and recent changes of the services and dependencies the failing requests call."])
         if mappings:
             d.critique.append("Stack frames map into this repository's own code.")

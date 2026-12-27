@@ -22,6 +22,7 @@ from typing import Any
 from hauntops_worker.contracts.generated.log_investigator_output_schema import LogInvestigatorOutput
 from hauntops_worker.db import Origin
 from hauntops_worker.evidence import EvidenceDraft
+from hauntops_worker.outside_cause import find_outside_failure
 from hauntops_worker.safety import redact, truncate
 
 AGENT_NAME = "log_investigator"
@@ -211,6 +212,8 @@ def investigate(
     for (service, fp), members in ranked[:MAX_GROUPS]:
         origin = _origin(members)
         sample = truncate(redact(members[0].message), 500)
+        # Read from the full message: the pattern hides numbers, such as the 503 another system answered with.
+        failure = find_outside_failure(members[0].message)
         draft = EvidenceDraft(
             type="Log", provider=AGENT_NAME,
             title=truncate(f"{_records(len(members))} from {service}: \"{truncate(fp, 120)}\"", 300),
@@ -220,7 +223,8 @@ def investigate(
             source_ref=f"log_records/{members[0].id}", occurred_at=members[0].logged_at, excerpt=_excerpt(members),
             metadata={**_record_metadata(members), "kind": "error_group", "service": service, "pattern": fp,
                       "firstSeen": _ts(members[0].logged_at), "lastSeen": _ts(members[-1].logged_at),
-                      "requestIds": sorted({m.request_id for m in members if m.request_id})[:10]},
+                      "requestIds": sorted({m.request_id for m in members if m.request_id})[:10],
+                      **({"outsideFailure": failure} if failure else {})},
         )
         evidence.append(draft)
         error_groups.append({"service": service, "count": len(members), "firstSeen": members[0].logged_at,
