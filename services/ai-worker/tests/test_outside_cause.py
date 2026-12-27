@@ -28,6 +28,8 @@ START = datetime(2026, 3, 1, 10, 0, tzinfo=UTC)
     ("Microsoft.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred", "database", "SqlException"),
     ("requests.exceptions.HTTPError: 503 Server Error: Service Unavailable for url: /v1/quote", "error response", "503"),
     ("Shipping API returned HTTP 502", "error response", "502"),
+    ("requests.exceptions.ConnectTimeout: HTTPSConnectionPool(host='quotes.internal', port=443)", "timed out", "ConnectTimeout"),
+    ("httpx.ReadTimeout: The read operation timed out", "timed out", "ReadTimeout"),
     ("java.net.SocketTimeoutException: Read timed out", "timed out", "Read timed out"),
 ])
 def test_standard_failures_of_other_systems_are_recognised_and_quoted(message: str, what: str, quoted: str) -> None:
@@ -58,6 +60,11 @@ def test_the_quote_is_the_root_error_not_the_first_line() -> None:
 def test_a_long_line_keeps_the_part_that_names_the_failure() -> None:
     failure = find_outside_failure("x" * 900 + " ECONNREFUSED 10.0.0.1:80")
     assert failure is not None and "ECONNREFUSED" in failure["quote"] and len(failure["quote"]) <= 200
+
+
+def test_a_shortened_quote_says_so() -> None:
+    failure = find_outside_failure("Connection refused " + "x" * 400)
+    assert failure is not None and failure["quote"].endswith("…") and len(failure["quote"]) <= 200
 
 
 def log_rows(message: str, count: int = 3) -> list[LogRow]:

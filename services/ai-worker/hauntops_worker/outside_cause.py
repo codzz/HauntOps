@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from hauntops_worker.safety import redact
+from hauntops_worker.safety import redact, truncate
 
 QUOTE_LIMIT = 200
 
@@ -33,7 +33,7 @@ _FAILURES: tuple[tuple[str, re.Pattern[str]], ...] = tuple((what, re.compile(pat
      r"\b(?:returned|responded with|replied with|answered)\b[^\n]{0,30}\b50[234]\b|does not indicate success: 50[234]\b"
      r"|\b50[234] (?:server error|bad gateway|service unavailable|gateway time-?out)"),
     ("a call to another system timed out",
-     r"\bETIMEDOUT\b|(?:read|connection|connect) timed out|(?:read|connect|connection) timeout|SocketTimeoutException"),
+     r"\bETIMEDOUT\b|(?:read|connection|connect) timed out|(?:read|connect|connection) ?timeout|SocketTimeoutException"),
 ))
 # Stack frames name classes and files, not what failed; request lines report this service's own answer.
 _SKIPPED_LINE = re.compile(r"\s*(?:at\s|File \"|(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)\s)")
@@ -41,8 +41,8 @@ _SKIPPED_LINE = re.compile(r"\s*(?:at\s|File \"|(?:GET|HEAD|POST|PUT|PATCH|DELET
 
 def _quote(line: str, match: re.Match[str]) -> str:
     if match.end() <= QUOTE_LIMIT:
-        return line[:QUOTE_LIMIT].strip()
-    return line[match.start():match.start() + QUOTE_LIMIT].strip()
+        return truncate(line.strip(), QUOTE_LIMIT)
+    return truncate(line[match.start():].strip(), QUOTE_LIMIT)
 
 
 def find_outside_failure(message: str) -> dict[str, str] | None:
