@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <b>An incident investigator that shows its evidence.</b><br>
-  It reads your logs, maps stack frames to the code and the commits that changed them, runs your own tests at the suspect commit and its parent, and ranks the explanations.
+  <b>Investigates production incidents using evidence you can inspect, and checks its hypotheses against your own tests.</b><br>
+  Open source and self-hosted. It connects logs, stack traces, code, commits and test results.
 </p>
 
 <p align="center">
@@ -26,15 +26,24 @@
   <img alt="No API key needed" src="https://img.shields.io/badge/demo-no%20API%20key%20needed-brightgreen">
 </p>
 
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Demo with simulated data: opening a checkout incident, starting the investigation, the live timeline filling in, the stack frame mapped to a commit, the tests failing at that commit and passing at its parent, the ranked hypotheses, and the report" width="900">
+  <br><sub>The demo project, with simulated data, in real time. A first run on your own machine takes two or three minutes.</sub>
+</p>
+
+<p align="center">
+  <b><a href="https://3000-agrlpzzhzdldl7isxk7zr3c6a4.instabox.tech/">Try the live demo</a></b> (nothing to install) &nbsp;·&nbsp; <b><a href="#try-it-in-five-minutes">Run it locally</a></b> (Docker, no API key)
+</p>
+
 ---
 
-HauntOps is an open-source, self-hosted incident investigator. An alert from your monitoring tool opens an incident, or you open one by hand, and one click starts the investigation.
+- **Evidence behind every claim.** Each claim in the report links to a stored piece of evidence. When evidence is missing, the report says so.
+- **Checked against your code.** Your own test suite runs at the suspect commit and at its parent, in a sandbox with no network and no credentials. A hypothesis the tests contradict loses score.
+- **People stay in control.** HauntOps never touches production, and it sends nothing to Jira or Slack until a person approves the exact text.
 
-It checks its answers by running something rather than by trusting a model: your own test suite runs at the suspect commit and at its parent, in a sandbox with no network and no credentials, and the results count as evidence like everything else. A hypothesis the tests contradict loses score. Only triage uses a model; every other stage is deterministic, so an investigation still finishes with no model at all.
+An alert from your monitoring tool opens an incident, or you open one by hand, and one click starts the investigation. Only triage uses a model; every other stage is deterministic, so an investigation still finishes with no model at all.
 
-Every claim in the result links to a stored piece of evidence. When evidence is missing, the report says so. HauntOps never touches production, and it sends nothing to Jira or Slack until a person approves the exact text.
-
-**[Open the live demo](https://3000-agrlpzzhzdldl7isxk7zr3c6a4.instabox.tech/)** and click **Explore the demo**. There is nothing to install and no account to create. It runs on a free machine that sleeps when nobody is using it, so the first page can take up to a minute, and it is sometimes offline for a while after heavy use. Everyone shares one demo account, so don't enter real credentials or data. [What to try, step by step](#test-the-live-demo).
+**[Open the live demo](https://3000-agrlpzzhzdldl7isxk7zr3c6a4.instabox.tech/)** and click **Explore the demo**. It runs on a free machine that sleeps when nobody is using it, so the first page can take up to a minute, and it is sometimes offline for a while after heavy use. Everyone shares one demo account, so don't enter real credentials or data. [What to try, step by step](#test-the-live-demo).
 
 **Run it yourself** (Docker only; no account, API key or model):
 
@@ -115,6 +124,8 @@ The script writes a `.env` with random secrets, builds five containers and waits
 2. Open **Incidents**, then the incident **Checkout returns HTTP 500 after latest deploy (DEMO DATA)**.
 3. Click **Investigate** and watch the **Live investigation** tab. Each stage appears as soon as it is written to the database. The test stage builds and tests the demo repository twice, so allow two or three minutes on the first run.
 4. Look through **Evidence**, **Root cause analysis** and **Report**, then go to **Proposed actions** and propose a Slack message.
+
+For what each step proves and what it doesn't, read [From a production HTTP 500 to a root-cause hypothesis you can check](docs/walkthrough-http-500.md).
 
 A second demo project, **Inventory service (DEMO DATA)**, runs the same investigation on a Python codebase. The first demo project is C#.
 
