@@ -1,0 +1,268 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "8d2b2bc7-c27e-40e8-94eb-31aee26517a9",
+    "investigationId": "340d1e0f-26fc-43f5-8da6-bd4c540943d2",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/1836ddd2-05e1-40a1-9602-7a6163d97254",
+    "title": "230 records from payments: \"Charge failed Traceback (most recent call last): File <str>, line <n>, in charge raise ProviderError(f<str>) payments.p\u2026\"",
+    "summary": "230 records at level error from payments between 2026-11-21T16:44:16+00:00 and 2026-11-21T17:29:58+00:00. Message pattern: Charge failed Traceback (most recent call last): File <str>, line <n>, in charge raise ProviderError(f<str>) payments.payclient.ProviderError: payments provider returned HTTP <n>",
+    "occurredAt": "2026-11-21T16:44:16.42+00:00",
+    "collectedAt": "2026-12-27T17:48:00.587816+00:00",
+    "excerpt": "2026-11-21T16:44:16+00:00 ERROR payments [req-000674] Charge failed\nTraceback (most recent call last):\n  File \"/srv/app/payments/payclient.py\", line 11, in charge\n    raise ProviderError(f\"payments provider returned HTTP {response.status_code}\")\npayments.payclient.ProviderError: payments provider returned HTTP 503\n2026-11-21T16:44:22+00:00 ERROR payments [req-000673] Charge failed\nTraceback (most recent call last):\n  File \"/srv/app/payments/payclient.py\", line 11, in charge\n    raise ProviderError(f\"payments provider returned HTTP {response.status_code}\")\npayments.payclient.ProviderError: payments provider returned HTTP 503\n2026-11-21T16:44:35+00:00 ERROR payments [req-000671] Charge failed\nTraceback (most recent call last):\n  File \"/srv/app/payments/payclient.py\", line 11, in charge\n    raise ProviderError(f\"payments provider returned HTTP {response.status_code}\")\npayments.payclient.ProviderError: payments provider returned HTTP 503\n2026-11-21T16:44:37+00:00 ERROR payments [req-000672] Charge failed\nTraceback (most recent call last):\n  File \"/srv/app/payments/payclient.py\", line 11, in charge\n    raise ProviderError(f\"payments provider returned HTTP {response.status_code}\")\npayments.payclient.ProviderError: payments provider returned HTTP 503\n... 225 more records ...\n2026-11-21T17:29:58+00:00 ERROR payments [req-000897] Charge failed\nTraceback (most recent call last):\n  File \"/srv/app/payments/payclient.py\", line 11, in charge\n    raise ProviderError(f\"payments provider returned HTTP {response.status_code}\")\npayments.payclient.ProviderError: payments provider returned HTTP 503",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Charge failed Traceback (most recent call last): File <str>, line <n>, in charge raise ProviderError(f<str>) payments.payclient.ProviderError: payments provider returned HTTP <n>",
+      "service": "payments",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-21T17:29:58+00:00",
+      "firstSeen": "2026-11-21T16:44:16+00:00",
+      "recordIds": [
+        "1836ddd2-05e1-40a1-9602-7a6163d97254",
+        "c353cf1a-4f5e-4dfc-ae37-adee9e23cfbb",
+        "80bb81a3-2c1e-46bc-b271-57ca852c1817",
+        "2ae38a61-78fb-469f-ab0a-66da5182b111",
+        "73c16d7c-bdc1-464b-8161-170a545cadc6",
+        "fe6e6e55-efc5-4f5c-a7c2-3787534a934d",
+        "a2486f5f-dc5a-438c-b8b0-ac849f1b8e1d",
+        "5abdaa7b-454a-4c42-a20f-6ecd70f4d1bd",
+        "63521c85-a537-4089-80f9-70e5e2681ad3",
+        "fbf03020-bac5-4c96-a816-0bd53f479043",
+        "7aedc8a7-a1dc-49a5-beba-3d39a9930484",
+        "cc9058b2-f196-45fd-8e22-e1251a0c94f4",
+        "8ccc7cf5-f7e7-4f09-9c36-80c572b41bd0",
+        "b0e4220a-af40-4db8-8ef7-114c2360b826",
+        "70ba998f-5e65-45c4-8035-5dc0cc1d1fb8",
+        "21e5a7b6-6049-46ba-a1d2-2e443853ed9f",
+        "11c2b33f-feda-4028-801f-8836c5028a14",
+        "98009287-fcc9-4782-8df2-11b61fff7869",
+        "c95289d7-0b65-419a-8148-8f3cad28252d",
+        "cf5ee471-ddbb-4e31-98aa-53deedfc2836"
+      ],
+      "requestIds": [
+        "req-000671",
+        "req-000672",
+        "req-000673",
+        "req-000674",
+        "req-000675",
+        "req-000676",
+        "req-000677",
+        "req-000678",
+        "req-000679",
+        "req-000680"
+      ],
+      "recordCount": 230,
+      "outsideFailure": {
+        "what": "another system answered with an error response",
+        "quote": "payments.payclient.ProviderError: payments provider returned HTTP 503"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "94a64aeb-8a70-44b0-9d54-54839e418078",
+    "investigationId": "340d1e0f-26fc-43f5-8da6-bd4c540943d2",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/7ee7103b-3ebf-4688-8375-ae19f8259db6",
+    "title": "230 records from payments: \"POST /payments <n> <n>ms\"",
+    "summary": "230 records at level error from payments between 2026-11-21T16:44:16+00:00 and 2026-11-21T17:29:58+00:00. Message pattern: POST /payments <n> <n>ms",
+    "occurredAt": "2026-11-21T16:44:16.477+00:00",
+    "collectedAt": "2026-12-27T17:48:00.587816+00:00",
+    "excerpt": "2026-11-21T16:44:16+00:00 ERROR payments [req-000674] POST /payments 502 57ms\n2026-11-21T16:44:22+00:00 ERROR payments [req-000673] POST /payments 502 58ms\n2026-11-21T16:44:35+00:00 ERROR payments [req-000671] POST /payments 502 88ms\n2026-11-21T16:44:37+00:00 ERROR payments [req-000672] POST /payments 502 74ms\n... 225 more records ...\n2026-11-21T17:29:58+00:00 ERROR payments [req-000897] POST /payments 502 79ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /payments <n> <n>ms",
+      "service": "payments",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-21T17:29:58+00:00",
+      "firstSeen": "2026-11-21T16:44:16+00:00",
+      "recordIds": [
+        "7ee7103b-3ebf-4688-8375-ae19f8259db6",
+        "9f1819bb-4764-4fd4-9408-9b4d39f90ebe",
+        "2afb1139-bb1b-471f-95ef-7dadcf1e8ec0",
+        "f3079fd1-0d71-4b90-a21e-5c41e33e6d4e",
+        "6168265f-2233-4d7e-9a2e-56fbfe6431f5",
+        "7dbc5979-cbbf-4c87-8cbd-1d1149ffce0c",
+        "92a02d89-df17-4e15-addd-6914510d37aa",
+        "b877a76e-51b2-4f68-9e38-abc4fa7eed60",
+        "61cd05e5-9b82-4a3a-ae52-ce202f3be115",
+        "02bcfa07-948a-4e66-9575-30415c2b6e17",
+        "d4bb43e1-4bf6-44b5-abea-010a89e426c2",
+        "f1b9f175-62c5-490f-95ae-dfee5745d710",
+        "75dbe49d-61ab-496a-9db3-1e67504dc807",
+        "c6e06d55-6fb7-4f98-acd6-ef2eb65f77f2",
+        "f62028e6-a3f0-4bd7-96b3-0f7b0bd6a002",
+        "07ef03fd-2b1b-4cd6-9ebb-b3ea2c8288c0",
+        "a85af5aa-4ca1-4dcf-a3f2-12079277d5b0",
+        "c6f61c55-91b1-4048-a8d5-dd4e84f21b6d",
+        "1fc045f2-0d84-4143-9a1e-1584c2a43c58",
+        "e3407c9d-e96c-4823-94ba-ae5e6b14de24"
+      ],
+      "requestIds": [
+        "req-000671",
+        "req-000672",
+        "req-000673",
+        "req-000674",
+        "req-000675",
+        "req-000676",
+        "req-000677",
+        "req-000678",
+        "req-000679",
+        "req-000680"
+      ],
+      "recordCount": 230,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "bfcf15de-2b4b-47eb-affd-f45a5e03e5c8",
+    "investigationId": "340d1e0f-26fc-43f5-8da6-bd4c540943d2",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/a045c6af-c984-4bdd-92a3-57ed9ef56619",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from payments at 2026-11-21T16:40:00+00:00.",
+    "occurredAt": "2026-11-21T16:40:00+00:00",
+    "collectedAt": "2026-12-27T17:48:00.587816+00:00",
+    "excerpt": "2026-11-21T16:40:00+00:00 INFO payments Released payments 4.0.7",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "a045c6af-c984-4bdd-92a3-57ed9ef56619"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a04e24e0-b6b0-4e6d-895f-4013b3ce2239",
+    "investigationId": "340d1e0f-26fc-43f5-8da6-bd4c540943d2",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:p07@8a9562c3dc3950c6db3a7058b72514e8b282d463:payments/payclient.py#L8-L13",
+    "title": "Stack frame maps to payments.payclient.charge (payments/payclient.py:8)",
+    "summary": "Line 11 of payments/payclient.py is inside payments.payclient.charge. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:48:00.618761+00:00",
+    "excerpt": "File \"/srv/app/payments/payclient.py\", line 11, in charge",
+    "metadata": {
+      "rank": 0,
+      "commit": "8a9562c3dc3950c6db3a7058b72514e8b282d463",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 11 of payments/payclient.py is inside payments.payclient.charge.",
+        "frame": {
+          "raw": "File \"/srv/app/payments/payclient.py\", line 11, in charge",
+          "line": 11,
+          "path": "/srv/app/payments/payclient.py",
+          "symbol": "charge",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "charge",
+          "path": "payments/payclient.py",
+          "endLine": 13,
+          "language": "Python",
+          "container": "payments.payclient",
+          "startLine": 8,
+          "qualifiedName": "payments.payclient.charge"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "8d2b2bc7-c27e-40e8-94eb-31aee26517a9"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2e89ff9a-b62b-4a1a-adad-1304f9dc6de2",
+    "investigationId": "340d1e0f-26fc-43f5-8da6-bd4c540943d2",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:p07@8a9562c3dc3950c6db3a7058b72514e8b282d463:payments/payclient.py#L8-L13",
+    "title": "Source of payments.payclient.charge at 8a9562c3dc",
+    "summary": "function payments.payclient.charge in payments/payclient.py, lines 8-13.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:48:00.618761+00:00",
+    "excerpt": "    8  def charge(amount_cents: int, token: [REDACTED:assignment], base_url: str = \"https://pay.example.test\") -> str:\n    9      response = httpx.post(f\"{base_url}/charges\", json={\"amount\": amount_cents, \"token\": [REDACTED:assignment]}, timeout=10)\n   10      if response.status_code >= 500:\n   11          raise ProviderError(f\"payments provider returned HTTP {response.status_code}\")\n   12      response.raise_for_status()\n   13      return response.json()[\"id\"]",
+    "metadata": {
+      "rank": 1,
+      "commit": "8a9562c3dc3950c6db3a7058b72514e8b282d463",
+      "symbol": {
+        "kind": "function",
+        "name": "charge",
+        "path": "payments/payclient.py",
+        "endLine": 13,
+        "language": "Python",
+        "container": "payments.payclient",
+        "startLine": 8,
+        "qualifiedName": "payments.payclient.charge"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d948f57d-4ff9-4b2f-a0ff-5d0e84052ca5",
+    "investigationId": "340d1e0f-26fc-43f5-8da6-bd4c540943d2",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p07@8a9562c3dc3950c6db3a7058b72514e8b282d463",
+    "title": "Commit 8a9562c3dc: Document retry behaviour",
+    "summary": "Committed 2026-11-21T16:35:00+00:00 (10 minutes before the incident start) by Lee Builder. Changed 1 file(s): README.md.",
+    "occurredAt": "2026-11-21T16:35:00+00:00",
+    "collectedAt": "2026-12-27T17:48:00.618761+00:00",
+    "excerpt": "diff --git a/README.md b/README.md\nindex e84fbf5..d98f80d 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,3 +1,7 @@\n # Payments (BENCHMARK DATA)\n \n Charges cards through the payments provider.\n+\n+## Retries\n+\n+A failed charge is not retried automatically; the customer is asked to try again.\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "8a9562c3dc3950c6db3a7058b72514e8b282d463",
+      "parents": [
+        "90dfd16e1ad12ab7785055baa8590231abc4344c"
+      ],
+      "committedAt": "2026-11-21T16:35:00+00:00",
+      "filesChanged": [
+        "README.md"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

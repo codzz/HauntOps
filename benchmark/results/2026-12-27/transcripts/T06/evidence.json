@@ -1,0 +1,274 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "7c71a5a6-1865-4e91-85e9-56a1d4ad99be",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/002e3269-bb41-4668-8dba-39284e003fe7",
+    "title": "368 records from catalog-web: \"Error: connect ECONNREFUSED <n>.<n>:<n> at TCPConnectWrap.afterConnect [as oncomplete] (node:net:<n>:<n>)\"",
+    "summary": "368 records at level error from catalog-web between 2026-11-28T19:44:06+00:00 and 2026-11-28T20:29:57+00:00. Message pattern: Error: connect ECONNREFUSED <n>.<n>:<n> at TCPConnectWrap.afterConnect [as oncomplete] (node:net:<n>:<n>)",
+    "occurredAt": "2026-11-28T19:44:06.366+00:00",
+    "collectedAt": "2026-12-27T17:48:13.502541+00:00",
+    "excerpt": "2026-11-28T19:44:06+00:00 ERROR catalog-web [req-001075] Error: connect ECONNREFUSED 10.20.4.12:6379\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16)\n\n2026-11-28T19:44:17+00:00 ERROR catalog-web [req-001076] Error: connect ECONNREFUSED 10.20.4.12:6379\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16)\n\n2026-11-28T19:44:26+00:00 ERROR catalog-web [req-001073] Error: connect ECONNREFUSED 10.20.4.12:6379\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16)\n\n2026-11-28T19:44:27+00:00 ERROR catalog-web [req-001080] Error: connect ECONNREFUSED 10.20.4.12:6379\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16)\n\n... 363 more records ...\n2026-11-28T20:29:57+00:00 ERROR catalog-web [req-001434] Error: connect ECONNREFUSED 10.20.4.12:6379\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16)\n",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Error: connect ECONNREFUSED <n>.<n>:<n> at TCPConnectWrap.afterConnect [as oncomplete] (node:net:<n>:<n>)",
+      "service": "catalog-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-28T20:29:57+00:00",
+      "firstSeen": "2026-11-28T19:44:06+00:00",
+      "recordIds": [
+        "002e3269-bb41-4668-8dba-39284e003fe7",
+        "8d7fba52-eee0-42eb-8130-eac46becc5cb",
+        "34ac9439-7df8-4fd1-b0b4-7a19ddf7b6e1",
+        "f136a588-dbb2-4103-92e9-40fe085678c5",
+        "1d8c6682-1f79-434c-9aa1-6e8dabde822a",
+        "f860404c-7168-422e-9c73-806c0eb87bb0",
+        "b6d69276-4ca9-4344-a4ea-debf7753794f",
+        "bbf9e44a-6ec3-46d6-a9a5-183fbec93b83",
+        "01065b30-27ce-45da-870c-79608d111fe8",
+        "8775e6b8-f85b-46a1-9c99-8b89373e9027",
+        "e2805d8d-834d-465e-b0e8-00ad292f1645",
+        "abd617af-b89e-4092-8c77-9800b62da679",
+        "0bba3e74-8817-461a-a903-87bd188a9859",
+        "34dcb639-cf91-4f92-8e39-b268013f6dc0",
+        "60cbf699-eccb-4320-bd9c-d6b45696ac39",
+        "74822f19-687c-4c2d-b7ea-4e24f41f950e",
+        "32517fa7-9181-464a-8b12-6f57a1787a61",
+        "701c2012-c5fd-4391-89c8-f4c449077981",
+        "f2a4ab4d-cec8-46ef-a570-2cbe954bb9ef",
+        "04f03899-408e-4e9f-a3a7-ca3230280410"
+      ],
+      "requestIds": [
+        "req-001073",
+        "req-001074",
+        "req-001075",
+        "req-001076",
+        "req-001077",
+        "req-001078",
+        "req-001079",
+        "req-001080",
+        "req-001081",
+        "req-001082"
+      ],
+      "recordCount": 368,
+      "outsideFailure": {
+        "what": "a network connection was refused",
+        "quote": "Error: connect ECONNREFUSED 10.20.4.12:6379"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "1fdbb5b3-71bb-4a56-9ac5-08fe37c59d2e",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/abcddc53-4d28-4041-9f92-2c18de0aa47c",
+    "title": "368 records from catalog-web: \"GET /products/{sku} <n> <n>ms\"",
+    "summary": "368 records at level error from catalog-web between 2026-11-28T19:44:06+00:00 and 2026-11-28T20:29:57+00:00. Message pattern: GET /products/{sku} <n> <n>ms",
+    "occurredAt": "2026-11-28T19:44:06.4+00:00",
+    "collectedAt": "2026-12-27T17:48:13.502541+00:00",
+    "excerpt": "2026-11-28T19:44:06+00:00 ERROR catalog-web [req-001075] GET /products/{sku} 503 34ms\n2026-11-28T19:44:17+00:00 ERROR catalog-web [req-001076] GET /products/{sku} 503 49ms\n2026-11-28T19:44:26+00:00 ERROR catalog-web [req-001073] GET /products/{sku} 503 43ms\n2026-11-28T19:44:27+00:00 ERROR catalog-web [req-001080] GET /products/{sku} 503 60ms\n... 363 more records ...\n2026-11-28T20:29:57+00:00 ERROR catalog-web [req-001434] GET /products/{sku} 503 40ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /products/{sku} <n> <n>ms",
+      "service": "catalog-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-28T20:29:57+00:00",
+      "firstSeen": "2026-11-28T19:44:06+00:00",
+      "recordIds": [
+        "abcddc53-4d28-4041-9f92-2c18de0aa47c",
+        "5bf73531-f48f-4b90-a2a1-c4a5bef2a827",
+        "52cff920-6801-49d1-a35f-f31c85da76da",
+        "aa7b0e98-5a94-47ba-b484-bf466448b24a",
+        "52ec9897-072b-42ef-a37c-3baf041963bd",
+        "91fc5802-1d04-45ca-8e3f-80c380dc6261",
+        "f26309c2-2d6c-44a7-ae26-ce9b9fd36791",
+        "d59feed1-a3d0-4d95-9e20-554befe0e489",
+        "17943662-4825-4116-8619-50be2e9fe8be",
+        "4e28e68c-10eb-4603-9789-21f743692e7d",
+        "95468629-36bf-45d6-ad8e-bbf6ef468dc4",
+        "c1b62d60-df92-4a16-bb71-0f70ee8133c0",
+        "cdfc0dbe-e2d9-4ccd-94b8-da8c54ff6616",
+        "f885278d-79a6-45c9-8794-2fd6ec97fbce",
+        "da4f78a8-1a0e-492a-afa4-e71e287e846f",
+        "989f381e-cf50-4e52-a1e5-c934a3ac05c3",
+        "523a691e-9391-4a8c-9168-18d0e2a733bd",
+        "b1ae50ba-1252-4484-afeb-5f3b6dca7359",
+        "aff1cf1d-4419-4e65-ab8c-9cb93782e457",
+        "8275120a-b5f3-4b14-8d75-40189919741b"
+      ],
+      "requestIds": [
+        "req-001073",
+        "req-001074",
+        "req-001075",
+        "req-001076",
+        "req-001077",
+        "req-001078",
+        "req-001079",
+        "req-001080",
+        "req-001081",
+        "req-001082"
+      ],
+      "recordCount": 368,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "06ea9661-43f7-4f02-9fff-be38465dfd8b",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/6ea36c0a-caa3-47a8-8c55-4f9a288699eb",
+    "title": "42 records from catalog-web: \"Cache client: connection lost, reconnecting\"",
+    "summary": "42 records at level error from catalog-web between 2026-11-28T19:44:00+00:00 and 2026-11-28T20:25:00+00:00. Message pattern: Cache client: connection lost, reconnecting",
+    "occurredAt": "2026-11-28T19:44:00+00:00",
+    "collectedAt": "2026-12-27T17:48:13.502541+00:00",
+    "excerpt": "2026-11-28T19:44:00+00:00 ERROR catalog-web Cache client: connection lost, reconnecting\n2026-11-28T19:45:00+00:00 ERROR catalog-web Cache client: connection lost, reconnecting\n2026-11-28T19:46:00+00:00 ERROR catalog-web Cache client: connection lost, reconnecting\n2026-11-28T19:47:00+00:00 ERROR catalog-web Cache client: connection lost, reconnecting\n... 37 more records ...\n2026-11-28T20:25:00+00:00 ERROR catalog-web Cache client: connection lost, reconnecting",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 2,
+      "pattern": "Cache client: connection lost, reconnecting",
+      "service": "catalog-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-28T20:25:00+00:00",
+      "firstSeen": "2026-11-28T19:44:00+00:00",
+      "recordIds": [
+        "6ea36c0a-caa3-47a8-8c55-4f9a288699eb",
+        "45da1ed1-8b43-45c1-855f-73deb1c660f4",
+        "594ea1b6-24c5-4402-b7ef-bfee649f84b9",
+        "03acc5a0-9544-4ede-8980-b1c4bbd52aed",
+        "04b8faf4-e6cf-4320-af25-6389398d9b35",
+        "1d632ff0-a4c0-4fff-a173-a86b12d80695",
+        "bce645f3-e538-479a-972e-aae3f1f80dbb",
+        "afd0e9a3-1dc4-4af1-a29d-61b88595ebc9",
+        "51f47832-a81b-4a15-a6ed-a3bfce612d76",
+        "410e6f73-8b6a-4ed5-af2a-95b6450422aa",
+        "a1a36334-8c44-4d66-9acf-a223c1d605e6",
+        "79cc755d-0755-416d-92c4-c8e92ee06570",
+        "7f79ac66-db28-4f82-8d08-349b3d6fc8fd",
+        "df061199-e150-479e-8b1a-aaa624ec4557",
+        "930800ba-d388-4cfc-9a24-23c705cf4187",
+        "ff1339e4-c833-4989-b67f-bc192eb4a222",
+        "b2af6576-bd0e-49e8-a1e5-c94b31620f4d",
+        "f1f9509b-268a-4b3d-8b18-f195bad82add",
+        "b13c7364-381d-4aa1-8cf1-fb87224a4ded",
+        "b6206bf3-a3db-420a-ac7c-ff6c4b3115c1"
+      ],
+      "requestIds": [],
+      "recordCount": 42,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ac114a4f-2f1c-491e-a431-7d2c360221d3",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/e2d6f228-b661-497f-ab9f-d5413e8f43d1",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from catalog-web at 2026-11-28T18:50:00+00:00.",
+    "occurredAt": "2026-11-28T18:50:00+00:00",
+    "collectedAt": "2026-12-27T17:48:13.502541+00:00",
+    "excerpt": "2026-11-28T18:50:00+00:00 INFO catalog-web Released catalog-web 7.9.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 3,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "e2d6f228-b661-497f-ab9f-d5413e8f43d1"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "020a0a1a-354f-4d03-8484-4df3b54db679",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t06@42f585fdecb7eb969ffd53a76f90ac619e3eff38",
+    "title": "Commit 42f585fdec: Show average ratings",
+    "summary": "Committed 2026-11-28T18:20:00+00:00 (85 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/reviews.ts.",
+    "occurredAt": "2026-11-28T18:20:00+00:00",
+    "collectedAt": "2026-12-27T17:48:13.531243+00:00",
+    "excerpt": "diff --git a/src/reviews.ts b/src/reviews.ts\nnew file mode 100644\nindex 0000000..516e9e5\n--- /dev/null\n+++ b/src/reviews.ts\n@@ -0,0 +1,3 @@\n+export function averageRating(ratings: number[]): number {\n+  return ratings.length === 0 ? 0 : ratings.reduce((a, b) => a + b, 0) / ratings.length;\n+}\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Lee Builder",
+      "commit": "42f585fdecb7eb969ffd53a76f90ac619e3eff38",
+      "parents": [
+        "aeb341a8029af6cd5945154c668853fa2ffcfe76"
+      ],
+      "committedAt": "2026-11-28T18:20:00+00:00",
+      "filesChanged": [
+        "src/reviews.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b34c9a2f-15c0-433f-933c-3ed47adf786d",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:t06@aeb341a8029af6cd5945154c668853fa2ffcfe76",
+    "title": "Commit aeb341a802: Add to wishlist",
+    "summary": "Committed 2026-11-28T15:30:00+00:00 (4 hours before the incident start) by Dana Ops. Changed 1 file(s): src/wishlist.ts.",
+    "occurredAt": "2026-11-28T15:30:00+00:00",
+    "collectedAt": "2026-12-27T17:48:13.531243+00:00",
+    "excerpt": "diff --git a/src/wishlist.ts b/src/wishlist.ts\nnew file mode 100644\nindex 0000000..8be70cd\n--- /dev/null\n+++ b/src/wishlist.ts\n@@ -0,0 +1,3 @@\n+export function addToWishlist(list: string[], sku: string): string[] {\n+  return list.includes(sku) ? list : [...list, sku];\n+}\n",
+    "metadata": {
+      "rank": 1,
+      "author": "Dana Ops",
+      "commit": "aeb341a8029af6cd5945154c668853fa2ffcfe76",
+      "parents": [
+        "74be847bef780b8edf244f3cbd617d0a485560d5"
+      ],
+      "committedAt": "2026-11-28T15:30:00+00:00",
+      "filesChanged": [
+        "src/wishlist.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

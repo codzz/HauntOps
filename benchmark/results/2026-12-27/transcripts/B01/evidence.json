@@ -1,0 +1,436 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "d05f6620-6a1e-4c50-9a45-e99c00ef9da0",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/b4dcf8a5-b1b7-4904-af86-88a859af7ad4",
+    "title": "35 records from checkout: \"Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an in\u2026\"",
+    "summary": "35 records at level error from checkout between 2026-11-04T14:00:24+00:00 and 2026-11-04T14:55:23+00:00. Message pattern: Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object. at Checkout.Pricing.PriceCalculator.Total(Order order) at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "occurredAt": "2026-11-04T14:00:24.478+00:00",
+    "collectedAt": "2026-12-27T17:46:53.71171+00:00",
+    "excerpt": "2026-11-04T14:00:24+00:00 ERROR checkout [req-000841] Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object.\n   at Checkout.Pricing.PriceCalculator.Total(Order order)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-04T14:00:33+00:00 ERROR checkout [req-000842] Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object.\n   at Checkout.Pricing.PriceCalculator.Total(Order order)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-04T14:02:14+00:00 ERROR checkout [req-000855] Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object.\n   at Checkout.Pricing.PriceCalculator.Total(Order order)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-04T14:03:15+00:00 ERROR checkout [req-000863] Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object.\n   at Checkout.Pricing.PriceCalculator.Total(Order order)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 30 more records ...\n2026-11-04T14:55:23+00:00 ERROR checkout [req-001227] Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object.\n   at Checkout.Pricing.PriceCalculator.Total(Order order)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object. at Checkout.Pricing.PriceCalculator.Total(Order order) at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+      "service": "checkout",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-04T14:55:23+00:00",
+      "firstSeen": "2026-11-04T14:00:24+00:00",
+      "recordIds": [
+        "b4dcf8a5-b1b7-4904-af86-88a859af7ad4",
+        "46ed366a-4225-4a1b-bd08-adb58311a158",
+        "96d151a9-28da-4e26-8fde-b9655857be2f",
+        "2a4af024-6a59-4cfd-bd7a-bbbd7f4099ea",
+        "017bfff8-6a4a-4beb-bf9f-f64073b1ffa2",
+        "6dfd624c-acd3-475f-abb7-6209209c9689",
+        "b6027b59-d3f4-44a3-b67b-8cb4c7673f41",
+        "e3ea5dfe-2a7e-4cd7-aabf-3bb37da8ba13",
+        "4e6a4e83-7b0d-426f-b5a5-227296024de6",
+        "fcc9ac3e-820a-4d4e-9ab3-5e042a197f2a",
+        "3f926ec9-2960-44c9-872c-93a82fb53e64",
+        "6e85a2bc-1d25-410f-a620-5cfff726dd00",
+        "76864e1b-a64e-47d3-89c1-a38b73ba1ac6",
+        "eee079da-4451-4343-b8d6-47dd2a5a51fb",
+        "c895e07b-d609-4c2d-8583-0bfd8cea8161",
+        "d4d732bb-fb0f-4d6b-9c73-ca7c311b0435",
+        "7c6fdfc7-f1e6-4d66-b602-976b4adca101",
+        "174d4df4-392b-4e54-ae1d-04bef4c51082",
+        "e6e1c5e6-9522-499c-ae28-ed5a8c088120",
+        "d1d081c6-d053-44cd-b711-ca1a75a07a42"
+      ],
+      "requestIds": [
+        "req-000841",
+        "req-000842",
+        "req-000855",
+        "req-000863",
+        "req-000870",
+        "req-000883",
+        "req-000884",
+        "req-000897",
+        "req-000940",
+        "req-000961"
+      ],
+      "recordCount": 35,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2552db76-422d-4637-afb7-318402ba74a4",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/6bfc95cb-0ded-4399-90e9-c2de63363b1b",
+    "title": "35 records from checkout: \"POST /api/checkout <n> <n>ms\"",
+    "summary": "35 records at level error from checkout between 2026-11-04T14:00:24+00:00 and 2026-11-04T14:55:23+00:00. Message pattern: POST /api/checkout <n> <n>ms",
+    "occurredAt": "2026-11-04T14:00:24.494+00:00",
+    "collectedAt": "2026-12-27T17:46:53.71171+00:00",
+    "excerpt": "2026-11-04T14:00:24+00:00 ERROR checkout [req-000841] POST /api/checkout 500 16ms\n2026-11-04T14:00:33+00:00 ERROR checkout [req-000842] POST /api/checkout 500 48ms\n2026-11-04T14:02:14+00:00 ERROR checkout [req-000855] POST /api/checkout 500 29ms\n2026-11-04T14:03:15+00:00 ERROR checkout [req-000863] POST /api/checkout 500 27ms\n... 30 more records ...\n2026-11-04T14:55:23+00:00 ERROR checkout [req-001227] POST /api/checkout 500 27ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /api/checkout <n> <n>ms",
+      "service": "checkout",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-04T14:55:23+00:00",
+      "firstSeen": "2026-11-04T14:00:24+00:00",
+      "recordIds": [
+        "6bfc95cb-0ded-4399-90e9-c2de63363b1b",
+        "fffb742b-ddea-488b-b4eb-6ec5da5b3776",
+        "a5c21037-8747-4c9b-abe5-a2d587c6e921",
+        "228d46ae-5ef3-4a40-99a5-36969b20b403",
+        "0a7423a7-1057-4f42-a6ff-dadd4b2accbf",
+        "ea13c865-2128-4ca6-a25b-e4ff096f48f5",
+        "9b0802c9-ef02-4612-a43f-555f859a17f6",
+        "ec184cc8-7648-4a64-98f4-0c3cf5714e9e",
+        "c5b88f72-7dfb-4dba-8c6a-f0a9b7f41b97",
+        "8980041e-08ef-472e-8fe7-3bd6eecd9b22",
+        "4f518a85-ffb9-48e7-b1a4-2a979fa148cc",
+        "b0cb9d2d-f37c-45fb-b6c2-085b107ceea3",
+        "652cc4c8-2b46-4cd8-b139-6b92bb39fc05",
+        "ea2a5326-af8e-47ae-9079-02dfb5f4f835",
+        "9b569c92-b8f2-418a-97a0-7636b2ddd62e",
+        "1ecae1bb-fc1e-4a41-b834-75481d884adb",
+        "b4ead09e-9793-46fe-9c81-1166265d0014",
+        "e2032757-d52c-496e-96e1-ef9739c11456",
+        "ea2e7726-a14d-46ee-8e94-27fe08759345",
+        "dc62f7c3-6896-45d0-bffb-73bc9cf8dc8d"
+      ],
+      "requestIds": [
+        "req-000841",
+        "req-000842",
+        "req-000855",
+        "req-000863",
+        "req-000870",
+        "req-000883",
+        "req-000884",
+        "req-000897",
+        "req-000940",
+        "req-000961"
+      ],
+      "recordCount": 35,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "297ca540-028b-408f-bdf7-83279de95149",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/9fb7fddc-4283-4013-bc3f-92d7d788a451",
+    "title": "5 records from payments: \"POST /api/payments <n> <n>ms\"",
+    "summary": "5 records at level error from payments between 2026-11-04T12:38:13+00:00 and 2026-11-04T13:10:03+00:00. Message pattern: POST /api/payments <n> <n>ms",
+    "occurredAt": "2026-11-04T12:38:13.961+00:00",
+    "collectedAt": "2026-12-27T17:46:53.71171+00:00",
+    "excerpt": "2026-11-04T12:38:13+00:00 ERROR payments [req-000273] POST /api/payments 504 5000ms\n2026-11-04T12:43:45+00:00 ERROR payments [req-000308] POST /api/payments 504 5000ms\n2026-11-04T13:05:32+00:00 ERROR payments [req-000462] POST /api/payments 504 5000ms\n2026-11-04T13:07:59+00:00 ERROR payments [req-000476] POST /api/payments 504 5000ms\n2026-11-04T13:10:03+00:00 ERROR payments [req-000490] POST /api/payments 504 5000ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 2,
+      "pattern": "POST /api/payments <n> <n>ms",
+      "service": "payments",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-04T13:10:03+00:00",
+      "firstSeen": "2026-11-04T12:38:13+00:00",
+      "recordIds": [
+        "9fb7fddc-4283-4013-bc3f-92d7d788a451",
+        "8e7dcfa6-8745-4efd-bc06-ce09604d79a3",
+        "5cccadab-c4ce-4230-8a5e-b3649e0a2b8d",
+        "637c6489-c343-4b7b-989a-d7ce22d6a537",
+        "deb2d830-edcf-4fba-9255-ece690262a5c"
+      ],
+      "requestIds": [
+        "req-000273",
+        "req-000308",
+        "req-000462",
+        "req-000476",
+        "req-000490"
+      ],
+      "recordCount": 5,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "3e5ec2b1-af07-45df-805e-cbce276ed269",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/3b63da97-ab29-49c2-8034-21eeb56354ec",
+    "title": "Records mentioning a deployment or release (2)",
+    "summary": "2 records match deployment keywords. The first is from checkout at 2026-11-04T13:56:00+00:00.",
+    "occurredAt": "2026-11-04T13:56:00+00:00",
+    "collectedAt": "2026-12-27T17:46:53.71171+00:00",
+    "excerpt": "2026-11-04T13:56:00+00:00 INFO checkout Deployment of checkout 1.8.0 started\n2026-11-04T13:58:30+00:00 INFO checkout Deployment of checkout 1.8.0 finished",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 3,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "3b63da97-ab29-49c2-8034-21eeb56354ec",
+        "c6dfef35-6e2d-4ff6-aa3f-19204d5fb60f"
+      ],
+      "recordCount": 2,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8bc055f8-8096-415d-9698-57e86afef84c",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:b01@a16d42b83b634219005b30164313830f9c3310b1:src/Checkout/Pricing/PriceCalculator.cs#L5-L10",
+    "title": "Stack frame maps to Checkout.Pricing.PriceCalculator.Total (src/Checkout/Pricing/PriceCalculator.cs:5)",
+    "summary": "Checkout.Pricing.PriceCalculator.Total is declared at src/Checkout/Pricing/PriceCalculator.cs:5. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:46:53.76043+00:00",
+    "excerpt": "at Checkout.Pricing.PriceCalculator.Total(Order order)",
+    "metadata": {
+      "rank": 0,
+      "commit": "a16d42b83b634219005b30164313830f9c3310b1",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Checkout.Pricing.PriceCalculator.Total is declared at src/Checkout/Pricing/PriceCalculator.cs:5.",
+        "frame": {
+          "raw": "at Checkout.Pricing.PriceCalculator.Total(Order order)",
+          "line": null,
+          "path": null,
+          "symbol": "Checkout.Pricing.PriceCalculator.Total",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Total",
+          "path": "src/Checkout/Pricing/PriceCalculator.cs",
+          "endLine": 10,
+          "language": "C#",
+          "container": "Checkout.Pricing.PriceCalculator",
+          "startLine": 5,
+          "qualifiedName": "Checkout.Pricing.PriceCalculator.Total"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "d05f6620-6a1e-4c50-9a45-e99c00ef9da0"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "40f40722-7df1-47f5-9681-dd100780da2c",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:b01@a16d42b83b634219005b30164313830f9c3310b1:src/Checkout/Pricing/PriceCalculator.cs#L5-L10",
+    "title": "Source of Checkout.Pricing.PriceCalculator.Total at a16d42b83b",
+    "summary": "method Checkout.Pricing.PriceCalculator.Total in src/Checkout/Pricing/PriceCalculator.cs, lines 5-10.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:46:53.76043+00:00",
+    "excerpt": "    5      public static decimal Total(Order order)\n    6      {\n    7          var sum = order.Lines.Sum(l => l.UnitPrice * l.Quantity);\n    8          var currency = order.Currency!;\n    9          return Math.Round(sum, currency.MinorUnits, MidpointRounding.ToEven);\n   10      }",
+    "metadata": {
+      "rank": 1,
+      "commit": "a16d42b83b634219005b30164313830f9c3310b1",
+      "symbol": {
+        "kind": "method",
+        "name": "Total",
+        "path": "src/Checkout/Pricing/PriceCalculator.cs",
+        "endLine": 10,
+        "language": "C#",
+        "container": "Checkout.Pricing.PriceCalculator",
+        "startLine": 5,
+        "qualifiedName": "Checkout.Pricing.PriceCalculator.Total"
+      },
+      "changedBy": [
+        "d2d3499e9f3dc5a814f93264ab1727a33f495360"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "79af46fe-0616-44ea-b825-46c3097e6d7d",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b01@d2d3499e9f3dc5a814f93264ab1727a33f495360",
+    "title": "Commit d2d3499e9f: Allow orders without a currency",
+    "summary": "Committed 2026-11-04T13:20:00+00:00 (42 minutes before the incident start) by Dana Ops. Changed 2 file(s): src/Checkout/Order.cs, src/Checkout/Pricing/PriceCalculator.cs. Changes lines inside Checkout.Pricing.PriceCalculator.Total, named by stack frames in the logs.",
+    "occurredAt": "2026-11-04T13:20:00+00:00",
+    "collectedAt": "2026-12-27T17:46:53.76043+00:00",
+    "excerpt": "diff --git a/src/Checkout/Pricing/PriceCalculator.cs b/src/Checkout/Pricing/PriceCalculator.cs\nindex fb5a354..b3e2817 100644\n--- a/src/Checkout/Pricing/PriceCalculator.cs\n+++ b/src/Checkout/Pricing/PriceCalculator.cs\n@@ -5,7 +5,7 @@ public static class PriceCalculator\n     public static decimal Total(Order order)\n     {\n         var sum = order.Lines.Sum(l => l.UnitPrice * l.Quantity);\n-        var currency = order.Currency;\n+        var currency = order.Currency!;\n         return Math.Round(sum, currency.MinorUnits, MidpointRounding.ToEven);\n     }\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "d2d3499e9f3dc5a814f93264ab1727a33f495360",
+      "parents": [
+        "e0d10f25c3b38b4923c056a5fc43a557ec087f6c"
+      ],
+      "committedAt": "2026-11-04T13:20:00+00:00",
+      "filesChanged": [
+        "src/Checkout/Order.cs",
+        "src/Checkout/Pricing/PriceCalculator.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "Checkout.Pricing.PriceCalculator.Total"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "e6db8bfd-29b0-4e53-9e8f-717371b07410",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b01@a16d42b83b634219005b30164313830f9c3310b1",
+    "title": "Commit a16d42b83b: Document the payment hand-off",
+    "summary": "Committed 2026-11-04T13:45:00+00:00 (17 minutes before the incident start) by Lee Builder. Changed 1 file(s): README.md.",
+    "occurredAt": "2026-11-04T13:45:00+00:00",
+    "collectedAt": "2026-12-27T17:46:53.76043+00:00",
+    "excerpt": "diff --git a/README.md b/README.md\nindex 26015ed..f6bd6cc 100644\n--- a/README.md\n+++ b/README.md\n@@ -3,3 +3,5 @@\n BENCHMARK DATA: an invented service for the HauntOps benchmark. Nothing here comes from a real system.\n \n Prices orders and hands them to the payment service.\n+\n+The payment service receives the order total in the order's currency.\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Lee Builder",
+      "commit": "a16d42b83b634219005b30164313830f9c3310b1",
+      "parents": [
+        "d2d3499e9f3dc5a814f93264ab1727a33f495360"
+      ],
+      "committedAt": "2026-11-04T13:45:00+00:00",
+      "filesChanged": [
+        "README.md"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d9f5a7d6-a3a4-44cc-b3e3-9036f6be31cd",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b01@e0d10f25c3b38b4923c056a5fc43a557ec087f6c",
+    "title": "Commit e0d10f25c3: Add a line count to the checkout summary",
+    "summary": "Committed 2026-11-03T10:15:00+00:00 (27 hours before the incident start) by Lee Builder. Changed 1 file(s): src/Checkout/CheckoutSummary.cs.",
+    "occurredAt": "2026-11-03T10:15:00+00:00",
+    "collectedAt": "2026-12-27T17:46:53.76043+00:00",
+    "excerpt": "diff --git a/src/Checkout/CheckoutSummary.cs b/src/Checkout/CheckoutSummary.cs\nnew file mode 100644\nindex 0000000..ee139d0\n--- /dev/null\n+++ b/src/Checkout/CheckoutSummary.cs\n@@ -0,0 +1,7 @@\n+namespace Checkout;\n+\n+public sealed record CheckoutSummary(int LineCount, int ItemCount)\n+{\n+    public static CheckoutSummary For(Order order) =>\n+        new(order.Lines.Count, order.Lines.Sum(l => l.Quantity));\n+}\n",
+    "metadata": {
+      "rank": 4,
+      "author": "Lee Builder",
+      "commit": "e0d10f25c3b38b4923c056a5fc43a557ec087f6c",
+      "parents": [
+        "40f894aab65de0ddadb91765a39e1dd6f70cdeb4"
+      ],
+      "committedAt": "2026-11-03T10:15:00+00:00",
+      "filesChanged": [
+        "src/Checkout/CheckoutSummary.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8790c031-2e67-424e-ae6e-9f14693d67e7",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/410a8aae-7ea8-41cb-8f2a-74a6f203d69d",
+    "title": "Tests fail at d2d3499e9f and pass at its parent",
+    "summary": "dotnet-test on tests/Checkout.Tests/Checkout.Tests.csproj. Suspect d2d3499e9f: 1 passed, 1 failed, 0 skipped. Parent e0d10f25c3: 2 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:04.75147+00:00",
+    "excerpt": "41cb-8f2a-74a6f203d69d-vn_b60y4/src/Checkout/Checkout.csproj (in 68 ms).\n  Restored /work/run-410a8aae-7ea8-41cb-8f2a-74a6f203d69d-vn_b60y4/tests/Checkout.Tests/Checkout.Tests.csproj (in 124 ms).\n  Checkout -> /work/run-410a8aae-7ea8-41cb-8f2a-74a6f203d69d-vn_b60y4/src/Checkout/bin/Debug/net10.0/Checkout.dll\n  Checkout.Tests -> /work/run-410a8aae-7ea8-41cb-8f2a-74a6f203d69d-vn_b60y4/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll\nTest run for /work/run-410a8aae-7ea8-41cb-8f2a-74a6f203d69d-vn_b60y4/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.16)\n[xUnit.net 00:00:00.06]   Discovering: Checkout.Tests\n[xUnit.net 00:00:00.09]   Discovered:  Checkout.Tests\n[xUnit.net 00:00:00.09]   Starting:    Checkout.Tests\n[xUnit.net 00:00:00.15]     PriceCalculatorTests.An_order_without_a_currency_is_priced_in_euro [FAIL]\n[xUnit.net 00:00:00.15]       System.NullReferenceException : Object reference not set to an instance of an object.\n[xUnit.net 00:00:00.15]       Stack Trace:\n[xUnit.net 00:00:00.15]         /work/run-410a8aae-7ea8-41cb-8f2a-74a6f203d69d-vn_b60y4/src/Checkout/Pricing/PriceCalculator.cs(9,0): at Checkout.Pricing.PriceCalculator.Total(Order order)\n[xUnit.net 00:00:00.15]         /work/run-410a8aae-7ea8-41cb-8f2a-74a6f203d69d-vn_b60y4/tests/Checkout.Tests/PriceCalculatorTests.cs(19,0): at PriceCalculatorTests.An_order_without_a_currency_is_priced_in_euro()\n[xUnit.net 00:00:00.15]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n[xUnit.net 00:00:00.15]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n[xUnit.net 00:00:00.15]   Finished:    Checkout.Tests\n  Passed PriceCalculatorTests.Total_is_rounded_to_the_currency [7 ms]\n  Failed PriceCalculatorTests.An_order_without_a_currency_is_priced_in_euro [1 ms]\n  Error Message:\n   System.NullReferenceException : Object reference not set to an instance of an object.\n  Stack Trace:\n     at Checkout.Pricing.PriceCalculator.Total(Order order) in /work/run-410a8aae-7ea8-41cb-8f2a-74a6f203d69d-vn_b60y4/src/Checkout/Pricing/PriceCalculator.cs:line 9\n   at PriceCalculatorTests.An_order_without_a_currency_is_priced_in_euro() in /work/run-410a8aae-7ea8-41cb-8f2a-74a6f203d69d-vn_b60y4/tests/Checkout.Tests/PriceCalculatorTests.cs:line 19\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n\nTest Run Failed.\nTotal tests: 2\n     Passed: 1\n     Failed: 1\n Total time: 0.5976 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "metadata": {
+      "plan": "xUnit detected in tests/Checkout.Tests/Checkout.Tests.csproj (PackageReference xunit)",
+      "rank": 0,
+      "runner": "dotnet-test",
+      "target": "tests/Checkout.Tests/Checkout.Tests.csproj",
+      "outcome": "reproduced",
+      "testRunIds": [
+        "410a8aae-7ea8-41cb-8f2a-74a6f203d69d",
+        "98ccbb5d-376a-44c0-84d3-0ad9af8578e5"
+      ],
+      "newlyFailing": [
+        "PriceCalculatorTests.An_order_without_a_currency_is_priced_in_euro"
+      ],
+      "parentCommit": "e0d10f25c3b38b4923c056a5fc43a557ec087f6c",
+      "suspectCommit": "d2d3499e9f3dc5a814f93264ab1727a33f495360",
+      "failedAtSuspect": [
+        "PriceCalculatorTests.An_order_without_a_currency_is_priced_in_euro"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "e517742a-705a-4b18-8cb9-54d0cdab5e66",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from checkout in the 24 hours before commit d2d3499e9f",
+    "summary": "400 records from checkout exist between 2026-11-03T13:20:00+00:00 and 2026-11-04T13:20:00+00:00; 0 match the error pattern \"Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object. at Checkout.Pricing.PriceCalculator.Total(Order order) at Mi\".",
+    "occurredAt": "2026-11-04T13:20:00+00:00",
+    "collectedAt": "2026-12-27T17:47:04.759768+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "d2d3499e9f3dc5a814f93264ab1727a33f495360",
+      "pattern": "Unhandled exception while handling POST /api/checkout: System.NullReferenceException: Object reference not set to an instance of an object. at Checkout.Pricing.PriceCalculator.Total(Order order) at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+      "service": "checkout",
+      "windowEnd": "2026-11-04T13:20:00+00:00",
+      "windowStart": "2026-11-03T13:20:00+00:00",
+      "recordsInWindow": 400,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

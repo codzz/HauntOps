@@ -1,0 +1,66 @@
+[
+  {
+    "id": "3085cc55-8966-4814-a588-b3035c64a246",
+    "investigationId": "4e5a6846-8f84-427e-ae74-f0607698e95f",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 4183244bdb changed exports.export.write_csv, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 1.8,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log). Contradicting: 0.85 (Log). Score = 1.80.",
+    "status": "Challenged",
+    "affectedServices": [
+      "exports"
+    ],
+    "verificationPlan": [
+      "Review the diff of 4183244bdb for exports.export.write_csv.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure.",
+      "Records with the same error pattern exist before the commit."
+    ],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "21f237cb-d60c-4eca-af4a-822c2e3f3deb",
+      "d4b61740-e253-4b31-93fc-8a8acfa174df",
+      "89908060-6af4-4f95-bd05-e585ec985896"
+    ],
+    "contradictingEvidenceIds": [
+      "c6c713e0-938d-4ae1-a737-4e988bb7791a"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "1facc4ad-134a-40a9-a1a7-7bacfc30e565",
+    "investigationId": "4e5a6846-8f84-427e-ae74-f0607698e95f",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a disk or storage quota was full. The log says: \"OSError: [Errno 28] No space left on device: '/data/exports/orders.csv'\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "exports"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "89908060-6af4-4f95-bd05-e585ec985896",
+      "155fb5b6-2e26-4269-b949-cfb525490632"
+    ],
+    "contradictingEvidenceIds": [
+      "d4b61740-e253-4b31-93fc-8a8acfa174df"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

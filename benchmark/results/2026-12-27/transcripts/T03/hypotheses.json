@@ -1,0 +1,85 @@
+[
+  {
+    "id": "5119b1b1-dded-44d6-a329-f37171063445",
+    "investigationId": "027d81f9-2c96-4014-b5ab-4f96dc59dfba",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit 9f044b02cd (\"Normalise coupon codes\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 9f044b02cd runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "520958d9-363e-4d25-88d6-48c4884b7337"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "56cadc11-f503-44af-b7c8-7da574bda347",
+    "investigationId": "027d81f9-2c96-4014-b5ab-4f96dc59dfba",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 522eac2cbd (\"Compare coupon dates in local time\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 522eac2cbd runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "b14fcabc-be6e-4794-9119-1f6b85863e43"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "7566ef9c-a2b9-472a-82b2-989340e7e230",
+    "investigationId": "027d81f9-2c96-4014-b5ab-4f96dc59dfba",
+    "rank": 3,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 0.5,
+    "scoreRationale": "Supporting: 0.50 (Log). Contradicting: 0. Score = 0.50.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained.",
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "d7e86fbd-c408-41a7-ac1f-f2fd8973245b"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

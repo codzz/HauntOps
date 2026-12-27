@@ -1,0 +1,253 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "35c77511-80cf-4664-abf0-70148e8a16e0",
+    "investigationId": "0a03912a-6d62-45fa-a1b8-8772eac9399c",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/d56721f2-225c-467d-8ff7-e02954471da5",
+    "title": "177 records from refunds-api: \"POST /refunds <n> <n>ms\"",
+    "summary": "177 records at level error from refunds-api between 2026-12-01T10:01:12+00:00 and 2026-12-01T10:59:58+00:00. Message pattern: POST /refunds <n> <n>ms",
+    "occurredAt": "2026-12-01T10:01:12.476+00:00",
+    "collectedAt": "2026-12-27T17:47:49.029387+00:00",
+    "excerpt": "2026-12-01T10:01:12+00:00 ERROR refunds-api [req-000366] POST /refunds 503 1ms\n2026-12-01T10:01:25+00:00 ERROR refunds-api [req-000364] POST /refunds 503 2ms\n2026-12-01T10:01:53+00:00 ERROR refunds-api [req-000365] POST /refunds 503 2ms\n2026-12-01T10:02:27+00:00 ERROR refunds-api [req-000369] POST /refunds 503 1ms\n... 172 more records ...\n2026-12-01T10:59:58+00:00 ERROR refunds-api [req-000540] POST /refunds 503 3ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "POST /refunds <n> <n>ms",
+      "service": "refunds-api",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-01T10:59:58+00:00",
+      "firstSeen": "2026-12-01T10:01:12+00:00",
+      "recordIds": [
+        "d56721f2-225c-467d-8ff7-e02954471da5",
+        "2182480f-ec03-4ed1-8b18-73657f79fcc6",
+        "27346876-5a52-4f9a-bfab-67a54937a7f1",
+        "884ca3ce-a76c-48f3-afda-d6bd10b6967d",
+        "3a40fd11-d7af-4852-8f3b-78f2fbadfb62",
+        "2279612c-fd6f-4753-9961-8fd1c001b9a3",
+        "470ebf14-18b6-4b7f-b597-c28244265e42",
+        "c8001bbf-f43c-4334-bfdf-247381e552a1",
+        "9441f907-a51b-4d85-aa16-f799f334fbe8",
+        "fd0b57df-79f4-458b-8b44-f11697c9b4aa",
+        "87b5b148-f5b9-4dcb-92fe-579a69e9837a",
+        "be32ef19-afeb-42b5-8715-416e69cf985a",
+        "4c8c1776-e6f4-4097-adc9-0dd4032a8678",
+        "d3be77c5-c4c8-4a41-a773-044dfd1a7650",
+        "5e6deb65-0fc4-4c2c-bb93-08cc0b2f1cec",
+        "daa8b75d-81cf-4aa8-afe0-ea4aa7253723",
+        "c19eb5d2-3f19-4fae-8ca2-32478edafbc6",
+        "51362492-b6f5-4504-b47f-ea2aff590d0d",
+        "b2b52361-3d71-45bd-845e-765d5ccc8a34",
+        "f0066206-b1f0-4ab1-96a0-2748653d52fb"
+      ],
+      "requestIds": [
+        "req-000364",
+        "req-000365",
+        "req-000366",
+        "req-000367",
+        "req-000368",
+        "req-000369",
+        "req-000370",
+        "req-000371",
+        "req-000372",
+        "req-000373"
+      ],
+      "recordCount": 177,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a784b53f-52cd-4d1c-b4e4-191eece8c05c",
+    "investigationId": "0a03912a-6d62-45fa-a1b8-8772eac9399c",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/4daa6c01-a939-4812-bd76-ebf4b5346839",
+    "title": "25 records from refunds-api: \"Startup failed Traceback (most recent call last): File <str>, line <n>, in load raise MissingSetting(f<str>) refundsapi\u2026\"",
+    "summary": "25 records at level error from refunds-api between 2026-12-01T10:00:30+00:00 and 2026-12-01T10:48:30+00:00. Message pattern: Startup failed Traceback (most recent call last): File <str>, line <n>, in load raise MissingSetting(f<str>) refundsapi.config.MissingSetting: Missing required setting PAYMENTS_URL",
+    "occurredAt": "2026-12-01T10:00:30+00:00",
+    "collectedAt": "2026-12-27T17:47:49.029387+00:00",
+    "excerpt": "2026-12-01T10:00:30+00:00 ERROR refunds-api Startup failed\nTraceback (most recent call last):\n  File \"/srv/app/refundsapi/config.py\", line 13, in load\n    raise MissingSetting(f\"Missing required setting {missing[0]}\")\nrefundsapi.config.MissingSetting: Missing required setting PAYMENTS_URL\n2026-12-01T10:02:30+00:00 ERROR refunds-api Startup failed\nTraceback (most recent call last):\n  File \"/srv/app/refundsapi/config.py\", line 13, in load\n    raise MissingSetting(f\"Missing required setting {missing[0]}\")\nrefundsapi.config.MissingSetting: Missing required setting PAYMENTS_URL\n2026-12-01T10:04:30+00:00 ERROR refunds-api Startup failed\nTraceback (most recent call last):\n  File \"/srv/app/refundsapi/config.py\", line 13, in load\n    raise MissingSetting(f\"Missing required setting {missing[0]}\")\nrefundsapi.config.MissingSetting: Missing required setting PAYMENTS_URL\n2026-12-01T10:06:30+00:00 ERROR refunds-api Startup failed\nTraceback (most recent call last):\n  File \"/srv/app/refundsapi/config.py\", line 13, in load\n    raise MissingSetting(f\"Missing required setting {missing[0]}\")\nrefundsapi.config.MissingSetting: Missing required setting PAYMENTS_URL\n... 20 more records ...\n2026-12-01T10:48:30+00:00 ERROR refunds-api Startup failed\nTraceback (most recent call last):\n  File \"/srv/app/refundsapi/config.py\", line 13, in load\n    raise MissingSetting(f\"Missing required setting {missing[0]}\")\nrefundsapi.config.MissingSetting: Missing required setting PAYMENTS_URL",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "Startup failed Traceback (most recent call last): File <str>, line <n>, in load raise MissingSetting(f<str>) refundsapi.config.MissingSetting: Missing required setting PAYMENTS_URL",
+      "service": "refunds-api",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-01T10:48:30+00:00",
+      "firstSeen": "2026-12-01T10:00:30+00:00",
+      "recordIds": [
+        "4daa6c01-a939-4812-bd76-ebf4b5346839",
+        "fc96e423-422f-4204-bd56-35efa069877e",
+        "d0890a6d-6e5f-4d4b-a6d3-98cdfad5bb8f",
+        "d583e1ce-b5ca-4ffd-8549-4b9f1089dd83",
+        "49410f78-5e98-4018-aa5b-4f7f95dab753",
+        "7ace493b-b2ad-4bd3-9142-cc558f0906dc",
+        "fc2a8484-a28e-45a4-9426-230d0bc6a0e1",
+        "de5435c4-8162-4d70-9341-26a88f6fd146",
+        "59237e9c-4070-4db8-a980-491f8a83c410",
+        "ae957c91-6388-4119-80ec-555f15a13f11",
+        "de393469-e10f-4d92-92ed-661c5b99b13f",
+        "64f81219-f1c9-461d-9574-fd6d06a79ab2",
+        "c27a142b-c16e-4b7a-96c0-f1962b35f16e",
+        "8965fbf9-a7fc-478c-8584-b51a2ffca2fe",
+        "c2b674c8-b1e7-4b69-b7d4-e4b5dbcf06e6",
+        "58ae330e-5d70-4875-8be4-05ba302d9b18",
+        "7cc23595-6620-4899-bc42-e50527f4fbb1",
+        "4cfb4f60-e9c5-4aea-96a5-2b08300f98c0",
+        "983be834-29b8-45a8-8a53-a5d080f869b5",
+        "dc8e9176-4893-41dc-b322-a51a36124ce7"
+      ],
+      "requestIds": [],
+      "recordCount": 25,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8e71728f-c430-4810-88e4-d76626984f21",
+    "investigationId": "0a03912a-6d62-45fa-a1b8-8772eac9399c",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/3773befe-3412-41ea-be0c-ed3f31664a00",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from refunds-api at 2026-12-01T09:58:00+00:00.",
+    "occurredAt": "2026-12-01T09:58:00+00:00",
+    "collectedAt": "2026-12-27T17:47:49.029387+00:00",
+    "excerpt": "2026-12-01T09:58:00+00:00 INFO refunds-api Release 1.9.1 rolling out",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "3773befe-3412-41ea-be0c-ed3f31664a00"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2676097c-8e6f-4bfe-8e77-9bad1caae514",
+    "investigationId": "0a03912a-6d62-45fa-a1b8-8772eac9399c",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:d02@55b53c49caf8919f166865b328e0be3669299bca:refundsapi/config.py#L10-L14",
+    "title": "Stack frame maps to refundsapi.config.load (refundsapi/config.py:10)",
+    "summary": "Line 13 of refundsapi/config.py is inside refundsapi.config.load. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:49.059298+00:00",
+    "excerpt": "File \"/srv/app/refundsapi/config.py\", line 13, in load",
+    "metadata": {
+      "rank": 0,
+      "commit": "55b53c49caf8919f166865b328e0be3669299bca",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 13 of refundsapi/config.py is inside refundsapi.config.load.",
+        "frame": {
+          "raw": "File \"/srv/app/refundsapi/config.py\", line 13, in load",
+          "line": 13,
+          "path": "/srv/app/refundsapi/config.py",
+          "symbol": "load",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "load",
+          "path": "refundsapi/config.py",
+          "endLine": 14,
+          "language": "Python",
+          "container": "refundsapi.config",
+          "startLine": 10,
+          "qualifiedName": "refundsapi.config.load"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "a784b53f-52cd-4d1c-b4e4-191eece8c05c"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "c5330f7b-c361-4503-9c10-ce61b41e2876",
+    "investigationId": "0a03912a-6d62-45fa-a1b8-8772eac9399c",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:d02@55b53c49caf8919f166865b328e0be3669299bca:refundsapi/config.py#L10-L14",
+    "title": "Source of refundsapi.config.load at 55b53c49ca",
+    "summary": "function refundsapi.config.load in refundsapi/config.py, lines 10-14.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:49.059298+00:00",
+    "excerpt": "   10  def load(environ=os.environ) -> dict[str, str]:\n   11      missing = [name for name in REQUIRED if not environ.get(name)]\n   12      if missing:\n   13          raise MissingSetting(f\"Missing required setting {missing[0]}\")\n   14      return {name: environ[name] for name in REQUIRED}",
+    "metadata": {
+      "rank": 1,
+      "commit": "55b53c49caf8919f166865b328e0be3669299bca",
+      "symbol": {
+        "kind": "function",
+        "name": "load",
+        "path": "refundsapi/config.py",
+        "endLine": 14,
+        "language": "Python",
+        "container": "refundsapi.config",
+        "startLine": 10,
+        "qualifiedName": "refundsapi.config.load"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "794be6ff-956d-4813-ac92-e71f4bddab3c",
+    "investigationId": "0a03912a-6d62-45fa-a1b8-8772eac9399c",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:d02@55b53c49caf8919f166865b328e0be3669299bca",
+    "title": "Commit 55b53c49ca: Drop unused settings",
+    "summary": "Committed 2026-12-01T09:30:00+00:00 (32 minutes before the incident start) by Dana Ops. Changed 1 file(s): deploy/service.yaml.",
+    "occurredAt": "2026-12-01T09:30:00+00:00",
+    "collectedAt": "2026-12-27T17:47:49.059298+00:00",
+    "excerpt": "diff --git a/deploy/service.yaml b/deploy/service.yaml\nindex 25fbe29..71ff133 100644\n--- a/deploy/service.yaml\n+++ b/deploy/service.yaml\n@@ -2,5 +2,4 @@ service: refunds-api\n replicas: 3\n env:\n   LOG_LEVEL: info\n-  PAYMENTS_URL: \"http://payments.internal.example.test\"\n   REFUND_LIMIT: \"500\"\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "55b53c49caf8919f166865b328e0be3669299bca",
+      "parents": [
+        "c5c03dfac1bb7d49092cf0d4d56595794d9a3112"
+      ],
+      "committedAt": "2026-12-01T09:30:00+00:00",
+      "filesChanged": [
+        "deploy/service.yaml"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

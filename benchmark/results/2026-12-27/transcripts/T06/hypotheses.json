@@ -1,0 +1,112 @@
+[
+  {
+    "id": "8ef77a2f-1790-44c8-ab5e-c3650bbd7b21",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a network connection was refused. The log says: \"Error: connect ECONNREFUSED 10.20.4.12:6379\".",
+    "investigativeScore": 2.7,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log) + 0.90 (Log). Contradicting: 0. Score = 2.70.",
+    "status": "Proposed",
+    "affectedServices": [
+      "catalog-web"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "7c71a5a6-1865-4e91-85e9-56a1d4ad99be",
+      "06ea9661-43f7-4f02-9fff-be38465dfd8b",
+      "1fdbb5b3-71bb-4a56-9ac5-08fe37c59d2e"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "c0ff542e-93ee-499f-9846-f96c049f904f",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "catalog-web"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "ac114a4f-2f1c-491e-a431-7d2c360221d3",
+      "06ea9661-43f7-4f02-9fff-be38465dfd8b"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "abaee7bf-3c44-4385-a1a1-37edb98d35c0",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 42f585fdec (\"Show average ratings\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 42f585fdec runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "020a0a1a-354f-4d03-8484-4df3b54db679"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "1ff1e667-14c1-4479-97d5-0a3df24ee244",
+    "investigationId": "7fc20ead-6657-4666-8083-30f7a65a66b7",
+    "rank": 4,
+    "kind": "other_change",
+    "explanation": "Commit aeb341a802 (\"Add to wishlist\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by aeb341a802 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "b34c9a2f-15c0-433f-933c-3ed47adf786d"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

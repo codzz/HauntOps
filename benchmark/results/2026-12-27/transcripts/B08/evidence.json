@@ -1,0 +1,336 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "fe7a4ef8-b34b-4d86-9d5f-ae6303ece3c9",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/79558f05-c6e2-47fc-8e7b-4f7f54ea7b35",
+    "title": "63 records from shipping: \"Unhandled exception while handling GET /api/shipping/quote: System.DivideByZeroException: Attempted to divide by zero. \u2026\"",
+    "summary": "63 records at level error from shipping between 2026-11-25T15:27:07+00:00 and 2026-11-25T16:29:37+00:00. Message pattern: Unhandled exception while handling GET /api/shipping/quote: System.DivideByZeroException: Attempted to divide by zero. at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2) at Shipping.ShippingQuote.PerItem(Basket basket) at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext\u2026",
+    "occurredAt": "2026-11-25T15:27:07.188+00:00",
+    "collectedAt": "2026-12-27T17:47:38.059284+00:00",
+    "excerpt": "2026-11-25T15:27:07+00:00 ERROR shipping [req-000588] Unhandled exception while handling GET /api/shipping/quote: System.DivideByZeroException: Attempted to divide by zero.\n   at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2)\n   at Shipping.ShippingQuote.PerItem(Basket basket)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-25T15:27:37+00:00 ERROR shipping [req-000590] Unhandled exception while handling GET /api/shipping/quote: System.DivideByZeroException: Attempted to divide by zero.\n   at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2)\n   at Shipping.ShippingQuote.PerItem(Basket basket)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-25T15:30:41+00:00 ERROR shipping [req-000604] Unhandled exception while handling GET /api/shipping/quote: System.DivideByZeroException: Attempted to divide by zero.\n   at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2)\n   at Shipping.ShippingQuote.PerItem(Basket basket)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-11-25T15:34:39+00:00 ERROR shipping [req-000621] Unhandled exception while handling GET /api/shipping/quote: System.DivideByZeroException: Attempted to divide by zero.\n   at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2)\n   at Shipping.ShippingQuote.PerItem(Basket basket)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 58 more records ...\n2026-11-25T16:29:37+00:00 ERROR shipping [req-000896] Unhandled exception while handling GET /api/shipping/quote: System.DivideByZeroException: Attempted to divide by zero.\n   at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2)\n   at Shipping.ShippingQuote.PerItem(Basket basket)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling GET /api/shipping/quote: System.DivideByZeroException: Attempted to divide by zero. at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2) at Shipping.ShippingQuote.PerItem(Basket basket) at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext\u2026",
+      "service": "shipping",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-25T16:29:37+00:00",
+      "firstSeen": "2026-11-25T15:27:07+00:00",
+      "recordIds": [
+        "79558f05-c6e2-47fc-8e7b-4f7f54ea7b35",
+        "c37c1fb0-830b-413e-bbfd-a44f9e866d57",
+        "5f0f605a-f954-4858-8a3e-2b5bfc3e7144",
+        "21d73fa2-d4f0-4850-bd15-b6b64dd53a08",
+        "e7416f6d-669d-4c90-a003-d337b380a9f3",
+        "cbabff6b-869f-44a2-8709-6e053ff9e1c2",
+        "d7e491c6-4806-4fda-b325-1b6b2d6769cc",
+        "34f60351-c078-4279-a48a-36664fbea2e6",
+        "286299f4-07ab-4867-8b24-dc85addb0063",
+        "f9205a01-58a5-4aed-a66d-8276a79510ab",
+        "3cae2835-c8a5-47c3-afac-5d748de2fe21",
+        "4a0e6989-ceef-48bc-a63a-5ff53457e8ef",
+        "39146b50-8a93-4437-81e5-5fb6b1bdf546",
+        "c5cf51a8-6abd-474f-a37a-2826e5823429",
+        "46ae66e7-a16a-4623-a37c-e8ec506718a9",
+        "bc421871-5a25-4c3d-beee-1918e763da68",
+        "97c57308-1e2c-494f-bc71-5077e36f9204",
+        "a2abf14b-121a-481a-a20a-d9c3d30ee34a",
+        "43dcbf43-9b48-47ff-9ffe-b42cae5cd710",
+        "2301a31c-cd48-4933-9a0f-5a32a72035b3"
+      ],
+      "requestIds": [
+        "req-000588",
+        "req-000590",
+        "req-000604",
+        "req-000621",
+        "req-000637",
+        "req-000641",
+        "req-000650",
+        "req-000652",
+        "req-000654",
+        "req-000658"
+      ],
+      "recordCount": 63,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "76233a26-33d2-4da7-8a0f-d8b38a3f3c87",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/52fb0d80-9e7f-433a-99e8-8c7c6ab1730a",
+    "title": "63 records from shipping: \"GET /api/shipping/quote <n> <n>ms\"",
+    "summary": "63 records at level error from shipping between 2026-11-25T15:27:07+00:00 and 2026-11-25T16:29:37+00:00. Message pattern: GET /api/shipping/quote <n> <n>ms",
+    "occurredAt": "2026-11-25T15:27:07.216+00:00",
+    "collectedAt": "2026-12-27T17:47:38.059284+00:00",
+    "excerpt": "2026-11-25T15:27:07+00:00 ERROR shipping [req-000588] GET /api/shipping/quote 500 28ms\n2026-11-25T15:27:37+00:00 ERROR shipping [req-000590] GET /api/shipping/quote 500 33ms\n2026-11-25T15:30:41+00:00 ERROR shipping [req-000604] GET /api/shipping/quote 500 38ms\n2026-11-25T15:34:39+00:00 ERROR shipping [req-000621] GET /api/shipping/quote 500 55ms\n... 58 more records ...\n2026-11-25T16:29:37+00:00 ERROR shipping [req-000896] GET /api/shipping/quote 500 22ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /api/shipping/quote <n> <n>ms",
+      "service": "shipping",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-25T16:29:37+00:00",
+      "firstSeen": "2026-11-25T15:27:07+00:00",
+      "recordIds": [
+        "52fb0d80-9e7f-433a-99e8-8c7c6ab1730a",
+        "a5c76b82-6569-4769-8c83-8922930a1774",
+        "5263542c-ac02-45ba-9163-785098317d09",
+        "1d93efdc-b6ff-4385-bd37-1ebf5164187d",
+        "65e3d190-90a8-4aff-a955-fe2fb2a3c464",
+        "0b1ee6b3-e501-403f-9e84-04a833e0848b",
+        "a433d53b-341f-4281-8222-ca7287d8bca6",
+        "20388bd8-1798-4321-8907-fb28d201282f",
+        "106c4147-ba86-4805-8804-226eba21ae47",
+        "f84da6c8-4e59-4e90-869d-755c7039f058",
+        "6c63b18b-e861-4656-a54f-7204aad6b8f2",
+        "cffbce7e-d0f2-4ef8-bf89-6c4a1dddfed8",
+        "9532a615-356a-4a76-adb8-73401d35d416",
+        "5678eb53-0984-46bd-aa43-ffc217ffb4c1",
+        "60841c02-644e-4038-a7ec-23eb88d5ba92",
+        "3c54ae23-3d0a-42e6-8f73-996d13c25712",
+        "1da99d81-2cdf-4058-857a-b6b62e5d1db5",
+        "163674e6-f9c5-46b2-b2d5-157272048fa1",
+        "6daba550-9766-4b9d-8dd2-6271fa48ef7f",
+        "ae6d2889-0195-46de-ab61-50056875811d"
+      ],
+      "requestIds": [
+        "req-000588",
+        "req-000590",
+        "req-000604",
+        "req-000621",
+        "req-000637",
+        "req-000641",
+        "req-000650",
+        "req-000652",
+        "req-000654",
+        "req-000658"
+      ],
+      "recordCount": 63,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "9eaef0b5-340c-4f89-bfef-f96586c62e47",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/92ad94ba-797f-4a64-8654-05a67e5fefe3",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from shipping at 2026-11-25T15:25:00+00:00.",
+    "occurredAt": "2026-11-25T15:25:00+00:00",
+    "collectedAt": "2026-12-27T17:47:38.059284+00:00",
+    "excerpt": "2026-11-25T15:25:00+00:00 INFO shipping Deployment of shipping 2.7.0 finished",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "92ad94ba-797f-4a64-8654-05a67e5fefe3"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "7659e3aa-fd44-4634-9e98-0ac2afd764d0",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:b08@6a2cf79a690f2ba79e2bbae983d8de8fdf65bdd8:src/Shipping/ShippingQuote.cs#L14-L19",
+    "title": "Stack frame maps to Shipping.ShippingQuote.PerItem (src/Shipping/ShippingQuote.cs:14)",
+    "summary": "Shipping.ShippingQuote.PerItem is declared at src/Shipping/ShippingQuote.cs:14. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:38.1045+00:00",
+    "excerpt": "at Shipping.ShippingQuote.PerItem(Basket basket)",
+    "metadata": {
+      "rank": 0,
+      "commit": "6a2cf79a690f2ba79e2bbae983d8de8fdf65bdd8",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Shipping.ShippingQuote.PerItem is declared at src/Shipping/ShippingQuote.cs:14.",
+        "frame": {
+          "raw": "at Shipping.ShippingQuote.PerItem(Basket basket)",
+          "line": null,
+          "path": null,
+          "symbol": "Shipping.ShippingQuote.PerItem",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "PerItem",
+          "path": "src/Shipping/ShippingQuote.cs",
+          "endLine": 19,
+          "language": "C#",
+          "container": "Shipping.ShippingQuote",
+          "startLine": 14,
+          "qualifiedName": "Shipping.ShippingQuote.PerItem"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "fe7a4ef8-b34b-4d86-9d5f-ae6303ece3c9"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "91bf175c-ba30-4c3a-9139-10436a2741ce",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:b08@6a2cf79a690f2ba79e2bbae983d8de8fdf65bdd8:src/Shipping/ShippingQuote.cs#L14-L19",
+    "title": "Source of Shipping.ShippingQuote.PerItem at 6a2cf79a69",
+    "summary": "method Shipping.ShippingQuote.PerItem in src/Shipping/ShippingQuote.cs, lines 14-19.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:38.1045+00:00",
+    "excerpt": "   14      public static decimal PerItem(Basket basket)\n   15      {\n   16          decimal shippingTotal = Total(basket);\n   17          decimal itemCount = basket.ItemWeightsKg.Count;\n   18          return Math.Round(shippingTotal / itemCount, 2);\n   19      }",
+    "metadata": {
+      "rank": 1,
+      "commit": "6a2cf79a690f2ba79e2bbae983d8de8fdf65bdd8",
+      "symbol": {
+        "kind": "method",
+        "name": "PerItem",
+        "path": "src/Shipping/ShippingQuote.cs",
+        "endLine": 19,
+        "language": "C#",
+        "container": "Shipping.ShippingQuote",
+        "startLine": 14,
+        "qualifiedName": "Shipping.ShippingQuote.PerItem"
+      },
+      "changedBy": [
+        "6a2cf79a690f2ba79e2bbae983d8de8fdf65bdd8",
+        "3205bafa7333e55fd6976d9ba1a0be108d7c6c98"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "53f9e7dd-d6e0-4270-9f21-ace070e44e8f",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b08@6a2cf79a690f2ba79e2bbae983d8de8fdf65bdd8",
+    "title": "Commit 6a2cf79a69: Rename quote variables",
+    "summary": "Committed 2026-11-25T14:20:00+00:00 (70 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Shipping/ShippingQuote.cs. Changes lines inside Shipping.ShippingQuote.PerItem, named by stack frames in the logs.",
+    "occurredAt": "2026-11-25T14:20:00+00:00",
+    "collectedAt": "2026-12-27T17:47:38.1045+00:00",
+    "excerpt": "diff --git a/src/Shipping/ShippingQuote.cs b/src/Shipping/ShippingQuote.cs\nindex ab783ca..b02f347 100644\n--- a/src/Shipping/ShippingQuote.cs\n+++ b/src/Shipping/ShippingQuote.cs\n@@ -13,8 +13,8 @@ public static class ShippingQuote\n     // Shown next to each item in the basket.\n     public static decimal PerItem(Basket basket)\n     {\n-        decimal total = Total(basket);\n-        decimal count = basket.ItemWeightsKg.Count;\n-        return Math.Round(total / count, 2);\n+        decimal shippingTotal = Total(basket);\n+        decimal itemCount = basket.ItemWeightsKg.Count;\n+        return Math.Round(shippingTotal / itemCount, 2);\n     }\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "6a2cf79a690f2ba79e2bbae983d8de8fdf65bdd8",
+      "parents": [
+        "3205bafa7333e55fd6976d9ba1a0be108d7c6c98"
+      ],
+      "committedAt": "2026-11-25T14:20:00+00:00",
+      "filesChanged": [
+        "src/Shipping/ShippingQuote.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "Shipping.ShippingQuote.PerItem"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8cb67465-809d-4023-939c-3234e961feb7",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b08@3205bafa7333e55fd6976d9ba1a0be108d7c6c98",
+    "title": "Commit 3205bafa73: Quote shipping per item",
+    "summary": "Committed 2026-11-25T11:10:00+00:00 (4 hours before the incident start) by Dana Ops. Changed 2 file(s): src/Shipping/ShippingQuote.cs, tests/Shipping.Tests/ShippingQuoteTests.cs. Changes lines inside Shipping.ShippingQuote.PerItem, named by stack frames in the logs.",
+    "occurredAt": "2026-11-25T11:10:00+00:00",
+    "collectedAt": "2026-12-27T17:47:38.1045+00:00",
+    "excerpt": "diff --git a/src/Shipping/ShippingQuote.cs b/src/Shipping/ShippingQuote.cs\nindex 993fdc0..ab783ca 100644\n--- a/src/Shipping/ShippingQuote.cs\n+++ b/src/Shipping/ShippingQuote.cs\n@@ -9,4 +9,12 @@ public static class ShippingQuote\n \n     public static decimal Total(Basket basket) =>\n         Math.Max(MinimumCharge, Math.Round(basket.ItemWeightsKg.Sum() * RatePerKg, 2));\n+\n+    // Shown next to each item in the basket.\n+    public static decimal PerItem(Basket basket)\n+    {\n+        decimal total = Total(basket);\n+        decimal count = basket.ItemWeightsKg.Count;\n+        return Math.Round(total / count, 2);\n+    }\n }\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Dana Ops",
+      "commit": "3205bafa7333e55fd6976d9ba1a0be108d7c6c98",
+      "parents": [
+        "dbcf43f0e101f4a892b547ed90bcffe67a0927ea"
+      ],
+      "committedAt": "2026-11-25T11:10:00+00:00",
+      "filesChanged": [
+        "src/Shipping/ShippingQuote.cs",
+        "tests/Shipping.Tests/ShippingQuoteTests.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "Shipping.ShippingQuote.PerItem"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "fb905ed2-fef5-4dbe-84a4-1348b18436b8",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/a586cde9-8903-4241-92c4-1daa0d938381",
+    "title": "Tests fail at 6a2cf79a69 and at its parent",
+    "summary": "dotnet-test on tests/Shipping.Tests/Shipping.Tests.csproj. Suspect 6a2cf79a69: 4 passed, 1 failed, 0 skipped. Parent 3205bafa73: 4 passed, 1 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:48.901071+00:00",
+    "excerpt": "nnurwzzp/tests/Shipping.Tests/bin/Debug/net10.0/Shipping.Tests.dll\nTest run for /work/run-a586cde9-8903-4241-92c4-1daa0d938381-nnurwzzp/tests/Shipping.Tests/bin/Debug/net10.0/Shipping.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.16)\n[xUnit.net 00:00:00.06]   Discovering: Shipping.Tests\n[xUnit.net 00:00:00.09]   Discovered:  Shipping.Tests\n[xUnit.net 00:00:00.09]   Starting:    Shipping.Tests\n[xUnit.net 00:00:00.15]     ShippingQuoteTests.An_empty_basket_has_no_per_item_share [FAIL]\n[xUnit.net 00:00:00.15]       System.DivideByZeroException : Attempted to divide by zero.\n[xUnit.net 00:00:00.15]       Stack Trace:\n[xUnit.net 00:00:00.15]            at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2)\n[xUnit.net 00:00:00.15]            at System.Decimal.op_Division(Decimal d1, Decimal d2)\n[xUnit.net 00:00:00.15]         /work/run-a586cde9-8903-4241-92c4-1daa0d938381-nnurwzzp/src/Shipping/ShippingQuote.cs(18,0): at Shipping.ShippingQuote.PerItem(Basket basket)\n[xUnit.net 00:00:00.15]         /work/run-a586cde9-8903-4241-92c4-1daa0d938381-nnurwzzp/tests/Shipping.Tests/ShippingQuoteTests.cs(16,0): at ShippingQuoteTests.An_empty_basket_has_no_per_item_share()\n[xUnit.net 00:00:00.15]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n[xUnit.net 00:00:00.15]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n[xUnit.net 00:00:00.16]   Finished:    Shipping.Tests\n  Failed ShippingQuoteTests.An_empty_basket_has_no_per_item_share [4 ms]\n  Error Message:\n   System.DivideByZeroException : Attempted to divide by zero.\n  Stack Trace:\n     at System.Decimal.DecCalc.VarDecDiv(DecCalc& d1, DecCalc& d2)\n   at System.Decimal.op_Division(Decimal d1, Decimal d2)\n   at Shipping.ShippingQuote.PerItem(Basket basket) in /work/run-a586cde9-8903-4241-92c4-1daa0d938381-nnurwzzp/src/Shipping/ShippingQuote.cs:line 18\n   at ShippingQuoteTests.An_empty_basket_has_no_per_item_share() in /work/run-a586cde9-8903-4241-92c4-1daa0d938381-nnurwzzp/tests/Shipping.Tests/ShippingQuoteTests.cs:line 16\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n  Passed ShippingQuoteTests.Each_item_shows_its_share [4 ms]\n  Passed ShippingQuoteTests.An_empty_basket_still_gets_a_quote [< 1 ms]\n  Passed ShippingQuoteTests.Heavy_baskets_pay_by_weight [< 1 ms]\n  Passed ShippingQuoteTests.Light_baskets_pay_the_minimum [< 1 ms]\n\nTest Run Failed.\nTotal tests: 5\n     Passed: 4\n     Failed: 1\n Total time: 0.5737 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "metadata": {
+      "plan": "xUnit detected in tests/Shipping.Tests/Shipping.Tests.csproj (PackageReference xunit)",
+      "rank": 0,
+      "runner": "dotnet-test",
+      "target": "tests/Shipping.Tests/Shipping.Tests.csproj",
+      "outcome": "both_fail",
+      "testRunIds": [
+        "a586cde9-8903-4241-92c4-1daa0d938381",
+        "b4ca8842-0212-49f7-8283-f027840172cf"
+      ],
+      "newlyFailing": [],
+      "parentCommit": "3205bafa7333e55fd6976d9ba1a0be108d7c6c98",
+      "suspectCommit": "6a2cf79a690f2ba79e2bbae983d8de8fdf65bdd8",
+      "failedAtSuspect": [
+        "ShippingQuoteTests.An_empty_basket_has_no_per_item_share"
+      ]
+    },
+    "reliability": 0.8,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

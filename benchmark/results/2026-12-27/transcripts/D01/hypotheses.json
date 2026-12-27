@@ -1,0 +1,84 @@
+[
+  {
+    "id": "2cbdbd9a-1f36-4e99-9904-e8a01200411d",
+    "investigationId": "2441d16f-cf86-41c4-aab2-85639bb1cbb9",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 1.8,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.80.",
+    "status": "Proposed",
+    "affectedServices": [
+      "signer"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "2a5e3f08-88fe-4413-b8b0-930e730269d5",
+      "76f0799a-b058-439c-84f4-791860e73d64"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "217a61ce-7f93-44e8-85d3-901214a6ba6a",
+    "investigationId": "2441d16f-cf86-41c4-aab2-85639bb1cbb9",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "signer"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "ab5d5ceb-0c2a-4875-97e5-1fbac015cc04",
+      "2a5e3f08-88fe-4413-b8b0-930e730269d5"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "e71877ab-2d43-4817-9462-9141aec06848",
+    "investigationId": "2441d16f-cf86-41c4-aab2-85639bb1cbb9",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit ab5182b0be (\"Move to a slim base image\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by ab5182b0be runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "d1a3f2e1-7efa-4e48-a042-9406f69e5044"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

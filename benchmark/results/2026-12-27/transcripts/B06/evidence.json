@@ -1,0 +1,295 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "13fe13c4-3ae5-4c5b-980b-78fb81a1db28",
+    "investigationId": "a76be8f7-34f6-4aa9-9dbe-128a72fc391e",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/aa2ca469-3873-4f4f-be75-ad9e1e3eb4f5",
+    "title": "136 records from billing: \"Unhandled exception while handling GET /api/invoices/{id}: Npgsql.NpgsqlException: The connection pool has been exhaust\u2026\"",
+    "summary": "136 records at level error from billing between 2026-11-20T11:17:14+00:00 and 2026-11-20T12:19:34+00:00. Message pattern: Unhandled exception while handling GET /api/invoices/{id}: Npgsql.NpgsqlException: The connection pool has been exhausted, either raise <str> (currently <n>) or <str> (currently <n> seconds) in your connection string. at Npgsql.PoolingDataSource.Get(NpgsqlTimeout timeout, Boolean async, Cancellatio\u2026",
+    "occurredAt": "2026-11-20T11:17:14.892+00:00",
+    "collectedAt": "2026-12-27T17:47:37.820712+00:00",
+    "excerpt": "2026-11-20T11:17:14+00:00 ERROR billing [req-000826] Unhandled exception while handling GET /api/invoices/{id}: Npgsql.NpgsqlException: The connection pool has been exhausted, either raise 'Max Pool Size' (currently 2) or 'Timeout' (currently 15 seconds) in your connection string.\n   at Npgsql.PoolingDataSource.Get(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)\n   at Billing.Data.InvoiceRepository.GetAsync(Guid id, CancellationToken ct)\n   at Microsoft.AspNetCore.Rou\u2026\n2026-11-20T11:17:44+00:00 ERROR billing [req-000827] Unhandled exception while handling GET /api/invoices/{id}: Npgsql.NpgsqlException: The connection pool has been exhausted, either raise 'Max Pool Size' (currently 2) or 'Timeout' (currently 15 seconds) in your connection string.\n   at Npgsql.PoolingDataSource.Get(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)\n   at Billing.Data.InvoiceRepository.GetAsync(Guid id, CancellationToken ct)\n   at Microsoft.AspNetCore.Rou\u2026\n2026-11-20T11:17:56+00:00 ERROR billing [req-000825] Unhandled exception while handling GET /api/invoices/{id}: Npgsql.NpgsqlException: The connection pool has been exhausted, either raise 'Max Pool Size' (currently 2) or 'Timeout' (currently 15 seconds) in your connection string.\n   at Npgsql.PoolingDataSource.Get(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)\n   at Billing.Data.InvoiceRepository.GetAsync(Guid id, CancellationToken ct)\n   at Microsoft.AspNetCore.Rou\u2026\n2026-11-20T11:18:02+00:00 ERROR billing [req-000830] Unhandled exception while handling GET /api/invoices/{id}: Npgsql.NpgsqlException: The connection pool has been exhausted, either raise 'Max Pool Size' (currently 2) or 'Timeout' (currently 15 seconds) in your connection string.\n   at Npgsql.PoolingDataSource.Get(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)\n   at Billing.Data.InvoiceRepository.GetAsync(Guid id, CancellationToken ct)\n   at Microsoft.AspNetCore.Rou\u2026\n... 131 more records ...\n2026-11-20T12:19:34+00:00 ERROR billing [req-001195] Unhandled exception while handling GET /api/invoices/{id}: Npgsql.NpgsqlException: The connection pool has been exhausted, either raise 'Max Pool Size' (currently 2) or 'Timeout' (currently 15 seconds) in your connection string.\n   at Npgsql.PoolingDataSource.Get(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)\n   at Billing.Data.InvoiceRepository.GetAsync(Guid id, CancellationToken ct)\n   at Microsoft.AspNetCore.Rou\u2026",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling GET /api/invoices/{id}: Npgsql.NpgsqlException: The connection pool has been exhausted, either raise <str> (currently <n>) or <str> (currently <n> seconds) in your connection string. at Npgsql.PoolingDataSource.Get(NpgsqlTimeout timeout, Boolean async, Cancellatio\u2026",
+      "service": "billing",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-20T12:19:34+00:00",
+      "firstSeen": "2026-11-20T11:17:14+00:00",
+      "recordIds": [
+        "aa2ca469-3873-4f4f-be75-ad9e1e3eb4f5",
+        "a5957ae3-c780-4368-b383-54909b3be822",
+        "c8bc7c29-dcd0-4d77-a674-8f59c5a36a2e",
+        "e678e65e-0f46-4c9f-977c-3680b69b7ec5",
+        "a6c1cf49-8374-444d-9650-18c7d5a23c33",
+        "b418658c-0f29-4200-bbeb-98f5d4412ac4",
+        "4418d3a8-5f45-495a-898b-733b37c7b620",
+        "af7e69aa-d419-4888-b2dd-346dc3a03731",
+        "079eb37d-3c31-466f-b745-4e3eef5b47a9",
+        "ff50e64b-d547-44e2-9ffe-4666af9140a9",
+        "c1da4244-373c-4f78-88a5-d3d693c47864",
+        "a1884978-711c-44e7-b933-2005972caacd",
+        "fa43c640-7cf7-4786-adc4-985499def95a",
+        "7c9c7864-a68a-4361-863c-66437d24e3a1",
+        "d4f76bab-d542-4de1-ade4-344db446b466",
+        "31bba5b6-68a8-4018-9bf5-8abc7d4364c4",
+        "83c4cb0a-b0e6-4c17-8c0f-c138b49ac5b8",
+        "b1fc9027-16ab-4af5-a14c-04c3fb1ad5f8",
+        "0f474ebd-8e9b-45fb-8779-4fb65e1c80e6",
+        "1ad138b5-2e48-4814-881a-0236bcc1cb33"
+      ],
+      "requestIds": [
+        "req-000825",
+        "req-000826",
+        "req-000827",
+        "req-000829",
+        "req-000830",
+        "req-000831",
+        "req-000833",
+        "req-000835",
+        "req-000841",
+        "req-000843"
+      ],
+      "recordCount": 136,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "90a3de44-df35-4f44-bef8-01f07d8203ec",
+    "investigationId": "a76be8f7-34f6-4aa9-9dbe-128a72fc391e",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/957fb4a3-a6c1-4c51-9fd4-347de5d14387",
+    "title": "136 records from billing: \"GET /api/invoices/{id} <n> <n>ms\"",
+    "summary": "136 records at level error from billing between 2026-11-20T11:17:29+00:00 and 2026-11-20T12:19:49+00:00. Message pattern: GET /api/invoices/{id} <n> <n>ms",
+    "occurredAt": "2026-11-20T11:17:29.899+00:00",
+    "collectedAt": "2026-12-27T17:47:37.820712+00:00",
+    "excerpt": "2026-11-20T11:17:29+00:00 ERROR billing [req-000826] GET /api/invoices/{id} 500 15007ms\n2026-11-20T11:17:59+00:00 ERROR billing [req-000827] GET /api/invoices/{id} 500 15047ms\n2026-11-20T11:18:11+00:00 ERROR billing [req-000825] GET /api/invoices/{id} 500 15003ms\n2026-11-20T11:18:17+00:00 ERROR billing [req-000830] GET /api/invoices/{id} 500 15012ms\n... 131 more records ...\n2026-11-20T12:19:49+00:00 ERROR billing [req-001195] GET /api/invoices/{id} 500 15100ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /api/invoices/{id} <n> <n>ms",
+      "service": "billing",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-20T12:19:49+00:00",
+      "firstSeen": "2026-11-20T11:17:29+00:00",
+      "recordIds": [
+        "957fb4a3-a6c1-4c51-9fd4-347de5d14387",
+        "fe11f736-0d76-48c9-b0f1-1f3b172eee45",
+        "6eb74a32-e110-430c-bb18-f56f9d25d90f",
+        "3505ddd8-066c-41ce-81d9-5092bb7c3d14",
+        "e5a57856-dd00-46c4-ac18-3090c161bb60",
+        "ded74d84-2d3c-47a5-b7b4-90c7e6fdfc68",
+        "812cfb12-b75c-4aa7-a591-47e6030d1010",
+        "18f0ed36-abe6-4c6d-8db4-d8c133b10e3d",
+        "ecfee432-21a7-4175-979a-3b507826d9bf",
+        "33d0a662-86a4-45db-b136-31de22970f12",
+        "4c026b8b-86de-4c66-bccc-fbcb554eb137",
+        "a01b4a40-b23e-4837-bb61-750b3614481e",
+        "ce2ee202-641f-44b6-9717-b650cee78772",
+        "c2ce6e40-7aa7-4526-9e3a-e7f16242e3b8",
+        "16ff902a-c7bd-4709-a51e-d66bf4567397",
+        "65f1cb26-11e8-4779-82fb-5bade52cb803",
+        "b8d262c0-3005-4b6e-b75f-30986bedd06f",
+        "cadb93c0-ac48-4d39-b7b1-26451be243d7",
+        "e1f33cda-3238-43f4-9f4c-9c99351826aa",
+        "90666571-7ce5-4111-9a5a-c89786e94f0b"
+      ],
+      "requestIds": [
+        "req-000825",
+        "req-000826",
+        "req-000827",
+        "req-000829",
+        "req-000830",
+        "req-000831",
+        "req-000833",
+        "req-000835",
+        "req-000841",
+        "req-000843"
+      ],
+      "recordCount": 136,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a7394f21-4db6-41ce-86f1-3fbb6acdb6bb",
+    "investigationId": "a76be8f7-34f6-4aa9-9dbe-128a72fc391e",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/14d82360-f327-4288-aaf7-06fb8e4d6ac2",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from billing at 2026-11-20T11:14:00+00:00.",
+    "occurredAt": "2026-11-20T11:14:00+00:00",
+    "collectedAt": "2026-12-27T17:47:37.820712+00:00",
+    "excerpt": "2026-11-20T11:14:00+00:00 INFO billing Deployment of billing 5.0.2 finished",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "14d82360-f327-4288-aaf7-06fb8e4d6ac2"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "cb8a2c9b-dfc8-4178-a0e3-54b0592c60a0",
+    "investigationId": "a76be8f7-34f6-4aa9-9dbe-128a72fc391e",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:b06@103337c43cf6149e19982173397a3ed3bb7f3b3b:src/Billing/Data/InvoiceRepository.cs#L12-L13",
+    "title": "Stack frame maps to Billing.Data.InvoiceRepository.GetAsync (src/Billing/Data/InvoiceRepository.cs:12)",
+    "summary": "Billing.Data.InvoiceRepository.GetAsync is declared at src/Billing/Data/InvoiceRepository.cs:12. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:37.856464+00:00",
+    "excerpt": "at Billing.Data.InvoiceRepository.GetAsync(Guid id, CancellationToken ct)",
+    "metadata": {
+      "rank": 0,
+      "commit": "103337c43cf6149e19982173397a3ed3bb7f3b3b",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Billing.Data.InvoiceRepository.GetAsync is declared at src/Billing/Data/InvoiceRepository.cs:12.",
+        "frame": {
+          "raw": "at Billing.Data.InvoiceRepository.GetAsync(Guid id, CancellationToken ct)",
+          "line": null,
+          "path": null,
+          "symbol": "Billing.Data.InvoiceRepository.GetAsync",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "GetAsync",
+          "path": "src/Billing/Data/InvoiceRepository.cs",
+          "endLine": 13,
+          "language": "C#",
+          "container": "Billing.Data.InvoiceRepository",
+          "startLine": 12,
+          "qualifiedName": "Billing.Data.InvoiceRepository.GetAsync"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "13fe13c4-3ae5-4c5b-980b-78fb81a1db28"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "80719bbc-bd5b-402b-96ad-d2c35e9000c0",
+    "investigationId": "a76be8f7-34f6-4aa9-9dbe-128a72fc391e",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:b06@103337c43cf6149e19982173397a3ed3bb7f3b3b:src/Billing/Data/InvoiceRepository.cs#L12-L13",
+    "title": "Source of Billing.Data.InvoiceRepository.GetAsync at 103337c43c",
+    "summary": "method Billing.Data.InvoiceRepository.GetAsync in src/Billing/Data/InvoiceRepository.cs, lines 12-13.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:37.856464+00:00",
+    "excerpt": "   12      public async Task<Invoice> GetAsync(Guid id, CancellationToken ct = default) =>\n   13          await store.FindAsync(id, ct) ?? throw new KeyNotFoundException($\"Invoice {id} does not exist.\");",
+    "metadata": {
+      "rank": 1,
+      "commit": "103337c43cf6149e19982173397a3ed3bb7f3b3b",
+      "symbol": {
+        "kind": "method",
+        "name": "GetAsync",
+        "path": "src/Billing/Data/InvoiceRepository.cs",
+        "endLine": 13,
+        "language": "C#",
+        "container": "Billing.Data.InvoiceRepository",
+        "startLine": 12,
+        "qualifiedName": "Billing.Data.InvoiceRepository.GetAsync"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "e6b39d76-df0d-42d7-a4fc-e2c08c9a433b",
+    "investigationId": "a76be8f7-34f6-4aa9-9dbe-128a72fc391e",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b06@103337c43cf6149e19982173397a3ed3bb7f3b3b",
+    "title": "Commit 103337c43c: Lower pool size for staging",
+    "summary": "Committed 2026-11-20T10:50:00+00:00 (30 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Billing/appsettings.json.",
+    "occurredAt": "2026-11-20T10:50:00+00:00",
+    "collectedAt": "2026-12-27T17:47:37.856464+00:00",
+    "excerpt": "diff --git a/src/Billing/appsettings.json b/src/Billing/appsettings.json\nindex fe8df7d..8bf11bb 100644\n--- a/src/Billing/appsettings.json\n+++ b/src/Billing/appsettings.json\n@@ -1,7 +1,7 @@\n {\n   \"Database\": {\n     \"ConnectionName\": \"billing\",\n-    \"MaxPoolSize\": 50,\n+    \"MaxPoolSize\": 2,\n     \"CommandTimeoutSeconds\": 15\n   },\n   \"Logging\": { \"LogLevel\": { \"Default\": \"Information\" } }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "103337c43cf6149e19982173397a3ed3bb7f3b3b",
+      "parents": [
+        "d0200d16b35a0c96aa86bdbc5bcf2a0223613904"
+      ],
+      "committedAt": "2026-11-20T10:50:00+00:00",
+      "filesChanged": [
+        "src/Billing/appsettings.json"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "01fc267c-742e-4b96-a938-69c61a1a8ee2",
+    "investigationId": "a76be8f7-34f6-4aa9-9dbe-128a72fc391e",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:b06@d0200d16b35a0c96aa86bdbc5bcf2a0223613904",
+    "title": "Commit d0200d16b3: Add a health check endpoint",
+    "summary": "Committed 2026-11-19T14:10:00+00:00 (21 hours before the incident start) by Dana Ops. Changed 1 file(s): src/Billing/Health.cs.",
+    "occurredAt": "2026-11-19T14:10:00+00:00",
+    "collectedAt": "2026-12-27T17:47:37.856464+00:00",
+    "excerpt": "diff --git a/src/Billing/Health.cs b/src/Billing/Health.cs\nnew file mode 100644\nindex 0000000..6189bd8\n--- /dev/null\n+++ b/src/Billing/Health.cs\n@@ -0,0 +1,8 @@\n+namespace Billing;\n+\n+public static class Health\n+{\n+    public const string Path = \"/health\";\n+\n+    public static object Report(bool databaseReachable) => new { status = databaseReachable ? \"ok\" : \"degraded\" };\n+}\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Dana Ops",
+      "commit": "d0200d16b35a0c96aa86bdbc5bcf2a0223613904",
+      "parents": [
+        "ba3885d25bdaa96863cc741dade1487f97893be7"
+      ],
+      "committedAt": "2026-11-19T14:10:00+00:00",
+      "filesChanged": [
+        "src/Billing/Health.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

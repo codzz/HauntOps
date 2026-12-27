@@ -1,0 +1,93 @@
+[
+  {
+    "id": "69ca3684-9054-47ef-b594-a95a57151995",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "crm"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "8bf4877e-33bb-4bc0-9719-8990dae4696d",
+      "819595c4-acf1-44f1-b8ca-64dbc7ac7dbb"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "415e59a5-89eb-4033-915d-a81c9dcaa4d5",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 789e1c3765 (\"Load addresses lazily\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.8,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer) + 0.85 (Analyzer). Score = -0.80.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 789e1c3765 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "1f69dc8b-4b17-4f6d-b39e-e47a155a6673"
+    ],
+    "contradictingEvidenceIds": [
+      "0ff47597-4948-48e7-94cf-dd4502880676",
+      "ae48df9d-1d1e-4782-af4d-2cf321335320"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "f22774b9-bc2a-41a4-ac8c-3a532cea374b",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "rank": 3,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": -0.8,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer) + 0.85 (Analyzer). Score = -0.80.",
+    "status": "Rejected",
+    "affectedServices": [
+      "crm"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "f439e9f1-8a12-4ff1-94e2-1ab93343df25"
+    ],
+    "contradictingEvidenceIds": [
+      "0ff47597-4948-48e7-94cf-dd4502880676",
+      "ae48df9d-1d1e-4782-af4d-2cf321335320"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

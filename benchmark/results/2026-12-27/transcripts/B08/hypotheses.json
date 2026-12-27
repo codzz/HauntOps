@@ -1,0 +1,124 @@
+[
+  {
+    "id": "5d71cad7-8139-4d9d-9a53-acb464ead665",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 3205bafa73 changed Shipping.ShippingQuote.PerItem, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 2.55,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.75 (Analyzer) + 0.90 (Log). Contradicting: 0. Score = 2.55.",
+    "status": "Proposed",
+    "affectedServices": [
+      "shipping"
+    ],
+    "verificationPlan": [
+      "Review the diff of 3205bafa73 for Shipping.ShippingQuote.PerItem.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [
+      "Logs from shipping before the commit, to check whether the error already occurred.",
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "8cb67465-809d-4023-939c-3234e961feb7",
+      "7659e3aa-fd44-4634-9e98-0ac2afd764d0",
+      "fe7a4ef8-b34b-4d86-9d5f-ae6303ece3c9"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "41fc7732-5a82-45fc-af89-7d07612eb170",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "rank": 2,
+    "kind": "code_change",
+    "explanation": "Commit 6a2cf79a69 changed Shipping.ShippingQuote.PerItem, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 1.75,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.75 (Analyzer) + 0.90 (Log). Contradicting: 0.80 (Reproduction). Score = 1.75.",
+    "status": "Challenged",
+    "affectedServices": [
+      "shipping"
+    ],
+    "verificationPlan": [
+      "Review the diff of 6a2cf79a69 for Shipping.ShippingQuote.PerItem.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The same tests already fail at the parent commit, so the failure predates this change."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "53f9e7dd-d6e0-4270-9f21-ace070e44e8f",
+      "7659e3aa-fd44-4634-9e98-0ac2afd764d0",
+      "fe7a4ef8-b34b-4d86-9d5f-ae6303ece3c9"
+    ],
+    "contradictingEvidenceIds": [
+      "fb905ed2-fef5-4dbe-84a4-1348b18436b8"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "396411b0-6783-491b-aa2a-6378787aeb91",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "rank": 3,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "shipping"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "9eaef0b5-340c-4f89-bfef-f96586c62e47",
+      "76233a26-33d2-4da7-8a0f-d8b38a3f3c87"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "345b47f3-c746-41d1-83d2-7d91817c4131",
+    "investigationId": "468aa28a-2bb6-48dd-99a9-0d9543cb64dc",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [
+      "shipping"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "76233a26-33d2-4da7-8a0f-d8b38a3f3c87"
+    ],
+    "contradictingEvidenceIds": [
+      "7659e3aa-fd44-4634-9e98-0ac2afd764d0"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]
