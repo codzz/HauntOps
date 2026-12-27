@@ -39,6 +39,9 @@ ENV PATH=/usr/local/go/bin:/opt/maven/bin:/opt/gradle/bin:$PATH \
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
     DOTNET_ROLL_FORWARD=Major
 
+# Package registries sometimes refuse downloads for a while; this retries them with a pause.
+COPY retry.sh /app/
+
 # .NET: test packages restored into /opt/nuget. At run time the sandbox clears all NuGet sources, so restore can only
 # use these. Only the .NET 10 runtime is installed; DOTNET_ROLL_FORWARD lets net8.0 and net9.0 test projects run on it.
 COPY warm/Warm.csproj /tmp/warm/dotnet/
@@ -55,7 +58,7 @@ RUN PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip download --no-cache-dir --only-bi
 COPY warm/node/ /opt/node-tools/
 COPY warm/node-old/ /tmp/warm/node-old/
 RUN cd /opt/node-tools && npm install --cache /opt/npm-cache --no-audit --no-fund --ignore-scripts \
-    && for d in /tmp/warm/node-old/*/; do (cd "$d" && npm install --cache /opt/npm-cache --no-audit --no-fund --ignore-scripts); done \
+    && for d in /tmp/warm/node-old/*/; do (cd "$d" && npm install --cache /opt/npm-cache --no-audit --no-fund --ignore-scripts) || exit 1; done \
     && rm -rf /tmp/warm /root/.npm /opt/npm-cache/_logs /opt/npm-cache/_update-notifier-last-checked
 
 # Go: modules in /opt/gomod; the standard library's test dependencies build at run time into each run's own cache.
@@ -67,8 +70,12 @@ RUN cd /tmp/warm/go && GOMODCACHE=/opt/gomod GOFLAGS=-mod=mod go mod tidy && GOM
 # (GRADLE_RO_DEP_CACHE). Running the warm projects' tests also caches the test providers and plugin dependencies.
 COPY warm/maven/ /tmp/warm/maven/
 COPY warm/gradle/ /tmp/warm/gradle/
-RUN for p in junit5 junit4 pinned; do mvn -B -q -Dmaven.repo.local=/opt/m2 -f "/tmp/warm/maven/$p/pom.xml" test; done \
-    && cd /tmp/warm/gradle && GRADLE_USER_HOME=/tmp/gradle-home gradle test --no-daemon --console=plain -q \
+# -U makes a retry ask again for artifacts whose last download failed.
+RUN for p in junit5 junit4 pinned; do \
+        sh /app/retry.sh mvn -B -q -U -Dmaven.repo.local=/opt/m2 -f "/tmp/warm/maven/$p/pom.xml" test || exit 1; \
+    done \
+    && find /opt/m2 -name '*.lastUpdated' -delete \
+    && cd /tmp/warm/gradle && GRADLE_USER_HOME=/tmp/gradle-home sh /app/retry.sh gradle test --no-daemon --console=plain -q \
     && mkdir -p /opt/gradle-ro /opt/hauntops && cp -r /tmp/gradle-home/caches/modules-2 /opt/gradle-ro/ \
     && find /opt/gradle-ro -name '*.lock' -delete && rm -f /opt/gradle-ro/modules-2/gc.properties \
     && cp /tmp/warm/gradle/init.gradle /opt/hauntops/init.gradle \
