@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://hauntops.codzz.com/">Website</a> ·
+  <a href="https://3000-agrlpzzhzdldl7isxk7zr3c6a4.instabox.tech/">Live demo</a> ·
   <a href="#try-it-in-five-minutes">Try it</a> ·
   <a href="#features">Features</a> ·
   <a href="#how-it-differs">How it differs</a> ·
@@ -33,7 +34,9 @@ It checks its answers by running something rather than by trusting a model: your
 
 Every claim in the result links to a stored piece of evidence. When evidence is missing, the report says so. HauntOps never touches production, and it sends nothing to Jira or Slack until a person approves the exact text.
 
-**Run the demo** (Docker only; no account, API key or model):
+**[Open the live demo](https://3000-agrlpzzhzdldl7isxk7zr3c6a4.instabox.tech/)** and click **Explore the demo**. There is nothing to install and no account to create. It runs on a free machine that sleeps when nobody is using it, so the first page can take up to a minute, and it is sometimes offline for a while after heavy use. Everyone shares one demo account, so don't enter real credentials or data. [What to try, step by step](#test-the-live-demo).
+
+**Run it yourself** (Docker only; no account, API key or model):
 
 ```bash
 git clone https://github.com/codzz/HauntOps.git && cd HauntOps && ./scripts/quickstart.sh
@@ -75,6 +78,20 @@ Alert receivers, log and metric sources, CI/CD records, teamwork, single sign-on
 | [Aurora](https://github.com/Arvo-AI/aurora) | Agentic root-cause analysis across AWS, Azure, GCP and Kubernetes | No | No | No |
 
 Based on each project's README and documentation as of December 2026. If something here is wrong or out of date, [open an issue](https://github.com/codzz/HauntOps/issues) and it will be corrected.
+
+## Test the live demo
+
+Nothing to install. It takes about five minutes.
+
+1. Open the [live demo](https://3000-agrlpzzhzdldl7isxk7zr3c6a4.instabox.tech/). If it was asleep, wait up to a minute and reload.
+2. Click **Explore the demo**. No password is needed.
+3. Open **Incidents**, then **Checkout returns HTTP 500 after latest deploy (DEMO DATA)**.
+4. Click **Investigate** (or **Investigate again** if another visitor already ran it) and watch the **Live investigation** tab. It takes about two minutes, because it builds and tests the demo repository at two commits.
+5. When it says **Completed**, open **Root cause analysis**. The first hypothesis should be **Code change**, naming commit `0c2c170d7c`, with the score worked out from the evidence below it.
+6. Open **Evidence** to see the logs, commits and test results behind it, and **Report** for the write-up.
+7. For a Python example, do the same with **Stock reservations fail with KeyError after release (DEMO DATA)**. It finishes in under a minute.
+
+If the page says the sandbox is offline or cooling down, the free machine has reached its time limit. Try again later, or run it yourself as described next. If something looks wrong, [open an issue](https://github.com/codzz/HauntOps/issues).
 
 ## Try it in five minutes
 
