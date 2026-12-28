@@ -1,0 +1,85 @@
+[
+  {
+    "id": "fd029c2e-7baa-41ce-b7e6-4ace82e6b4ac",
+    "investigationId": "29a2afeb-bab2-43bb-8ae3-5fc74992ef10",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit 2c3c41ba63 (\"Show product names on order list\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 2c3c41ba63 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "33b69e7d-c655-448d-8b62-28f62d88ee22"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "f342626a-730c-4c8c-80c1-cc625bfe5467",
+    "investigationId": "29a2afeb-bab2-43bb-8ae3-5fc74992ef10",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 12c4aa63b4 (\"Clamp page sizes\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 12c4aa63b4 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "89ba8ad1-63c6-4bae-8ac3-1aacea71cae7"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "cf9cacfd-e090-4f53-baac-0f9399774617",
+    "investigationId": "29a2afeb-bab2-43bb-8ae3-5fc74992ef10",
+    "rank": 3,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 0.5,
+    "scoreRationale": "Supporting: 0.50 (Log). Contradicting: 0. Score = 0.50.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained.",
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "398b8e20-75e4-4ebb-b31b-1545425add1c"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

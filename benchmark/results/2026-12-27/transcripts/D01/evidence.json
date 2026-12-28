@@ -1,0 +1,176 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "2a5e3f08-88fe-4413-b8b0-930e730269d5",
+    "investigationId": "2441d16f-cf86-41c4-aab2-85639bb1cbb9",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/99c766a3-282f-4243-ad89-7d2f697347a3",
+    "title": "228 records from signer: \"POST /sign <n> <n>ms\"",
+    "summary": "228 records at level error from signer between 2026-11-30T18:03:07+00:00 and 2026-11-30T18:59:54+00:00. Message pattern: POST /sign <n> <n>ms",
+    "occurredAt": "2026-11-30T18:03:07.689+00:00",
+    "collectedAt": "2026-12-27T17:47:48.951731+00:00",
+    "excerpt": "2026-11-30T18:03:07+00:00 ERROR signer [req-000495] POST /sign 503 1ms\n2026-11-30T18:03:19+00:00 ERROR signer [req-000493] POST /sign 503 1ms\n2026-11-30T18:03:28+00:00 ERROR signer [req-000496] POST /sign 503 2ms\n2026-11-30T18:03:38+00:00 ERROR signer [req-000494] POST /sign 503 1ms\n... 223 more records ...\n2026-11-30T18:59:54+00:00 ERROR signer [req-000718] POST /sign 503 3ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "POST /sign <n> <n>ms",
+      "service": "signer",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-30T18:59:54+00:00",
+      "firstSeen": "2026-11-30T18:03:07+00:00",
+      "recordIds": [
+        "99c766a3-282f-4243-ad89-7d2f697347a3",
+        "329e82be-fbd8-488e-b65d-14c3c4d319a8",
+        "866aa0fa-7e3d-4942-a619-f1fea12f83c7",
+        "02381338-259e-448d-8e68-39a6570ca464",
+        "2eeae3cd-9ee0-4154-89dd-e9de246f311c",
+        "7c1fec77-a10b-452f-9e4b-45b7a9e60db1",
+        "e4c17e89-3b63-4176-ac83-49e5c5ddef78",
+        "4fda6ec0-e6ac-42d7-ad2b-f7016a4ab62b",
+        "da63436b-d1d2-4906-9d57-4c0d42f4c3a7",
+        "b19ebe97-7cf3-477a-bbb4-140cd9f6dd66",
+        "12bbe838-de90-4c03-8f33-2cc78b547e03",
+        "b314a778-bd84-448c-ad52-727239d64485",
+        "340be1a6-778c-400d-a4ca-5426443d2c01",
+        "ceaabf93-596b-4903-b772-f2c74ee5b651",
+        "a9160229-23d7-4a38-9981-42e8f0ef3d5c",
+        "f61740e2-0333-4166-880d-a2d7929e66fb",
+        "4beeb907-155a-44e2-9651-acbb86e0a565",
+        "51e284da-55d1-45c2-9341-30eab290d3bc",
+        "28c25cc9-31f0-4c5f-a79d-907f95be5613",
+        "cce4136a-d6d2-4512-97c1-82998cfad848"
+      ],
+      "requestIds": [
+        "req-000493",
+        "req-000494",
+        "req-000495",
+        "req-000496",
+        "req-000497",
+        "req-000498",
+        "req-000499",
+        "req-000500",
+        "req-000501",
+        "req-000502"
+      ],
+      "recordCount": 228,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "76f0799a-b058-439c-84f4-791860e73d64",
+    "investigationId": "2441d16f-cf86-41c4-aab2-85639bb1cbb9",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/e9e6409e-d5c4-4a13-be7c-61b5f36c8bd1",
+    "title": "49 records from signer: \"Error loading shared library libssl.so.<n>: No such file or directory (needed by /usr/local/lib/python3.<n>/lib-dynload\u2026\"",
+    "summary": "49 records at level error from signer between 2026-11-30T18:02:00+00:00 and 2026-11-30T18:50:00+00:00. Message pattern: Error loading shared library libssl.so.<n>: No such file or directory (needed by /usr/local/lib/python3.<n>/lib-dynload/_ssl.cpython-<n>-x8<n>_6<n>-linux-musl.so)",
+    "occurredAt": "2026-11-30T18:02:00+00:00",
+    "collectedAt": "2026-12-27T17:47:48.951731+00:00",
+    "excerpt": "2026-11-30T18:02:00+00:00 ERROR signer Error loading shared library libssl.so.3: No such file or directory (needed by /usr/local/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-musl.so)\n2026-11-30T18:03:00+00:00 ERROR signer Error loading shared library libssl.so.3: No such file or directory (needed by /usr/local/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-musl.so)\n2026-11-30T18:04:00+00:00 ERROR signer Error loading shared library libssl.so.3: No such file or directory (needed by /usr/local/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-musl.so)\n2026-11-30T18:05:00+00:00 ERROR signer Error loading shared library libssl.so.3: No such file or directory (needed by /usr/local/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-musl.so)\n... 44 more records ...\n2026-11-30T18:50:00+00:00 ERROR signer Error loading shared library libssl.so.3: No such file or directory (needed by /usr/local/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-musl.so)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "Error loading shared library libssl.so.<n>: No such file or directory (needed by /usr/local/lib/python3.<n>/lib-dynload/_ssl.cpython-<n>-x8<n>_6<n>-linux-musl.so)",
+      "service": "signer",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-30T18:50:00+00:00",
+      "firstSeen": "2026-11-30T18:02:00+00:00",
+      "recordIds": [
+        "e9e6409e-d5c4-4a13-be7c-61b5f36c8bd1",
+        "4d28337e-bb00-4912-b8e1-005d881719c9",
+        "212ccf0f-7ee2-4fe2-a1de-0b5d67d6dbda",
+        "0d3dbae3-6fb6-402f-bfee-94b798abd28c",
+        "abaf62b1-29cf-475c-bd5a-27e4ea952721",
+        "81f549d7-cc1c-4ec7-8dd3-a677071b46bc",
+        "2a188856-eca6-4e74-b66e-2895fd80ed18",
+        "9cb42381-655e-4a85-b542-3d1c1fefe740",
+        "40f1dc68-e911-4af7-919c-377f7d3df705",
+        "d6353b0c-abc6-473d-a5ae-fec26dbdad07",
+        "baf52982-b173-447f-a606-ac4db90be328",
+        "8d9f6132-a169-43ec-a50d-c02ffb5525c7",
+        "a40c9874-b344-4d6b-bcdf-1d6e48e62e14",
+        "4a1b518b-39ac-44f5-a815-e3dd5e73dcad",
+        "89dae123-479f-4da5-8330-d2bccca3e074",
+        "9a80fa2f-8e29-4a26-95f1-b0b8bef6b931",
+        "d5167841-7947-49de-bad1-a77e7f343c7d",
+        "a770ee5a-59dd-4628-a5ab-163c5b7f1022",
+        "2a63fbb8-2a4b-40f7-a16e-6724dcae220f",
+        "7091f34b-1b14-4a8c-86b3-166a3e078df2"
+      ],
+      "requestIds": [],
+      "recordCount": 49,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ab5d5ceb-0c2a-4875-97e5-1fbac015cc04",
+    "investigationId": "2441d16f-cf86-41c4-aab2-85639bb1cbb9",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/257f7f0c-012a-4bd6-a55c-12972af6f61e",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from signer at 2026-11-30T17:58:00+00:00.",
+    "occurredAt": "2026-11-30T17:58:00+00:00",
+    "collectedAt": "2026-12-27T17:47:48.951731+00:00",
+    "excerpt": "2026-11-30T17:58:00+00:00 INFO signer Release 3.2.0 rolling out",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "257f7f0c-012a-4bd6-a55c-12972af6f61e"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d1a3f2e1-7efa-4e48-a042-9406f69e5044",
+    "investigationId": "2441d16f-cf86-41c4-aab2-85639bb1cbb9",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:d01@ab5182b0be4f8ec2af30f0143077777a541ade89",
+    "title": "Commit ab5182b0be: Move to a slim base image",
+    "summary": "Committed 2026-11-30T15:40:00+00:00 (2 hours before the incident start) by Lee Builder. Changed 1 file(s): Dockerfile.",
+    "occurredAt": "2026-11-30T15:40:00+00:00",
+    "collectedAt": "2026-12-27T17:47:48.978093+00:00",
+    "excerpt": "diff --git a/Dockerfile b/Dockerfile\nindex b6613eb..b27f203 100644\n--- a/Dockerfile\n+++ b/Dockerfile\n@@ -1,4 +1,4 @@\n-FROM python:3.12-bookworm\n+FROM python:3.12-alpine\n WORKDIR /srv/app\n COPY . .\n RUN pip install --no-cache-dir .\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Lee Builder",
+      "commit": "ab5182b0be4f8ec2af30f0143077777a541ade89",
+      "parents": [
+        "ee6e25f32893d1479cd575975bb3c60a2835a0fd"
+      ],
+      "committedAt": "2026-11-30T15:40:00+00:00",
+      "filesChanged": [
+        "Dockerfile"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

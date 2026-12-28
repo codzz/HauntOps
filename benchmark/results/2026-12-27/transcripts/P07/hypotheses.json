@@ -1,0 +1,91 @@
+[
+  {
+    "id": "20059048-4b55-45f7-aa26-1333dd01a518",
+    "investigationId": "340d1e0f-26fc-43f5-8da6-bd4c540943d2",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "payments"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "bfcf15de-2b4b-47eb-affd-f45a5e03e5c8",
+      "8d2b2bc7-c27e-40e8-94eb-31aee26517a9"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "2e41989a-ea79-4bdc-a8a5-42a474e4b445",
+    "investigationId": "340d1e0f-26fc-43f5-8da6-bd4c540943d2",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: another system answered with an error response. The log says: \"payments.payclient.ProviderError: payments provider returned HTTP 503\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "payments"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "8d2b2bc7-c27e-40e8-94eb-31aee26517a9",
+      "94a64aeb-8a70-44b0-9d54-54839e418078"
+    ],
+    "contradictingEvidenceIds": [
+      "a04e24e0-b6b0-4e6d-895f-4013b3ce2239"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "e24d28f6-3255-4875-b3d5-4a4280acf5f4",
+    "investigationId": "340d1e0f-26fc-43f5-8da6-bd4c540943d2",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 8a9562c3dc (\"Document retry behaviour\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 8a9562c3dc runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "d948f57d-4ff9-4b2f-a0ff-5d0e84052ca5"
+    ],
+    "contradictingEvidenceIds": [
+      "a04e24e0-b6b0-4e6d-895f-4013b3ce2239"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

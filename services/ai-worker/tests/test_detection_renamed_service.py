@@ -7,6 +7,7 @@ from typing import Any
 
 import psycopg
 
+from hauntops_worker.detection import window_start
 from tests.conftest import incidents_for, insert_logs, run_detection_until_idle, seed_detection, seed_project
 
 
@@ -18,7 +19,8 @@ def _rename(conn: psycopg.Connection[Any], project_id: Any, old: str, new: str) 
 
 
 def _burst(service: str, count: int = 12) -> list[dict[str, Any]]:
-    start = datetime.now(UTC).replace(microsecond=0) - timedelta(seconds=30)
+    # The last complete 5-minute window: records just before now could fall on both sides of a window boundary.
+    start = window_start(datetime.now(UTC), 5) - timedelta(minutes=4)
     return [{"at": start + timedelta(seconds=i), "service": service, "message": f"Payment declined for order {i} (test data)",
              "level": "Error"} for i in range(count)]
 

@@ -1,0 +1,124 @@
+[
+  {
+    "id": "9ef35160-385a-4b9f-a28a-832972504d4f",
+    "investigationId": "ba6aa8b3-ad81-49ad-83ef-ce87b1bff682",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 2cc64afa68 changed tracking.events.event_time, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 2.45,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0.80 (Reproduction). Score = 2.45.",
+    "status": "Challenged",
+    "affectedServices": [
+      "tracking"
+    ],
+    "verificationPlan": [
+      "Review the diff of 2cc64afa68 for tracking.events.event_time.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The same tests already fail at the parent commit, so the failure predates this change."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "03705852-92b9-43bd-a611-82aa324280d5",
+      "48dacea9-9c71-409f-b985-826c0a400bf3",
+      "eb95881e-30a6-4461-a4ce-b1708251be1c",
+      "5e846310-e8ed-459d-af73-9fd8dbacc47f"
+    ],
+    "contradictingEvidenceIds": [
+      "28b8bbcc-8182-47eb-b3c7-74f5fa1d6f1d"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "6daa1292-3a2d-4aa6-ac52-5885943ad52d",
+    "investigationId": "ba6aa8b3-ad81-49ad-83ef-ce87b1bff682",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "tracking"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "33b87cbc-fe42-4380-82a1-22cd5d809edb",
+      "eb95881e-30a6-4461-a4ce-b1708251be1c"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "1ceda483-9b7a-455b-87f7-a1e74e6457ca",
+    "investigationId": "ba6aa8b3-ad81-49ad-83ef-ce87b1bff682",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 8aea4f2cd1 (\"Update vendored date parser\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 8aea4f2cd1 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "5d6b17b0-cd49-4461-90c1-08c33d13d9b6"
+    ],
+    "contradictingEvidenceIds": [
+      "48dacea9-9c71-409f-b985-826c0a400bf3"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "5a0968fd-7b9d-4acc-b48f-53279aa59139",
+    "investigationId": "ba6aa8b3-ad81-49ad-83ef-ce87b1bff682",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": -0.85,
+    "scoreRationale": "Supporting: 0. Contradicting: 0.85 (Analyzer). Score = -0.85.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Every error group with stack frames is explained by repository code.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [],
+    "contradictingEvidenceIds": [
+      "48dacea9-9c71-409f-b985-826c0a400bf3"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

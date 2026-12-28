@@ -1,0 +1,85 @@
+[
+  {
+    "id": "1a822230-5cf4-4769-97b8-05248be05955",
+    "investigationId": "941757dd-c8e5-45e3-9903-44a503df641f",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit bce0bd1e86 (\"Tighten token clock skew\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by bce0bd1e86 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "855bb3a6-b9e0-4bd1-80b7-b563a205127e"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "20fff299-2963-4d3a-ae1c-55f181aca177",
+    "investigationId": "941757dd-c8e5-45e3-9903-44a503df641f",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit f14ccdd114 (\"Log the user agent on sign-in\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by f14ccdd114 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "ea10f061-8cef-4cc8-bc1d-1749b6dbede0"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "847a374a-df25-4b1d-8643-bd0a19f0eb18",
+    "investigationId": "941757dd-c8e5-45e3-9903-44a503df641f",
+    "rank": 3,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 0.5,
+    "scoreRationale": "Supporting: 0.50 (Log). Contradicting: 0. Score = 0.50.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained.",
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "4e9a0267-4d16-4fc4-8902-68947395c3d2"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

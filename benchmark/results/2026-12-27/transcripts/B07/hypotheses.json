@@ -1,0 +1,92 @@
+[
+  {
+    "id": "d83c4b0f-8057-40c3-bcee-0cd9cfbe27d8",
+    "investigationId": "57ac201d-9016-4da1-a2a2-698d9bfeac3d",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: the database was unavailable or did not answer. The log says: \"Unhandled exception while handling GET /api/accounts/{id}: Microsoft.Data.SqlClient.SqlException (0x80131904): Execution Timeout Expired. The timeout period elapsed prior to completion of the operati\u2026\".",
+    "investigativeScore": 1.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 1.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "accounts"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "e152753f-0c7e-4d5e-b182-c4a4719362e0",
+      "a9410b88-4bda-420d-8b1b-ef4c369e04f0",
+      "bae78d83-54d1-4af7-80ab-af4cd88ff9d9"
+    ],
+    "contradictingEvidenceIds": [
+      "8f959754-f6ef-4beb-af54-363c9aac7c01"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "c320d7d9-16a8-4acd-9d80-e6a368063b93",
+    "investigationId": "57ac201d-9016-4da1-a2a2-698d9bfeac3d",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "accounts"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "09ae2d80-d4f7-4557-b1be-4a5df56ce3ff",
+      "a9410b88-4bda-420d-8b1b-ef4c369e04f0"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "165d47db-c6f4-491e-aab6-0bd5ea0ce085",
+    "investigationId": "57ac201d-9016-4da1-a2a2-698d9bfeac3d",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 9b0c8fcfe7 (\"Switch to structured JSON logs\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 9b0c8fcfe7 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "5f27754c-5eb4-4b39-bcac-b8e282228ab9"
+    ],
+    "contradictingEvidenceIds": [
+      "8f959754-f6ef-4beb-af54-363c9aac7c01"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

@@ -1,0 +1,341 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "819595c4-acf1-44f1-b8ca-64dbc7ac7dbb",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/4ceeed38-2f37-4b06-a11a-e01a496b0dec",
+    "title": "189 records from crm: \"Unhandled error on GET /labels/{order} Traceback (most recent call last): File <str>, line <n>, in shipping_label retur\u2026\"",
+    "summary": "189 records at level error from crm between 2026-11-10T10:22:16+00:00 and 2026-11-10T11:24:51+00:00. Message pattern: Unhandled error on GET /labels/{order} Traceback (most recent call last): File <str>, line <n>, in shipping_label return <str>.join([customer.name, *address_lines(customer.address)]) File <str>, line <n>, in address_lines lines = [address[<str>], f<str>] TypeError: <str> object is not subscriptable",
+    "occurredAt": "2026-11-10T10:22:16.645+00:00",
+    "collectedAt": "2026-12-27T17:47:56.51103+00:00",
+    "excerpt": "2026-11-10T10:22:16+00:00 ERROR crm [req-001279] Unhandled error on GET /labels/{order}\nTraceback (most recent call last):\n  File \"/srv/app/crm/labels.py\", line 6, in shipping_label\n    return \"\\n\".join([customer.name, *address_lines(customer.address)])\n  File \"/srv/app/crm/formatting.py\", line 2, in address_lines\n    lines = [address[\"street\"], f\"{address['postcode']} {address['city']}\"]\nTypeError: 'NoneType' object is not subscriptable\n2026-11-10T10:22:22+00:00 ERROR crm [req-001280] Unhandled error on GET /labels/{order}\nTraceback (most recent call last):\n  File \"/srv/app/crm/labels.py\", line 6, in shipping_label\n    return \"\\n\".join([customer.name, *address_lines(customer.address)])\n  File \"/srv/app/crm/formatting.py\", line 2, in address_lines\n    lines = [address[\"street\"], f\"{address['postcode']} {address['city']}\"]\nTypeError: 'NoneType' object is not subscriptable\n2026-11-10T10:22:52+00:00 ERROR crm [req-001281] Unhandled error on GET /labels/{order}\nTraceback (most recent call last):\n  File \"/srv/app/crm/labels.py\", line 6, in shipping_label\n    return \"\\n\".join([customer.name, *address_lines(customer.address)])\n  File \"/srv/app/crm/formatting.py\", line 2, in address_lines\n    lines = [address[\"street\"], f\"{address['postcode']} {address['city']}\"]\nTypeError: 'NoneType' object is not subscriptable\n2026-11-10T10:23:02+00:00 ERROR crm [req-001289] Unhandled error on GET /labels/{order}\nTraceback (most recent call last):\n  File \"/srv/app/crm/labels.py\", line 6, in shipping_label\n    return \"\\n\".join([customer.name, *address_lines(customer.address)])\n  File \"/srv/app/crm/formatting.py\", line 2, in address_lines\n    lines = [address[\"street\"], f\"{address['postcode']} {address['city']}\"]\nTypeError: 'NoneType' object is not subscriptable\n... 184 more records ...\n2026-11-10T11:24:51+00:00 ERROR crm [req-001837] Unhandled error on GET /labels/{order}\nTraceback (most recent call last):\n  File \"/srv/app/crm/labels.py\", line 6, in shipping_label\n    return \"\\n\".join([customer.name, *address_lines(customer.address)])\n  File \"/srv/app/crm/formatting.py\", line 2, in address_lines\n    lines = [address[\"street\"], f\"{address['postcode']} {address['city']}\"]\nTypeError: 'NoneType' object is not subscriptable",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled error on GET /labels/{order} Traceback (most recent call last): File <str>, line <n>, in shipping_label return <str>.join([customer.name, *address_lines(customer.address)]) File <str>, line <n>, in address_lines lines = [address[<str>], f<str>] TypeError: <str> object is not subscriptable",
+      "service": "crm",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-10T11:24:51+00:00",
+      "firstSeen": "2026-11-10T10:22:16+00:00",
+      "recordIds": [
+        "4ceeed38-2f37-4b06-a11a-e01a496b0dec",
+        "d5161699-24cf-4ee1-b7b7-3015d046f9c3",
+        "0a1b7f5e-7067-4f59-bc0c-ddbf827e56cc",
+        "4ac4d622-a0ca-46c5-8c26-5199b6c2d6b6",
+        "0260a142-cb90-4091-b4aa-c473ba225a85",
+        "ebf685c6-3bcd-48b2-8486-0c1d309e73da",
+        "603e98d0-c6d5-4303-91dd-357202cce4ca",
+        "850c5c08-9edc-4a94-8da0-65089f8382b4",
+        "391cfe8a-7528-4c05-8b4c-0d178c448ed8",
+        "28ee5642-d12e-49ff-af77-68933f6ec853",
+        "ee2b4ce8-fc5b-4351-acbc-926e3d4cca8d",
+        "6aa80433-d9f3-460f-8e16-aaa1bc10fcf8",
+        "ed06e78e-5e6c-440c-a7d5-349391741504",
+        "97ab9478-15e1-475f-bfcc-571dbfbc7ae0",
+        "29312de7-021e-4468-a783-bf8b76807851",
+        "c616fa90-c6a1-4b91-8174-5e80e8c158ec",
+        "aa0a97c5-f813-427d-a8fb-895a2e47d1c8",
+        "45eb5941-b22c-4429-ae74-40285cda2cf7",
+        "92956363-c94a-4cb6-8358-8d8078589f74",
+        "1daa0b7d-8a31-4b6c-bc51-d669c9ea6008"
+      ],
+      "requestIds": [
+        "req-001279",
+        "req-001280",
+        "req-001281",
+        "req-001288",
+        "req-001289",
+        "req-001290",
+        "req-001297",
+        "req-001298",
+        "req-001299",
+        "req-001306"
+      ],
+      "recordCount": 189,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f439e9f1-8a12-4ff1-94e2-1ab93343df25",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/d5b3a285-f4a0-48dc-b946-a94cf30bc1d9",
+    "title": "189 records from crm: \"GET /labels/{order} <n> <n>ms\"",
+    "summary": "189 records at level error from crm between 2026-11-10T10:22:16+00:00 and 2026-11-10T11:24:51+00:00. Message pattern: GET /labels/{order} <n> <n>ms",
+    "occurredAt": "2026-11-10T10:22:16.676+00:00",
+    "collectedAt": "2026-12-27T17:47:56.51103+00:00",
+    "excerpt": "2026-11-10T10:22:16+00:00 ERROR crm [req-001279] GET /labels/{order} 500 31ms\n2026-11-10T10:22:22+00:00 ERROR crm [req-001280] GET /labels/{order} 500 20ms\n2026-11-10T10:22:52+00:00 ERROR crm [req-001281] GET /labels/{order} 500 34ms\n2026-11-10T10:23:02+00:00 ERROR crm [req-001289] GET /labels/{order} 500 47ms\n... 184 more records ...\n2026-11-10T11:24:51+00:00 ERROR crm [req-001837] GET /labels/{order} 500 49ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /labels/{order} <n> <n>ms",
+      "service": "crm",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-10T11:24:51+00:00",
+      "firstSeen": "2026-11-10T10:22:16+00:00",
+      "recordIds": [
+        "d5b3a285-f4a0-48dc-b946-a94cf30bc1d9",
+        "af295ca4-7178-40fd-9937-d984ddd367f4",
+        "4efde57a-d143-4b67-bc88-a3a28b8e3ce9",
+        "fb036fa0-300a-4956-9735-97b7ece6d1fa",
+        "e80c00b4-7404-48ca-83b8-a64bc31da42a",
+        "f320c13e-e0d7-4b2e-ac26-ef80e5c9bbdf",
+        "078d1881-8508-4ac2-b126-8c0c1c5d5e94",
+        "f65ab0a1-2f31-4d41-a854-aaeb1991bed5",
+        "3136f2f1-858e-4bbb-a755-7b4b69639b69",
+        "845ca217-4f7d-41c7-8980-11399aadf2fa",
+        "215d89c6-3550-48e0-a7e1-86e675414bf8",
+        "60457808-4ad2-4de4-83b7-32d9005ebf11",
+        "2e3e688c-9764-4cf8-ae4b-84fb3b5959e2",
+        "a2cdbe46-7aa5-4b45-b411-558aa97e1454",
+        "1b26f4a5-73a5-4836-a3a2-5fb326d0010c",
+        "599c22fc-4175-42c6-96bd-927616c26fe7",
+        "176c035c-3eab-4119-ae67-40edf1a017d7",
+        "5474b128-09c4-4f0e-9f9d-44edba6c5107",
+        "b85cf9c6-348a-4da3-b51c-50fd57f4f7f5",
+        "ee38c6bc-e405-4cb0-9511-4531d1e4597c"
+      ],
+      "requestIds": [
+        "req-001279",
+        "req-001280",
+        "req-001281",
+        "req-001288",
+        "req-001289",
+        "req-001290",
+        "req-001297",
+        "req-001298",
+        "req-001299",
+        "req-001306"
+      ],
+      "recordCount": 189,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8bf4877e-33bb-4bc0-9719-8990dae4696d",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/4b5e3783-d8c4-409d-9dd2-8b55b112097e",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from crm at 2026-11-10T10:20:00+00:00.",
+    "occurredAt": "2026-11-10T10:20:00+00:00",
+    "collectedAt": "2026-12-27T17:47:56.51103+00:00",
+    "excerpt": "2026-11-10T10:20:00+00:00 INFO crm Released crm 6.1.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "4b5e3783-d8c4-409d-9dd2-8b55b112097e"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ae48df9d-1d1e-4782-af4d-2cf321335320",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:p03@789e1c37651b9534aa13111b5c64833eb1b102cb:crm/labels.py#L5-L6",
+    "title": "Stack frame maps to crm.labels.shipping_label (crm/labels.py:5)",
+    "summary": "Line 6 of crm/labels.py is inside crm.labels.shipping_label. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:56.544966+00:00",
+    "excerpt": "File \"/srv/app/crm/labels.py\", line 6, in shipping_label",
+    "metadata": {
+      "rank": 0,
+      "commit": "789e1c37651b9534aa13111b5c64833eb1b102cb",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 6 of crm/labels.py is inside crm.labels.shipping_label.",
+        "frame": {
+          "raw": "File \"/srv/app/crm/labels.py\", line 6, in shipping_label",
+          "line": 6,
+          "path": "/srv/app/crm/labels.py",
+          "symbol": "shipping_label",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "shipping_label",
+          "path": "crm/labels.py",
+          "endLine": 6,
+          "language": "Python",
+          "container": "crm.labels",
+          "startLine": 5,
+          "qualifiedName": "crm.labels.shipping_label"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "819595c4-acf1-44f1-b8ca-64dbc7ac7dbb"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ab89627e-4add-43ae-a9b0-62d5639bbe72",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:p03@789e1c37651b9534aa13111b5c64833eb1b102cb:crm/labels.py#L5-L6",
+    "title": "Source of crm.labels.shipping_label at 789e1c3765",
+    "summary": "function crm.labels.shipping_label in crm/labels.py, lines 5-6.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:56.544966+00:00",
+    "excerpt": "    5  def shipping_label(customer: Customer) -> str:\n    6      return \"\\n\".join([customer.name, *address_lines(customer.address)])",
+    "metadata": {
+      "rank": 1,
+      "commit": "789e1c37651b9534aa13111b5c64833eb1b102cb",
+      "symbol": {
+        "kind": "function",
+        "name": "shipping_label",
+        "path": "crm/labels.py",
+        "endLine": 6,
+        "language": "Python",
+        "container": "crm.labels",
+        "startLine": 5,
+        "qualifiedName": "crm.labels.shipping_label"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0ff47597-4948-48e7-94cf-dd4502880676",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:p03@789e1c37651b9534aa13111b5c64833eb1b102cb:crm/formatting.py#L1-L3",
+    "title": "Stack frame maps to crm.formatting.address_lines (crm/formatting.py:1)",
+    "summary": "Line 2 of crm/formatting.py is inside crm.formatting.address_lines. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:56.544966+00:00",
+    "excerpt": "File \"/srv/app/crm/formatting.py\", line 2, in address_lines",
+    "metadata": {
+      "rank": 2,
+      "commit": "789e1c37651b9534aa13111b5c64833eb1b102cb",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 2 of crm/formatting.py is inside crm.formatting.address_lines.",
+        "frame": {
+          "raw": "File \"/srv/app/crm/formatting.py\", line 2, in address_lines",
+          "line": 2,
+          "path": "/srv/app/crm/formatting.py",
+          "symbol": "address_lines",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "address_lines",
+          "path": "crm/formatting.py",
+          "endLine": 3,
+          "language": "Python",
+          "container": "crm.formatting",
+          "startLine": 1,
+          "qualifiedName": "crm.formatting.address_lines"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "819595c4-acf1-44f1-b8ca-64dbc7ac7dbb"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4913c838-0de1-4624-aee0-e8201558a671",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:p03@789e1c37651b9534aa13111b5c64833eb1b102cb:crm/formatting.py#L1-L3",
+    "title": "Source of crm.formatting.address_lines at 789e1c3765",
+    "summary": "function crm.formatting.address_lines in crm/formatting.py, lines 1-3.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:56.544966+00:00",
+    "excerpt": "    1  def address_lines(address: dict) -> list[str]:\n    2      lines = [address[\"street\"], f\"{address['postcode']} {address['city']}\"]\n    3      return [line for line in lines if line.strip()]",
+    "metadata": {
+      "rank": 3,
+      "commit": "789e1c37651b9534aa13111b5c64833eb1b102cb",
+      "symbol": {
+        "kind": "function",
+        "name": "address_lines",
+        "path": "crm/formatting.py",
+        "endLine": 3,
+        "language": "Python",
+        "container": "crm.formatting",
+        "startLine": 1,
+        "qualifiedName": "crm.formatting.address_lines"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "1f69dc8b-4b17-4f6d-b39e-e47a155a6673",
+    "investigationId": "b7e9434d-a5f8-43b1-aa43-13b9c21f58ed",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p03@789e1c37651b9534aa13111b5c64833eb1b102cb",
+    "title": "Commit 789e1c3765: Load addresses lazily",
+    "summary": "Committed 2026-11-10T09:40:00+00:00 (45 minutes before the incident start) by Lee Builder. Changed 1 file(s): crm/customers.py.",
+    "occurredAt": "2026-11-10T09:40:00+00:00",
+    "collectedAt": "2026-12-27T17:47:56.544966+00:00",
+    "excerpt": "diff --git a/crm/customers.py b/crm/customers.py\nindex 08614d7..804f469 100644\n--- a/crm/customers.py\n+++ b/crm/customers.py\n@@ -1,4 +1,4 @@\n-from dataclasses import dataclass\n+from dataclasses import dataclass, field\n \n _ADDRESSES = {\"c-1\": {\"street\": \"1 Harbour Road\", \"postcode\": \"D01\", \"city\": \"Dublin\"}}\n \n@@ -7,8 +7,14 @@ _ADDRESSES = {\"c-1\": {\"street\": \"1 Harbour Road\", \"postcode\": \"D01\", \"city\": \"Du\n class Customer:\n     id: str\n     name: str\n-    address: dict\n+    address: dict | None = field(default=None)\n+\n+    def fetch_address(self) -> dict:\n+        if self.address is None:\n+            self.address = _ADDRESSES[self.id]\n+        return self.address\n \n \n def load_customer(customer_id: str, name: str) -> Customer:\n-    return Customer(customer_id, name, _ADDRESSES[customer_id])\n+    # Addresses are loaded on first use; most requests never need them.\n+    return Customer(customer_id, name)\n",
+    "metadata": {
+      "rank": 4,
+      "author": "Lee Builder",
+      "commit": "789e1c37651b9534aa13111b5c64833eb1b102cb",
+      "parents": [
+        "85112eaf1fff51d816987ebefbf95ddab85b8813"
+      ],
+      "committedAt": "2026-11-10T09:40:00+00:00",
+      "filesChanged": [
+        "crm/customers.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

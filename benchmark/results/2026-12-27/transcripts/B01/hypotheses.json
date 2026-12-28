@@ -1,0 +1,155 @@
+[
+  {
+    "id": "66810c4d-ed30-4e0e-b5ca-e9d0c02b930b",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit d2d3499e9f changed Checkout.Pricing.PriceCalculator.Total, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 4.1,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.75 (Analyzer) + 0.90 (Log) + 0.95 (Reproduction) + 0.60 (Log). Contradicting: 0. Score = 4.10.",
+    "status": "Supported",
+    "affectedServices": [
+      "checkout"
+    ],
+    "verificationPlan": [
+      "Review the diff of d2d3499e9f for Checkout.Pricing.PriceCalculator.Total.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "79af46fe-0616-44ea-b825-46c3097e6d7d",
+      "8bc055f8-8096-415d-9698-57e86afef84c",
+      "d05f6620-6a1e-4c50-9a45-e99c00ef9da0",
+      "8790c031-2e67-424e-ae6e-9f14693d67e7",
+      "e517742a-705a-4b18-8cb9-54d0cdab5e66"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "40b1e3cb-e255-465d-804f-b63e1fb2822c",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 1.05,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 1.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "checkout",
+      "payments"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "2552db76-422d-4637-afb7-318402ba74a4",
+      "297ca540-028b-408f-bdf7-83279de95149"
+    ],
+    "contradictingEvidenceIds": [
+      "8bc055f8-8096-415d-9698-57e86afef84c"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "a17f918c-9fbd-4de7-aefa-29568b6a98d9",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "rank": 3,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 0.45,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0.95 (Reproduction). Score = 0.45.",
+    "status": "Challenged",
+    "affectedServices": [
+      "checkout"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records.",
+      "A code change alone reproduces the failure in tests, so no other release change is needed to explain it."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "3e5ec2b1-af07-45df-805e-cbce276ed269",
+      "2552db76-422d-4637-afb7-318402ba74a4"
+    ],
+    "contradictingEvidenceIds": [
+      "8790c031-2e67-424e-ae6e-9f14693d67e7"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "9de2c944-fd4a-4ce8-9e8a-ba69c4bffff2",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "rank": 4,
+    "kind": "other_change",
+    "explanation": "Commit a16d42b83b (\"Document the payment hand-off\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by a16d42b83b runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "e6db8bfd-29b0-4e53-9e8f-717371b07410"
+    ],
+    "contradictingEvidenceIds": [
+      "8bc055f8-8096-415d-9698-57e86afef84c"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "860bdc62-0efd-4804-83df-0bf480f0dc41",
+    "investigationId": "bf514e9f-4d9c-4d10-805e-dcabea118651",
+    "rank": 5,
+    "kind": "other_change",
+    "explanation": "Commit e0d10f25c3 (\"Add a line count to the checkout summary\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by e0d10f25c3 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "d9f5a7d6-a3a4-44cc-b3e3-9036f6be31cd"
+    ],
+    "contradictingEvidenceIds": [
+      "8bc055f8-8096-415d-9698-57e86afef84c"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

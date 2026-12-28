@@ -1,0 +1,91 @@
+[
+  {
+    "id": "cb9373a8-0525-4e85-9c29-ec43b5d10d93",
+    "investigationId": "0a03912a-6d62-45fa-a1b8-8772eac9399c",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "refunds-api"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "8e71728f-c430-4810-88e4-d76626984f21",
+      "35c77511-80cf-4664-abf0-70148e8a16e0"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "a0fe3286-3bfd-43eb-b4de-ed34ed57e114",
+    "investigationId": "0a03912a-6d62-45fa-a1b8-8772eac9399c",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 55b53c49ca (\"Drop unused settings\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 55b53c49ca runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "794be6ff-956d-4813-ac92-e71f4bddab3c"
+    ],
+    "contradictingEvidenceIds": [
+      "2676097c-8e6f-4bfe-8e77-9bad1caae514"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "6e93c990-0f31-49ae-910d-67fd209008ad",
+    "investigationId": "0a03912a-6d62-45fa-a1b8-8772eac9399c",
+    "rank": 3,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "refunds-api"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "35c77511-80cf-4664-abf0-70148e8a16e0"
+    ],
+    "contradictingEvidenceIds": [
+      "2676097c-8e6f-4bfe-8e77-9bad1caae514"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

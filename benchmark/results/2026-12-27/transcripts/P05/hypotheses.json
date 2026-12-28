@@ -1,0 +1,121 @@
+[
+  {
+    "id": "9a67ffcc-18ff-41cf-bd74-d35c6fe54bcd",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "storefront"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "c3a67600-4dde-4bd2-bfba-df7e8907dded",
+      "eb0de18b-fd65-400d-a8b2-eee69c983ad1"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "0ad6ffbc-512f-458d-853e-a426a4eb3fa1",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a call to another system timed out. The log says: \"httpx.ReadTimeout: timed out\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "storefront"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "eb0de18b-fd65-400d-a8b2-eee69c983ad1",
+      "f50bb9f6-0a57-46df-98c1-4cd666464845"
+    ],
+    "contradictingEvidenceIds": [
+      "a552a530-ae6d-413c-9eac-801c49ec5ebe"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "f7e8b178-871c-4b34-ab83-d5c6ba4f4053",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit aa222090d4 (\"Tune client settings\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by aa222090d4 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "5d5f5dc2-42c3-4b65-868f-37ce0778aa04"
+    ],
+    "contradictingEvidenceIds": [
+      "a552a530-ae6d-413c-9eac-801c49ec5ebe"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "8bf404a2-e07c-44e5-989a-a61a47224a70",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "rank": 4,
+    "kind": "other_change",
+    "explanation": "Commit 42b331815c (\"Remember recent stock answers\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 42b331815c runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "25788f59-b3b7-46aa-93e6-f7fd6821322b"
+    ],
+    "contradictingEvidenceIds": [
+      "a552a530-ae6d-413c-9eac-801c49ec5ebe"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

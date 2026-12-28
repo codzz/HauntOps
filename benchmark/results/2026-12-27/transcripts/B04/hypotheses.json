@@ -1,0 +1,126 @@
+[
+  {
+    "id": "d4047f27-ad2f-4e83-8a4c-0730678f46d2",
+    "investigationId": "3b21740f-a587-4c57-a113-6f786e19978c",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 55f0794663 changed Inventory.StockLedger.Reserve, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 2.35,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.75 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0.80 (Reproduction). Score = 2.35.",
+    "status": "Challenged",
+    "affectedServices": [
+      "inventory"
+    ],
+    "verificationPlan": [
+      "Review the diff of 55f0794663 for Inventory.StockLedger.Reserve.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The same tests already fail at the parent commit, so the failure predates this change."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "429819e7-6acf-4485-9cf6-f2a52b356c0d",
+      "4f29e104-b6e1-41df-ba64-7b4627b84b1b",
+      "56225341-ad14-4afd-a812-6f4d17656e39",
+      "789b5673-588a-427f-89c7-a66cda2a702d"
+    ],
+    "contradictingEvidenceIds": [
+      "740b7a0f-093a-4c0f-bbf7-aedde9af7fb3"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "4a850fdd-9433-4aff-8c31-784eaf43667f",
+    "investigationId": "3b21740f-a587-4c57-a113-6f786e19978c",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "inventory"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "4e8baa29-f673-4c41-9435-c6393b878ef3",
+      "56225341-ad14-4afd-a812-6f4d17656e39"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "30d3a402-788d-476a-ab84-f54e7148687f",
+    "investigationId": "3b21740f-a587-4c57-a113-6f786e19978c",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 355637f56b (\"Normalise SKU casing at the API edge\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.6,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer) + 0.75 (Analyzer). Score = -0.60.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 355637f56b runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "8459f09b-8932-41dd-8979-f86639aee281"
+    ],
+    "contradictingEvidenceIds": [
+      "4f29e104-b6e1-41df-ba64-7b4627b84b1b",
+      "a9874f92-9eb7-4a53-8446-5fb59f4411d2"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "6f18bfd7-60e3-4828-959f-2897088be9b0",
+    "investigationId": "3b21740f-a587-4c57-a113-6f786e19978c",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": -0.6,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.75 (Analyzer) + 0.75 (Analyzer). Score = -0.60.",
+    "status": "Rejected",
+    "affectedServices": [
+      "inventory"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "90f3fe4a-b31a-48c6-87dc-e31d06479b50"
+    ],
+    "contradictingEvidenceIds": [
+      "4f29e104-b6e1-41df-ba64-7b4627b84b1b",
+      "a9874f92-9eb7-4a53-8446-5fb59f4411d2"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

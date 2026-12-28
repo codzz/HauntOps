@@ -1,0 +1,299 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "eb0de18b-fd65-400d-a8b2-eee69c983ad1",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/efab5202-cc2b-414c-87b4-21e8e56e4e1d",
+    "title": "198 records from storefront: \"Stock lookup failed Traceback (most recent call last): File <str>, line <n>, in fetch_stock response = httpx.get(f<str>\u2026\"",
+    "summary": "198 records at level error from storefront between 2026-11-17T13:37:05+00:00 and 2026-11-17T14:29:45+00:00. Message pattern: Stock lookup failed Traceback (most recent call last): File <str>, line <n>, in fetch_stock response = httpx.get(f<str>, timeout=cfg[<str>]) File <str>, line <n>, in get return request( File <str>, line <n>, in map_httpcore_exceptions raise mapped_exc(message) from exc httpx.ReadTimeout: timed out",
+    "occurredAt": "2026-11-17T13:37:05.393+00:00",
+    "collectedAt": "2026-12-27T17:47:56.701625+00:00",
+    "excerpt": "2026-11-17T13:37:05+00:00 ERROR storefront [req-000764] Stock lookup failed\nTraceback (most recent call last):\n  File \"/srv/app/stockclient/client.py\", line 15, in fetch_stock\n    response = httpx.get(f\"{cfg['base_url']}/stock/{sku}\", timeout=cfg[\"timeout\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(me\u2026\n2026-11-17T13:38:00+00:00 ERROR storefront [req-000773] Stock lookup failed\nTraceback (most recent call last):\n  File \"/srv/app/stockclient/client.py\", line 15, in fetch_stock\n    response = httpx.get(f\"{cfg['base_url']}/stock/{sku}\", timeout=cfg[\"timeout\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(me\u2026\n2026-11-17T13:38:04+00:00 ERROR storefront [req-000771] Stock lookup failed\nTraceback (most recent call last):\n  File \"/srv/app/stockclient/client.py\", line 15, in fetch_stock\n    response = httpx.get(f\"{cfg['base_url']}/stock/{sku}\", timeout=cfg[\"timeout\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(me\u2026\n2026-11-17T13:38:44+00:00 ERROR storefront [req-000770] Stock lookup failed\nTraceback (most recent call last):\n  File \"/srv/app/stockclient/client.py\", line 15, in fetch_stock\n    response = httpx.get(f\"{cfg['base_url']}/stock/{sku}\", timeout=cfg[\"timeout\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(me\u2026\n... 193 more records ...\n2026-11-17T14:29:45+00:00 ERROR storefront [req-001080] Stock lookup failed\nTraceback (most recent call last):\n  File \"/srv/app/stockclient/client.py\", line 15, in fetch_stock\n    response = httpx.get(f\"{cfg['base_url']}/stock/{sku}\", timeout=cfg[\"timeout\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(me\u2026",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Stock lookup failed Traceback (most recent call last): File <str>, line <n>, in fetch_stock response = httpx.get(f<str>, timeout=cfg[<str>]) File <str>, line <n>, in get return request( File <str>, line <n>, in map_httpcore_exceptions raise mapped_exc(message) from exc httpx.ReadTimeout: timed out",
+      "service": "storefront",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-17T14:29:45+00:00",
+      "firstSeen": "2026-11-17T13:37:05+00:00",
+      "recordIds": [
+        "efab5202-cc2b-414c-87b4-21e8e56e4e1d",
+        "94a9ae84-affa-41ec-b988-1ef7033e252f",
+        "8c15ae75-5ff3-4c0f-ab2e-44abce8da12e",
+        "8b3daf2a-dec1-4215-8d69-d50bed2473d9",
+        "e49089df-dcd0-4c37-9413-b3f6e01a530c",
+        "fcbc30a1-298d-4c89-9fd0-ae74e3992f34",
+        "4641ccfe-d9a4-45d7-bd05-1f62bd16c26c",
+        "4897dd8a-1c9a-476c-af6d-c5be24368520",
+        "cf7fef23-2df7-43a1-acd6-9c3d2815f283",
+        "dfbfcbf5-3dd7-4456-9582-bd5ebdf27c3c",
+        "cad82dfc-edda-47f5-b4cc-f81ee9f593b1",
+        "721f55da-4244-46e3-8584-b320a289d9b3",
+        "b0b457b1-fad2-436a-8450-4b26f15f781a",
+        "2258e88b-5698-498e-9d22-6214c6b69ecf",
+        "2a8eb4ad-206b-44ad-a7d0-86b05d42aaa4",
+        "3e4b8e98-3e96-420a-9dd4-6da3c43fc505",
+        "7109b3cc-7c68-46bd-95f9-d63f6f7a2700",
+        "0fc6a866-5d75-4968-a5ad-865c761247aa",
+        "7fb4a9af-8418-46cd-a9b0-c0a1934d09cf",
+        "9aade78d-1861-4f3a-b5e0-42a883e2a2b3"
+      ],
+      "requestIds": [
+        "req-000764",
+        "req-000770",
+        "req-000771",
+        "req-000772",
+        "req-000773",
+        "req-000776",
+        "req-000777",
+        "req-000779",
+        "req-000780",
+        "req-000784"
+      ],
+      "recordCount": 198,
+      "outsideFailure": {
+        "what": "a call to another system timed out",
+        "quote": "httpx.ReadTimeout: timed out"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f50bb9f6-0a57-46df-98c1-4cd666464845",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/020563aa-2931-439d-a172-d6435ff8531e",
+    "title": "198 records from storefront: \"GET /products/{sku} <n> <n>ms\"",
+    "summary": "198 records at level error from storefront between 2026-11-17T13:37:05+00:00 and 2026-11-17T14:29:46+00:00. Message pattern: GET /products/{sku} <n> <n>ms",
+    "occurredAt": "2026-11-17T13:37:05.694+00:00",
+    "collectedAt": "2026-12-27T17:47:56.701625+00:00",
+    "excerpt": "2026-11-17T13:37:05+00:00 ERROR storefront [req-000764] GET /products/{sku} 502 301ms\n2026-11-17T13:38:00+00:00 ERROR storefront [req-000773] GET /products/{sku} 502 306ms\n2026-11-17T13:38:04+00:00 ERROR storefront [req-000771] GET /products/{sku} 502 310ms\n2026-11-17T13:38:44+00:00 ERROR storefront [req-000770] GET /products/{sku} 502 315ms\n... 193 more records ...\n2026-11-17T14:29:46+00:00 ERROR storefront [req-001080] GET /products/{sku} 502 300ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /products/{sku} <n> <n>ms",
+      "service": "storefront",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-17T14:29:46+00:00",
+      "firstSeen": "2026-11-17T13:37:05+00:00",
+      "recordIds": [
+        "020563aa-2931-439d-a172-d6435ff8531e",
+        "8cfd68d3-b70a-4310-b0ed-d14d750be789",
+        "3e4e9845-0088-4c2c-9b93-d07ae3b8b6a3",
+        "f3a306f4-0433-4bd7-9188-6d0aba9a58aa",
+        "3859d4d7-69a4-4f0e-a2da-b4dac7c26376",
+        "b8141c0e-0c41-4c73-aab6-339bd52e3caa",
+        "f4f51803-5bc4-4ff7-a5fd-6b1bbb3a94d3",
+        "14891e6d-8a91-46c7-9859-8c712eda78c6",
+        "618c4542-ab25-45bf-a972-2214aea9af48",
+        "1b87e27d-8ae3-430b-9ae9-854d8552aa72",
+        "f58b977a-ea1c-4674-bb49-19fd7cf05e00",
+        "3c5d835a-a092-44b2-a129-9dcd1636539f",
+        "ef60e6fe-4de2-4ca9-89c3-cdfcc45d900c",
+        "5942e99c-cc81-4ac8-b267-9231bb2d4115",
+        "8498196c-87ef-4338-8f7a-f197f78bae4a",
+        "2fb04492-b5e0-480a-b6e9-cddf7c9562df",
+        "a4787f94-9823-4e1d-805e-47f953bcfc3b",
+        "c58ca244-4bba-478d-be4d-5a26fd14daa1",
+        "a4251ba7-da85-4450-bff7-4de212bf892e",
+        "97084cde-c094-4dce-bac7-51e56bd9c1f0"
+      ],
+      "requestIds": [
+        "req-000764",
+        "req-000770",
+        "req-000771",
+        "req-000772",
+        "req-000773",
+        "req-000776",
+        "req-000777",
+        "req-000779",
+        "req-000780",
+        "req-000784"
+      ],
+      "recordCount": 198,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "c3a67600-4dde-4bd2-bfba-df7e8907dded",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/da38bbf1-8996-4f65-a039-cb9d53577613",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from storefront at 2026-11-17T13:35:00+00:00.",
+    "occurredAt": "2026-11-17T13:35:00+00:00",
+    "collectedAt": "2026-12-27T17:47:56.701625+00:00",
+    "excerpt": "2026-11-17T13:35:00+00:00 INFO storefront Released storefront 9.4.1",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "da38bbf1-8996-4f65-a039-cb9d53577613"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a552a530-ae6d-413c-9eac-801c49ec5ebe",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:p05@aa222090d4f8b3888eba6b105b425b3cd754dcf7:stockclient/client.py#L13-L17",
+    "title": "Stack frame maps to stockclient.client.fetch_stock (stockclient/client.py:13)",
+    "summary": "Line 15 of stockclient/client.py is inside stockclient.client.fetch_stock. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:56.74511+00:00",
+    "excerpt": "File \"/srv/app/stockclient/client.py\", line 15, in fetch_stock",
+    "metadata": {
+      "rank": 0,
+      "commit": "aa222090d4f8b3888eba6b105b425b3cd754dcf7",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 15 of stockclient/client.py is inside stockclient.client.fetch_stock.",
+        "frame": {
+          "raw": "File \"/srv/app/stockclient/client.py\", line 15, in fetch_stock",
+          "line": 15,
+          "path": "/srv/app/stockclient/client.py",
+          "symbol": "fetch_stock",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "fetch_stock",
+          "path": "stockclient/client.py",
+          "endLine": 17,
+          "language": "Python",
+          "container": "stockclient.client",
+          "startLine": 13,
+          "qualifiedName": "stockclient.client.fetch_stock"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "eb0de18b-fd65-400d-a8b2-eee69c983ad1"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0da36087-30db-49eb-b6e9-420116eebb01",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:p05@aa222090d4f8b3888eba6b105b425b3cd754dcf7:stockclient/client.py#L13-L17",
+    "title": "Source of stockclient.client.fetch_stock at aa222090d4",
+    "summary": "function stockclient.client.fetch_stock in stockclient/client.py, lines 13-17.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-27T17:47:56.74511+00:00",
+    "excerpt": "   13  def fetch_stock(sku: str, settings: dict | None = None) -> int:\n   14      cfg = settings or load_settings()\n   15      response = httpx.get(f\"{cfg['base_url']}/stock/{sku}\", timeout=cfg[\"timeout\"])\n   16      response.raise_for_status()\n   17      return int(response.json()[\"on_hand\"])",
+    "metadata": {
+      "rank": 1,
+      "commit": "aa222090d4f8b3888eba6b105b425b3cd754dcf7",
+      "symbol": {
+        "kind": "function",
+        "name": "fetch_stock",
+        "path": "stockclient/client.py",
+        "endLine": 17,
+        "language": "Python",
+        "container": "stockclient.client",
+        "startLine": 13,
+        "qualifiedName": "stockclient.client.fetch_stock"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "5d5f5dc2-42c3-4b65-868f-37ce0778aa04",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p05@aa222090d4f8b3888eba6b105b425b3cd754dcf7",
+    "title": "Commit aa222090d4: Tune client settings",
+    "summary": "Committed 2026-11-17T13:05:00+00:00 (35 minutes before the incident start) by Dana Ops. Changed 1 file(s): config/settings.yaml.",
+    "occurredAt": "2026-11-17T13:05:00+00:00",
+    "collectedAt": "2026-12-27T17:47:56.74511+00:00",
+    "excerpt": "diff --git a/config/settings.yaml b/config/settings.yaml\nindex 261ef6c..7851e5c 100644\n--- a/config/settings.yaml\n+++ b/config/settings.yaml\n@@ -1,4 +1,4 @@\n stock_api:\n   base_url: http://stock.internal.example.test\n-  timeout: 3\n-  retries: 1\n+  timeout: 0.3\n+  retries: 2\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "aa222090d4f8b3888eba6b105b425b3cd754dcf7",
+      "parents": [
+        "42b331815c7493b13d1d9724bab3badcb1f56707"
+      ],
+      "committedAt": "2026-11-17T13:05:00+00:00",
+      "filesChanged": [
+        "config/settings.yaml"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "25788f59-b3b7-46aa-93e6-f7fd6821322b",
+    "investigationId": "5be50071-6b69-4cf7-bc87-011aa6bb74b4",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p05@42b331815c7493b13d1d9724bab3badcb1f56707",
+    "title": "Commit 42b331815c: Remember recent stock answers",
+    "summary": "Committed 2026-11-16T15:00:00+00:00 (22 hours before the incident start) by Lee Builder. Changed 1 file(s): stockclient/cache.py.",
+    "occurredAt": "2026-11-16T15:00:00+00:00",
+    "collectedAt": "2026-12-27T17:47:56.74511+00:00",
+    "excerpt": "diff --git a/stockclient/cache.py b/stockclient/cache.py\nnew file mode 100644\nindex 0000000..d6e8421\n--- /dev/null\n+++ b/stockclient/cache.py\n@@ -0,0 +1,7 @@\n+import time\n+\n+_CACHE: dict[str, tuple[float, int]] = {}\n+\n+\n+def remember(sku: str, value: int) -> None:\n+    _CACHE[sku] = (time.monotonic(), value)\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Lee Builder",
+      "commit": "42b331815c7493b13d1d9724bab3badcb1f56707",
+      "parents": [
+        "3f12c8af33aa038c563d1d4d16ccfb2e956bd3cb"
+      ],
+      "committedAt": "2026-11-16T15:00:00+00:00",
+      "filesChanged": [
+        "stockclient/cache.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

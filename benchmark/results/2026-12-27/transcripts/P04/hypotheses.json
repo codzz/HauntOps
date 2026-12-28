@@ -1,0 +1,56 @@
+[
+  {
+    "id": "8d591827-68ad-4484-a111-9db1b4aebd76",
+    "investigationId": "4736191a-1d7a-44e5-b86d-b2cefeab049d",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit 602abae25d (\"Describe reconciliation results\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 602abae25d runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "e1776187-e5e3-488b-84df-fc5bbba8e060"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "c2edf2c8-d284-43f4-a2ff-2f93f05c1dbb",
+    "investigationId": "4736191a-1d7a-44e5-b86d-b2cefeab049d",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 10ca153683 (\"Round refunds per line\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 10ca153683 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "6a59ebd7-83e5-4798-8b84-584c0df142d5"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]
