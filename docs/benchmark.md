@@ -2,7 +2,7 @@
 
 This page holds the result of running HauntOps against 25 incidents with a known cause, misses included.
 
-**Status: the incident set is frozen, and every published result is below, newest first.** The scenario list was committed before any fixture was built or any investigation was run, so the git history shows the set was not written after seeing the results. If a scenario changes after the first run, the change and the reason go in [Changes to the set](#changes-to-the-set), and both the old and new results stay in this file.
+**Status: the incident set is frozen, and every published result is below, newest first.** A [second set](#the-second-set-not-run-yet) of 12 incidents is proposed and has not been run. The scenario list was committed before any fixture was built or any investigation was run, so the git history shows the set was not written after seeing the results. If a scenario changes after the first run, the change and the reason go in [Changes to the set](#changes-to-the-set), and both the old and new results stay in this file.
 
 Conflict of interest: the people who built HauntOps wrote these scenarios and will grade the runs. That is why every scenario, every transcript and the grader are public, and why one command reproduces a run.
 
@@ -152,6 +152,36 @@ Two earlier runs, before any result was published, are recorded here so the numb
 - HauntOps commit 4c84ad9: 12 first, 9 top 3, 4 missed.
 
 Those two runs ranked five incidents (B03, P04, P05, P09, T03) differently from each other. Each had two hypotheses with the same score, and the order between them depended on the order the evidence arrived in. Commit 7c0f0f4 breaks ties by the most recent commit, then the commit id, a rule chosen before checking which order scores better. The incidents and the grading did not change.
+
+## The second set (not run yet)
+
+**Status: proposed on 2026-12-28 and frozen when this list is merged. Nothing here has been built or run.** The first set showed that HauntOps did not name outside causes. The rules that fixed it were written with those four incidents in view, so the first set can no longer show how well they work on others. These 12 incidents are meant to.
+
+Rules for this set, on top of the rules above:
+
+- HauntOps's analysis rules do not change between the freeze and the first published result of this set.
+- The first complete run is published whatever it shows.
+- It gets its own table and totals. The totals for the first 25 incidents stay comparable over time.
+- Grading does not change. The cause terms below are part of the freeze.
+
+**This is still not an independent test.** The list was written by the same side that wrote the rules, with the rules in view. To make that visible, the last column says whether the error patterns in v0.5.0 are expected to match the main error. Most outside incidents were chosen because they are not.
+
+Categories: **outside** as above, and **lookalike**: the logs show what looks like a failure of another system, but a commit in the repository caused it.
+
+| ID | Lang | Category | What the alert and logs show | The real cause (answer) | Distraction | Cause terms | Pattern expected to match |
+|---|---|---|---|---|---|---|---|
+| O01 | C# | outside | Address lookups fail with `429 Too Many Requests` from the geocoding provider | Outside the repository: the provider lowered the account's quota | A commit changed address formatting an hour earlier | `429`, `Too Many Requests`, `geocoding` | no |
+| O02 | Python | outside | Every stock sync fails with `401 Unauthorized` from the supplier's API | Outside the repository: the supplier revoked the API key | A commit touched the sync module that morning | `401`, `Unauthorized`, `supplier` | no |
+| O03 | TS | outside | Order events are not published: `This server is not the leader for that topic-partition` | Outside the repository: the message broker lost a node | A release 20 minutes earlier | `not the leader`, `broker` | no |
+| O04 | C# | outside | Invoice uploads fail with `AccessDenied` from object storage | Outside the repository: the storage bucket's policy was changed | A commit renamed the invoice files | `AccessDenied`, `Access Denied`, `bucket` | no |
+| O05 | Python | outside | New orders are "not found" for a minute after checkout; warnings that the read replica is 90 seconds behind; no exception | Outside the repository: the database replica lagged | A commit changed the order page | `replica` | no |
+| O06 | TS | outside | Tax calculation fails with `certificate has expired` | Outside the repository: the tax service's certificate expired | Two feature commits in the window | `certificate`, `CERT_HAS_EXPIRED` | yes |
+| O07 | C# | outside | `JsonException: '<' is an invalid start of a value` reading shipping rates | Outside the repository: the carrier answers 200 with an HTML maintenance page | A commit changed the rate model | `maintenance`, `invalid start of a value` | no |
+| O08 | Python | outside | Emails fail with `Temporary failure in name resolution`, while a harmless validation error is logged three times as often | Outside the repository: DNS was failing | The larger, unrelated error group | `name resolution` | yes, but smaller than the noise limit allows |
+| L01 | Python | lookalike | `Connection refused` calling the pricing service | Commit "Read service ports from settings", which swapped two port numbers | A record that the pricing service was released | - | yes |
+| L02 | C# | lookalike | `remaining connection slots are reserved` from the database, growing over an hour | Commit "Stream large reports", which no longer closes its connections | A commit in the failing module that changes only comments | - | yes |
+| L03 | TS | lookalike | `ENOSPC: no space left on device` writing thumbnails | Commit "Keep originals while resizing", which never deletes temporary files | A warning about disk use from the day before | - | yes |
+| L04 | TS | lookalike | The recommendations service answers `503 Service Unavailable` | Commit "Retry recommendations", which retries at once and without a limit | An unrelated release of the web app | - | yes |
 
 ## Changes to the set
 
