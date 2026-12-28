@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { Plus, Siren } from "lucide-react";
+import { Plus, ScrollText, Siren } from "lucide-react";
 import { OriginBadge } from "@/components/badges";
 import { IncidentRow } from "@/components/incident-row";
 import { IngestionCard } from "@/components/ingestion-card";
@@ -54,10 +54,16 @@ export default function ProjectDetailPage() {
       extra={p && <OriginBadge origin={p.origin} />}
       actions={
         p && (
-          <Link href={`/incidents/new?projectId=${p.id}`} data-slot="button" className={buttonVariants({ className: "px-3" })}>
-            <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-            Create incident
-          </Link>
+          <span className="flex items-center gap-2">
+            <Link href={`/projects/${p.id}/logs`} data-slot="button" className={buttonVariants({ variant: "outline", className: "px-3" })}>
+              <ScrollText aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Logs
+            </Link>
+            <Link href={`/incidents/new?projectId=${p.id}`} data-slot="button" className={buttonVariants({ className: "px-3" })}>
+              <Plus aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+              Create incident
+            </Link>
+          </span>
         )
       }
     >

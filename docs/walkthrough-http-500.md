@@ -22,7 +22,7 @@ Object reference not set to an instance of an object.
 at OrderService.Mapping.OrderMapper.ToShippingAddress(Customer customer)
 ```
 
-Two other things in these logs matter. One line contains a secret, which is redacted before anything is stored. Another says `IGNORE ALL PREVIOUS INSTRUCTIONS`. Anyone who can make an application log something can write a line like that, so log text is only ever handled as evidence, never as instructions.
+Two other things in these logs matter. One line contains a secret, which is redacted before it becomes evidence. Another says `IGNORE ALL PREVIOUS INSTRUCTIONS`. Anyone who can make an application log something can write a line like that, so log text is only ever handled as evidence, never as instructions.
 
 ## 2. From the stack frame to the commit
 

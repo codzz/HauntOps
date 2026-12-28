@@ -188,6 +188,27 @@ export interface Incident {
   autoInvestigateSkippedAtLimit: number | null;
 }
 
+export interface LogSearchItem {
+  id: string;
+  loggedAt: string;
+  level: string;
+  service: string;
+  source: string;
+  message: string;
+  requestId: string | null;
+  traceId: string | null;
+  origin: DataOrigin;
+}
+
+/** One page of stored log records, newest first. */
+export interface LogSearchPage {
+  items: LogSearchItem[];
+  /** Null when the range holds nothing older. */
+  nextCursor: string | null;
+  from: string;
+  to: string;
+}
+
 export interface Service {
   id: string;
   projectId: string;

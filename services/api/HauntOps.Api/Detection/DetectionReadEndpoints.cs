@@ -92,7 +92,7 @@ public static class DetectionReadEndpoints
         db.DetectionRecords.Where(r => r.IncidentId == incidentId && db.AccessibleProjects(userId).Any(p => p.Id == r.ProjectId));
 
     /// <summary>Log text is stored as ingested, so it is redacted on every read.</summary>
-    private static string Redact(string message)
+    internal static string Redact(string message)
     {
         try
         {
