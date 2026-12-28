@@ -1,0 +1,52 @@
+{
+  "id": "L03",
+  "set": 2,
+  "language": "typescript",
+  "category": "lookalike",
+  "title": "Product photos have no thumbnails (BENCHMARK DATA)",
+  "description": "New photos show a placeholder from 16:30.",
+  "severity": "High",
+  "occurredAt": "2026-12-12T16:30:00Z",
+  "services": [
+    "media"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Keep originals while resizing"
+  },
+  "logs": {
+    "seed": 4203,
+    "start": "2026-12-11T15:00:00Z",
+    "end": "2026-12-12T17:20:00Z",
+    "traffic": [
+      {
+        "service": "media",
+        "method": "POST",
+        "route": "/photos",
+        "perMinute": 2,
+        "durationMs": [
+          150,
+          700
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "media",
+        "method": "POST",
+        "route": "/photos",
+        "from": "2026-12-12T16:28:00Z",
+        "share": 1.0,
+        "message": "Error: ENOSPC: no space left on device, write\n    at async writeFile (node:internal/fs/promises:1242:14)\n    at async makeThumbnail (/srv/app/src/thumbnails.ts:11:3)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-11T15:40:00Z",
+        "service": "media",
+        "level": "warn",
+        "message": "Disk use on this host is 71%"
+      }
+    ]
+  }
+}

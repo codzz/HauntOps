@@ -1,0 +1,55 @@
+{
+  "id": "O03",
+  "set": 2,
+  "language": "typescript",
+  "category": "outside",
+  "title": "Order events are not published (BENCHMARK DATA)",
+  "description": "Warehouse screens show no new orders from 13:05.",
+  "severity": "Critical",
+  "occurredAt": "2026-12-03T13:05:00Z",
+  "services": [
+    "orders-web"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "not the leader",
+      "broker"
+    ]
+  },
+  "logs": {
+    "seed": 4103,
+    "start": "2026-12-03T11:00:00Z",
+    "end": "2026-12-03T14:00:00Z",
+    "traffic": [
+      {
+        "service": "orders-web",
+        "method": "POST",
+        "route": "/orders",
+        "perMinute": 4,
+        "durationMs": [
+          40,
+          160
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "orders-web",
+        "method": "POST",
+        "route": "/orders",
+        "from": "2026-12-03T13:04:00Z",
+        "share": 0.7,
+        "message": "KafkaJSProtocolError: This server is not the leader for that topic-partition\n    at createErrorFromCode (/srv/app/node_modules/kafkajs/src/protocol/error.js:581:10)\n    at Object.parse (/srv/app/node_modules/kafkajs/src/protocol/requests/produce/v3/response.js:47:11)\n    at Connection.send (/srv/app/node_modules/kafkajs/src/network/connection.js:433:35)\n    at async publishOrder (/srv/app/src/publisher.ts:5:3)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-03T12:45:00Z",
+        "service": "orders-web",
+        "level": "info",
+        "message": "Released orders-web 5.2.0"
+      }
+    ]
+  }
+}

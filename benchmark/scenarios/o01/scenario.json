@@ -1,0 +1,49 @@
+{
+  "id": "O01",
+  "set": 2,
+  "language": "csharp",
+  "category": "outside",
+  "title": "Address lookups fail at checkout (BENCHMARK DATA)",
+  "description": "Customers cannot confirm a delivery address from 10:20.",
+  "severity": "High",
+  "occurredAt": "2026-12-01T10:20:00Z",
+  "services": [
+    "addresses"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "429",
+      "Too Many Requests",
+      "geocoding"
+    ]
+  },
+  "logs": {
+    "seed": 4101,
+    "start": "2026-12-01T08:00:00Z",
+    "end": "2026-12-01T11:10:00Z",
+    "traffic": [
+      {
+        "service": "addresses",
+        "method": "GET",
+        "route": "/addresses/locate",
+        "perMinute": 5,
+        "durationMs": [
+          60,
+          220
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "addresses",
+        "method": "GET",
+        "route": "/addresses/locate",
+        "from": "2026-12-01T10:18:00Z",
+        "share": 0.8,
+        "message": "Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered 429 Too Many Requests\n   at Addresses.Geocoder.Find(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": []
+  }
+}

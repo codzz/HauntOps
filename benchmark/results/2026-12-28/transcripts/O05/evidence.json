@@ -1,0 +1,33 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "de925a53-79c8-4f36-9bb9-53b71062cd3c",
+    "investigationId": "31bac886-acb3-4572-a71d-c848092f515d",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:o05@5d81f5c6a024d98969153203bf01a824cde93482",
+    "title": "Commit 5d81f5c6a0: Show the total on the order page",
+    "summary": "Committed 2026-12-05T16:50:00+00:00 (80 minutes before the incident start) by Lee Builder. Changed 1 file(s): shop/pages.py.",
+    "occurredAt": "2026-12-05T16:50:00+00:00",
+    "collectedAt": "2026-12-28T16:21:39.702703+00:00",
+    "excerpt": "diff --git a/shop/pages.py b/shop/pages.py\nindex 35b4157..990da86 100644\n--- a/shop/pages.py\n+++ b/shop/pages.py\n@@ -1,2 +1,2 @@\n def order_page(order: dict) -> dict:\n-    return {\"id\": order[\"id\"], \"lines\": len(order[\"lines\"])}\n+    return {\"id\": order[\"id\"], \"lines\": len(order[\"lines\"]), \"total\": order.get(\"total\", 0)}\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Lee Builder",
+      "commit": "5d81f5c6a024d98969153203bf01a824cde93482",
+      "parents": [
+        "bf8f3965db745d39932335da002b72a17798c59f"
+      ],
+      "committedAt": "2026-12-05T16:50:00+00:00",
+      "filesChanged": [
+        "shop/pages.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "id": "O07",
+  "set": 2,
+  "language": "csharp",
+  "category": "outside",
+  "title": "Shipping prices are missing (BENCHMARK DATA)",
+  "description": "The delivery step shows no prices from 02:00.",
+  "severity": "High",
+  "occurredAt": "2026-12-08T02:00:00Z",
+  "services": [
+    "shipping"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "maintenance",
+      "invalid start of a value"
+    ]
+  },
+  "logs": {
+    "seed": 4107,
+    "start": "2026-12-07T23:00:00Z",
+    "end": "2026-12-08T02:50:00Z",
+    "traffic": [
+      {
+        "service": "shipping",
+        "method": "GET",
+        "route": "/shipping/rates",
+        "perMinute": 4,
+        "durationMs": [
+          70,
+          260
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "shipping",
+        "method": "GET",
+        "route": "/shipping/rates",
+        "from": "2026-12-08T02:00:00Z",
+        "share": 1.0,
+        "message": "Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: '<' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.\n   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)\n   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)\n   at Shipping.CarrierRates.Read(String body)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-08T02:00:00Z",
+        "service": "shipping",
+        "level": "warn",
+        "message": "Carrier answered 200 with content type text/html: <title>Scheduled maintenance</title>",
+        "every": 5,
+        "until": "2026-12-08T02:45:00Z"
+      }
+    ]
+  }
+}

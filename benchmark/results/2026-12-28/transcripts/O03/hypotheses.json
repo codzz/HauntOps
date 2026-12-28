@@ -1,0 +1,61 @@
+[
+  {
+    "id": "90e75c91-8926-4bd3-8cd8-5d68c2a18904",
+    "investigationId": "2a9a45ae-0007-4c18-8604-a77557942c5e",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "orders-web"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "579c755c-30b6-41bf-9ea4-f5fcb1a6059c",
+      "273ff83e-93a1-45f5-8769-8606bc8e1825"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "326de722-7f12-4050-a0c4-12810f2ba85d",
+    "investigationId": "2a9a45ae-0007-4c18-8604-a77557942c5e",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "orders-web"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "4cabebae-0204-4773-b976-5699e146d6ce"
+    ],
+    "contradictingEvidenceIds": [
+      "52eb8622-41c7-42b1-b77d-5376fdf0a64f"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

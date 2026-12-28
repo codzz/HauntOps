@@ -1,0 +1,66 @@
+{
+  "id": "O08",
+  "set": 2,
+  "language": "python",
+  "category": "outside",
+  "title": "Confirmation emails are not sent (BENCHMARK DATA)",
+  "description": "Customers get no confirmation emails from 11:25.",
+  "severity": "Medium",
+  "occurredAt": "2026-12-09T11:25:00Z",
+  "services": [
+    "notifications"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "name resolution"
+    ]
+  },
+  "logs": {
+    "seed": 4108,
+    "start": "2026-12-09T09:00:00Z",
+    "end": "2026-12-09T12:15:00Z",
+    "traffic": [
+      {
+        "service": "notifications",
+        "method": "POST",
+        "route": "/emails",
+        "perMinute": 2,
+        "durationMs": [
+          120,
+          400
+        ]
+      },
+      {
+        "service": "notifications",
+        "method": "POST",
+        "route": "/subscribers",
+        "perMinute": 6,
+        "durationMs": [
+          10,
+          40
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "notifications",
+        "method": "POST",
+        "route": "/emails",
+        "from": "2026-12-09T11:24:00Z",
+        "share": 1.0,
+        "message": "Sending failed\nTraceback (most recent call last):\n  File \"/srv/app/notify/mailer.py\", line 5, in send_mail\n    with smtplib.SMTP(host, 25, timeout=10) as smtp:\n  File \"/usr/local/lib/python3.12/smtplib.py\", line 255, in __init__\n    (code, msg) = self.connect(host, port)\n  File \"/usr/local/lib/python3.12/socket.py\", line 978, in getaddrinfo\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\nsocket.gaierror: [Errno -3] Temporary failure in name resolution"
+      },
+      {
+        "service": "notifications",
+        "method": "POST",
+        "route": "/subscribers",
+        "from": "2026-12-09T09:00:00Z",
+        "share": 1.0,
+        "status": 422,
+        "message": "Subscriber rejected\nTraceback (most recent call last):\n  File \"/srv/app/notify/signup.py\", line 3, in check_address\n    raise ValueError(\"address has no @ sign\")\nValueError: address has no @ sign"
+      }
+    ],
+    "events": []
+  }
+}

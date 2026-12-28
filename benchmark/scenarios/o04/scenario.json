@@ -1,0 +1,49 @@
+{
+  "id": "O04",
+  "set": 2,
+  "language": "csharp",
+  "category": "outside",
+  "title": "Invoices are not saved (BENCHMARK DATA)",
+  "description": "New invoices have no PDF from 15:40.",
+  "severity": "High",
+  "occurredAt": "2026-12-04T15:40:00Z",
+  "services": [
+    "invoices"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "AccessDenied",
+      "Access Denied",
+      "bucket"
+    ]
+  },
+  "logs": {
+    "seed": 4104,
+    "start": "2026-12-04T13:00:00Z",
+    "end": "2026-12-04T16:30:00Z",
+    "traffic": [
+      {
+        "service": "invoices",
+        "method": "POST",
+        "route": "/invoices/{number}/pdf",
+        "perMinute": 3,
+        "durationMs": [
+          90,
+          300
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "invoices",
+        "method": "POST",
+        "route": "/invoices/{number}/pdf",
+        "from": "2026-12-04T15:39:00Z",
+        "share": 1.0,
+        "message": "Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Invoices.InvoiceStore.Upload(Int32 number, DateOnly date, Byte[] pdf)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": []
+  }
+}

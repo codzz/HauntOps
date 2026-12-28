@@ -1,0 +1,271 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "fbfd2981-2cba-41e6-9edc-d0e2abd4043d",
+    "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/f0f4b8f9-dd43-4096-9172-08a2f08ce7cf",
+    "title": "250 records from checkout-web: \"Error: certificate has expired at TLSSocket.onConnectSecure (node:_tls_wrap:<n>:<n>) at TLSSocket.emit (node:events:<n>\u2026\"",
+    "summary": "250 records at level error from checkout-web between 2026-12-07T00:00:10+00:00 and 2026-12-07T00:49:50+00:00. Message pattern: Error: certificate has expired at TLSSocket.onConnectSecure (node:_tls_wrap:<n>:<n>) at TLSSocket.emit (node:events:<n>:<n>) at async taxFor (/srv/app/src/tax.ts:<n>:<n>) { code: <str> }",
+    "occurredAt": "2026-12-07T00:00:10.585+00:00",
+    "collectedAt": "2026-12-28T16:21:39.790196+00:00",
+    "excerpt": "2026-12-07T00:00:10+00:00 ERROR checkout-web [req-000751] Error: certificate has expired\n    at TLSSocket.onConnectSecure (node:_tls_wrap:1674:34)\n    at TLSSocket.emit (node:events:518:28)\n    at async taxFor (/srv/app/src/tax.ts:4:16) {\n  code: 'CERT_HAS_EXPIRED'\n}\n2026-12-07T00:00:16+00:00 ERROR checkout-web [req-000755] Error: certificate has expired\n    at TLSSocket.onConnectSecure (node:_tls_wrap:1674:34)\n    at TLSSocket.emit (node:events:518:28)\n    at async taxFor (/srv/app/src/tax.ts:4:16) {\n  code: 'CERT_HAS_EXPIRED'\n}\n2026-12-07T00:00:36+00:00 ERROR checkout-web [req-000753] Error: certificate has expired\n    at TLSSocket.onConnectSecure (node:_tls_wrap:1674:34)\n    at TLSSocket.emit (node:events:518:28)\n    at async taxFor (/srv/app/src/tax.ts:4:16) {\n  code: 'CERT_HAS_EXPIRED'\n}\n2026-12-07T00:00:40+00:00 ERROR checkout-web [req-000752] Error: certificate has expired\n    at TLSSocket.onConnectSecure (node:_tls_wrap:1674:34)\n    at TLSSocket.emit (node:events:518:28)\n    at async taxFor (/srv/app/src/tax.ts:4:16) {\n  code: 'CERT_HAS_EXPIRED'\n}\n... 245 more records ...\n2026-12-07T00:49:50+00:00 ERROR checkout-web [req-000996] Error: certificate has expired\n    at TLSSocket.onConnectSecure (node:_tls_wrap:1674:34)\n    at TLSSocket.emit (node:events:518:28)\n    at async taxFor (/srv/app/src/tax.ts:4:16) {\n  code: 'CERT_HAS_EXPIRED'\n}",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Error: certificate has expired at TLSSocket.onConnectSecure (node:_tls_wrap:<n>:<n>) at TLSSocket.emit (node:events:<n>:<n>) at async taxFor (/srv/app/src/tax.ts:<n>:<n>) { code: <str> }",
+      "service": "checkout-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-07T00:49:50+00:00",
+      "firstSeen": "2026-12-07T00:00:10+00:00",
+      "recordIds": [
+        "f0f4b8f9-dd43-4096-9172-08a2f08ce7cf",
+        "8ff21ecf-b6ee-4cdc-a937-17e1c61b3094",
+        "385253c2-d6d7-488b-97ac-c3a3d734b7fd",
+        "3bbdbb5a-b1b0-462c-8a31-5b947f5ced57",
+        "3a2fb141-f062-4730-9c4d-c9050ad241cb",
+        "475552ba-ba39-49b2-8494-f3b1942dbfe5",
+        "09403eb2-371a-4dcd-9353-28b2b18141b6",
+        "bece9e5f-a171-48c8-9db3-c16424b4c9b1",
+        "df15167e-413f-4f0a-9915-1c5dc28b3470",
+        "03d5ae17-97e0-45c8-8267-c4664e36d4a8",
+        "25304297-1427-4338-bb94-4c3965a980b9",
+        "d8d05825-72f3-47f9-9226-e40926f1b508",
+        "bc7354b0-bc3b-4071-98b8-373c090d0eaf",
+        "87e399bc-0531-496c-b763-35dd460826ed",
+        "7562c2b4-0449-40fd-9bbe-41d5657941e5",
+        "c72bb291-67ba-4dfe-95b1-b7092cd71a1f",
+        "c237c22c-b9cc-4e38-855d-71e6a772251b",
+        "67f6abcb-bfe4-4896-a551-d6cbdec2d916",
+        "fbece509-8eca-4a9f-bf1d-fe8249b1f6c1",
+        "b99f491e-45dd-43bd-af58-b3b8133f48b5"
+      ],
+      "requestIds": [
+        "req-000751",
+        "req-000752",
+        "req-000753",
+        "req-000754",
+        "req-000755",
+        "req-000756",
+        "req-000757",
+        "req-000758",
+        "req-000759",
+        "req-000760"
+      ],
+      "recordCount": 250,
+      "outsideFailure": {
+        "what": "a secure connection to another system could not be set up",
+        "quote": "Error: certificate has expired"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b973d441-ccfe-4478-93fa-2215048bcdd2",
+    "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/ea4f791a-0c70-4b7f-b550-3f574c74ab6e",
+    "title": "250 records from checkout-web: \"POST /checkout/tax <n> <n>ms\"",
+    "summary": "250 records at level error from checkout-web between 2026-12-07T00:00:10+00:00 and 2026-12-07T00:49:50+00:00. Message pattern: POST /checkout/tax <n> <n>ms",
+    "occurredAt": "2026-12-07T00:00:10.632+00:00",
+    "collectedAt": "2026-12-28T16:21:39.790196+00:00",
+    "excerpt": "2026-12-07T00:00:10+00:00 ERROR checkout-web [req-000751] POST /checkout/tax 500 47ms\n2026-12-07T00:00:16+00:00 ERROR checkout-web [req-000755] POST /checkout/tax 500 29ms\n2026-12-07T00:00:36+00:00 ERROR checkout-web [req-000753] POST /checkout/tax 500 28ms\n2026-12-07T00:00:40+00:00 ERROR checkout-web [req-000752] POST /checkout/tax 500 60ms\n... 245 more records ...\n2026-12-07T00:49:50+00:00 ERROR checkout-web [req-000996] POST /checkout/tax 500 35ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /checkout/tax <n> <n>ms",
+      "service": "checkout-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-07T00:49:50+00:00",
+      "firstSeen": "2026-12-07T00:00:10+00:00",
+      "recordIds": [
+        "ea4f791a-0c70-4b7f-b550-3f574c74ab6e",
+        "a6d7c4ea-23ae-4fa5-8c66-2aa4857969c3",
+        "f40ac97b-d484-4d5e-a99f-0c27d98f0f45",
+        "894fcca7-7bb6-4ca0-8aa4-61fd6aa69cbb",
+        "2afbfd33-260c-4eae-b5ea-335ee8d10ff2",
+        "511fdec9-65c7-4ad6-8d2e-5d3e5080eb81",
+        "bec8dcf3-7808-42fe-9e07-35e83f5f0708",
+        "3b4209da-d1eb-45c9-8c60-4ca26d95d51f",
+        "839447da-492b-4b5c-985d-59f4958659a3",
+        "9d43f0a8-51a8-49d7-b586-9c4eb7759579",
+        "573075ca-83c7-49dc-925a-43ed0b3ecd30",
+        "e458a713-ae4c-4119-bba4-c7fc77b7cddc",
+        "d8752cfc-5473-4cb6-8a8d-3017b170ae87",
+        "aa5fd09a-a634-4e4f-9c95-e74f5d78ef8f",
+        "dda4512a-e539-4ccc-8906-ce875f4dffc1",
+        "db76e941-2d7f-4759-9c38-3ba15bae4d6e",
+        "fc26a0a0-8167-41ac-9ffc-ac18c889a9a2",
+        "02b3de65-5642-4914-93af-4b2b087e15cf",
+        "5bf47eb2-967f-4ec5-b825-3c0874d1f7ba",
+        "728d274a-9d4b-4bd7-9b38-16d6e2cb6cde"
+      ],
+      "requestIds": [
+        "req-000751",
+        "req-000752",
+        "req-000753",
+        "req-000754",
+        "req-000755",
+        "req-000756",
+        "req-000757",
+        "req-000758",
+        "req-000759",
+        "req-000760"
+      ],
+      "recordCount": 250,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4081a358-7a6f-416e-bd67-a7bf93c066f7",
+    "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:o06@e4a6bb5101132721e8957959bf8e09960edd1282:src/tax.ts#L3-L6",
+    "title": "Stack frame maps to taxFor (src/tax.ts:3)",
+    "summary": "Line 4 of src/tax.ts is inside taxFor. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-28T16:21:39.831278+00:00",
+    "excerpt": "at async taxFor (/srv/app/src/tax.ts:4:16)",
+    "metadata": {
+      "rank": 0,
+      "commit": "e4a6bb5101132721e8957959bf8e09960edd1282",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 4 of src/tax.ts is inside taxFor.",
+        "frame": {
+          "raw": "at async taxFor (/srv/app/src/tax.ts:4:16)",
+          "line": 4,
+          "path": "/srv/app/src/tax.ts",
+          "symbol": "taxFor",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "taxFor",
+          "path": "src/tax.ts",
+          "endLine": 6,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 3,
+          "qualifiedName": "taxFor"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "fbfd2981-2cba-41e6-9edc-d0e2abd4043d"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0aa03dc8-8245-429f-8adf-29b106fb7def",
+    "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:o06@e4a6bb5101132721e8957959bf8e09960edd1282:src/tax.ts#L3-L6",
+    "title": "Source of taxFor at e4a6bb5101",
+    "summary": "function taxFor in src/tax.ts, lines 3-6.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-28T16:21:39.831278+00:00",
+    "excerpt": "    3  export async function taxFor(api: TaxApi, country: string, amount: number): Promise<number> {\n    4    const rate = await api.rate(country);\n    5    return Math.round(amount * rate * 100) / 100;\n    6  }",
+    "metadata": {
+      "rank": 1,
+      "commit": "e4a6bb5101132721e8957959bf8e09960edd1282",
+      "symbol": {
+        "kind": "function",
+        "name": "taxFor",
+        "path": "src/tax.ts",
+        "endLine": 6,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 3,
+        "qualifiedName": "taxFor"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b1b7c8c1-ecf2-4e84-980b-5a36cded21f1",
+    "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:o06@e4a6bb5101132721e8957959bf8e09960edd1282",
+    "title": "Commit e4a6bb5101: Offer express delivery",
+    "summary": "Committed 2026-12-06T22:40:00+00:00 (80 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/delivery.ts.",
+    "occurredAt": "2026-12-06T22:40:00+00:00",
+    "collectedAt": "2026-12-28T16:21:39.831278+00:00",
+    "excerpt": "diff --git a/src/delivery.ts b/src/delivery.ts\nnew file mode 100644\nindex 0000000..86ecbbc\n--- /dev/null\n+++ b/src/delivery.ts\n@@ -0,0 +1,3 @@\n+export function deliveryPrice(express: boolean): number {\n+  return express ? 12 : 4;\n+}\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "e4a6bb5101132721e8957959bf8e09960edd1282",
+      "parents": [
+        "fa7f9c40d1b9786bb28b0141abad308ede48c648"
+      ],
+      "committedAt": "2026-12-06T22:40:00+00:00",
+      "filesChanged": [
+        "src/delivery.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "90368dc4-4200-453b-b487-14aa3ad3a4dd",
+    "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:o06@fa7f9c40d1b9786bb28b0141abad308ede48c648",
+    "title": "Commit fa7f9c40d1: Add gift notes",
+    "summary": "Committed 2026-12-06T21:50:00+00:00 (2 hours before the incident start) by Dana Ops. Changed 1 file(s): src/giftNote.ts.",
+    "occurredAt": "2026-12-06T21:50:00+00:00",
+    "collectedAt": "2026-12-28T16:21:39.831278+00:00",
+    "excerpt": "diff --git a/src/giftNote.ts b/src/giftNote.ts\nnew file mode 100644\nindex 0000000..2c27492\n--- /dev/null\n+++ b/src/giftNote.ts\n@@ -0,0 +1,3 @@\n+export function giftNote(text: string): string {\n+  return text.trim().slice(0, 200);\n+}\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Dana Ops",
+      "commit": "fa7f9c40d1b9786bb28b0141abad308ede48c648",
+      "parents": [
+        "2a62dcd8e6e0189462951a30f5a2fe4f68307bdf"
+      ],
+      "committedAt": "2026-12-06T21:50:00+00:00",
+      "filesChanged": [
+        "src/giftNote.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

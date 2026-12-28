@@ -1,0 +1,64 @@
+[
+  {
+    "id": "cd0d61f2-41cb-4485-aa6c-00ebbba0cbfc",
+    "investigationId": "2dbdc064-4d8a-40a0-a326-0f275335ecea",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit a0d09b73b0 changed Invoices.InvoiceStore.Upload, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.15,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.75 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.15.",
+    "status": "Proposed",
+    "affectedServices": [
+      "invoices"
+    ],
+    "verificationPlan": [
+      "Review the diff of a0d09b73b0 for Invoices.InvoiceStore.Upload.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure."
+    ],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "6f86cae4-f40d-4925-a689-cfc82bc940f6",
+      "99be8f44-538e-4663-9427-e5e99cb5e2e5",
+      "bc52d7dc-89eb-4ad7-8087-25f697cd385e",
+      "9406299f-188a-4614-afb2-948f8eec2afc"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "85ab7700-c432-4533-8207-cf1f69e66ef6",
+    "investigationId": "2dbdc064-4d8a-40a0-a326-0f275335ecea",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [
+      "invoices"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "f4a63eeb-9f44-4c93-8fe2-17b17de8bb77"
+    ],
+    "contradictingEvidenceIds": [
+      "99be8f44-538e-4663-9427-e5e99cb5e2e5"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

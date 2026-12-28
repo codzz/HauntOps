@@ -1,0 +1,48 @@
+{
+  "id": "O06",
+  "set": 2,
+  "language": "typescript",
+  "category": "outside",
+  "title": "Checkout cannot calculate tax (BENCHMARK DATA)",
+  "description": "Every checkout stops at the tax step from midnight UTC.",
+  "severity": "Critical",
+  "occurredAt": "2026-12-07T00:00:00Z",
+  "services": [
+    "checkout-web"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "certificate",
+      "CERT_HAS_EXPIRED"
+    ]
+  },
+  "logs": {
+    "seed": 4106,
+    "start": "2026-12-06T21:30:00Z",
+    "end": "2026-12-07T00:50:00Z",
+    "traffic": [
+      {
+        "service": "checkout-web",
+        "method": "POST",
+        "route": "/checkout/tax",
+        "perMinute": 5,
+        "durationMs": [
+          50,
+          180
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "checkout-web",
+        "method": "POST",
+        "route": "/checkout/tax",
+        "from": "2026-12-07T00:00:00Z",
+        "share": 1.0,
+        "message": "Error: certificate has expired\n    at TLSSocket.onConnectSecure (node:_tls_wrap:1674:34)\n    at TLSSocket.emit (node:events:518:28)\n    at async taxFor (/srv/app/src/tax.ts:4:16) {\n  code: 'CERT_HAS_EXPIRED'\n}"
+      }
+    ],
+    "events": []
+  }
+}

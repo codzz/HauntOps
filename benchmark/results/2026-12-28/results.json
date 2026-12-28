@@ -1,0 +1,526 @@
+{
+  "date": "2026-12-28 16:19 UTC",
+  "commit": "8cd4bc36c2313925f58883b0b5c3789135774a89",
+  "version": "0.5.0",
+  "modelMode": "replay",
+  "results": [
+    {
+      "id": "B01",
+      "set": 1,
+      "language": "csharp",
+      "category": "direct",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "f3de56f5-0310-47eb-bfa3-19e7cf55362b",
+      "answer": {
+        "kind": "commit",
+        "commit": "d2d3499e9f3dc5a814f93264ab1727a33f495360"
+      }
+    },
+    {
+      "id": "B02",
+      "set": 1,
+      "language": "csharp",
+      "category": "direct",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "8347f30a-9dcf-4df4-bb52-5489e9352e8a",
+      "answer": {
+        "kind": "commit",
+        "commit": "196997475aafd699f30454fd8b4c9cf65760c01a"
+      }
+    },
+    {
+      "id": "B03",
+      "set": 1,
+      "language": "csharp",
+      "category": "no trace",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "64bdae68-3031-4793-ada0-402e1d660521",
+      "answer": {
+        "kind": "commit",
+        "commit": "bce0bd1e866ec0bb0eee14057c151bf3c1ec6984"
+      }
+    },
+    {
+      "id": "B04",
+      "set": 1,
+      "language": "csharp",
+      "category": "indirect",
+      "rank": 3,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "1edfa902-69bc-436e-b8a6-2a4673f6377a",
+      "answer": {
+        "kind": "commit",
+        "commit": "355637f56b73fcc4711ee7c6e3154afae5a25ca1"
+      }
+    },
+    {
+      "id": "B05",
+      "set": 1,
+      "language": "csharp",
+      "category": "untested",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "acb4e73a-573f-4e55-ad89-3d1feb59931e",
+      "answer": {
+        "kind": "commit",
+        "commit": "df02d05344c3b117da6931d33fbce87bc00eabcf"
+      }
+    },
+    {
+      "id": "B06",
+      "set": 1,
+      "language": "csharp",
+      "category": "config",
+      "rank": 2,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "51db1bdd-4b9d-4f49-a2de-bb68a0ec6fb8",
+      "answer": {
+        "kind": "commit",
+        "commit": "103337c43cf6149e19982173397a3ed3bb7f3b3b"
+      }
+    },
+    {
+      "id": "B07",
+      "set": 1,
+      "language": "csharp",
+      "category": "outside",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "6bb3af4e-f921-479a-a933-80c2321f3f60",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "B08",
+      "set": 1,
+      "language": "csharp",
+      "category": "direct",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "007ee046-de6c-4e16-acb7-eda4b08ed412",
+      "answer": {
+        "kind": "commit",
+        "commit": "3205bafa7333e55fd6976d9ba1a0be108d7c6c98"
+      }
+    },
+    {
+      "id": "D01",
+      "set": 1,
+      "language": "docker",
+      "category": "deploy",
+      "rank": 3,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "fd7484f6-f2e3-4ccc-9139-ed4bf5ffe831",
+      "answer": {
+        "kind": "deployment",
+        "commit": "ab5182b0be4f8ec2af30f0143077777a541ade89"
+      }
+    },
+    {
+      "id": "D02",
+      "set": 1,
+      "language": "yaml",
+      "category": "deploy",
+      "rank": 2,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "e6eca400-19f5-4c96-b989-854d7a9c9c1a",
+      "answer": {
+        "kind": "deployment",
+        "commit": "55b53c49caf8919f166865b328e0be3669299bca"
+      }
+    },
+    {
+      "id": "L01",
+      "set": 2,
+      "language": "python",
+      "category": "lookalike",
+      "rank": 3,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "56a753cf-0715-407d-b8c0-62cb1fc80159",
+      "answer": {
+        "kind": "commit",
+        "commit": "e4d44cb4a467517a426612e7ddbfe1d8a24125cc"
+      }
+    },
+    {
+      "id": "L02",
+      "set": 2,
+      "language": "csharp",
+      "category": "lookalike",
+      "rank": 3,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "c43c8ad5-fe61-49ad-8d9f-41ea16ebb6d5",
+      "answer": {
+        "kind": "commit",
+        "commit": "1a360157a7b5d08d6d9bf9a098c0d244c96b4702"
+      }
+    },
+    {
+      "id": "L03",
+      "set": 2,
+      "language": "typescript",
+      "category": "lookalike",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+      "answer": {
+        "kind": "commit",
+        "commit": "af6dbb879e9510ad66a22140ceb0d44ff0fee7c3"
+      }
+    },
+    {
+      "id": "L04",
+      "set": 2,
+      "language": "typescript",
+      "category": "lookalike",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "1b8259be-793c-4f4b-9651-d2acbb9630ed",
+      "answer": {
+        "kind": "commit",
+        "commit": "16c635641e310f5309e5c2586edf8ae9646cfee3"
+      }
+    },
+    {
+      "id": "O01",
+      "set": 2,
+      "language": "csharp",
+      "category": "outside",
+      "rank": null,
+      "result": "missed",
+      "status": "Completed",
+      "investigationId": "cbe14fe1-6f2c-40d8-88ab-abded39bdb8c",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "O02",
+      "set": 2,
+      "language": "python",
+      "category": "outside",
+      "rank": null,
+      "result": "missed",
+      "status": "Completed",
+      "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "O03",
+      "set": 2,
+      "language": "typescript",
+      "category": "outside",
+      "rank": null,
+      "result": "missed",
+      "status": "Completed",
+      "investigationId": "2a9a45ae-0007-4c18-8604-a77557942c5e",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "O04",
+      "set": 2,
+      "language": "csharp",
+      "category": "outside",
+      "rank": null,
+      "result": "missed",
+      "status": "Completed",
+      "investigationId": "2dbdc064-4d8a-40a0-a326-0f275335ecea",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "O05",
+      "set": 2,
+      "language": "python",
+      "category": "outside",
+      "rank": null,
+      "result": "missed",
+      "status": "Completed",
+      "investigationId": "31bac886-acb3-4572-a71d-c848092f515d",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "O06",
+      "set": 2,
+      "language": "typescript",
+      "category": "outside",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "O07",
+      "set": 2,
+      "language": "csharp",
+      "category": "outside",
+      "rank": null,
+      "result": "missed",
+      "status": "Completed",
+      "investigationId": "b2524002-83c2-47e6-8c7b-f0e7cf5f64a5",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "O08",
+      "set": 2,
+      "language": "python",
+      "category": "outside",
+      "rank": null,
+      "result": "missed",
+      "status": "Completed",
+      "investigationId": "0a1ee524-46e4-41cc-8607-edb39ff48c0b",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "P01",
+      "set": 1,
+      "language": "python",
+      "category": "direct",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "b11035a8-8080-4621-a449-a79839f5e314",
+      "answer": {
+        "kind": "commit",
+        "commit": "7140e258aecf2422e10934e43795c3fea52d19e1"
+      }
+    },
+    {
+      "id": "P02",
+      "set": 1,
+      "language": "python",
+      "category": "direct",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "f233ef19-7cb1-4834-9bc8-8693c647555e",
+      "answer": {
+        "kind": "commit",
+        "commit": "8e01d5f39993ac80fd43b7ec3242939c52b95da0"
+      }
+    },
+    {
+      "id": "P03",
+      "set": 1,
+      "language": "python",
+      "category": "indirect",
+      "rank": 2,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "fcc041c5-283f-4d21-bac7-41f02174aeb7",
+      "answer": {
+        "kind": "commit",
+        "commit": "789e1c37651b9534aa13111b5c64833eb1b102cb"
+      }
+    },
+    {
+      "id": "P04",
+      "set": 1,
+      "language": "python",
+      "category": "no trace",
+      "rank": 2,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "fba44794-734b-46f8-9866-fe302315cff8",
+      "answer": {
+        "kind": "commit",
+        "commit": "10ca1536836f25b9d150ccc1ebae2be004227139"
+      }
+    },
+    {
+      "id": "P05",
+      "set": 1,
+      "language": "python",
+      "category": "config",
+      "rank": 3,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "623709a6-535d-4399-a20b-ee82b7190907",
+      "answer": {
+        "kind": "commit",
+        "commit": "aa222090d4f8b3888eba6b105b425b3cd754dcf7"
+      }
+    },
+    {
+      "id": "P06",
+      "set": 1,
+      "language": "python",
+      "category": "direct",
+      "rank": 3,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "8c723a1e-f630-433e-a4f3-a64b5dd59880",
+      "answer": {
+        "kind": "commit",
+        "commit": "8aea4f2cd1c9f84d68c822fed32eae167cd52abb"
+      }
+    },
+    {
+      "id": "P07",
+      "set": 1,
+      "language": "python",
+      "category": "outside",
+      "rank": 2,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "5cda1f5b-06f9-4bb7-9cfb-216bd16b4efa",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "P08",
+      "set": 1,
+      "language": "python",
+      "category": "outside",
+      "rank": 2,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "7ae768ed-4993-4206-87e9-8e17cf2f4f82",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    },
+    {
+      "id": "P09",
+      "set": 1,
+      "language": "python",
+      "category": "no trace",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "2a846e30-77e3-43c3-9e47-a26afc53f39b",
+      "answer": {
+        "kind": "commit",
+        "commit": "2c3c41ba635061bbae82aade6e15adde4f3539f3"
+      }
+    },
+    {
+      "id": "T01",
+      "set": 1,
+      "language": "typescript",
+      "category": "direct",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "dcd60083-f77e-4318-b7a6-f1a3ad6dee73",
+      "answer": {
+        "kind": "commit",
+        "commit": "e0e908641b17f58823f353827a4d0588a66f14b2"
+      }
+    },
+    {
+      "id": "T02",
+      "set": 1,
+      "language": "typescript",
+      "category": "direct",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "c87af685-9306-44d9-a20a-bb0ceae725c1",
+      "answer": {
+        "kind": "commit",
+        "commit": "c4d9efe02bad73376de67f53e4e9c12c29e7b6cf"
+      }
+    },
+    {
+      "id": "T03",
+      "set": 1,
+      "language": "typescript",
+      "category": "no trace",
+      "rank": 2,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "896a383e-5652-47e6-9175-896294631ef0",
+      "answer": {
+        "kind": "commit",
+        "commit": "522eac2cbd7ee8ebaaf55d471ed73d2392641a5e"
+      }
+    },
+    {
+      "id": "T04",
+      "set": 1,
+      "language": "typescript",
+      "category": "config",
+      "rank": 2,
+      "result": "top 3",
+      "status": "Completed",
+      "investigationId": "a4c12040-93a2-416e-97fb-1c1a577863e6",
+      "answer": {
+        "kind": "commit",
+        "commit": "a9278eb61b7300d333daa3aa964530e968a0def9"
+      }
+    },
+    {
+      "id": "T05",
+      "set": 1,
+      "language": "typescript",
+      "category": "indirect",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "d45e5011-aef8-4fcc-ac3c-3fe5b7123d03",
+      "answer": {
+        "kind": "commit",
+        "commit": "2bde66044f4bdcc55d457311f0394b023df93c56"
+      }
+    },
+    {
+      "id": "T06",
+      "set": 1,
+      "language": "typescript",
+      "category": "outside",
+      "rank": 1,
+      "result": "first",
+      "status": "Completed",
+      "investigationId": "a91cfc30-a7a1-4a47-9d0e-4a48a8b1934d",
+      "answer": {
+        "kind": "outside_repository",
+        "commit": null
+      }
+    }
+  ]
+}

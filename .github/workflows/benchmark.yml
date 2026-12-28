@@ -1,6 +1,6 @@
 name: Benchmark
 
-# Investigates the 25 benchmark incidents (docs/benchmark.md) on a throwaway stack and uploads the results and
+# Investigates the 37 benchmark incidents, in two sets (docs/benchmark.md), on a throwaway stack and uploads the results and
 # transcripts. It measures and never fails on misses: the job fails only when the run itself cannot complete.
 on:
   workflow_dispatch:

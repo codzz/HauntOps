@@ -1,0 +1,96 @@
+[
+  {
+    "id": "930f3108-a870-40cf-9b63-f2f960a48bb0",
+    "investigationId": "c43c8ad5-fe61-49ad-8d9f-41ea16ebb6d5",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit bfcd72e048 changed Reporting.Data.OrderStore.Find, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.15,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.75 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.15.",
+    "status": "Proposed",
+    "affectedServices": [
+      "reporting"
+    ],
+    "verificationPlan": [
+      "Review the diff of bfcd72e048 for Reporting.Data.OrderStore.Find.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure."
+    ],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "4b20386e-0df9-4c36-82ff-6b3b61eb51a8",
+      "50da195d-e0a3-451e-ac8d-294795e820ba",
+      "a07f031c-4b62-4498-b256-f1ec467ba9b9",
+      "e5afff39-c0c9-48d1-9bee-25235e1b9c07"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "fa83ec48-bf6e-4adb-89c2-9c092199b4f9",
+    "investigationId": "c43c8ad5-fe61-49ad-8d9f-41ea16ebb6d5",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: the database was unavailable or did not answer. The log says: \"Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\".",
+    "investigativeScore": 0.8,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer) + 0.25 (Analyzer). Score = 0.80.",
+    "status": "Challenged",
+    "affectedServices": [
+      "reporting"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "a07f031c-4b62-4498-b256-f1ec467ba9b9",
+      "7a41ae4f-b4e4-4a30-b96f-5707a484e4c2"
+    ],
+    "contradictingEvidenceIds": [
+      "50da195d-e0a3-451e-ac8d-294795e820ba",
+      "b449ea8e-8625-4634-9e7e-7fe943d4bc59"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "d52aca4a-d656-4bd7-93bf-6e8b1eceb213",
+    "investigationId": "c43c8ad5-fe61-49ad-8d9f-41ea16ebb6d5",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 1a360157a7 (\"Stream large reports\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.1,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer) + 0.25 (Analyzer). Score = -0.10.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 1a360157a7 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "c4f094b4-401d-4502-a052-9f0731786db7"
+    ],
+    "contradictingEvidenceIds": [
+      "50da195d-e0a3-451e-ac8d-294795e820ba",
+      "b449ea8e-8625-4634-9e7e-7fe943d4bc59"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

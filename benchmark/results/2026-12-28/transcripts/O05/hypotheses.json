@@ -1,0 +1,29 @@
+[
+  {
+    "id": "dc1e0141-1a26-4fe5-b447-5ff80db925c4",
+    "investigationId": "31bac886-acb3-4572-a71d-c848092f515d",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit 5d81f5c6a0 (\"Show the total on the order page\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 5d81f5c6a0 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "de925a53-79c8-4f36-9bb9-53b71062cd3c"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]
