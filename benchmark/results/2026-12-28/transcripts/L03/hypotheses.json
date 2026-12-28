@@ -1,0 +1,62 @@
+[
+  {
+    "id": "40cbc00d-52ab-4625-b091-1a5e7e9cf76b",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit af6dbb879e changed makeThumbnail, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "media"
+    ],
+    "verificationPlan": [
+      "Review the diff of af6dbb879e for makeThumbnail.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "e7c83eda-0696-42f1-9924-4a866022f007",
+      "547475dd-e1f1-4f2a-aa8f-f446d329d71a",
+      "ee440ca8-8f10-456b-9e2b-33ec2d479705",
+      "ece9876f-faf3-4cac-8bc4-4048b78c1dfa"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "47a3df54-bfde-4674-a4b6-13762d9c4b26",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a disk or storage quota was full. The log says: \"Error: ENOSPC: no space left on device, write\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "media"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "ee440ca8-8f10-456b-9e2b-33ec2d479705",
+      "aec3d3fc-6395-4a82-ac23-7f3c5882a928"
+    ],
+    "contradictingEvidenceIds": [
+      "547475dd-e1f1-4f2a-aa8f-f446d329d71a"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

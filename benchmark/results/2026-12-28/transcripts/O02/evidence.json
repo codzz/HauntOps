@@ -1,0 +1,297 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "97070e82-5a3b-4d30-8c99-74bd1ecd3e2c",
+    "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/4b3d08a2-bc44-44be-b1d3-08cc8b5d0f97",
+    "title": "62 records from stock-sync: \"Stock sync failed Traceback (most recent call last): File <str>, line <n>, in sync_stock raise SupplierError(f<str>) st\u2026\"",
+    "summary": "62 records at level error from stock-sync between 2026-12-02T07:28:17+00:00 and 2026-12-02T08:29:54+00:00. Message pattern: Stock sync failed Traceback (most recent call last): File <str>, line <n>, in sync_stock raise SupplierError(f<str>) stocksync.sync.SupplierError: supplier API answered <n> Unauthorized",
+    "occurredAt": "2026-12-02T07:28:17.797+00:00",
+    "collectedAt": "2026-12-28T16:21:19.470596+00:00",
+    "excerpt": "2026-12-02T07:28:17+00:00 ERROR stock-sync [req-000209] Stock sync failed\nTraceback (most recent call last):\n  File \"/srv/app/stocksync/sync.py\", line 13, in sync_stock\n    raise SupplierError(f\"supplier API answered {response.status_code} {response.reason_phrase}\")\nstocksync.sync.SupplierError: supplier API answered 401 Unauthorized\n2026-12-02T07:29:48+00:00 ERROR stock-sync [req-000210] Stock sync failed\nTraceback (most recent call last):\n  File \"/srv/app/stocksync/sync.py\", line 13, in sync_stock\n    raise SupplierError(f\"supplier API answered {response.status_code} {response.reason_phrase}\")\nstocksync.sync.SupplierError: supplier API answered 401 Unauthorized\n2026-12-02T07:30:31+00:00 ERROR stock-sync [req-000211] Stock sync failed\nTraceback (most recent call last):\n  File \"/srv/app/stocksync/sync.py\", line 13, in sync_stock\n    raise SupplierError(f\"supplier API answered {response.status_code} {response.reason_phrase}\")\nstocksync.sync.SupplierError: supplier API answered 401 Unauthorized\n2026-12-02T07:31:07+00:00 ERROR stock-sync [req-000212] Stock sync failed\nTraceback (most recent call last):\n  File \"/srv/app/stocksync/sync.py\", line 13, in sync_stock\n    raise SupplierError(f\"supplier API answered {response.status_code} {response.reason_phrase}\")\nstocksync.sync.SupplierError: supplier API answered 401 Unauthorized\n... 57 more records ...\n2026-12-02T08:29:54+00:00 ERROR stock-sync [req-000270] Stock sync failed\nTraceback (most recent call last):\n  File \"/srv/app/stocksync/sync.py\", line 13, in sync_stock\n    raise SupplierError(f\"supplier API answered {response.status_code} {response.reason_phrase}\")\nstocksync.sync.SupplierError: supplier API answered 401 Unauthorized",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Stock sync failed Traceback (most recent call last): File <str>, line <n>, in sync_stock raise SupplierError(f<str>) stocksync.sync.SupplierError: supplier API answered <n> Unauthorized",
+      "service": "stock-sync",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-02T08:29:54+00:00",
+      "firstSeen": "2026-12-02T07:28:17+00:00",
+      "recordIds": [
+        "4b3d08a2-bc44-44be-b1d3-08cc8b5d0f97",
+        "214babad-7a85-442e-bc01-929b0efc4f55",
+        "f2d520d4-c966-488c-800d-e59df1df7821",
+        "58329896-a68b-42a4-9c90-adb14fce2103",
+        "c38aab5a-c122-4ded-9947-eadcd342f42a",
+        "dffff872-5596-46e4-bbd0-08973969c492",
+        "cd204436-471c-43da-a77a-6bbb82aff049",
+        "bcb39d2d-ccb7-4821-b621-e8d71e362c39",
+        "c44ea6ad-19a9-461d-9112-a31a8a717106",
+        "f550141d-50d8-4b8c-b371-818a40e8604c",
+        "12f8821c-0742-4ff0-832a-ec03ae674068",
+        "abd33e0b-b0a1-4201-86cb-ffc00d446106",
+        "fb432402-bece-40ff-839d-3cd7159b4b81",
+        "4aae2598-1e6a-49a4-9f2e-c8822b8e872e",
+        "d4df5a59-d9e4-465e-8391-a35327d3bb61",
+        "aa80bc4c-d99d-468f-93ee-057b4ec515a2",
+        "a41e71ab-ed04-41e8-bc7b-db3ca7556ba3",
+        "c1f2015d-7f93-4734-8b77-3ba146185c01",
+        "f9ae14b4-de13-4539-92f0-4880f83e8e03",
+        "8d69526d-f4dd-4d63-8177-5c8e3c58a431"
+      ],
+      "requestIds": [
+        "req-000209",
+        "req-000210",
+        "req-000211",
+        "req-000212",
+        "req-000213",
+        "req-000214",
+        "req-000215",
+        "req-000216",
+        "req-000217",
+        "req-000218"
+      ],
+      "recordCount": 62,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f3e083ee-0ca8-48c2-8c94-21064db348d8",
+    "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/a5d16ef2-cf55-4d73-aa03-6097ea8286b0",
+    "title": "62 records from stock-sync: \"POST /sync <n> <n>ms\"",
+    "summary": "62 records at level error from stock-sync between 2026-12-02T07:28:17+00:00 and 2026-12-02T08:29:54+00:00. Message pattern: POST /sync <n> <n>ms",
+    "occurredAt": "2026-12-02T07:28:17.985+00:00",
+    "collectedAt": "2026-12-28T16:21:19.470596+00:00",
+    "excerpt": "2026-12-02T07:28:17+00:00 ERROR stock-sync [req-000209] POST /sync 500 188ms\n2026-12-02T07:29:48+00:00 ERROR stock-sync [req-000210] POST /sync 500 179ms\n2026-12-02T07:30:31+00:00 ERROR stock-sync [req-000211] POST /sync 500 101ms\n2026-12-02T07:31:08+00:00 ERROR stock-sync [req-000212] POST /sync 500 139ms\n... 57 more records ...\n2026-12-02T08:29:54+00:00 ERROR stock-sync [req-000270] POST /sync 500 200ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /sync <n> <n>ms",
+      "service": "stock-sync",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-02T08:29:54+00:00",
+      "firstSeen": "2026-12-02T07:28:17+00:00",
+      "recordIds": [
+        "a5d16ef2-cf55-4d73-aa03-6097ea8286b0",
+        "9629032f-022e-4195-9d61-0481794b4c6c",
+        "1b40b302-2ce9-48dd-a104-efc7a3442f5d",
+        "2a7ebefe-89eb-4784-9265-a74504fc79fe",
+        "ff358f7a-eb0a-4da7-ab0d-9bea21ea84b5",
+        "d0d884cb-ce4b-40e4-abfc-0e14564502e3",
+        "7b58dfe0-cbac-424c-980e-c22a6207935e",
+        "8f012d4f-5f77-456a-9461-656452bc30c9",
+        "1b95fc6e-cb91-44c5-83a4-5343d8fff502",
+        "837e79da-b085-4b69-aaca-74e62c1dff19",
+        "b041bc82-90b7-4931-b2c1-8699c7076b48",
+        "9af0285d-8fa3-4c27-a4c8-fdc856b6f829",
+        "9b3626db-7bd3-44c1-a863-aa97d89e760a",
+        "09b002a5-c1f9-4dfd-aec8-2b8cae4c3df7",
+        "bfbe7a9e-9c54-4a60-bae4-38a6591305a8",
+        "ab87bf2d-1abf-48f3-a6a2-e98690b2891c",
+        "4e42dd47-1511-4357-ac7e-e44a8891b13f",
+        "a122f4ee-0973-4ece-8b15-32bc563dfe94",
+        "65b6b227-e60c-41da-bd03-deadccba2932",
+        "1214b8f5-732b-4374-b53c-33af10833be8"
+      ],
+      "requestIds": [
+        "req-000209",
+        "req-000210",
+        "req-000211",
+        "req-000212",
+        "req-000213",
+        "req-000214",
+        "req-000215",
+        "req-000216",
+        "req-000217",
+        "req-000218"
+      ],
+      "recordCount": 62,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d9f30060-a877-4407-b125-6af8baf27413",
+    "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:o02@e412fab5e5773194872cf1cb50eedd163d69d17e:stocksync/sync.py#L8-L15",
+    "title": "Stack frame maps to stocksync.sync.sync_stock (stocksync/sync.py:8)",
+    "summary": "Line 13 of stocksync/sync.py is inside stocksync.sync.sync_stock. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-28T16:21:19.506166+00:00",
+    "excerpt": "File \"/srv/app/stocksync/sync.py\", line 13, in sync_stock",
+    "metadata": {
+      "rank": 0,
+      "commit": "e412fab5e5773194872cf1cb50eedd163d69d17e",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 13 of stocksync/sync.py is inside stocksync.sync.sync_stock.",
+        "frame": {
+          "raw": "File \"/srv/app/stocksync/sync.py\", line 13, in sync_stock",
+          "line": 13,
+          "path": "/srv/app/stocksync/sync.py",
+          "symbol": "sync_stock",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "sync_stock",
+          "path": "stocksync/sync.py",
+          "endLine": 15,
+          "language": "Python",
+          "container": "stocksync.sync",
+          "startLine": 8,
+          "qualifiedName": "stocksync.sync.sync_stock"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "97070e82-5a3b-4d30-8c99-74bd1ecd3e2c"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "136de2c2-a05f-463d-be8a-0ae05be6c345",
+    "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:o02@e412fab5e5773194872cf1cb50eedd163d69d17e:stocksync/sync.py#L8-L15",
+    "title": "Source of stocksync.sync.sync_stock at e412fab5e5",
+    "summary": "function stocksync.sync.sync_stock in stocksync/sync.py, lines 8-15.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-28T16:21:19.506166+00:00",
+    "excerpt": "    8  def sync_stock(base_url: str, key: str, skus: list[str]) -> dict[str, int]:\n    9      levels = {}\n   10      for sku in sorted(set(skus)):\n   11          response = httpx.get(f\"{base_url}/levels/{sku}\", headers={\"X-Api-Key\": [REDACTED:assignment]}, timeout=10)\n   12          if response.status_code != 200:\n   13              raise SupplierError(f\"supplier API answered {response.status_code} {response.reason_phrase}\")\n   14          levels[sku] = int(response.json()[\"level\"])\n   15      return levels",
+    "metadata": {
+      "rank": 1,
+      "commit": "e412fab5e5773194872cf1cb50eedd163d69d17e",
+      "symbol": {
+        "kind": "function",
+        "name": "sync_stock",
+        "path": "stocksync/sync.py",
+        "endLine": 15,
+        "language": "Python",
+        "container": "stocksync.sync",
+        "startLine": 8,
+        "qualifiedName": "stocksync.sync.sync_stock"
+      },
+      "changedBy": [
+        "e412fab5e5773194872cf1cb50eedd163d69d17e"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "db9da57a-f0f1-4818-a6f1-1a4cb2c02c63",
+    "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:o02@e412fab5e5773194872cf1cb50eedd163d69d17e",
+    "title": "Commit e412fab5e5: Ask for each SKU once",
+    "summary": "Committed 2026-12-02T06:10:00+00:00 (80 minutes before the incident start) by Dana Ops. Changed 1 file(s): stocksync/sync.py. Changes lines inside stocksync.sync.sync_stock, named by stack frames in the logs.",
+    "occurredAt": "2026-12-02T06:10:00+00:00",
+    "collectedAt": "2026-12-28T16:21:19.506166+00:00",
+    "excerpt": "diff --git a/stocksync/sync.py b/stocksync/sync.py\nindex 64f9c92..a113b26 100644\n--- a/stocksync/sync.py\n+++ b/stocksync/sync.py\n@@ -7,7 +7,7 @@ class SupplierError(Exception):\n \n def sync_stock(base_url: str, key: str, skus: list[str]) -> dict[str, int]:\n     levels = {}\n-    for sku in skus:\n+    for sku in sorted(set(skus)):\n         response = httpx.get(f\"{base_url}/levels/{sku}\", headers={\"X-Api-Key\": [REDACTED:assignment]}, timeout=10)\n         if response.status_code != 200:\n             raise SupplierError(f\"supplier API answered {response.status_code} {response.reason_phrase}\")\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "e412fab5e5773194872cf1cb50eedd163d69d17e",
+      "parents": [
+        "e0d136924fa96e6ccf34a189beb437a4da8ace60"
+      ],
+      "committedAt": "2026-12-02T06:10:00+00:00",
+      "filesChanged": [
+        "stocksync/sync.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "stocksync.sync.sync_stock"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8125e8e4-e3c7-4f9f-8d17-ad14ec1712e7",
+    "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/c5e5bdfe-dfa5-4609-a514-3cf8163fce87",
+    "title": "Tests pass at e412fab5e5 and at its parent",
+    "summary": "pytest on the repository root. Suspect e412fab5e5: 1 passed, 0 failed, 0 skipped. Parent e0d136924f: 1 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-28T16:21:25.079344+00:00",
+    "excerpt": ".                                                                        [100%]\n1 passed in 0.03s\n",
+    "metadata": {
+      "plan": "pytest detected in pyproject.toml (dependency pytest)",
+      "rank": 0,
+      "runner": "pytest",
+      "target": "",
+      "outcome": "both_pass",
+      "testRunIds": [
+        "c5e5bdfe-dfa5-4609-a514-3cf8163fce87",
+        "2293c70d-a924-481a-9282-ef90e0c4b321"
+      ],
+      "newlyFailing": [],
+      "parentCommit": "e0d136924fa96e6ccf34a189beb437a4da8ace60",
+      "suspectCommit": "e412fab5e5773194872cf1cb50eedd163d69d17e",
+      "failedAtSuspect": []
+    },
+    "reliability": 0.7,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a0c8222a-5062-4785-bcbc-692763b90488",
+    "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from stock-sync in the 24 hours before commit e412fab5e5",
+    "summary": "130 records from stock-sync exist between 2026-12-01T06:10:00+00:00 and 2026-12-02T06:10:00+00:00; 0 match the error pattern \"Stock sync failed Traceback (most recent call last): File <str>, line <n>, in sync_stock raise SupplierError(f<str>) stocksync.sync.SupplierError: supplier API answered <n> Unauthorized\".",
+    "occurredAt": "2026-12-02T06:10:00+00:00",
+    "collectedAt": "2026-12-28T16:21:25.086401+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "e412fab5e5773194872cf1cb50eedd163d69d17e",
+      "pattern": "Stock sync failed Traceback (most recent call last): File <str>, line <n>, in sync_stock raise SupplierError(f<str>) stocksync.sync.SupplierError: supplier API answered <n> Unauthorized",
+      "service": "stock-sync",
+      "windowEnd": "2026-12-02T06:10:00+00:00",
+      "windowStart": "2026-12-01T06:10:00+00:00",
+      "recordsInWindow": 130,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

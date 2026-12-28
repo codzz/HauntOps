@@ -1,0 +1,411 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "815a04ab-612d-4015-89db-b5dc56f4b236",
+    "sequence": 13,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "investigation.queued",
+    "payload": {
+      "jobId": "e6d883de-41ec-4c5c-8cc9-487bec5a8f42",
+      "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263"
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:19:39.445759+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f61f719d-7abf-4a84-9631-636d9861bbe9",
+    "sequence": 266,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "investigation.started",
+    "payload": {
+      "attempt": 1,
+      "modelMode": "replay",
+      "maxAttempts": 3
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.458259+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0c3153e1-e38a-4048-a8e0-7a75b82e0fe2",
+    "sequence": 267,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.started",
+    "payload": {
+      "agent": "triage",
+      "attempt": 1,
+      "agentRunId": "d0f17aa4-5f6f-47f8-9d9d-5f0cb5607e7f"
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.473964+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "5c5066e2-16c9-4abd-b694-00e6f916152b",
+    "sequence": 268,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.unavailable",
+    "payload": {
+      "agent": "triage",
+      "status": "unavailable",
+      "summary": "Triage could not use a model, so only facts derived from the incident record are reported.",
+      "agentRunId": "d0f17aa4-5f6f-47f8-9d9d-5f0cb5607e7f",
+      "limitations": [
+        "No recorded model run matches this triage input (request key 6911f75966dc). Replay mode never calls a model, so no model output is available. Record a run in live mode or configure a live model."
+      ],
+      "modelOrigin": null,
+      "evidenceCount": 0,
+      "missingInformation": [
+        "No affected service was specified on the incident."
+      ]
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.477445+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8cccd6e3-0327-4fd5-931c-27f2811659d4",
+    "sequence": 269,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.started",
+    "payload": {
+      "agent": "log_investigator",
+      "attempt": 1,
+      "agentRunId": "69d7d531-d351-4f9a-b493-af044cf79987"
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.479409+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "7868d1d9-9418-4f7b-9a8f-0f38e206657c",
+    "sequence": 270,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.completed",
+    "payload": {
+      "agent": "log_investigator",
+      "status": "completed",
+      "summary": "Scanned 444 log records from 1 services between 2026-12-12T14:30:00+00:00 and 2026-12-12T17:30:00+00:00. Found 208 error records in 2 patterns.",
+      "agentRunId": "69d7d531-d351-4f9a-b493-af044cf79987",
+      "limitations": [
+        "Only error and fatal records are grouped. Warnings and slow requests are not analysed as errors."
+      ],
+      "modelOrigin": null,
+      "evidenceCount": 2,
+      "missingInformation": [
+        "No log record mentions a deployment or release in the window; the deployment investigator reads CI/CD records."
+      ]
+    },
+    "origin": "Demo",
+    "createdAt": "2026-12-28T16:21:08.499852+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "46ca65f0-1f2a-42d6-bcae-18560ab38ec2",
+    "sequence": 271,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.started",
+    "payload": {
+      "agent": "metrics_investigator",
+      "attempt": 1,
+      "agentRunId": "d6766dc4-51c1-4172-bdaf-4501889890e3"
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.504214+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "77ccfcc0-8b02-4be5-a0da-d01e6a4e7bee",
+    "sequence": 272,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.unavailable",
+    "payload": {
+      "agent": "metrics_investigator",
+      "status": "unavailable",
+      "summary": "No metrics were read.",
+      "agentRunId": "d6766dc4-51c1-4172-bdaf-4501889890e3",
+      "limitations": [
+        "No Prometheus is connected to this project. Connect it on the Integrations page to compare metrics with the incident time."
+      ],
+      "modelOrigin": null,
+      "evidenceCount": 0,
+      "missingInformation": [
+        "Metrics (error rate, latency, saturation) for the affected services."
+      ]
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.505957+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "1c1e1ab3-61f0-40e4-97b5-d0935e6bcd7a",
+    "sequence": 273,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.started",
+    "payload": {
+      "agent": "deployment_investigator",
+      "attempt": 1,
+      "agentRunId": "7c067dfa-b25c-46c3-b04f-54efb19f8e48"
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.507558+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d34094a5-f242-4eba-a04d-8447f3ff0f2b",
+    "sequence": 274,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.unavailable",
+    "payload": {
+      "agent": "deployment_investigator",
+      "status": "unavailable",
+      "summary": "No deployment records were read.",
+      "agentRunId": "7c067dfa-b25c-46c3-b04f-54efb19f8e48",
+      "limitations": [
+        "No CI/CD source is connected to this project. Connect GitHub Actions, GitLab CI, Azure Pipelines or Jenkins on the Integrations page."
+      ],
+      "modelOrigin": null,
+      "evidenceCount": 0,
+      "missingInformation": [
+        "Deployment records (CI/CD) for the day before the incident."
+      ]
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.50943+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "6fc2ffe7-b0aa-4faf-a64c-6b2c179b0b87",
+    "sequence": 275,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.started",
+    "payload": {
+      "agent": "code_investigator",
+      "attempt": 1,
+      "agentRunId": "51864e49-79a3-4ae3-9a47-ccf7cf3051b3"
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.510923+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "54ab7515-67e7-4da7-afb9-6f4d952caa99",
+    "sequence": 276,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.completed",
+    "payload": {
+      "agent": "code_investigator",
+      "status": "completed",
+      "summary": "Examined 1 commit(s) on main from 2026-12-05T16:30:00+00:00 to 2026-12-12T17:30:00+00:00, indexed 2 source file(s), and mapped 1 of 1 stack frame(s) to 1 repository symbol(s).",
+      "agentRunId": "51864e49-79a3-4ae3-9a47-ccf7cf3051b3",
+      "limitations": [
+        "Line ranges of suspect symbols are taken at the head commit. Later commits can shift lines, so a change detected in an older commit is approximate."
+      ],
+      "modelOrigin": null,
+      "evidenceCount": 3,
+      "missingInformation": [
+        "Deployment records are not connected, so it is unknown which of these commits were running at the incident."
+      ]
+    },
+    "origin": "Demo",
+    "createdAt": "2026-12-28T16:21:08.536119+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2190e8e3-45aa-4cf1-a0db-54ce86eb9702",
+    "sequence": 277,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.started",
+    "payload": {
+      "agent": "test_runner",
+      "attempt": 1,
+      "agentRunId": "37cf3d92-3b70-4fb0-bf69-af5e4f6cc275"
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:08.540349+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a3236a6b-4e46-40d7-8785-0ea8cf8f936f",
+    "sequence": 278,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.completed",
+    "payload": {
+      "agent": "test_runner",
+      "status": "completed",
+      "summary": "Ran jest on the repository root at 2 of 2 commit(s). The test runs did not produce comparable results; see the limitations.",
+      "agentRunId": "37cf3d92-3b70-4fb0-bf69-af5e4f6cc275",
+      "limitations": [
+        "Node packages come only from the sandbox's offline npm cache (docs/sandbox.md); the sandbox has no network.",
+        "The repository's Node packages could not be installed offline (not in the offline npm cache: @types/jest). The tests ran with the sandbox's own test tools only, so tests that import other packages fail.",
+        "A Jest test suite failed to run; see the output tail.",
+        "The test tool reported that no tests ran.",
+        "The test tool exited with code 1 without printing a result summary; see the output tail."
+      ],
+      "modelOrigin": null,
+      "evidenceCount": 0,
+      "missingInformation": []
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:13.947732+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4737b8ea-37a3-4b42-8b6a-0bdac6360757",
+    "sequence": 279,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.started",
+    "payload": {
+      "agent": "analyst_critic",
+      "attempt": 1,
+      "agentRunId": "3764265e-5853-46aa-8554-c97b58fabcbf"
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:13.949758+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "89d0c9b2-9162-4e77-8b4b-9cd999774ed4",
+    "sequence": 280,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.completed",
+    "payload": {
+      "agent": "analyst_critic",
+      "status": "completed",
+      "summary": "Formed 2 competing hypothesis(es) from 5 evidence item(s). The leading one scores 3.25 and is proposed.",
+      "agentRunId": "3764265e-5853-46aa-8554-c97b58fabcbf",
+      "limitations": [
+        "Some or all evidence is DEMO DATA from the demo fixtures, not live evidence."
+      ],
+      "modelOrigin": null,
+      "evidenceCount": 1,
+      "missingInformation": [
+        "A test result that reproduces the failure."
+      ]
+    },
+    "origin": "Demo",
+    "createdAt": "2026-12-28T16:21:13.954487+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "763b7fe1-1f1c-4aee-93c1-c4781ac32a24",
+    "sequence": 281,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.started",
+    "payload": {
+      "agent": "report",
+      "attempt": 1,
+      "agentRunId": "5bd30ced-f016-40a8-b005-dbf20a52f602"
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:13.958839+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "7228b38b-6ea3-4044-aed0-5813072049b9",
+    "sequence": 282,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "report.generated",
+    "payload": {
+      "headline": "Leading hypothesis: code change, proposed, investigative score 3.25. Commit af6dbb879e changed makeThumbnail, which the failing requests' stack frames pass through. The change may have introduced the error.",
+      "reportId": "df4338d9-541e-4160-9a7e-8e8826be114b"
+    },
+    "origin": "Demo",
+    "createdAt": "2026-12-28T16:21:13.962432+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f5c8e15c-303b-4cdd-a84a-ea21155f197a",
+    "sequence": 283,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "agent.completed",
+    "payload": {
+      "agent": "report",
+      "status": "completed",
+      "summary": "Report generated with 6 evidence reference(s) and 2 hypothesis(es). Leading hypothesis: code change, proposed, investigative score 3.25. Commit af6dbb879e changed makeThumbnail, which the failing requests' stack frames pass through. The change may have introduced the error.",
+      "agentRunId": "5bd30ced-f016-40a8-b005-dbf20a52f602",
+      "limitations": [
+        "triage: No recorded model run matches this triage input (request key 6911f75966dc). Replay mode never calls a model, so no model output is available. Record a run in live mode or configure a live model.",
+        "log investigator: Only error and fatal records are grouped. Warnings and slow requests are not analysed as errors.",
+        "metrics investigator: No Prometheus is connected to this project. Connect it on the Integrations page to compare metrics with the incident time.",
+        "deployment investigator: No CI/CD source is connected to this project. Connect GitHub Actions, GitLab CI, Azure Pipelines or Jenkins on the Integrations page.",
+        "code investigator: Line ranges of suspect symbols are taken at the head commit. Later commits can shift lines, so a change detected in an older commit is approximate."
+      ],
+      "modelOrigin": null,
+      "evidenceCount": 0,
+      "missingInformation": [
+        "A test run that shows the failure at the commit and its absence before it.",
+        "No affected service was specified on the incident.",
+        "No log record mentions a deployment or release in the window; the deployment investigator reads CI/CD records.",
+        "Metrics (error rate, latency, saturation) for the affected services.",
+        "Deployment records (CI/CD) for the day before the incident."
+      ]
+    },
+    "origin": "Demo",
+    "createdAt": "2026-12-28T16:21:13.962432+00:00"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "6e694d8e-12c9-4980-bc81-022adc7ad801",
+    "sequence": 284,
+    "projectId": "056d1c04-ea90-49b7-b505-5d8c96f675f0",
+    "incidentId": "e370592a-4123-4f50-8d4a-41fa1e2934d9",
+    "investigationId": "7fe39b45-0d3a-4411-a899-52ddd65f7263",
+    "type": "investigation.completed",
+    "payload": {
+      "note": "All investigation stages ran. Stages without a data source say so in their own events.",
+      "stagesRun": [
+        "triage",
+        "log_investigator",
+        "metrics_investigator",
+        "deployment_investigator",
+        "code_investigator",
+        "test_runner",
+        "analyst_critic",
+        "report"
+      ],
+      "stagesNotYetAvailable": []
+    },
+    "origin": "Live",
+    "createdAt": "2026-12-28T16:21:13.965337+00:00"
+  }
+]

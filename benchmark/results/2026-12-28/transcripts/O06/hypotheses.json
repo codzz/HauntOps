@@ -1,0 +1,91 @@
+[
+  {
+    "id": "8f54d211-1fd9-4c98-ab48-321a175f42f7",
+    "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a secure connection to another system could not be set up. The log says: \"Error: certificate has expired\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "checkout-web"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "fbfd2981-2cba-41e6-9edc-d0e2abd4043d",
+      "b973d441-ccfe-4478-93fa-2215048bcdd2"
+    ],
+    "contradictingEvidenceIds": [
+      "4081a358-7a6f-416e-bd67-a7bf93c066f7"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "0caf499e-8c2c-43d6-af16-1fedd91231ca",
+    "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit e4a6bb5101 (\"Offer express delivery\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by e4a6bb5101 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "b1b7c8c1-ecf2-4e84-980b-5a36cded21f1"
+    ],
+    "contradictingEvidenceIds": [
+      "4081a358-7a6f-416e-bd67-a7bf93c066f7"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "ae63c253-7823-4261-a651-4eb91bcf3585",
+    "investigationId": "d371e304-9c92-4959-b965-54ff19d46017",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit fa7f9c40d1 (\"Add gift notes\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by fa7f9c40d1 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "90368dc4-4200-453b-b487-14aa3ad3a4dd"
+    ],
+    "contradictingEvidenceIds": [
+      "4081a358-7a6f-416e-bd67-a7bf93c066f7"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

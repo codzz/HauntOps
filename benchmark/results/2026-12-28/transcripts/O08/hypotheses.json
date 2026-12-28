@@ -1,0 +1,33 @@
+[
+  {
+    "id": "dbac4489-aa58-467a-8f08-06e646bd21b5",
+    "investigationId": "0a1ee524-46e4-41cc-8607-edb39ff48c0b",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": -1.55,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer) + 0.85 (Analyzer) + 0.75 (Analyzer). Score = -1.55.",
+    "status": "Rejected",
+    "affectedServices": [
+      "notifications"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "81904ad4-8cac-4d83-b172-dc58d02627a5"
+    ],
+    "contradictingEvidenceIds": [
+      "3a8ea5b5-5dfd-455d-ac85-32790ff9cb51",
+      "71bb0592-bcff-483b-9487-93c1f29291f0",
+      "c79209e8-e02d-4ebb-a2b3-43bfe8bd044f"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

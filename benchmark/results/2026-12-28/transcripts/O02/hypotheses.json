@@ -1,0 +1,64 @@
+[
+  {
+    "id": "aeb8674e-1d90-4bf6-b800-273c22d75591",
+    "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit e412fab5e5 changed stocksync.sync.sync_stock, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "stock-sync"
+    ],
+    "verificationPlan": [
+      "Review the diff of e412fab5e5 for stocksync.sync.sync_stock.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure."
+    ],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "db9da57a-f0f1-4818-a6f1-1a4cb2c02c63",
+      "d9f30060-a877-4407-b125-6af8baf27413",
+      "97070e82-5a3b-4d30-8c99-74bd1ecd3e2c",
+      "a0c8222a-5062-4785-bcbc-692763b90488"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "49b18585-492d-44d4-86b7-c43cc62ddedc",
+    "investigationId": "1d313cad-16af-4706-8be5-58ed4df865d3",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "stock-sync"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "f3e083ee-0ca8-48c2-8c94-21064db348d8"
+    ],
+    "contradictingEvidenceIds": [
+      "d9f30060-a877-4407-b125-6af8baf27413"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

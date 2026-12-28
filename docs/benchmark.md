@@ -1,8 +1,8 @@
 # Benchmark: does HauntOps find the cause?
 
-This page holds the result of running HauntOps against 25 incidents with a known cause, misses included.
+This page holds the results of running HauntOps against simulated incidents with a known cause, misses included: a first set of 25 and a second set of 12.
 
-**Status: the incident set is frozen, and every published result is below, newest first.** A [second set](#the-second-set-not-run-yet) of 12 incidents is proposed and has not been run. The scenario list was committed before any fixture was built or any investigation was run, so the git history shows the set was not written after seeing the results. If a scenario changes after the first run, the change and the reason go in [Changes to the set](#changes-to-the-set), and both the old and new results stay in this file.
+**Status: the incident set is frozen, and every published result is below, newest first.** The [second set](#the-second-set) was frozen and run on 2026-12-28 and has its own result. The scenario list was committed before any fixture was built or any investigation was run, so the git history shows the set was not written after seeing the results. If a scenario changes after the first run, the change and the reason go in [Changes to the set](#changes-to-the-set), and both the old and new results stay in this file.
 
 Conflict of interest: the people who built HauntOps wrote these scenarios and will grade the runs. That is why every scenario, every transcript and the grader are public, and why one command reproduces a run.
 
@@ -153,9 +153,9 @@ Two earlier runs, before any result was published, are recorded here so the numb
 
 Those two runs ranked five incidents (B03, P04, P05, P09, T03) differently from each other. Each had two hypotheses with the same score, and the order between them depended on the order the evidence arrived in. Commit 7c0f0f4 breaks ties by the most recent commit, then the commit id, a rule chosen before checking which order scores better. The incidents and the grading did not change.
 
-## The second set (not run yet)
+## The second set
 
-**Status: proposed on 2026-12-28 and frozen when this list is merged. Nothing here has been built or run.** The first set showed that HauntOps did not name outside causes. The rules that fixed it were written with those four incidents in view, so the first set can no longer show how well they work on others. These 12 incidents are meant to.
+**Status: frozen on 2026-12-28 (commit e1aa49b) before any of it was built, then built and run once. The result is [below](#result-of-the-second-set).** The first set showed that HauntOps did not name outside causes. The rules that fixed it were written with those four incidents in view, so the first set can no longer show how well they work on others. These 12 incidents are meant to.
 
 Rules for this set, on top of the rules above:
 
@@ -168,20 +168,44 @@ Rules for this set, on top of the rules above:
 
 Categories: **outside** as above, and **lookalike**: the logs show what looks like a failure of another system, but a commit in the repository caused it.
 
-| ID | Lang | Category | What the alert and logs show | The real cause (answer) | Distraction | Cause terms | Pattern expected to match |
-|---|---|---|---|---|---|---|---|
-| O01 | C# | outside | Address lookups fail with `429 Too Many Requests` from the geocoding provider | Outside the repository: the provider lowered the account's quota | A commit changed address formatting an hour earlier | `429`, `Too Many Requests`, `geocoding` | no |
-| O02 | Python | outside | Every stock sync fails with `401 Unauthorized` from the supplier's API | Outside the repository: the supplier revoked the API key | A commit touched the sync module that morning | `401`, `Unauthorized`, `supplier` | no |
-| O03 | TS | outside | Order events are not published: `This server is not the leader for that topic-partition` | Outside the repository: the message broker lost a node | A release 20 minutes earlier | `not the leader`, `broker` | no |
-| O04 | C# | outside | Invoice uploads fail with `AccessDenied` from object storage | Outside the repository: the storage bucket's policy was changed | A commit renamed the invoice files | `AccessDenied`, `Access Denied`, `bucket` | no |
-| O05 | Python | outside | New orders are "not found" for a minute after checkout; warnings that the read replica is 90 seconds behind; no exception | Outside the repository: the database replica lagged | A commit changed the order page | `replica` | no |
-| O06 | TS | outside | Tax calculation fails with `certificate has expired` | Outside the repository: the tax service's certificate expired | Two feature commits in the window | `certificate`, `CERT_HAS_EXPIRED` | yes |
-| O07 | C# | outside | `JsonException: '<' is an invalid start of a value` reading shipping rates | Outside the repository: the carrier answers 200 with an HTML maintenance page | A commit changed the rate model | `maintenance`, `invalid start of a value` | no |
-| O08 | Python | outside | Emails fail with `Temporary failure in name resolution`, while a harmless validation error is logged three times as often | Outside the repository: DNS was failing | The larger, unrelated error group | `name resolution` | yes, but smaller than the noise limit allows |
-| L01 | Python | lookalike | `Connection refused` calling the pricing service | Commit "Read service ports from settings", which swapped two port numbers | A record that the pricing service was released | - | yes |
-| L02 | C# | lookalike | `remaining connection slots are reserved` from the database, growing over an hour | Commit "Stream large reports", which no longer closes its connections | A commit in the failing module that changes only comments | - | yes |
-| L03 | TS | lookalike | `ENOSPC: no space left on device` writing thumbnails | Commit "Keep originals while resizing", which never deletes temporary files | A warning about disk use from the day before | - | yes |
-| L04 | TS | lookalike | The recommendations service answers `503 Service Unavailable` | Commit "Retry recommendations", which retries at once and without a limit | An unrelated release of the web app | - | yes |
+| ID | Lang | Category | What the alert and logs show | The real cause (answer) | Distraction | Cause terms | Pattern expected to match | Result |
+|---|---|---|---|---|---|---|---|---|
+| O01 | C# | outside | Address lookups fail with `429 Too Many Requests` from the geocoding provider | Outside the repository: the provider lowered the account's quota | A commit changed address formatting an hour earlier | `429`, `Too Many Requests`, `geocoding` | no | missed |
+| O02 | Python | outside | Every stock sync fails with `401 Unauthorized` from the supplier's API | Outside the repository: the supplier revoked the API key | A commit touched the sync module that morning | `401`, `Unauthorized`, `supplier` | no | missed |
+| O03 | TS | outside | Order events are not published: `This server is not the leader for that topic-partition` | Outside the repository: the message broker lost a node | A release 20 minutes earlier | `not the leader`, `broker` | no | missed |
+| O04 | C# | outside | Invoice uploads fail with `AccessDenied` from object storage | Outside the repository: the storage bucket's policy was changed | A commit renamed the invoice files | `AccessDenied`, `Access Denied`, `bucket` | no | missed |
+| O05 | Python | outside | New orders are "not found" for a minute after checkout; warnings that the read replica is 90 seconds behind; no exception | Outside the repository: the database replica lagged | A commit changed the order page | `replica` | no | missed |
+| O06 | TS | outside | Tax calculation fails with `certificate has expired` | Outside the repository: the tax service's certificate expired | Two feature commits in the window | `certificate`, `CERT_HAS_EXPIRED` | yes | first |
+| O07 | C# | outside | `JsonException: '<' is an invalid start of a value` reading shipping rates | Outside the repository: the carrier answers 200 with an HTML maintenance page | A commit changed the rate model | `maintenance`, `invalid start of a value` | no | missed |
+| O08 | Python | outside | Emails fail with `Temporary failure in name resolution`, while a harmless validation error is logged three times as often | Outside the repository: DNS was failing | The larger, unrelated error group | `name resolution` | yes, but smaller than the noise limit allows | missed |
+| L01 | Python | lookalike | `Connection refused` calling the pricing service | Commit "Read service ports from settings", which swapped two port numbers | A record that the pricing service was released | - | yes | top 3 (third) |
+| L02 | C# | lookalike | `remaining connection slots are reserved` from the database, growing over an hour | Commit "Stream large reports", which no longer closes its connections | A commit in the failing module that changes only comments | - | yes | top 3 (third) |
+| L03 | TS | lookalike | `ENOSPC: no space left on device` writing thumbnails | Commit "Keep originals while resizing", which never deletes temporary files | A warning about disk use from the day before | - | yes | first |
+| L04 | TS | lookalike | The recommendations service answers `503 Service Unavailable` | Commit "Retry recommendations", which retries at once and without a limit | An unrelated release of the web app | - | yes | first |
+
+### Result of the second set
+
+2026-12-28: HauntOps commit 8cd4bc3 (pull request branch; the analysis code is the same as v0.5.0), replay mode, no model. All 12 investigations completed. This is the first complete run of the set.
+
+| | Incidents | First | Top 3 (second or third) | Missed |
+|---|---|---|---|---|
+| outside | 8 | 1 | 0 | 7 |
+| lookalike | 4 | 2 | 2 | 0 |
+| **All** | **12** | **3** | **2** | **7** |
+
+In the same run the first set gave the same result as on 2026-12-27, incident by incident.
+
+What the result says:
+
+- **HauntOps names an outside cause only when it knows the error text.** It named one of eight. Six misses are errors its patterns do not cover: a quota, a revoked key, a broker without a leader, denied storage access, a lagging replica and an HTML page in place of JSON. The improvement on the first set does not carry over to these.
+- **Noise can hide a known error.** In O08 the failed name lookup matches a pattern, but a harmless error was logged three times as often, so it was not named. HauntOps rejected its only hypothesis there.
+- **Naming an outside cause did not hide the code problem.** In all four lookalikes the faulty commit is still in the top three, and first in two.
+- **Two of those are weaker than "top 3" sounds.** In L02 HauntOps lists the faulty commit third but marks it rejected, with a score of -0.10, because the errors appear in code that commit did not touch. In L01 the faulty commit scores 0.05.
+- **The run exposed a defect.** HauntOps counts the unchanged lines around an edit as changed. In O04 it says a commit changed `Upload` when the commit only changed the method above it, and ranks that commit first. In L02 it does the same for a commit that only added a comment above a method. The defect was left in place for this run and will be fixed separately.
+
+Once HauntOps is changed because of these results, this set can no longer show how well it does on incidents it has not seen, just like the first one.
+
+Results and transcripts: [benchmark/results/2026-12-28](../benchmark/results/2026-12-28/). The first set's transcripts are not repeated there.
 
 ## Changes to the set
 

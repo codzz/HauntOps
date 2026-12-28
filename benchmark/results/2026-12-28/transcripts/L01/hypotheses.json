@@ -1,0 +1,91 @@
+[
+  {
+    "id": "a21476bd-38d6-41bc-8b0a-7b69c8fd29fd",
+    "investigationId": "56a753cf-0715-407d-b8c0-62cb1fc80159",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "quotes"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "945ab9ef-d5da-442e-892f-c9463794386f",
+      "205b0649-1dc5-4449-a767-89327275ebe1"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "5c17e5ff-3b74-4cf2-8ee6-3d137d637820",
+    "investigationId": "56a753cf-0715-407d-b8c0-62cb1fc80159",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a network connection was refused. The log says: \"httpx.ConnectError: [Errno 111] Connection refused\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "quotes"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "205b0649-1dc5-4449-a767-89327275ebe1",
+      "d06bcb58-32c7-4b65-bbbf-b34e9f07cb7f"
+    ],
+    "contradictingEvidenceIds": [
+      "f4894883-2801-488a-b987-b91548a4194e"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "e8edaf42-de75-4eea-9940-965fad941066",
+    "investigationId": "56a753cf-0715-407d-b8c0-62cb1fc80159",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit e4d44cb4a4 (\"Read service ports from settings\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by e4d44cb4a4 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "962a9944-3264-4804-adc2-4f54bda21bf8"
+    ],
+    "contradictingEvidenceIds": [
+      "f4894883-2801-488a-b987-b91548a4194e"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

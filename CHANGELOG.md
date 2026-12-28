@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **A second benchmark set.** 12 new incidents, frozen before they were built: 8 outside failures and 4 code problems that look like one. The 0.5.0 analysis ranked the cause first in 3 and second or third in 2, and missed 7, all of them outside failures. It names an outside cause only when it knows the error text. See docs/benchmark.md.
+
 ## 0.5.0 (2026-12-28)
 
 - **The "outside the repository" hypothesis names what failed.** When the logs report a full disk, a refused connection, an unavailable database or another standard failure of another system, the hypothesis says so, quotes the log line and cites it. Before, it always used the same general wording. In the benchmark, the four outside incidents it missed are now found: 13 first, 12 second or third, none missed. Those incidents were known when the rules were written; docs/benchmark.md says how to read that. See docs/hypotheses.md.
