@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-28)
 
 - **The "outside the repository" hypothesis names what failed.** When the logs report a full disk, a refused connection, an unavailable database or another standard failure of another system, the hypothesis says so, quotes the log line and cites it. Before, it always used the same general wording. In the benchmark, the four outside incidents it missed are now found: 13 first, 12 second or third, none missed. Those incidents were known when the rules were written; docs/benchmark.md says how to read that. See docs/hypotheses.md.
 
