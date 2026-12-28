@@ -46,6 +46,10 @@ public class Project
     public DateTimeOffset? AutoInvestigateSince { get; set; }
     /// <summary>The owner who turned it on; recorded as the requester of automatic investigations.</summary>
     public Guid? AutoInvestigateBy { get; set; }
+    /// <summary>How many automatic investigations may be queued or running at once. Investigations a person starts are never limited.</summary>
+    public int AutoInvestigateLimit { get; set; } = DefaultAutoInvestigateLimit;
+    public const int DefaultAutoInvestigateLimit = 3;
+    public const int MaxAutoInvestigateLimit = 20;
     /// <summary>The model profile this project's investigations use; null uses the installation model.</summary>
     public Guid? ModelProfileId { get; set; }
 }
@@ -91,6 +95,8 @@ public class Incident
     public string? IdempotencyKey { get; set; }
     public DateTimeOffset? ResolvedAt { get; set; }
     public string? ResolutionNote { get; set; }
+    /// <summary>Set when the incident was not investigated automatically: the project's limit that was reached at the time.</summary>
+    public int? AutoInvestigateSkippedAtLimit { get; set; }
 }
 
 public class Investigation
@@ -101,6 +107,8 @@ public class Investigation
     public InvestigationStatus Status { get; set; } = InvestigationStatus.Queued;
     /// <summary>Live when a real model ran, Recorded when a stored model run was replayed.</summary>
     public DataOrigin ModelOrigin { get; set; } = DataOrigin.Recorded;
+    /// <summary>Started by auto-investigate rather than by a person. Only these count towards the project's limit.</summary>
+    public bool Automatic { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? CompletedAt { get; set; }
 }

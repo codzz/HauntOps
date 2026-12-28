@@ -24,7 +24,7 @@ public record IncidentDto(
     Guid Id, Guid ProjectId, string ProjectName, string Title, string Description, IncidentSeverity Severity,
     IncidentStatus Status, string Source, DataOrigin Origin, DateTimeOffset? OccurredAt, DateTimeOffset CreatedAt,
     Guid? ServiceId, string? ServiceName, DateTimeOffset? ResolvedAt, string? ResolutionNote,
-    Guid? AssigneeId = null, string? AssigneeName = null);
+    Guid? AssigneeId = null, string? AssigneeName = null, int? AutoInvestigateSkippedAtLimit = null);
 
 public record IncidentListDto(int Total, IReadOnlyList<IncidentDto> Items);
 
@@ -353,7 +353,7 @@ public static class IncidentEndpoints
         // A reopened incident keeps its last note in the database (and in its history), but only a resolved one shows it.
         return new(i.Id, i.ProjectId, r.ProjectName, i.Title, i.Description, i.Severity, i.Status, i.Source, i.Origin,
             i.OccurredAt, i.CreatedAt, i.ServiceId, r.ServiceName, i.ResolvedAt, i.Status == IncidentStatus.Resolved ? i.ResolutionNote : null,
-            i.AssigneeId, r.AssigneeName);
+            i.AssigneeId, r.AssigneeName, i.AutoInvestigateSkippedAtLimit);
     }
 
     /// <summary>The incidents list filters, shared by the list and its export.</summary>

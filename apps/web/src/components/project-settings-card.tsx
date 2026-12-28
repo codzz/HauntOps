@@ -35,6 +35,7 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
     project.repositoryKind === "GitHubEnterprise" || (project.repositoryKind === "GitLab" && !project.repositoryUrl?.startsWith("https://gitlab.com/"))
       ? (project.repositoryKind as SelfHostedServer) : "");
   const [autoBusy, setAutoBusy] = useState(false);
+  const [autoLimit, setAutoLimit] = useState(String(project.autoInvestigateLimit));
 
   // Saved at once, apart from the form: it is a switch, not a field to edit.
   async function setAuto(on: boolean) {
@@ -49,7 +50,7 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
     }
   }
 
-  const changes: Record<string, string | null> = {};
+  const changes: Record<string, string | number | null> = {};
   if (name.trim() !== project.name) changes.name = name;
   if (description.trim() !== (project.description ?? "")) changes.description = description;
   const serverChanged = needsServerChoice(repositoryUrl) && kindOfUrl(repositoryUrl, server) !== project.repositoryKind;
@@ -58,6 +59,8 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
     changes.repositoryHost = server || null;
   }
   if (defaultBranch.trim() !== project.defaultBranch) changes.defaultBranch = defaultBranch;
+  // An empty or partial number is sent as 0, which the server refuses with a message next to the field.
+  if (autoLimit.trim() !== String(project.autoInvestigateLimit)) changes.autoInvestigateLimit = Number.parseInt(autoLimit, 10) || 0;
   const dirty = Object.keys(changes).length > 0;
 
   async function save(e: React.FormEvent) {
@@ -71,6 +74,7 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
       setName(updated.name);
       setDescription(updated.description ?? "");
       setDefaultBranch(updated.defaultBranch);
+      setAutoLimit(String(updated.autoInvestigateLimit));
       setSaved(true);
       onSaved(updated);
     } catch (err) {
@@ -136,6 +140,17 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
               In live model mode that sends each incident&apos;s text (secrets redacted) to the model, and every investigation runs
               the repository&apos;s tests.
             </p>
+            <div className="space-y-2 pt-2">
+              <Label htmlFor="settings-auto-limit">Automatic investigations at once</Label>
+              <Input id="settings-auto-limit" type="number" min={1} max={20} step={1} className="w-24" value={autoLimit}
+                     onChange={(e) => setAutoLimit(e.target.value)} aria-invalid={!!field("autoInvestigateLimit")}
+                     aria-describedby="settings-auto-limit-help" />
+              {field("autoInvestigateLimit") && <p className="text-sm text-destructive">{field("autoInvestigateLimit")}</p>}
+              <p id="settings-auto-limit-help" className="text-xs text-muted-foreground">
+                From 1 to 20. When this many are queued or running, new incidents are still created but wait for someone to start
+                them. Investigations that people start are never limited. Saved with the button below.
+              </p>
+            </div>
           </div>
           {error && Object.keys(error.fieldErrors).length === 0 && (
             <Alert variant="destructive" role="alert" className="sm:col-span-2"><AlertDescription>{error.message}</AlertDescription></Alert>

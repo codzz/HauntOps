@@ -15,12 +15,13 @@ public record CreateProjectRequest(string? Name, string? Description, string? Re
 
 /// <summary>A null field is left unchanged. An empty repository URL disconnects the repository.</summary>
 public record UpdateProjectRequest(string? Name, string? Description, string? RepositoryUrl, string? DefaultBranch, bool? AutoInvestigate = null,
-    string? RepositoryHost = null);
+    string? RepositoryHost = null, int? AutoInvestigateLimit = null);
 
 public record ProjectDto(
     Guid Id, string Name, string? Description, string? RepositoryUrl, RepositoryKind RepositoryKind, string DefaultBranch,
     DataOrigin Origin, DateTimeOffset? LastDiscoveryAt, DateTimeOffset CreatedAt, int OpenIncidents, ProjectRole? MyRole,
-    IReadOnlyList<string> Languages, bool AutoInvestigate = false, Guid? ModelProfileId = null, string? ModelProfileName = null);
+    IReadOnlyList<string> Languages, bool AutoInvestigate = false, Guid? ModelProfileId = null, string? ModelProfileName = null,
+    int AutoInvestigateLimit = Project.DefaultAutoInvestigateLimit);
 
 public static class ProjectEndpoints
 {
@@ -111,6 +112,8 @@ public static class ProjectEndpoints
             ValidateBranch(request.DefaultBranch, errors);
             var (url, kind, urlError) = await CheckRepositoryAsync(request.RepositoryUrl, request.RepositoryHost, guard, ct);
             if (urlError is not null) errors["repositoryUrl"] = [urlError];
+            if (request.AutoInvestigateLimit is < 1 or > Project.MaxAutoInvestigateLimit)
+                errors["autoInvestigateLimit"] = [$"Choose a number from 1 to {Project.MaxAutoInvestigateLimit}."];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
             var project = await db.Projects.SingleAsync(p => p.Id == id, ct);
@@ -133,6 +136,11 @@ public static class ProjectEndpoints
                 project.AutoInvestigateBy = auto ? userId : null;
                 changed.Add(auto ? "autoInvestigateOn" : "autoInvestigateOff");
             }
+            if (request.AutoInvestigateLimit is { } limit && limit != project.AutoInvestigateLimit)
+            {
+                project.AutoInvestigateLimit = limit;
+                changed.Add("autoInvestigateLimit");
+            }
             List<string> removedIntegrations = [];
             if (request.RepositoryUrl is not null && (url != project.RepositoryUrl || kind != project.RepositoryKind))
             {
@@ -145,7 +153,7 @@ public static class ProjectEndpoints
             if (changed.Count > 0)
             {
                 Audit.Record(db, principal, id, "project.updated", "project", id,
-                    new { changed, project.Name, project.RepositoryUrl, project.DefaultBranch, removedIntegrations });
+                    new { changed, project.Name, project.RepositoryUrl, project.DefaultBranch, project.AutoInvestigateLimit, removedIntegrations });
                 await db.SaveChangesAsync(ct);
             }
 
@@ -180,7 +188,7 @@ public static class ProjectEndpoints
 
     private static ProjectDto ToDto(Project p, int open, ProjectRole? role, string? discoveryResult, string? modelName = null) =>
         new(p.Id, p.Name, p.Description, p.RepositoryUrl, p.RepositoryKind, p.DefaultBranch, p.Origin, p.LastDiscoveryAt, p.CreatedAt,
-            open, role, LanguagesOf(discoveryResult), p.AutoInvestigate, p.ModelProfileId, modelName);
+            open, role, LanguagesOf(discoveryResult), p.AutoInvestigate, p.ModelProfileId, modelName, p.AutoInvestigateLimit);
 
     private static Task<ProjectRole?> RoleOf(HauntOpsDbContext db, Guid projectId, Guid userId, CancellationToken ct) =>
         db.ProjectMembers.Where(m => m.ProjectId == projectId && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefaultAsync(ct);

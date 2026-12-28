@@ -67,7 +67,9 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
 
         b.Entity<Project>(e =>
         {
-            e.ToTable("projects");
+            e.ToTable("projects", t => t.HasCheckConstraint("ck_projects_auto_investigate_limit",
+                $"auto_investigate_limit BETWEEN 1 AND {Project.MaxAutoInvestigateLimit}"));
+            e.Property(x => x.AutoInvestigateLimit).HasDefaultValue(Project.DefaultAutoInvestigateLimit);
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(200).IsRequired();
             e.Property(x => x.Description).HasMaxLength(4000);
@@ -126,6 +128,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
         b.Entity<Investigation>(e =>
         {
             e.ToTable("investigations");
+            e.Property(x => x.Automatic).HasDefaultValue(false);
             e.HasKey(x => x.Id);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.ModelOrigin).HasConversion<string>().HasMaxLength(20);
