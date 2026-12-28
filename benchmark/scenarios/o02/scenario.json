@@ -1,0 +1,53 @@
+{
+  "id": "O02",
+  "set": 2,
+  "language": "python",
+  "category": "outside",
+  "title": "Stock levels stopped updating (BENCHMARK DATA)",
+  "description": "The stock sync has failed on every run since 07:30.",
+  "severity": "High",
+  "occurredAt": "2026-12-02T07:30:00Z",
+  "services": [
+    "stock-sync"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "401",
+      "Unauthorized",
+      "supplier"
+    ]
+  },
+  "logs": {
+    "seed": 4102,
+    "start": "2026-12-02T04:00:00Z",
+    "end": "2026-12-02T08:30:00Z",
+    "traffic": [
+      {
+        "service": "stock-sync",
+        "method": "POST",
+        "route": "/sync",
+        "perMinute": 1,
+        "durationMs": [
+          400,
+          1500
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "stock-sync",
+        "method": "POST",
+        "route": "/sync",
+        "from": "2026-12-02T07:28:00Z",
+        "share": 1.0,
+        "durationMs": [
+          80,
+          200
+        ],
+        "message": "Stock sync failed\nTraceback (most recent call last):\n  File \"/srv/app/stocksync/sync.py\", line 13, in sync_stock\n    raise SupplierError(f\"supplier API answered {response.status_code} {response.reason_phrase}\")\nstocksync.sync.SupplierError: supplier API answered 401 Unauthorized"
+      }
+    ],
+    "events": []
+  }
+}

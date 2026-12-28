@@ -67,12 +67,13 @@ def git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
 
 
-def load_scenarios(only: set[str]) -> list[dict[str, Any]]:
+def load_scenarios(only: set[str], number: int | None = None) -> list[dict[str, Any]]:
     found = []
     for folder in sorted(p for p in SCENARIOS.iterdir() if (p / "scenario.json").is_file()):
         scenario = json.loads((folder / "scenario.json").read_text(encoding="utf-8"))
-        if not only or scenario["id"].upper() in only:
-            found.append({**scenario, "folder": folder.name})
+        scenario = {"set": 1, **scenario, "folder": folder.name}
+        if (not only or scenario["id"].upper() in only) and number in (None, scenario["set"]):
+            found.append(scenario)
     if not found:
         raise SystemExit("No benchmark scenarios matched.")
     return found
@@ -140,12 +141,23 @@ def save_transcript(api: Api, folder: Path, incident_id: str, investigation: dic
 
 
 def summary_lines(rows: list[dict[str, Any]], meta: dict[str, Any]) -> list[str]:
-    total = len(rows)
-    count = {r: sum(1 for row in rows if row["result"] == r) for r in (FIRST, TOP3, MISSED)}
     lines = [
         f"# Benchmark run {meta['date']}",
         "",
         f"HauntOps commit {meta['commit']}, API version {meta['version']}, model mode {meta['modelMode']}.",
+    ]
+    # The sets are never added up: each one answers a different question (docs/benchmark.md).
+    numbers = sorted({row["set"] for row in rows})
+    for number in numbers:
+        lines += ["", f"## Set {number}"] if len(numbers) > 1 else []
+        lines += _set_lines([row for row in rows if row["set"] == number])
+    return lines
+
+
+def _set_lines(rows: list[dict[str, Any]]) -> list[str]:
+    total = len(rows)
+    count = {r: sum(1 for row in rows if row["result"] == r) for r in (FIRST, TOP3, MISSED)}
+    lines = [
         "",
         f"- First: {count[FIRST]} of {total}",
         f"- Top 3 (ranked second or third): {count[TOP3]} of {total}",
@@ -169,11 +181,12 @@ def main() -> int:
     parser.add_argument("--start", action="store_true", help="Build and start a throwaway benchmark stack first.")
     parser.add_argument("--stop", action="store_true", help="Remove the throwaway stack and its data at the end.")
     parser.add_argument("--only", nargs="*", default=[], help="Scenario ids to run, for example B01 P03. Default: all.")
+    parser.add_argument("--set", type=int, choices=(1, 2), help="Run one incident set only. Default: both, with separate totals.")
     parser.add_argument("--out", default=str(ROOT / "benchmark-results"), help="Folder for results and transcripts.")
     parser.add_argument("--timeout-minutes", type=int, default=150, help="Time allowed for all investigations.")
     args = parser.parse_args()
 
-    scenarios = load_scenarios({i.upper() for i in args.only})
+    scenarios = load_scenarios({i.upper() for i in args.only}, args.set)
     answers = resolve_answers(scenarios)
     env = {**os.environ, **{k: os.environ.get(k, v) for k, v in PORTS.items()}}
     env.setdefault("POSTGRES_PASSWORD", secrets.token_hex(24))
@@ -197,7 +210,7 @@ def main() -> int:
             investigation = wait_for(api, started[s["id"]], deadline)
             hypotheses = save_transcript(api, out / "transcripts" / s["id"], incident["id"], investigation)
             result: Grade = grade(hypotheses, answers[s["id"]], investigation["status"] == "Completed")
-            rows.append({"id": s["id"], "language": s["language"], "category": s["category"], "rank": result.rank,
+            rows.append({"id": s["id"], "set": s["set"], "language": s["language"], "category": s["category"], "rank": result.rank,
                          "result": result.result, "status": investigation["status"], "investigationId": investigation["id"],
                          "answer": {"kind": answers[s["id"]].kind, "commit": answers[s["id"]].sha}})
             print(f"{s['id']}: {investigation['status']}, {result.result}", flush=True)

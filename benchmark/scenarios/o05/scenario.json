@@ -1,0 +1,70 @@
+{
+  "id": "O05",
+  "set": 2,
+  "language": "python",
+  "category": "outside",
+  "title": "New orders are not found after checkout (BENCHMARK DATA)",
+  "description": "Customers who just paid see an empty order page for about a minute, from 18:10.",
+  "severity": "High",
+  "occurredAt": "2026-12-05T18:10:00Z",
+  "services": [
+    "shop"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "replica"
+    ]
+  },
+  "logs": {
+    "seed": 4105,
+    "start": "2026-12-05T16:00:00Z",
+    "end": "2026-12-05T19:00:00Z",
+    "traffic": [
+      {
+        "service": "shop",
+        "method": "GET",
+        "route": "/orders/{id}",
+        "perMinute": 6,
+        "durationMs": [
+          20,
+          90
+        ]
+      },
+      {
+        "service": "shop",
+        "method": "POST",
+        "route": "/orders",
+        "perMinute": 2,
+        "durationMs": [
+          80,
+          240
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "shop",
+        "method": "GET",
+        "route": "/orders/{id}",
+        "from": "2026-12-05T18:09:00Z",
+        "share": 0.45,
+        "status": 404,
+        "durationMs": [
+          15,
+          60
+        ]
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-05T18:08:00Z",
+        "service": "shop",
+        "level": "warn",
+        "message": "Read replica is 90 seconds behind the primary",
+        "every": 1,
+        "until": "2026-12-05T18:55:00Z"
+      }
+    ]
+  }
+}

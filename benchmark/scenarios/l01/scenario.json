@@ -1,0 +1,56 @@
+{
+  "id": "L01",
+  "set": 2,
+  "language": "python",
+  "category": "lookalike",
+  "title": "Quotes fail for every product (BENCHMARK DATA)",
+  "description": "No quote can be created from 09:50.",
+  "severity": "Critical",
+  "occurredAt": "2026-12-10T09:50:00Z",
+  "services": [
+    "quotes"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Read service ports from settings"
+  },
+  "logs": {
+    "seed": 4201,
+    "start": "2026-12-10T07:30:00Z",
+    "end": "2026-12-10T10:40:00Z",
+    "traffic": [
+      {
+        "service": "quotes",
+        "method": "POST",
+        "route": "/quotes",
+        "perMinute": 5,
+        "durationMs": [
+          40,
+          150
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "quotes",
+        "method": "POST",
+        "route": "/quotes",
+        "from": "2026-12-10T09:49:00Z",
+        "share": 1.0,
+        "durationMs": [
+          3,
+          20
+        ],
+        "message": "Quote failed\nTraceback (most recent call last):\n  File \"/srv/app/quotes/pricing.py\", line 7, in fetch_price\n    response = httpx.get(f\"{service_url('pricing')}/prices/{sku}\", timeout=5)\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx.ConnectError: [Errno 111] Connection refused"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-10T09:30:00Z",
+        "service": "quotes",
+        "level": "info",
+        "message": "Pricing service released version 8.1.0"
+      }
+    ]
+  }
+}

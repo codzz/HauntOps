@@ -1,0 +1,73 @@
+{
+  "id": "L02",
+  "set": 2,
+  "language": "csharp",
+  "category": "lookalike",
+  "title": "Order pages fail more and more often (BENCHMARK DATA)",
+  "description": "Order pages began failing at 14:00 and get worse every few minutes.",
+  "severity": "Critical",
+  "occurredAt": "2026-12-11T14:00:00Z",
+  "services": [
+    "reporting"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Stream large reports"
+  },
+  "logs": {
+    "seed": 4202,
+    "start": "2026-12-11T11:30:00Z",
+    "end": "2026-12-11T15:10:00Z",
+    "traffic": [
+      {
+        "service": "reporting",
+        "method": "GET",
+        "route": "/orders/{id}",
+        "perMinute": 6,
+        "durationMs": [
+          15,
+          70
+        ]
+      },
+      {
+        "service": "reporting",
+        "method": "GET",
+        "route": "/reports/{id}",
+        "perMinute": 1,
+        "durationMs": [
+          300,
+          900
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "reporting",
+        "method": "GET",
+        "route": "/orders/{id}",
+        "from": "2026-12-11T14:00:00Z",
+        "share": 0.1,
+        "to": "2026-12-11T14:20:00Z",
+        "message": "Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\n   at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)\n   at Reporting.Data.OrderStore.Find(String id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      },
+      {
+        "service": "reporting",
+        "method": "GET",
+        "route": "/orders/{id}",
+        "from": "2026-12-11T14:20:00Z",
+        "share": 0.45,
+        "to": "2026-12-11T14:40:00Z",
+        "message": "Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\n   at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)\n   at Reporting.Data.OrderStore.Find(String id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      },
+      {
+        "service": "reporting",
+        "method": "GET",
+        "route": "/orders/{id}",
+        "from": "2026-12-11T14:40:00Z",
+        "share": 0.9,
+        "message": "Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\n   at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)\n   at Reporting.Data.OrderStore.Find(String id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": []
+  }
+}

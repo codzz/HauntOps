@@ -1,0 +1,57 @@
+{
+  "id": "L04",
+  "set": 2,
+  "language": "typescript",
+  "category": "lookalike",
+  "title": "Home page does not load (BENCHMARK DATA)",
+  "description": "The home page hangs for signed-in customers from 20:15.",
+  "severity": "Critical",
+  "occurredAt": "2026-12-13T20:15:00Z",
+  "services": [
+    "storefront-web"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Retry recommendations"
+  },
+  "logs": {
+    "seed": 4204,
+    "start": "2026-12-13T18:00:00Z",
+    "end": "2026-12-13T21:00:00Z",
+    "traffic": [
+      {
+        "service": "storefront-web",
+        "method": "GET",
+        "route": "/home",
+        "perMinute": 8,
+        "durationMs": [
+          40,
+          160
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "storefront-web",
+        "method": "GET",
+        "route": "/home",
+        "from": "2026-12-13T20:13:00Z",
+        "share": 0.9,
+        "status": 504,
+        "durationMs": [
+          30000,
+          30080
+        ],
+        "message": "Error: recommendations answered 503 Service Unavailable\n    at recommendationsFor (/srv/app/src/recommendations.ts:8:19)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-13T19:10:00Z",
+        "service": "storefront-web",
+        "level": "info",
+        "message": "Released storefront-web 12.6.0"
+      }
+    ]
+  }
+}
