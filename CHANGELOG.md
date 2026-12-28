@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A limit on automatic investigations.** With auto-investigate on, a project runs at most 3 automatic investigations at once. Owners can set 1 to 20. Incidents over the limit are still created, say why they were not investigated, and wait for a person. **After upgrading, projects that already use auto-investigate get the limit of 3.** Includes a database migration, applied when the API starts.
 - **Fixed: commits blamed for code they did not change.** The unchanged lines a diff shows around an edit were counted as changed, so HauntOps could rank a commit first for a method it never touched.
 - **A second benchmark set.** 12 new incidents, frozen before they were built: 8 outside failures and 4 code problems that look like one. The 0.5.0 analysis ranked the cause first in 3 and second or third in 2, and missed 7, all of them outside failures. It names an outside cause only when it knows the error text. See docs/benchmark.md.
 

@@ -147,12 +147,12 @@ public static class InvestigationEndpoints
     /// being investigated. The caller saves (one transaction). Used by the investigate endpoint and by auto-investigate.
     /// </summary>
     public static (Investigation Investigation, InvestigationJob Job) Enqueue(HauntOpsDbContext db, Incident incident, Guid requestedBy,
-        DataOrigin modelOrigin, DateTimeOffset now)
+        DataOrigin modelOrigin, DateTimeOffset now, bool automatic = false)
     {
         var investigation = new Investigation
         {
             Id = Guid.NewGuid(), ProjectId = incident.ProjectId, IncidentId = incident.Id,
-            Status = InvestigationStatus.Queued, ModelOrigin = modelOrigin, CreatedAt = now
+            Status = InvestigationStatus.Queued, ModelOrigin = modelOrigin, Automatic = automatic, CreatedAt = now
         };
         var payload = new InvestigationJobPayload
         {

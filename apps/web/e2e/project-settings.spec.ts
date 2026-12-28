@@ -61,6 +61,16 @@ test("an owner edits a project and then deletes it", async ({ page }) => {
   await expect(page.locator("[data-slot=card]").filter({ hasText: "Project settings" })
     .getByRole("checkbox", { name: "Investigate new incidents automatically" })).toBeChecked();
 
+  // The limit on automatic investigations is saved with the form and refused outside 1 to 20.
+  const limit = card.getByLabel("Automatic investigations at once");
+  await expect(limit).toHaveValue("3");
+  await limit.fill("0");
+  await card.getByRole("button", { name: "Save changes" }).click();
+  await expect(card.getByText("Choose a number from 1 to 20.")).toBeVisible();
+  await limit.fill("1");
+  await card.getByRole("button", { name: "Save changes" }).click();
+  await expect(card.getByText("Saved.")).toBeVisible();
+
   await card.getByRole("button", { name: "Delete project" }).click();
   await page.getByRole("alertdialog", { name: `Delete ${name}?` }).getByRole("button", { name: "Delete project" }).click();
   await expect(page).toHaveURL(/\/projects$/);

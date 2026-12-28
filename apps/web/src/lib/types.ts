@@ -119,6 +119,8 @@ export interface Project {
   languages: string[];
   /** New incidents start an investigation by themselves. */
   autoInvestigate: boolean;
+  /** Automatic investigations that may be queued or running at once. */
+  autoInvestigateLimit: number;
   /** The model profile this project's investigations use; null means the installation model. */
   modelProfileId: string | null;
   modelProfileName: string | null;
@@ -182,6 +184,8 @@ export interface Incident {
   resolutionNote: string | null;
   assigneeId: string | null;
   assigneeName: string | null;
+  /** The limit that was reached when the incident arrived, if it was not investigated automatically because of it. */
+  autoInvestigateSkippedAtLimit: number | null;
 }
 
 export interface Service {
