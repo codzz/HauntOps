@@ -39,6 +39,8 @@ export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
       return "Investigation cancelled";
     case "incident.created":
       return "Incident reported";
+    case "incident.auto_investigate_skipped":
+      return `Not investigated automatically: the project's limit of ${String(e.payload.limit ?? "?")} was reached`;
     case "incident.updated":
       return `Incident edited (${Array.isArray(e.payload.changed) ? (e.payload.changed as string[]).join(", ") : "details"})`;
     case "incident.resolved":

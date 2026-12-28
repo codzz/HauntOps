@@ -18,7 +18,7 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -1099,6 +1099,10 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("assignee_id");
 
+                    b.Property<int?>("AutoInvestigateSkippedAtLimit")
+                        .HasColumnType("integer")
+                        .HasColumnName("auto_investigate_skipped_at_limit");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -1439,6 +1443,12 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<bool>("Automatic")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("automatic");
 
                     b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")
@@ -2155,6 +2165,12 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("auto_investigate_by");
 
+                    b.Property<int>("AutoInvestigateLimit")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(3)
+                        .HasColumnName("auto_investigate_limit");
+
                     b.Property<DateTimeOffset?>("AutoInvestigateSince")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("auto_investigate_since");
@@ -2219,7 +2235,10 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                     b.HasIndex("ModelProfileId")
                         .HasDatabaseName("ix_projects_model_profile_id");
 
-                    b.ToTable("projects", (string)null);
+                    b.ToTable("projects", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_projects_auto_investigate_limit", "auto_investigate_limit BETWEEN 1 AND 20");
+                        });
                 });
 
             modelBuilder.Entity("HauntOps.Domain.ProjectDiscoveryRecord", b =>

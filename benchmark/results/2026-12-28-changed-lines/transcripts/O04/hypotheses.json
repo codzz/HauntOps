@@ -1,0 +1,61 @@
+[
+  {
+    "id": "b02e6746-91c9-41c3-8da8-058374bd2597",
+    "investigationId": "ac9e1e1c-955f-4a84-95f9-332060d752be",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit a0d09b73b0 (\"Name invoice files by date and number\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by a0d09b73b0 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "e32e7455-90a3-4d86-91b7-28e9e495bcc4"
+    ],
+    "contradictingEvidenceIds": [
+      "07585d40-9373-498b-9b5a-9806ed97f084"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "43d4d714-1b3e-437d-98c4-ce47fdff71c9",
+    "investigationId": "ac9e1e1c-955f-4a84-95f9-332060d752be",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [
+      "invoices"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "5d6242db-144a-4311-8828-7d5a866f5bb4"
+    ],
+    "contradictingEvidenceIds": [
+      "07585d40-9373-498b-9b5a-9806ed97f084"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

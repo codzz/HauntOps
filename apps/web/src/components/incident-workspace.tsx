@@ -130,7 +130,11 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
           ) : (
             <span className="min-w-0">
               <span className="block font-bold">Not investigated yet</span>
-              <span className="block text-[13px] text-muted-foreground">No investigation has run for this incident.</span>
+              <span className="block text-[13px] text-muted-foreground">
+                {incident.autoInvestigateSkippedAtLimit === null
+                  ? "No investigation has run for this incident."
+                  : `It did not start automatically: the project already had ${incident.autoInvestigateSkippedAtLimit} automatic investigation${incident.autoInvestigateSkippedAtLimit === 1 ? "" : "s"} queued or running, which is its limit. Start it here when you are ready.`}
+              </span>
             </span>
           )}
         </div>

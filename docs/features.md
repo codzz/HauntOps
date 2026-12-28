@@ -13,7 +13,7 @@ Everything HauntOps does today. The [README](../README.md) has the short version
 
 ## Incidents
 - **Many ways in.** Open incidents by hand, from HMAC-signed webhooks, or from Alertmanager and Grafana receivers. Optional detection opens them from bursts of errors in stored logs. Repeated alert deliveries are de-duplicated, and a resolved alert resolves its incident.
-- **Auto-investigate.** Optional per project, off by default: every new incident starts an investigation within about 15 seconds.
+- **Auto-investigate.** Optional per project, off by default: every new incident starts an investigation within about 15 seconds, up to a limit of 3 at once that owners can change.
 - **Teamwork.** Incidents have assignees, comments, severity and status. Every incident keeps a history of who reported, edited, assigned, resolved or reopened it, and when, along with every investigation it had.
 - **Find things fast.** Filter incidents by project, service, status, severity, source, assignee and creation date. Full-text search covers incidents and evidence.
 - **Overview dashboard.** Widgets you can show or hide: needs attention, incident activity, unresolved by severity and by project, recent and recently resolved incidents, agent activity, and investigator accuracy.

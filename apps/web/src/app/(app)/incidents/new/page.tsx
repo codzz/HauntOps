@@ -203,7 +203,7 @@ function NextSteps({ project }: { project: Project | null }) {
   const start = !project
     ? "Choose a project to see whether it investigates new incidents on its own."
     : project.autoInvestigate
-      ? `${project.name} investigates new incidents on its own, so an investigation starts right away.`
+      ? `${project.name} investigates new incidents on its own, so an investigation starts right away unless ${project.autoInvestigateLimit} automatic ${project.autoInvestigateLimit === 1 ? "one is" : "ones are"} already queued or running.`
       : "Start the investigation from the incident page. This project does not investigate new incidents on its own.";
   const steps = [
     start,

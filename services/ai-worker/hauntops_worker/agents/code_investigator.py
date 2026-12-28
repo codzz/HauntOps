@@ -48,7 +48,7 @@ NOTES_MATCH = {
 AMBIGUOUS_NOTE = " Several declarations match equally well, so the match is ambiguous."
 DEMO_NOTE = " Demo fixture data, not live evidence."
 
-_HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
+_HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@[^\n]*\n", re.MULTILINE)
 _FILE = re.compile(r"^\+\+\+ b/(.+)$", re.MULTILINE)
 
 
@@ -62,18 +62,56 @@ class LogSource:
 
 
 def changed_lines(diff: str) -> dict[str, list[tuple[int, int]]]:
-    """New-side line ranges each file's hunks touch, parsed from a unified diff."""
+    """
+    New-side line ranges each file's edits change, parsed from a unified diff. The unchanged lines a hunk shows
+    around an edit are left out. Where lines were only removed, the range is (n, n - 1): it is empty, and overlaps
+    a symbol only when the symbol has lines on both sides of the gap.
+    """
     ranges: dict[str, list[tuple[int, int]]] = {}
     for section in re.split(r"^diff --git ", diff, flags=re.MULTILINE):
         file = _FILE.search(section)
         if not file:
             continue
-        spans = []
+        path = file.group(1).strip()
+        spans: list[tuple[int, int]] = []
         for m in _HUNK.finditer(section):
-            start, count = int(m.group(1)), int(m.group(2) or 1)
-            spans.append((start, start + max(count, 1) - 1))
-        ranges[file.group(1).strip()] = spans
+            old, start, new = int(m.group(1) or 1), int(m.group(2)), int(m.group(3) or 1)
+            # An empty new side names the line before the gap, not the first line of the hunk.
+            spans += _edits(section[m.end():].split("\n"), old, start if new else start + 1, new, path.endswith(".py"))
+        ranges[path] = spans
     return ranges
+
+
+def _edits(body: list[str], old: int, line: int, new: int, python: bool) -> list[tuple[int, int]]:
+    """The edits of one hunk. The header's line counts say where it ends, because a changed line can look like a header."""
+    spans: list[tuple[int, int]] = []
+    removed: list[str] = []
+    first = line  # new-side line where the current edit began
+
+    def close() -> None:
+        if line > first:
+            spans.append((first, line - 1))
+        elif removed:
+            # Python functions have no closing line, so an indented line removed right after one belonged to it.
+            tail = python and removed[0][:1].isspace() and bool(removed[0].strip())
+            spans.append((first - 1, first - 1) if tail else (first, first - 1))
+
+    for text in body:
+        if old <= 0 and new <= 0:
+            break
+        if text.startswith("\\"):  # "\ No newline at end of file"
+            continue
+        if text.startswith("-"):
+            removed.append(text[1:])
+            old -= 1
+        elif text.startswith("+"):
+            line, new = line + 1, new - 1
+        else:
+            close()
+            line, old, new = line + 1, old - 1, new - 1
+            first, removed = line, []
+    close()
+    return spans
 
 
 def added_files(diff: str) -> set[str]:
