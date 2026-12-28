@@ -142,8 +142,57 @@ def test_unreadable_repository_is_reported_not_guessed(conn: psycopg.Connection[
                ids["investigation"])["n"] == 0
 
 
-def test_changed_lines_reads_new_side_hunk_ranges() -> None:
-    diff = ("diff --git a/src/a.py b/src/a.py\n--- a/src/a.py\n+++ b/src/a.py\n@@ -10,2 +10,4 @@ def f():\n+x\n"
-            "@@ -40 +42 @@\n-y\n+z\ndiff --git a/b.py b/b.py\nnew file mode 100644\n--- /dev/null\n+++ b/b.py\n@@ -0,0 +1,3 @@\n+1\n")
-    assert changed_lines(diff) == {"src/a.py": [(10, 13), (42, 42)], "b.py": [(1, 3)]}
+def file_diff(path: str, *hunks: str) -> str:
+    return f"diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n" + "".join(hunks)
+
+
+def touches(diff: str, path: str, start: int, end: int) -> bool:
+    """The investigator's own overlap test, for a symbol on lines start to end."""
+    return any(a <= end and b >= start for a, b in changed_lines(diff)[path])
+
+
+def test_changed_lines_counts_added_lines_in_every_file() -> None:
+    diff = file_diff("src/a.py", "@@ -10,2 +10,3 @@ def f():\n one\n+two\n three\n", "@@ -40 +41 @@\n-y\n+z\n") + (
+        "diff --git a/b.py b/b.py\nnew file mode 100644\n--- /dev/null\n+++ b/b.py\n@@ -0,0 +1,2 @@\n+1\n+2\n")
+    assert changed_lines(diff) == {"src/a.py": [(11, 11), (41, 41)], "b.py": [(1, 2)]}
     assert added_files(diff) == {"b.py"}
+
+
+def test_unchanged_lines_around_an_edit_are_not_changed() -> None:
+    # The edit is on line 10. The method on lines 12 to 17 is only context, as in benchmark incident O04.
+    diff = file_diff("Store.cs", "@@ -8,6 +8,6 @@\n {\n \n-    old\n+    new\n \n     public string Upload()\n     {\n")
+    assert touches(diff, "Store.cs", 10, 10)
+    assert not touches(diff, "Store.cs", 12, 17)
+
+
+def test_a_comment_added_above_a_method_does_not_change_the_method() -> None:
+    diff = file_diff("Store.cs", "@@ -4,3 +4,4 @@\n {\n+    // Explains the method.\n     public string Find()\n     {\n")
+    assert not touches(diff, "Store.cs", 6, 10)
+
+
+def test_removed_lines_change_the_method_they_were_in() -> None:
+    diff = file_diff("Store.cs", "@@ -4,4 +4,3 @@\n void A()\n {\n-    connection.Close();\n }\n")
+    assert touches(diff, "Store.cs", 4, 6)
+    between = file_diff("Store.cs", "@@ -6,4 +6,2 @@\n }\n-\n-void Gone() { }\n void B()\n")
+    assert not touches(between, "Store.cs", 4, 6)
+    assert not touches(between, "Store.cs", 7, 9)
+
+
+def test_a_removed_last_line_changes_a_python_function() -> None:
+    # A Python function has no closing brace, so its new last line is the one before the removed line.
+    diff = file_diff("a.py", "@@ -1,5 +1,4 @@\n def f(c):\n     c.run()\n-    c.close()\n \n x = 1\n")
+    assert touches(diff, "a.py", 1, 2)
+    after_the_function = file_diff("a.py", "@@ -1,4 +1,3 @@\n def f(c):\n     c.run()\n-x = 1\n y = 2\n")
+    assert not touches(after_the_function, "a.py", 1, 2)
+
+
+def test_changed_lines_that_look_like_diff_headers_are_still_lines() -> None:
+    diff = file_diff("q.sql", "@@ -1,3 +1,3 @@\n a\n--- old note\n+++ b/new note\n c\n")
+    assert changed_lines(diff) == {"q.sql": [(2, 2)]}
+
+
+def test_a_cut_diff_reports_only_the_changes_it_shows() -> None:
+    diff = file_diff("a.py", "@@ -1,9 +1,10 @@\n a\n+b\n c\n")
+    assert changed_lines(diff) == {"a.py": [(2, 2)]}
+    no_newline = file_diff("a.py", "@@ -1 +1 @@\n-a\n\\ No newline at end of file\n+b\n\\ No newline at end of file\n")
+    assert changed_lines(no_newline) == {"a.py": [(1, 1)]}

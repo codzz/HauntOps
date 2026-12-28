@@ -1,0 +1,232 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "77872bf6-898b-409e-9ba0-a95db9782c18",
+    "investigationId": "b0c16f4e-3e27-4821-8db9-ac8647755e72",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/63fef17d-5344-475f-995f-144e935ff344",
+    "title": "298 records from tracking: \"Rejected carrier event Traceback (most recent call last): File <str>, line <n>, in event_time return parse(payload[<str\u2026\"",
+    "summary": "298 records at level error from tracking between 2026-11-19T09:27:06+00:00 and 2026-11-19T10:29:46+00:00. Message pattern: Rejected carrier event Traceback (most recent call last): File <str>, line <n>, in event_time return parse(payload[<str>]) File <str>, line <n>, in parse raise ValueError(f<str>) ValueError: invalid UTC offset <str>",
+    "occurredAt": "2026-11-19T09:27:06.368+00:00",
+    "collectedAt": "2026-12-28T17:13:07.560778+00:00",
+    "excerpt": "2026-11-19T09:27:06+00:00 ERROR tracking [req-000822] Rejected carrier event\nTraceback (most recent call last):\n  File \"/srv/app/tracking/events.py\", line 5, in event_time\n    return parse(payload[\"occurred_at\"])\n  File \"/srv/app/vendor/isodate_lite.py\", line 12, in parse\n    raise ValueError(f\"invalid UTC offset {offset!r}\")\nValueError: invalid UTC offset 'Z'\n2026-11-19T09:27:09+00:00 ERROR tracking [req-000823] Rejected carrier event\nTraceback (most recent call last):\n  File \"/srv/app/tracking/events.py\", line 5, in event_time\n    return parse(payload[\"occurred_at\"])\n  File \"/srv/app/vendor/isodate_lite.py\", line 12, in parse\n    raise ValueError(f\"invalid UTC offset {offset!r}\")\nValueError: invalid UTC offset 'Z'\n2026-11-19T09:27:10+00:00 ERROR tracking [req-000821] Rejected carrier event\nTraceback (most recent call last):\n  File \"/srv/app/tracking/events.py\", line 5, in event_time\n    return parse(payload[\"occurred_at\"])\n  File \"/srv/app/vendor/isodate_lite.py\", line 12, in parse\n    raise ValueError(f\"invalid UTC offset {offset!r}\")\nValueError: invalid UTC offset 'Z'\n2026-11-19T09:27:16+00:00 ERROR tracking [req-000824] Rejected carrier event\nTraceback (most recent call last):\n  File \"/srv/app/tracking/events.py\", line 5, in event_time\n    return parse(payload[\"occurred_at\"])\n  File \"/srv/app/vendor/isodate_lite.py\", line 12, in parse\n    raise ValueError(f\"invalid UTC offset {offset!r}\")\nValueError: invalid UTC offset 'Z'\n... 293 more records ...\n2026-11-19T10:29:46+00:00 ERROR tracking [req-001254] Rejected carrier event\nTraceback (most recent call last):\n  File \"/srv/app/tracking/events.py\", line 5, in event_time\n    return parse(payload[\"occurred_at\"])\n  File \"/srv/app/vendor/isodate_lite.py\", line 12, in parse\n    raise ValueError(f\"invalid UTC offset {offset!r}\")\nValueError: invalid UTC offset 'Z'",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Rejected carrier event Traceback (most recent call last): File <str>, line <n>, in event_time return parse(payload[<str>]) File <str>, line <n>, in parse raise ValueError(f<str>) ValueError: invalid UTC offset <str>",
+      "service": "tracking",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-11-19T10:29:46+00:00",
+      "firstSeen": "2026-11-19T09:27:06+00:00",
+      "recordIds": [
+        "63fef17d-5344-475f-995f-144e935ff344",
+        "cc429c42-03c4-4b89-8874-9878548d0346",
+        "69b8cd37-5c01-42fe-84c5-8e3c47ebdafb",
+        "d43b84a6-8805-4d02-aeda-fa49ebdeeaa5",
+        "ea83354d-57a9-474b-a6c4-e88a0734e08d",
+        "309a7171-48fb-4e96-aebf-11b684d40f41",
+        "2d97d92c-5a38-4620-a948-50b3436c2012",
+        "ec5326f3-4009-47b7-ba2f-6c1714611a53",
+        "d9db1339-adaa-4788-970b-56d014039920",
+        "d7fd2973-5ba4-4113-88e1-fa57a627c78c",
+        "576da787-4d99-4a89-9ca8-c93a48f1183f",
+        "2e4fb0e3-e480-47ec-bfe2-8fe8c32a0547",
+        "7d787f7f-3bdb-41dc-8280-5b66817b6d14",
+        "e6be1ec7-fc12-4d99-8117-ce2f08f0f37c",
+        "f9aba3f9-8d49-43d7-9fff-3da068bf715d",
+        "f47b1a04-5bdd-490f-98a9-162e775e4274",
+        "0f7778e1-9587-4cf1-ba59-5dd0ac1ee929",
+        "29c0f254-e832-4067-9769-90a77d811ecf",
+        "07ebc644-d973-4683-b5e4-e8e7e8b20b3d",
+        "b09c4618-50e3-49e2-bcf0-d8a6b05c59fb"
+      ],
+      "requestIds": [
+        "req-000821",
+        "req-000822",
+        "req-000823",
+        "req-000824",
+        "req-000825",
+        "req-000827",
+        "req-000828",
+        "req-000830",
+        "req-000831",
+        "req-000836"
+      ],
+      "recordCount": 298,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "268f3c88-c599-450d-93ff-385858db5576",
+    "investigationId": "b0c16f4e-3e27-4821-8db9-ac8647755e72",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/d12b757a-51ba-4c22-bf8d-a819be889651",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from tracking at 2026-11-19T09:25:00+00:00.",
+    "occurredAt": "2026-11-19T09:25:00+00:00",
+    "collectedAt": "2026-12-28T17:13:07.560778+00:00",
+    "excerpt": "2026-11-19T09:25:00+00:00 INFO tracking Released tracking 3.8.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 1,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "d12b757a-51ba-4c22-bf8d-a819be889651"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "69269d39-3b27-4d73-8ecf-f2114a5ebe58",
+    "investigationId": "b0c16f4e-3e27-4821-8db9-ac8647755e72",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:p06@2cc64afa687af2f4383c50e1bfb7a3592f45e8fb:tracking/events.py#L4-L5",
+    "title": "Stack frame maps to tracking.events.event_time (tracking/events.py:4)",
+    "summary": "Line 5 of tracking/events.py is inside tracking.events.event_time. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-28T17:13:07.586527+00:00",
+    "excerpt": "File \"/srv/app/tracking/events.py\", line 5, in event_time",
+    "metadata": {
+      "rank": 0,
+      "commit": "2cc64afa687af2f4383c50e1bfb7a3592f45e8fb",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 5 of tracking/events.py is inside tracking.events.event_time.",
+        "frame": {
+          "raw": "File \"/srv/app/tracking/events.py\", line 5, in event_time",
+          "line": 5,
+          "path": "/srv/app/tracking/events.py",
+          "symbol": "event_time",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "event_time",
+          "path": "tracking/events.py",
+          "endLine": 5,
+          "language": "Python",
+          "container": "tracking.events",
+          "startLine": 4,
+          "qualifiedName": "tracking.events.event_time"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "77872bf6-898b-409e-9ba0-a95db9782c18"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "c79f2bad-7d85-4b43-a737-eb2b312d54c7",
+    "investigationId": "b0c16f4e-3e27-4821-8db9-ac8647755e72",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:p06@2cc64afa687af2f4383c50e1bfb7a3592f45e8fb:tracking/events.py#L4-L5",
+    "title": "Source of tracking.events.event_time at 2cc64afa68",
+    "summary": "function tracking.events.event_time in tracking/events.py, lines 4-5.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-28T17:13:07.586527+00:00",
+    "excerpt": "    4  def event_time(payload: dict):\n    5      return parse(payload[\"occurred_at\"])",
+    "metadata": {
+      "rank": 1,
+      "commit": "2cc64afa687af2f4383c50e1bfb7a3592f45e8fb",
+      "symbol": {
+        "kind": "function",
+        "name": "event_time",
+        "path": "tracking/events.py",
+        "endLine": 5,
+        "language": "Python",
+        "container": "tracking.events",
+        "startLine": 4,
+        "qualifiedName": "tracking.events.event_time"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "3e08309f-2f2c-443b-85c6-06677247f8c7",
+    "investigationId": "b0c16f4e-3e27-4821-8db9-ac8647755e72",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p06@2cc64afa687af2f4383c50e1bfb7a3592f45e8fb",
+    "title": "Commit 2cc64afa68: Read the event name",
+    "summary": "Committed 2026-11-19T09:05:00+00:00 (25 minutes before the incident start) by Lee Builder. Changed 1 file(s): tracking/events.py.",
+    "occurredAt": "2026-11-19T09:05:00+00:00",
+    "collectedAt": "2026-12-28T17:13:07.586527+00:00",
+    "excerpt": "diff --git a/tracking/events.py b/tracking/events.py\nindex 3cb61cf..6eb5e45 100644\n--- a/tracking/events.py\n+++ b/tracking/events.py\n@@ -3,3 +3,7 @@ from vendor.isodate_lite import parse\n \n def event_time(payload: dict):\n     return parse(payload[\"occurred_at\"])\n+\n+\n+def event_name(payload: dict) -> str:\n+    return payload.get(\"name\", \"unknown\")\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "2cc64afa687af2f4383c50e1bfb7a3592f45e8fb",
+      "parents": [
+        "8aea4f2cd1c9f84d68c822fed32eae167cd52abb"
+      ],
+      "committedAt": "2026-11-19T09:05:00+00:00",
+      "filesChanged": [
+        "tracking/events.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "c795cd84-d61e-4e8d-8420-0d97afb9d698",
+    "investigationId": "b0c16f4e-3e27-4821-8db9-ac8647755e72",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:p06@8aea4f2cd1c9f84d68c822fed32eae167cd52abb",
+    "title": "Commit 8aea4f2cd1: Update vendored date parser",
+    "summary": "Committed 2026-11-19T08:45:00+00:00 (45 minutes before the incident start) by Dana Ops. Changed 1 file(s): vendor/isodate_lite.py.",
+    "occurredAt": "2026-11-19T08:45:00+00:00",
+    "collectedAt": "2026-12-28T17:13:07.586527+00:00",
+    "excerpt": "diff --git a/vendor/isodate_lite.py b/vendor/isodate_lite.py\nindex 36c28a7..16d921a 100644\n--- a/vendor/isodate_lite.py\n+++ b/vendor/isodate_lite.py\n@@ -1,9 +1,15 @@\n-\"\"\"Small ISO 8601 parser, vendored from an internal utilities package (BENCHMARK DATA).\"\"\"\n-from datetime import datetime\n+\"\"\"Small ISO 8601 parser, vendored from an internal utilities package (BENCHMARK DATA). Version 2: no regex, faster.\"\"\"\n+from datetime import datetime, timedelta, timezone\n \n \n def parse(value: str) -> datetime:\n     text = value.strip()\n-    if text.endswith(\"Z\"):\n-        text = text[:-1] + \"+00:00\"\n-    return datetime.fromisoformat(text)\n+    stamp, offset = text[:19], text[19:]\n+    moment = datetime.strptime(stamp, \"%Y-%m-%dT%H:%M:%S\")\n+    if not offset:\n+        return moment\n+    if offset[0] not in \"+-\" or len(offset) != 6:\n+        raise ValueError(f\"invalid UTC offset {offset!r}\")\n+    sign = 1 if offset[0] == \"+\" else -1\n+    hours, minutes = int(offset[1:3]), int(offset[4:6])\n+    return moment.replace(tzinfo=timezone(sign * timedelta(hours=hours, minutes=minutes)))\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Dana Ops",
+      "commit": "8aea4f2cd1c9f84d68c822fed32eae167cd52abb",
+      "parents": [
+        "8423193bb54b0ac4296f6cf2935ce8524b4f864d"
+      ],
+      "committedAt": "2026-11-19T08:45:00+00:00",
+      "filesChanged": [
+        "vendor/isodate_lite.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]
