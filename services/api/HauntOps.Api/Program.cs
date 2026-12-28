@@ -155,6 +155,11 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("actions", http => RateLimitPartition.GetFixedWindowLimiter(
         http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? $"ip:{http.Connection.RemoteIpAddress}",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = actionsLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // Log searches can read many stored records: limit per user, apart from the budget for actions.
+    var logSearchLimit = builder.Configuration.GetValue("RateLimit:LogSearchPerMinute", 60);
+    o.AddPolicy("log-search", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? $"ip:{http.Connection.RemoteIpAddress}",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = logSearchLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     // Exports read up to Exports:MaxRows rows each: limit per user (sessions and API keys alike).
     var exportsLimit = builder.Configuration.GetValue("RateLimit:ExportsPerMinute", 10);
     o.AddPolicy("exports", http => RateLimitPartition.GetFixedWindowLimiter(
@@ -261,6 +266,7 @@ app.MapHypothesisEndpoints();
 app.MapSearchEndpoints();
 app.MapReportEndpoints();
 app.MapLogEndpoints();
+app.MapLogSearchEndpoints();
 app.MapIntegrationEndpoints();
 app.MapIngestionCredentialEndpoints();
 app.MapAlertWebhookEndpoints();

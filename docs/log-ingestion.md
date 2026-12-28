@@ -50,6 +50,28 @@ Response: `200 {"accepted": 10, "duplicates": 2}`. Invalid batches return `400` 
 - Logs sent to a demo project are stored as demo data.
 - API tokens for machine senders and webhook signatures are planned for Milestone 4. Until then, ingestion uses a signed-in session.
 
+## Search stored records
+
+**Logs** on a project page searches the records the project has stored, newest first. An incident's summary links to the logs from half an hour before its start to an hour after, for its service.
+
+```
+GET /api/v1/projects/{projectId}/logs?q=timeout&service=order-service&level=warn&from=...&to=...&take=100&cursor=...
+```
+
+| Parameter | Rules |
+|---|---|
+| `q` | Up to 200 characters. Part of the message in any case, or an exact request or trace id |
+| `service` | Exact name. Includes records stored under names the service had before a rename |
+| `level` | This level and above |
+| `from`, `to` | ISO 8601. At most 31 days apart. Default: the last 24 hours |
+| `take` | 1-200 records, default 100 |
+| `cursor` | `nextCursor` of the previous page. Send the same `from` and `to` with it |
+
+- **Only stored records.** Loki, Elastic and Azure Monitor are not asked. Records an investigation read from them are stored, so those are found.
+- **Redacted.** Records are stored as received, and secret-like values are redacted on every read. Text that redaction hides cannot be searched for, so a search does not confirm a guessed secret. Attributes are not searched or shown.
+- **Bounded.** A search is stopped after 10 seconds (`Logs__SearchTimeoutSeconds`) with advice to narrow it. The limit is 60 searches per minute per user (`RateLimit__LogSearchPerMinute`).
+- Members of the project only. Other projects return `404`.
+
 ## How the log investigator uses the records
 
 The log investigator reads only the project's records inside the triage time window (at most 20,000). It does not call a model. It:

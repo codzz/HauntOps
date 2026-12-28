@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { IncidentApprovals } from "@/components/approvals";
 import { SourceLabel } from "@/components/badges";
@@ -27,6 +28,7 @@ import { isDetectedFromLogs, statusFromEvents } from "@/lib/event-labels";
 import type { Incident, Investigation } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { useInvestigationEvents } from "@/lib/use-investigation-events";
+import { incidentLogsHref } from "@/lib/use-log-search";
 
 const TABS = [
   { id: "summary", label: "Summary" },
@@ -168,6 +170,10 @@ function Workspace({ incident, investigation, canDecide, onIncidentChanged, onSt
                         { label: "Started", value: incident.occurredAt ? new Date(incident.occurredAt).toLocaleString() : "Not provided" },
                         { label: "Received", value: new Date(incident.createdAt).toLocaleString() },
                         { label: "Source", value: <SourceLabel source={incident.source} /> },
+                        {
+                          label: "Logs",
+                          value: <Link href={incidentLogsHref(incident)} className="rounded-sm font-medium underline underline-offset-4">Stored logs around the start</Link>,
+                        },
                       ]}
                     />
                   </div>

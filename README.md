@@ -153,7 +153,7 @@ These screenshots come from the demo profile. All the data in them is simulated;
     </td>
     <td width="50%">
       <img src="docs/assets/screenshots/evidence-logs.png" alt="Log evidence including a prompt injection attempt shown as data">
-      <p><b>Logs are untrusted.</b> A log line saying "IGNORE ALL PREVIOUS INSTRUCTIONS" stays a piece of evidence and cannot become an instruction. Secrets are redacted before storage.</p>
+      <p><b>Logs are untrusted.</b> A log line saying "IGNORE ALL PREVIOUS INSTRUCTIONS" stays a piece of evidence and cannot become an instruction. Secrets are redacted from evidence, reports and log search, and before anything is sent to a model.</p>
     </td>
   </tr>
   <tr>
