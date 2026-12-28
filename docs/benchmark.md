@@ -201,11 +201,22 @@ What the result says:
 - **Noise can hide a known error.** In O08 the failed name lookup matches a pattern, but a harmless error was logged three times as often, so it was not named. HauntOps rejected its only hypothesis there.
 - **Naming an outside cause did not hide the code problem.** In all four lookalikes the faulty commit is still in the top three, and first in two.
 - **Two of those are weaker than "top 3" sounds.** In L02 HauntOps lists the faulty commit third but marks it rejected, with a score of -0.10, because the errors appear in code that commit did not touch. In L01 the faulty commit scores 0.05.
-- **The run exposed a defect.** HauntOps counts the unchanged lines around an edit as changed. In O04 it says a commit changed `Upload` when the commit only changed the method above it, and ranks that commit first. In L02 it does the same for a commit that only added a comment above a method. The defect was left in place for this run and will be fixed separately.
+- **The run exposed a defect.** HauntOps counts the unchanged lines around an edit as changed. In O04 it says a commit changed `Upload` when the commit only changed the method above it, and ranks that commit first. In L02 it does the same for a commit that only added a comment above a method. The defect was left in place for this run and [fixed afterwards](#after-the-changed-lines-fix).
 
 Once HauntOps is changed because of these results, this set can no longer show how well it does on incidents it has not seen, just like the first one.
 
 Results and transcripts: [benchmark/results/2026-12-28](../benchmark/results/2026-12-28/). The first set's transcripts are not repeated there.
+
+### After the changed-lines fix
+
+2026-12-28: HauntOps commit 793f4a9 (pull request branch), replay mode, no model. A commit is now blamed for a method only when it changed a line inside it. This run came after the first result and because of it, so it says nothing new about unseen incidents.
+
+No result changed in either set: 13, 12 and 0 in the first, 3, 2 and 7 in the second. Three incidents changed underneath:
+
+- **O04, L02, P06:** the first hypothesis no longer says that a commit changed a method it did not touch. The same commits are still listed, as ones that landed shortly before the incident.
+- **L02** now ranks the database first. That is not the cause either: the faulty commit stays third and rejected.
+
+Results, and the transcripts of those three: [benchmark/results/2026-12-28-changed-lines](../benchmark/results/2026-12-28-changed-lines/).
 
 ## Changes to the set
 
