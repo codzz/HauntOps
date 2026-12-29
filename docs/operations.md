@@ -68,7 +68,7 @@ Everything is set in `.env`; `.env.example` documents each value. The important 
 |---|---|---|
 | `POSTGRES_PASSWORD` | Database password | Read by PostgreSQL only when its volume is first created. See [Changing the database password](#changing-the-database-password). |
 | `HAUNTOPS_SETUP_TOKEN` | One-time token for `/setup` | Unused once an administrator exists. |
-| `HAUNTOPS_ENCRYPTION_KEY` | Encrypts stored integration credentials, webhook secrets and the model API key | 32 random bytes, base64. Back it up with the database. Changing it makes stored credentials unreadable. |
+| `HAUNTOPS_ENCRYPTION_KEY` | Encrypts stored integration credentials, webhook secrets, model API keys and two-step sign-in secrets | 32 random bytes, base64. Back it up with the database. Changing it makes stored credentials unreadable, unless you follow [Changing the encryption key](#changing-the-encryption-key). |
 | `HAUNTOPS_PROFILE` | `demo` or `standard` | |
 | `HAUNTOPS_MODEL_MODE` | `replay` (default, sends nothing) or `live` | Live mode also needs `HAUNTOPS_MODEL_NAME` and, except for a local server, `HAUNTOPS_MODEL_API_KEY`. A model chosen on the Settings page replaces these (see [Choosing the model](#choosing-the-model)). |
 | `HAUNTOPS_LOG_RETENTION_DAYS` | Days before stored log records are deleted | Default 30; `0` keeps them forever. See [Data retention](#data-retention). |
@@ -87,7 +87,7 @@ After editing `.env`, apply it with `docker compose up -d`. Compose recreates on
 | What | Where | Why |
 |---|---|---|
 | The database | `hauntops_pgdata` volume | All projects, incidents, evidence, reports, approvals and the audit trail. |
-| `.env` | repository root | Above all `HAUNTOPS_ENCRYPTION_KEY`. Without it, stored integration credentials and webhook secrets cannot be decrypted. Keep this file private. |
+| `.env` | repository root | Above all `HAUNTOPS_ENCRYPTION_KEY`. Without it, stored integration credentials, webhook secrets, model API keys and two-step sign-in secrets cannot be decrypted. Keep this file private. |
 | Recorded model runs | `services/ai-worker/recordings/` | Only if you record live runs for replay. |
 | Session keys (optional) | `hauntops_api_keys` volume | Losing them only signs everyone out. |
 
@@ -279,10 +279,10 @@ To replace `HAUNTOPS_ENCRYPTION_KEY` (for example after it may have leaked) with
 
 1. Back up the database and `.env`.
 2. In `.env`, move the current value to `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS=` and put a new key (`openssl rand -base64 32`) in `HAUNTOPS_ENCRYPTION_KEY=`.
-3. Run `docker compose up -d`. When the API starts it re-encrypts every stored credential (integration credentials, webhook signing secrets and the model API key) with the new key, and logs how many it moved. The installation audit trail records it as `encryption_key.rotated`.
+3. Run `docker compose up -d`. When the API starts it re-encrypts every stored credential (integration credentials, webhook signing secrets, the model API key, model profile keys and two-step sign-in secrets) with the new key, and logs how many it moved. The installation audit trail records it as `encryption_key.rotated`.
 4. Remove `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` from `.env` and run `docker compose up -d` again.
 
-Credentials that neither key can read are left as they are and counted in the log; save those again on the Integrations or Settings page.
+Credentials that neither key can read are left as they are and counted in the log; save those again on the Integrations or Settings page. If a two-step sign-in secret cannot be read, that person signs in with a recovery code, turns two-step sign-in off with another one and sets it up again. Without recovery codes, an administrator can turn it off for them ([accounts.md](accounts.md#two-step-sign-in-totp)).
 
 ## Remove HauntOps
 

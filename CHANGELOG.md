@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fixed: changing the encryption key missed some secrets.** `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` now also moves model profile keys and two-step sign-in secrets to the new key. Before, authenticator codes and model profiles stopped working once the old key was removed. If that happened to you, set the old key as `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` again and restart once. A damaged stored credential no longer stops the API from starting during a key change. See docs/operations.md.
 - **Fixed: Node packages were never installed in the test sandbox.** npm could not use the read-only package cache, so every Jest, Vitest and Mocha run fell back to the sandbox's own tools. Plain JavaScript tests usually still ran; TypeScript tests that use Jest's types did not run at all. Rebuild the sandbox image to get the fix. See docs/sandbox.md.
 - **More outside failures are named.** An investigation now also recognises refused access, reached limits, cluster servers that cannot accept a request, database copies that are behind and web pages in place of data. Errors that were logged long before the incident no longer hide a new failure, and without any errors a repeated warning can name the cause. See docs/hypotheses.md.
 - **A third benchmark set.** 12 new incidents, frozen before the rules changed. HauntOps named the outside cause in 1 of 8, so the broader rules help little with failures they do not list. All 7 misses of the second set are now found, but the rules were written from them. See docs/benchmark.md.
