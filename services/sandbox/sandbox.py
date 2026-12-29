@@ -463,6 +463,7 @@ def base_env(home: Path) -> dict[str, str]:
     return {
         "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"), "HOME": str(home), "DOTNET_CLI_HOME": str(home),
         "DOTNET_NOLOGO": "1", "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+        "DOTNET_ROLL_FORWARD": "Major",  # net8.0 and net9.0 tests run on the image's only runtime, .NET 10
         "NUGET_PACKAGES": os.environ.get("NUGET_PACKAGES", str(home / "nuget")), "PYTHONDONTWRITEBYTECODE": "1",
         "LANG": "C.UTF-8", "CI": "true", "NO_COLOR": "1", "FORCE_COLOR": "0", "TMPDIR": str(home / "tmp"),
         # No long-lived build servers: every process of a run must end with the run.

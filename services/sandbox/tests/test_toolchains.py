@@ -1,5 +1,5 @@
 """
-Node, Go and Java runners: the offline dependency steps (with a fake process runner), and real runs of tiny
+.NET, Node, Go and Java runners: the offline dependency steps (with a fake process runner), and real runs of tiny
 projects. The real runs need the toolchains and the offline caches of the sandbox image, so they are skipped
 elsewhere; CI runs them inside the image with no network.
 """
@@ -158,6 +158,86 @@ def in_image(*paths: str) -> pytest.MarkDecorator:
     return pytest.mark.skipif(not all(Path(p).exists() for p in paths), reason="needs the sandbox image's toolchains and caches")
 
 
+def csproj(packages: dict[str, str], framework: str = "net10.0") -> str:
+    references = "".join(f'<PackageReference Include="{name}" Version="{version}" />' for name, version in packages.items())
+    return ('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>'
+            f"<TargetFramework>{framework}</TargetFramework><ImplicitUsings>enable</ImplicitUsings><IsPackable>false</IsPackable>"
+            f"</PropertyGroup><ItemGroup>{references}</ItemGroup></Project>\n")
+
+
+CALC_CS = "namespace Shop;\npublic static class Calc { public static int Add(int a, int b) => a + b; }\n"
+XUNIT_TEST = """using Xunit;
+namespace Shop;
+public class CalcTests
+{
+    [Fact] public void AddsNegative() => Assert.Equal(1, Calc.Add(-1, 1));
+    [Theory, InlineData(1, 2, 3), InlineData(1, 1, 3)] public void Adds(int a, int b, int sum) => Assert.Equal(sum, Calc.Add(a, b));
+}
+"""
+NUNIT_TEST = """using NUnit.Framework;
+namespace Shop;
+public class CalcTests
+{
+    [Test] public void AddsNegative() => Assert.That(Calc.Add(-1, 1), Is.EqualTo(1));
+    [TestCase(1, 2, 3), TestCase(1, 1, 3)] public void Adds(int a, int b, int sum) => Assert.That(Calc.Add(a, b), Is.EqualTo(sum));
+}
+"""
+MSTEST_TEST = """using Microsoft.VisualStudio.TestTools.UnitTesting;
+namespace Shop;
+[TestClass] public class CalcTests
+{
+    [TestMethod] public void AddsNegative() => Assert.AreEqual(1, Calc.Add(-1, 1));
+    [DataTestMethod, DataRow(1, 2, 3), DataRow(1, 1, 3)] public void Adds(int a, int b, int sum) => Assert.AreEqual(sum, Calc.Add(a, b));
+}
+"""
+# Written for the previous major version: these assertions do not compile with NUnit 4 or MSTest 4.
+NUNIT3_TEST = NUNIT_TEST.replace("Assert.That(Calc.Add(-1, 1), Is.EqualTo(1))", "Assert.AreEqual(1, Calc.Add(-1, 1))")
+MSTEST3_TEST = MSTEST_TEST.replace("[TestMethod] public void AddsNegative()",
+                                   "[TestMethod, ExpectedException(typeof(AssertFailedException))] public void Throws() => Assert.Fail();\n"
+                                   "    [TestMethod] public void AddsNegative()")
+XUNIT_NAMES = ["Shop.CalcTests.Adds(a: 1, b: 1, sum: 3)", "Shop.CalcTests.AddsNegative"]
+NUNIT_NAMES = ["Adds(1,1,3)", "AddsNegative"]
+MSTEST_NAMES = ["Adds (1,1,3)", "AddsNegative"]
+
+
+@in_image("/opt/nuget/xunit")
+@pytest.mark.parametrize(("packages", "framework", "code", "passed", "names"), [
+    # What `dotnet new` writes in the .NET 10 SDK.
+    pytest.param({"coverlet.collector": "6.0.4", "Microsoft.NET.Test.Sdk": "17.14.1", "xunit": "2.9.3", "xunit.runner.visualstudio": "3.1.4"},
+                 "net10.0", XUNIT_TEST, 1, XUNIT_NAMES, id="xunit-template"),
+    pytest.param({"coverlet.collector": "6.0.4", "Microsoft.NET.Test.Sdk": "17.14.0", "NUnit": "4.3.2", "NUnit.Analyzers": "4.7.0",
+                  "NUnit3TestAdapter": "5.0.0"}, "net10.0", NUNIT_TEST, 1, NUNIT_NAMES, id="nunit-template"),
+    pytest.param({"MSTest": "4.0.2"}, "net10.0", MSTEST_TEST, 1, MSTEST_NAMES, id="mstest-template"),
+    # Older projects, whose exact versions are not cached.
+    pytest.param({"Microsoft.NET.Test.Sdk": "17.8.0", "xunit": "2.6.2", "xunit.runner.visualstudio": "2.5.4"},
+                 "net8.0", XUNIT_TEST, 1, XUNIT_NAMES, id="xunit-older"),
+    pytest.param({"Microsoft.NET.Test.Sdk": "17.6.0", "NUnit": "3.13.3", "NUnit.Analyzers": "3.6.1", "NUnit3TestAdapter": "4.2.1"},
+                 "net8.0", NUNIT3_TEST, 1, NUNIT_NAMES, id="nunit3-older"),
+    pytest.param({"Microsoft.NET.Test.Sdk": "17.6.0", "MSTest.TestAdapter": "3.0.4", "MSTest.TestFramework": "3.0.4"},
+                 "net8.0", MSTEST3_TEST, 2, MSTEST_NAMES, id="mstest3-older"),
+    # The newest cached versions.
+    pytest.param({"coverlet.collector": "10.1.1", "Microsoft.NET.Test.Sdk": "18.13.0", "NUnit": "4.6.1", "NUnit.Analyzers": "4.16.0",
+                  "NUnit3TestAdapter": "6.4.0"}, "net9.0", NUNIT_TEST, 1, NUNIT_NAMES, id="nunit-newest"),
+    pytest.param({"Microsoft.NET.Test.Sdk": "18.13.0", "MSTest.TestAdapter": "4.5.3", "MSTest.TestFramework": "4.5.3"},
+                 "net9.0", MSTEST_TEST, 1, MSTEST_NAMES, id="mstest-newest"),
+])
+def test_dotnet_project_from_the_offline_packages(packages: dict[str, str], framework: str, code: str, passed: int, names: list[str]) -> None:
+    result = run("dotnet-test", {"tests/Shop.csproj": csproj(packages, framework), "tests/Calc.cs": CALC_CS, "tests/CalcTests.cs": code},
+                 "tests/Shop.csproj")
+    assert result["status"] == "failed", result["outputTail"]
+    assert result["tests"] == {"passed": passed, "failed": 2, "skipped": 0, "total": passed + 2}
+    assert result["failedTests"] == names
+
+
+@in_image("/opt/nuget/xunit")
+def test_a_net8_project_runs_on_the_images_net10_runtime() -> None:
+    packages = {"Microsoft.NET.Test.Sdk": "17.12.0", "xunit": "2.9.2", "xunit.runner.visualstudio": "2.8.2"}
+    code = "using Xunit;\npublic class RuntimeTests { [Fact] public void RollsForward() => Assert.Equal(10, Environment.Version.Major); }\n"
+    result = run("dotnet-test", {"Shop.csproj": csproj(packages, "net8.0"), "RuntimeTests.cs": code})
+    assert result["status"] == "passed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 0, "skipped": 0, "total": 1}
+
+
 INSTALLED = "Node packages came from the sandbox's offline npm cache; package install scripts were not run."
 SUM_JS = "exports.add = (a, b) => a + b;\n"
 JEST_TEST = ("const { add } = require('./sum');\n"
@@ -263,6 +343,58 @@ def test_gradle_project_with_junit5_from_the_offline_cache() -> None:
     assert result["status"] == "failed", result["outputTail"]
     assert result["tests"] == {"passed": 1, "failed": 1, "skipped": 0, "total": 2}
     assert result["failedTests"] == ["CalcTest.addsNegative()"]
+
+
+TESTNG_TEST = ("package com.shop;\n\nimport static org.testng.Assert.assertEquals;\nimport org.testng.annotations.Test;\n\n"
+               "public class CalcTest {\n    @Test public void adds() { assertEquals(Calc.add(1, 2), 3); }\n"
+               "    @Test public void addsNegative() { assertEquals(Calc.add(-1, 1), 1); }\n}\n")
+JAVA_TESTNG = {"src/main/java/com/shop/Calc.java": CALC, "src/test/java/com/shop/CalcTest.java": TESTNG_TEST}
+SUREFIRE = ("<build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>"
+            "<version>3.5.2</version></plugin></plugins></build>\n</project>")
+
+
+def pom_with_testng(version: str) -> str:
+    return (POM.replace("org.junit.jupiter", "org.testng").replace("junit-jupiter", "testng").replace("5.11.4", version))
+
+
+def gradle_with_testng(version: str) -> str:
+    return ("plugins { id 'java' }\nrepositories { mavenCentral() }\n"
+            f"dependencies {{ testImplementation 'org.testng:testng:{version}' }}\ntest {{ useTestNG() }}\n")
+
+
+@in_image("/opt/m2/org/junit")
+@pytest.mark.parametrize("version", ["7.10.2", "7.12.0"])
+@pytest.mark.parametrize("pinned_surefire", [False, True])
+def test_maven_project_with_testng_from_the_offline_repository(version: str, pinned_surefire: bool) -> None:
+    pom = pom_with_testng(version)
+    result = run("maven-test", {"pom.xml": pom.replace("</project>", SUREFIRE) if pinned_surefire else pom, **JAVA_TESTNG})
+    assert result["status"] == "failed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 1, "skipped": 0, "total": 2}
+    assert result["failedTests"] == ["CalcTest.addsNegative"]
+
+
+@in_image("/opt/gradle-ro/modules-2")
+@pytest.mark.parametrize("version", ["7.10.2", "7.12.0"])
+def test_gradle_project_with_testng_from_the_offline_cache(version: str) -> None:
+    result = run("gradle-test", {"settings.gradle": "rootProject.name = 'calc'\n", "build.gradle": gradle_with_testng(version), **JAVA_TESTNG})
+    assert result["status"] == "failed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 1, "skipped": 0, "total": 2}
+    assert result["failedTests"] == ["com.shop.CalcTest.addsNegative"]
+
+
+@in_image("/opt/nuget/xunit", "/opt/m2/org/junit", "/opt/gradle-ro/modules-2", "/opt/gomod/github.com/stretchr")
+@pytest.mark.parametrize(("runner", "files", "missing"), [
+    ("dotnet-test", {"Shop.csproj": csproj({"NUnit": "99.0.0"}), "Calc.cs": CALC_CS}, "NuGet packages: NUnit (>= 99.0.0)."),
+    ("maven-test", {"pom.xml": pom_with_testng("7.0.0"), **JAVA_TESTNG}, "Maven repository: org.testng:testng:jar:7.0.0."),
+    ("gradle-test", {"settings.gradle": "", "build.gradle": gradle_with_testng("7.0.0"), **JAVA_TESTNG}, "Gradle cache: org.testng:testng:7.0.0."),
+    ("go-test", {"go.mod": "module x\n\ngo 1.22\n\nrequire github.com/google/uuid v1.6.0\n",
+                 "x_test.go": 'package x\n\nimport (\n\t"testing"\n\n\t"github.com/google/uuid"\n)\n\nfunc TestX(t *testing.T) { uuid.New() }\n'},
+     "Go module cache: github.com/google/uuid@v1.6.0."),
+], ids=["dotnet", "maven", "gradle", "go"])
+def test_a_package_missing_from_the_image_is_named(runner: str, files: dict[str, str], missing: str) -> None:
+    result = run(runner, files)
+    assert result["status"] == "error"
+    assert f"Not in the sandbox's offline {missing}" in result["limitations"], (result["limitations"], result["outputTail"])  # type: ignore[operator]
 
 
 def test_a_missing_npm_package_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

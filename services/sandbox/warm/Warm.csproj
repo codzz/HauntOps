@@ -1,6 +1,9 @@
 <!--
   Pre-restores test packages into the sandbox image (NUGET_PACKAGES=/opt/nuget). The sandbox has no network, so a
-  repository's tests can only use packages listed here. Add a PackageReference to support another test stack.
+  repository's tests can only use packages listed here. The Dockerfile restores this file once per Stack, because one
+  restore keeps a single version of each package. To support another test stack, add a group here and its name there.
+  A repository that asks for an older version than the ones listed gets the next higher one; a newer version fails to
+  restore. So the groups after the first hold late releases, and majors that break older tests have their own group.
   The image has the .NET 10 SDK. Restoring for net8.0 and net9.0 as well puts their reference packs in the cache, so
   repositories that still target those can be built; their tests run on the .NET 10 runtime (DOTNET_ROLL_FORWARD).
 -->
@@ -18,9 +21,35 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(Stack)' == 'xunit'">
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Stack)' == 'xunit-latest'">
+    <PackageReference Include="coverlet.collector" Version="10.1.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Stack)' == 'nunit3'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit.Analyzers" Version="3.10.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Stack)' == 'nunit4'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="NUnit" Version="4.6.1" />
+    <PackageReference Include="NUnit.Analyzers" Version="4.16.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Stack)' == 'mstest3'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="MSTest" Version="3.11.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Stack)' == 'mstest4'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="MSTest" Version="4.5.3" />
   </ItemGroup>
 </Project>

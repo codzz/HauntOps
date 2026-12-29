@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fixed: NUnit, MSTest, TestNG and .NET 8 and 9 projects now run in the test sandbox.** The docs said they did, but their packages or runtime setting were missing. Projects made from the default .NET xUnit template also failed. A run now names the .NET package or Go module that is missing, and says when it used another .NET package version than the project asked for. Rebuild the sandbox image to get the fix; it is about 280 MB larger. See docs/sandbox.md.
 - **Fixed: Node packages were never installed in the test sandbox.** npm could not use the read-only package cache, so every Jest, Vitest and Mocha run fell back to the sandbox's own tools. Plain JavaScript tests usually still ran; TypeScript tests that use Jest's types did not run at all. Rebuild the sandbox image to get the fix. See docs/sandbox.md.
 - **More outside failures are named.** An investigation now also recognises refused access, reached limits, cluster servers that cannot accept a request, database copies that are behind and web pages in place of data. Errors that were logged long before the incident no longer hide a new failure, and without any errors a repeated warning can name the cause. See docs/hypotheses.md.
 - **A third benchmark set.** 12 new incidents, frozen before the rules changed. HauntOps named the outside cause in 1 of 8, so the broader rules help little with failures they do not list. All 7 misses of the second set are now found, but the rules were written from them. See docs/benchmark.md.

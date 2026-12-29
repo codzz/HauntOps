@@ -68,7 +68,26 @@ _DOTNET_SUMMARY = re.compile(r"(?:Passed|Failed)!\s+-\s+Failed:\s+(\d+),\s+Passe
 # Normal verbosity prints a block per test project: "Total tests: 2", then "Passed: 1", "Failed: 1", "Skipped: 0" lines.
 _DOTNET_TOTAL = re.compile(r"Total tests: (\d+)$")
 _DOTNET_COUNT = re.compile(r"[ \t]+(Passed|Failed|Skipped): (\d+)$")
-_DOTNET_FAILED = re.compile(r"[ \t]+Failed (\S+) \[")
+_DOTNET_FAILED = re.compile(r"[ \t]+Failed (.+) \[[^\[\]]+\]$")  # names of data-driven tests can contain spaces
+_NUGET_MISSING = re.compile(r"error NU1100: Unable to resolve '([^']+)'")
+_NUGET_NOT_FOUND = re.compile(r"error NU110[12]: Unable to find package (\S+)")
+# An older version than the cached one resolves to the cached one.
+_NUGET_SUBSTITUTED = re.compile(r"depends on (\S+) \(([^()]+)\) but \S+ \S+ was not found\. \S+ (\S+) was resolved instead")
+
+
+def _nuget_notes(lines: list[str]) -> list[str]:
+    missing: list[str] = []
+    substituted: list[str] = []
+    for line in lines:
+        if "error NU110" in line:
+            if m := _NUGET_MISSING.search(line) or _NUGET_NOT_FOUND.search(line):
+                missing.append(m.group(1).rstrip("."))
+        elif "warning NU1603" in line and (m := _NUGET_SUBSTITUTED.search(line)):
+            substituted.append(f"{m.group(1)} (asked for {m.group(2)}, used {m.group(3)})")
+    notes = [f"Not in the sandbox's offline NuGet packages: {p}." for p in dict.fromkeys(missing)][:10]
+    if substituted:
+        notes.append("The offline version differs from the requested one for: " + ", ".join(list(dict.fromkeys(substituted))[:10]) + ".")
+    return notes
 
 
 def dotnet(output: str) -> Parsed:
@@ -97,9 +116,10 @@ def dotnet(output: str) -> Parsed:
             totals[2] += int(parts.get("Skipped", 0))
             totals[3] += int(m.group(1))
     failed = _names([m.group(1) for line in lines if (m := _DOTNET_FAILED.match(line))])
+    notes = _nuget_notes(lines)
     if not found:
-        return None, failed, []
-    return {"failed": totals[0], "passed": totals[1], "skipped": totals[2], "total": totals[3]}, failed, []
+        return None, failed, notes
+    return {"failed": totals[0], "passed": totals[1], "skipped": totals[2], "total": totals[3]}, failed, notes
 
 
 # ---- pytest ---------------------------------------------------------------------------------------------------
@@ -206,6 +226,8 @@ def mocha(output: str) -> Parsed:
 _GO_RESULT = re.compile(r"[ \t]*--- (PASS|FAIL|SKIP): (\S+)")
 _GO_BUILD_FAILED = re.compile(r"FAIL[ \t]+\S+ \[(?:build|setup) failed\]")
 _GO_TOO_NEW = re.compile(r"requires go >= (\S+) \(running go ([^;\s]+);")
+_GO_DOWNLOADING = re.compile(r"go: downloading (\S+) (\S+)$")  # printed only for modules that are not in the offline cache
+_GO_LOOKUP = ": module lookup disabled by GOPROXY=off"
 
 
 def go(output: str) -> Parsed:
@@ -213,6 +235,7 @@ def go(output: str) -> Parsed:
     failed: list[str] = []
     broken = 0
     too_new = None
+    missing: list[str] = []
     for line in _lines(output):
         if m := _GO_RESULT.match(line):
             found[m.group(1)] += 1
@@ -222,7 +245,12 @@ def go(output: str) -> Parsed:
             broken += 1
         elif too_new is None and "requires go >=" in line:
             too_new = _GO_TOO_NEW.search(line)
+        elif m := _GO_DOWNLOADING.match(line):
+            missing.append(f"{m.group(1)}@{m.group(2)}")
+        elif _GO_LOOKUP in line and (module := line.split(_GO_LOOKUP, 1)[0].rsplit(" ", 1)[-1]):
+            missing.append(module)
     notes = [f"{broken} Go package(s) failed to build, so their tests did not run."] if broken else []
+    notes += [f"Not in the sandbox's offline Go module cache: {name}." for name in dict.fromkeys(missing)][:10]
     if too_new:
         notes.append(f"The repository needs Go {too_new.group(1)}; the sandbox has Go {too_new.group(2)} and cannot download another.")
     if not any(found.values()):
@@ -259,6 +287,7 @@ def maven(output: str) -> Parsed:
 
 _GRADLE_SUMMARY = re.compile(r"HAUNTOPS-SUMMARY tests=(\d+) passed=(\d+) failed=(\d+) skipped=(\d+)$")
 _GRADLE_OFFLINE = re.compile(r"No cached version of (\S+) available for offline mode")
+_GRADLE_TESTNG = "Gradle suite > Gradle test > "  # Gradle's own names for the suite and test it wraps TestNG classes in
 
 
 def gradle(output: str) -> Parsed:
@@ -269,7 +298,7 @@ def gradle(output: str) -> Parsed:
         if m := _GRADLE_SUMMARY.match(line):
             summaries.append((int(m.group(2)), int(m.group(3)), int(m.group(4))))
         elif line.endswith(" FAILED") and not line.startswith((" ", "\t", ">")) and " > " in line:
-            failed.append(".".join(p.strip() for p in line[: -len(" FAILED")].split(" > ")))
+            failed.append(".".join(p.strip() for p in line[: -len(" FAILED")].removeprefix(_GRADLE_TESTNG).split(" > ")))
         elif "offline mode" in line and (m := _GRADLE_OFFLINE.search(line)):
             offline.append(m.group(1))
     notes = [f"Not in the sandbox's offline Gradle cache: {a}." for a in dict.fromkeys(offline)][:10]

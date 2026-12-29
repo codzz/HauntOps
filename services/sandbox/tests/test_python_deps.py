@@ -109,8 +109,7 @@ def _has_pip() -> bool:
 import pytest  # noqa: E402
 
 
-@pytest.mark.skipif(not _has_pip(), reason="pip is not installed in this Python (it is in the sandbox image)")
-def test_a_real_run_installs_dependencies_from_the_wheelhouse(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def _run_pytest(files: dict[str, str]) -> dict[str, object]:
     import base64
     import io
     import tarfile
@@ -118,20 +117,37 @@ def test_a_real_run_installs_dependencies_from_the_wheelhouse(tmp_path: Path, mo
 
     import sandbox
 
-    wheelhouse = tmp_path / "wheels"
-    wheelhouse.mkdir()
-    _wheel(wheelhouse, "tinylib", "1.0", "def double(x):\n    return 2 * x\n")
-    monkeypatch.setenv("SANDBOX_WHEELHOUSE", str(wheelhouse))
-    files = {"requirements.txt": "tinylib==0.9\nleftpad\n",
-             "tests/test_lib.py": "from tinylib import double\n\ndef test_double():\n    assert double(2) == 4\n"}
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         for name, text in files.items():
             info = tarfile.TarInfo(name)
             info.size = len(text.encode())
             tar.addfile(info, io.BytesIO(text.encode()))
-    result = sandbox.run({"schemaVersion": 1, "runId": str(uuid.uuid4()), "runner": "pytest", "target": "",
-                          "archive": base64.b64encode(buf.getvalue()).decode()})
+    return sandbox.run({"schemaVersion": 1, "runId": str(uuid.uuid4()), "runner": "pytest", "target": "",
+                        "archive": base64.b64encode(buf.getvalue()).decode()})
+
+
+@pytest.mark.skipif(not _has_pip(), reason="pip is not installed in this Python (it is in the sandbox image)")
+def test_a_real_run_installs_dependencies_from_the_wheelhouse(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    wheelhouse = tmp_path / "wheels"
+    wheelhouse.mkdir()
+    _wheel(wheelhouse, "tinylib", "1.0", "def double(x):\n    return 2 * x\n")
+    monkeypatch.setenv("SANDBOX_WHEELHOUSE", str(wheelhouse))
+    files = {"requirements.txt": "tinylib==0.9\nleftpad\n",
+             "tests/test_lib.py": "from tinylib import double\n\ndef test_double():\n    assert double(2) == 4\n"}
+    result = _run_pytest(files)
     assert result["status"] == "passed", result["outputTail"]
     note = next(lim for lim in result["limitations"] if lim.startswith("Installed"))
     assert "tinylib (pinned ==0.9)" in note and "not available offline: leftpad" in note
+
+
+@pytest.mark.skipif(not Path("/opt/wheels").is_dir(), reason="needs the sandbox image's wheelhouse")
+def test_a_project_that_needs_httpx_runs_from_the_images_own_wheelhouse() -> None:
+    code = ("import httpx\n\n\ndef test_get():\n"
+            "    client = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(204)))\n"
+            "    assert client.get('http://shop.test/').status_code == 204\n"
+            "    assert '.sandbox-home' in httpx.__file__\n")
+    result = _run_pytest({"requirements.txt": "httpx>=0.27\npydantic>=2\n", "tests/test_client.py": code})
+    assert result["status"] == "passed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 0, "skipped": 0, "total": 1}
+    assert not any(str(lim).startswith("Installed") for lim in result["limitations"])  # type: ignore[attr-defined]

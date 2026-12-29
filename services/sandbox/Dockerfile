@@ -43,19 +43,28 @@ ENV PATH=/usr/local/go/bin:/opt/maven/bin:/opt/gradle/bin:$PATH \
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
     DOTNET_ROLL_FORWARD=Major
 
+# Each step below makes its cache readable for the sandbox user itself: a chmod in a later step would store every file in
+# the image a second time.
+
 # Package registries sometimes refuse downloads for a while; this retries them with a pause.
 COPY retry.sh /app/
 
 # .NET: test packages restored into /opt/nuget. At run time the sandbox clears all NuGet sources, so restore can only
 # use these. Only the .NET 10 runtime is installed; DOTNET_ROLL_FORWARD lets net8.0 and net9.0 test projects run on it.
+# Restore reads the unpacked packages, so the downloaded archives (.nupkg, about 200 MB) are not kept.
 COPY warm/Warm.csproj /tmp/warm/dotnet/
-RUN dotnet restore /tmp/warm/dotnet/Warm.csproj \
+RUN for s in xunit xunit-latest nunit3 nunit4 mstest3 mstest4; do \
+        dotnet restore /tmp/warm/dotnet/Warm.csproj -p:Stack=$s || exit 1; \
+    done \
+    && find /opt/nuget -name '*.nupkg' -delete \
+    && chmod -R a+rX /opt/nuget \
     && rm -rf /tmp/warm /root/.nuget/v3-cache /root/.local/share/NuGet
 
 # Python: an offline wheelhouse that the sandbox installs a repository's requirements from.
 COPY warm/python-requirements.txt /tmp/warm/
 RUN PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip download --no-cache-dir --only-binary=:all: --dest /opt/wheels \
         -r /tmp/warm/python-requirements.txt \
+    && chmod -R a+rX /opt/wheels \
     && rm -rf /tmp/warm
 
 # Node: test tools in /opt/node-tools, and every package they and the older majors need in /opt/npm-cache.
@@ -63,11 +72,13 @@ COPY warm/node/ /opt/node-tools/
 COPY warm/node-old/ /tmp/warm/node-old/
 RUN cd /opt/node-tools && npm install --cache /opt/npm-cache --no-audit --no-fund --ignore-scripts \
     && for d in /tmp/warm/node-old/*/; do (cd "$d" && npm install --cache /opt/npm-cache --no-audit --no-fund --ignore-scripts) || exit 1; done \
-    && rm -rf /tmp/warm /root/.npm /opt/npm-cache/_logs /opt/npm-cache/_update-notifier-last-checked
+    && rm -rf /tmp/warm /root/.npm /opt/npm-cache/_logs /opt/npm-cache/_update-notifier-last-checked \
+    && chmod -R a+rX /opt/node-tools /opt/npm-cache
 
 # Go: modules in /opt/gomod; the standard library's test dependencies build at run time into each run's own cache.
 COPY warm/go/ /tmp/warm/go/
 RUN cd /tmp/warm/go && GOMODCACHE=/opt/gomod GOFLAGS=-mod=mod go mod tidy && GOMODCACHE=/opt/gomod go mod download all \
+    && chmod -R a+rX /opt/gomod \
     && rm -rf /tmp/warm /root/.cache /root/go
 
 # Java: Maven artifacts in /opt/m2 (read through -Dmaven.repo.local.tail) and Gradle modules in /opt/gradle-ro
@@ -75,7 +86,7 @@ RUN cd /tmp/warm/go && GOMODCACHE=/opt/gomod GOFLAGS=-mod=mod go mod tidy && GOM
 COPY warm/maven/ /tmp/warm/maven/
 COPY warm/gradle/ /tmp/warm/gradle/
 # -U makes a retry ask again for artifacts whose last download failed.
-RUN for p in junit5 junit4 pinned; do \
+RUN for p in junit5 junit4 pinned testng testng-pinned; do \
         sh /app/retry.sh mvn -B -q -U -Dmaven.repo.local=/opt/m2 -f "/tmp/warm/maven/$p/pom.xml" test || exit 1; \
     done \
     && find /opt/m2 -name '*.lastUpdated' -delete \
@@ -83,9 +94,8 @@ RUN for p in junit5 junit4 pinned; do \
     && mkdir -p /opt/gradle-ro /opt/hauntops && cp -r /tmp/gradle-home/caches/modules-2 /opt/gradle-ro/ \
     && find /opt/gradle-ro -name '*.lock' -delete && rm -f /opt/gradle-ro/modules-2/gc.properties \
     && cp /tmp/warm/gradle/init.gradle /opt/hauntops/init.gradle \
+    && chmod -R a+rX /opt/m2 /opt/gradle-ro /opt/hauntops \
     && rm -rf /tmp/warm /tmp/gradle-home /root/.m2 /root/.gradle
-
-RUN chmod -R a+rX /opt/nuget /opt/wheels /opt/node-tools /opt/npm-cache /opt/gomod /opt/m2 /opt/gradle-ro /opt/hauntops
 
 RUN useradd --system --uid 10002 --home /work sandbox \
     && mkdir -p /work \
