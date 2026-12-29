@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-29)
 
 - **Edit messages before they are sent.** The person who proposed a Jira issue or Slack message, or an owner, can change its text while it waits. The original is kept, each edit clears the approvals already given, and an approval is refused if the text changed after the page was opened. API clients must send `version` to approve an edited action. Includes a database migration, applied when the API starts. See docs/approvals.md.
 - **Two approvers.** A project can require two different owners to approve a Jira issue or Slack message, neither of them the person who proposed it. Off by default. Includes a database migration, applied when the API starts. See docs/approvals.md.
