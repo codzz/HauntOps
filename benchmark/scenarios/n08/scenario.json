@@ -1,0 +1,67 @@
+{
+  "id": "N08",
+  "set": 3,
+  "language": "csharp",
+  "category": "outside",
+  "title": "Receipts are not printed (BENCHMARK DATA)",
+  "description": "Shops report that no receipt has been printed since 10:45.",
+  "severity": "High",
+  "occurredAt": "2026-12-21T10:45:00Z",
+  "services": [
+    "receipts"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "Connection refused",
+      "actively refused"
+    ]
+  },
+  "logs": {
+    "seed": 4308,
+    "start": "2026-12-21T08:15:00Z",
+    "end": "2026-12-21T11:35:00Z",
+    "traffic": [
+      {
+        "service": "receipts",
+        "method": "POST",
+        "route": "/receipts",
+        "perMinute": 2,
+        "durationMs": [
+          20,
+          90
+        ]
+      },
+      {
+        "service": "receipts",
+        "method": "POST",
+        "route": "/receipts/email",
+        "perMinute": 8,
+        "durationMs": [
+          5,
+          25
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "receipts",
+        "method": "POST",
+        "route": "/receipts",
+        "from": "2026-12-21T10:44:00Z",
+        "share": 1.0,
+        "message": "Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:9100)\n   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest)\n   at Receipts.ReceiptPrinter.Print(String order, Decimal total)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      },
+      {
+        "service": "receipts",
+        "method": "POST",
+        "route": "/receipts/email",
+        "from": "2026-12-21T08:15:00Z",
+        "share": 1.0,
+        "status": 422,
+        "message": "Unhandled exception while handling POST /receipts/email: System.FormatException: The e-mail address has no @ sign.\n   at Receipts.EmailCheck.Require(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": []
+  }
+}

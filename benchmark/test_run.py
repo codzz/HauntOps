@@ -15,8 +15,8 @@ def row(incident: str, result: str, number: int) -> dict[str, object]:
 
 class SetTests(unittest.TestCase):
     def test_a_scenario_without_a_set_belongs_to_the_first(self) -> None:
-        self.assertEqual({1: 25, 2: 12}, {n: len(load_scenarios(set(), n)) for n in (1, 2)})
-        self.assertEqual(37, len(load_scenarios(set())))
+        self.assertEqual({1: 25, 2: 12, 3: 12}, {n: len(load_scenarios(set(), n)) for n in (1, 2, 3)})
+        self.assertEqual(49, len(load_scenarios(set())))
 
     def test_each_set_has_its_own_totals(self) -> None:
         text = "\n".join(summary_lines([row("B01", "first", 1), row("O01", "missed", 2), row("O02", "first", 2)], META))

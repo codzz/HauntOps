@@ -1,0 +1,58 @@
+{
+  "id": "N04",
+  "set": 3,
+  "language": "python",
+  "category": "outside",
+  "title": "Order notes cannot be saved (BENCHMARK DATA)",
+  "description": "Staff can read order notes but every new note fails since 11:30.",
+  "severity": "High",
+  "occurredAt": "2026-12-17T11:30:00Z",
+  "services": [
+    "order-notes"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "read-only transaction",
+      "standby"
+    ]
+  },
+  "logs": {
+    "seed": 4304,
+    "start": "2026-12-17T09:00:00Z",
+    "end": "2026-12-17T12:20:00Z",
+    "traffic": [
+      {
+        "service": "order-notes",
+        "method": "POST",
+        "route": "/notes",
+        "perMinute": 3,
+        "durationMs": [
+          10,
+          50
+        ]
+      },
+      {
+        "service": "order-notes",
+        "method": "GET",
+        "route": "/notes/{order}",
+        "perMinute": 6,
+        "durationMs": [
+          5,
+          30
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "order-notes",
+        "method": "POST",
+        "route": "/notes",
+        "from": "2026-12-17T11:29:00Z",
+        "share": 1.0,
+        "message": "Saving a note failed\nTraceback (most recent call last):\n  File \"/srv/app/ordernotes/notes.py\", line 3, in add_note\n    cursor.execute(\"INSERT\npsycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction"
+      }
+    ],
+    "events": []
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "M03",
+  "set": 3,
+  "language": "csharp",
+  "category": "lookalike",
+  "title": "Report exports fail (BENCHMARK DATA)",
+  "description": "No report export has been stored since 17:00.",
+  "severity": "Medium",
+  "occurredAt": "2026-12-24T17:00:00Z",
+  "services": [
+    "exports"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Group exports by year"
+  },
+  "logs": {
+    "seed": 4403,
+    "start": "2026-12-24T14:30:00Z",
+    "end": "2026-12-24T17:55:00Z",
+    "traffic": [
+      {
+        "service": "exports",
+        "method": "POST",
+        "route": "/exports",
+        "perMinute": 2,
+        "durationMs": [
+          70,
+          260
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "exports",
+        "method": "POST",
+        "route": "/exports",
+        "from": "2026-12-24T16:59:00Z",
+        "share": 1.0,
+        "message": "Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Exports.ExportStore.Save(String key, String body)\n   at Exports.ExportJob.Run(String report, DateOnly day, String body)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": []
+  }
+}

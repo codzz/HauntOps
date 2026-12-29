@@ -1,0 +1,49 @@
+{
+  "id": "N01",
+  "set": 3,
+  "language": "python",
+  "category": "outside",
+  "title": "Delivery text messages are not sent (BENCHMARK DATA)",
+  "description": "Customers have received no delivery texts since 13:05.",
+  "severity": "High",
+  "occurredAt": "2026-12-14T13:05:00Z",
+  "services": [
+    "texts"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "402",
+      "Payment Required",
+      "balance"
+    ]
+  },
+  "logs": {
+    "seed": 4301,
+    "start": "2026-12-14T10:30:00Z",
+    "end": "2026-12-14T14:00:00Z",
+    "traffic": [
+      {
+        "service": "texts",
+        "method": "POST",
+        "route": "/texts",
+        "perMinute": 3,
+        "durationMs": [
+          90,
+          300
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "texts",
+        "method": "POST",
+        "route": "/texts",
+        "from": "2026-12-14T13:04:00Z",
+        "share": 1.0,
+        "message": "Text message failed\nTraceback (most recent call last):\n  File \"/srv/app/texts/sms.py\", line 11, in send_sms\n    raise SmsError(\ntexts.sms.SmsError: SMS provider answered 402 Payment Required: balance exhausted"
+      }
+    ],
+    "events": []
+  }
+}
