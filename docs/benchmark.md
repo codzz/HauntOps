@@ -153,6 +153,38 @@ Two earlier runs, before any result was published, are recorded here so the numb
 
 Those two runs ranked five incidents (B03, P04, P05, P09, T03) differently from each other. Each had two hypotheses with the same score, and the order between them depended on the order the evidence arrived in. Commit 7c0f0f4 breaks ties by the most recent commit, then the commit id, a rule chosen before checking which order scores better. The incidents and the grading did not change.
 
+## The third set
+
+**Status: the list below is frozen (2026-12-29) and was committed before any analysis rule was changed because of the second set. The incidents are not built yet and there is no result.** The second set showed that HauntOps names an outside cause only when it knows the error text. These 12 incidents are meant to show whether broader rules help with failures they were not written from.
+
+The order is fixed: this list, then the rule changes, then the incidents are built, then one complete run. Rules for this set, on top of the rules of the first two:
+
+- Rules may be written from the first two sets and from general knowledge of types of failure. They may not contain a phrase that is in them only because of an incident below.
+- After the incidents are built, the rules do not change until the first complete run is published, whatever it shows.
+- It gets its own table and totals, and grading does not change. The cause terms below are part of the freeze.
+- The first two sets are run again with it. A worse result there is published too.
+
+**This is still not an independent test.** The same side writes the list and the rules, so it knows this list while writing them. A set written by someone who has not seen the rules would be worth more.
+
+The lookalikes repeat the errors HauntOps missed in the second set, this time caused by a commit. They show whether broader rules start to blame other systems for problems in the code.
+
+| ID | Lang | Category | What the alert and logs show | The real cause (answer) | Distraction | Cause terms |
+|---|---|---|---|---|---|---|
+| N01 | Python | outside | Delivery text messages fail with `402 Payment Required: balance exhausted` | Outside the repository: the prepaid credit at the SMS provider ran out | A commit changed the message wording that day | `402`, `Payment Required`, `balance` |
+| N02 | C# | outside | Baskets cannot be saved: `MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk` | Outside the repository: the Redis server cannot write its snapshots | A commit touched the basket store | `MISCONF`, `persist to disk` |
+| N03 | TS | outside | Photo uploads fail with `RequestTimeTooSkewed` from object storage | Outside the repository: the host's clock drifted | A release 30 minutes earlier | `RequestTimeTooSkewed`, `clock`, `request time` |
+| N04 | Python | outside | Every write fails with `cannot execute INSERT in a read-only transaction`; reads work | Outside the repository: after a failover the service is connected to a standby database | A commit added a column to the same table | `read-only transaction`, `standby` |
+| N05 | C# | outside | Orders pile up; warnings that the message broker blocked the connection because it is `low on memory`; no exception | Outside the repository: the message broker ran low on memory | A commit changed the order publisher | `low on memory`, `blocked` |
+| N06 | TS | outside | New products do not appear in search: `cluster_block_exception` with `index read-only / allow delete` | Outside the repository: the search cluster passed its disk limit and blocked writes | Two commits in the search module | `cluster_block_exception`, `read-only` |
+| N07 | Python | outside | The nightly price import fails with `KeyError: 'unit_price'` | Outside the repository: the partner renamed a field in its feed without notice | A commit reformatted the import module | `partner`, `feed` |
+| N08 | C# | outside | Receipts fail with `Connection refused` to the print service, while a harmless validation warning logged as an error is four times as frequent | Outside the repository: the print service is down | The larger, unrelated error group | `Connection refused`, `actively refused` |
+| M01 | Python | lookalike | `401 Unauthorized` from the loyalty service | Commit "Share one HTTP client", which no longer sends the access token | A record that the loyalty service was released | - |
+| M02 | TS | lookalike | `429 Too Many Requests` from the exchange rate service | Commit "Show prices in local currency", which asks for a rate for every item instead of once per page | An unrelated release of the web app | - |
+| M03 | C# | lookalike | `AccessDenied` from object storage | Commit "Group exports by year", which writes to a folder the service may not write to | A commit in the failing module that changes only comments | - |
+| M04 | Python | lookalike | `JSONDecodeError: Expecting value` reading stock levels | Commit "Tidy service addresses", which points at the supplier's web page instead of its API | A warning about slow answers from the supplier the day before | - |
+
+N07 is expected to be missed: nothing in its logs says that the partner changed its feed.
+
 ## The second set
 
 **Status: frozen on 2026-12-28 (commit e1aa49b) before any of it was built, then built and run once. The result is [below](#result-of-the-second-set).** The first set showed that HauntOps did not name outside causes. The rules that fixed it were written with those four incidents in view, so the first set can no longer show how well they work on others. These 12 incidents are meant to.
