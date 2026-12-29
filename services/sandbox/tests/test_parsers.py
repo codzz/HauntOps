@@ -10,6 +10,27 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import parsers  # noqa: E402
 
+DOTNET_MISSING = """\
+  Determining projects to restore...
+/work/run-1/Shop.csproj : error NU1100: Unable to resolve 'NUnit (>= 99.0.0)' for 'net10.0'.
+/work/run-1/Shop.csproj : error NU1101: Unable to find package Shop.Internal. No packages exist with this id in source(s): local
+/work/run-1/Shop.csproj : error NU1102: Unable to find package Shop.Core with version (>= 2.0.0)
+/work/run-1/Shop.csproj : error NU1100: Unable to resolve 'NUnit (>= 99.0.0)' for 'net10.0'.
+"""
+
+DOTNET_SUBSTITUTED = """\
+/work/My Shop/My Shop.csproj : warning NU1603: My Shop depends on NUnit (>= 4.3.2) but NUnit 4.3.2 was not found. NUnit 4.6.1 was resolved instead.
+/work/My Shop/My Shop.csproj : warning NU1603: My Shop depends on NUnit (>= 4.3.2) but NUnit 4.3.2 was not found. NUnit 4.6.1 was resolved instead.
+  Passed Adds(1,2,3) [< 1 ms]
+  Failed Adds(1,1,3) [45 ms]
+  Failed Says("a b [c]") [1 s]
+  Failed Adds (1,1,3) [< 1 ms]
+Test Run Failed.
+Total tests: 4
+     Passed: 1
+     Failed: 3
+"""
+
 JEST = """\
  FAIL  src/sum.test.js
   math
@@ -84,6 +105,15 @@ FAIL\texample.com/calc\t0.002s
 ok  \texample.com/other\t0.001s
 """
 
+GO_MISSING = """\
+go: downloading github.com/google/uuid v1.6.0
+# example.com/calc
+calc_test.go:6:2: mkdir /opt/gomod/cache/download/github.com/google/uuid: read-only file system
+calc_test.go:7:2: cannot find module providing package golang.org/x/sync/errgroup: module lookup disabled by GOPROXY=off
+a/x_test.go:2:8: github.com/google/go-cmp@v0.5.0: module lookup disabled by GOPROXY=off
+FAIL\texample.com/calc [setup failed]
+"""
+
 GO_BUILD_FAILED = """\
 # example.com/broken [example.com/broken.test]
 ./x.go:3:1: syntax error: non-declaration statement outside function body
@@ -136,6 +166,19 @@ BUILD FAILED in 2s
 """
 
 
+def test_dotnet_packages_missing_offline_are_named_once() -> None:
+    counts, failed, notes = parsers.dotnet(DOTNET_MISSING)
+    assert counts is None and failed == []
+    assert notes == [f"Not in the sandbox's offline NuGet packages: {p}." for p in ("NUnit (>= 99.0.0)", "Shop.Internal", "Shop.Core")]
+
+
+def test_dotnet_names_substituted_versions_and_failed_tests_with_spaces() -> None:
+    counts, failed, notes = parsers.dotnet(DOTNET_SUBSTITUTED)
+    assert counts == {"passed": 1, "failed": 3, "skipped": 0, "total": 4}
+    assert failed == ["Adds (1,1,3)", "Adds(1,1,3)", 'Says("a b [c]")']
+    assert notes == ["The offline version differs from the requested one for: NUnit (asked for >= 4.3.2, used 4.6.1)."]
+
+
 def test_jest() -> None:
     counts, failed, _ = parsers.jest(JEST)
     assert counts == {"passed": 2, "failed": 1, "skipped": 1, "total": 4}
@@ -173,6 +216,13 @@ def test_go_build_failure_gives_no_counts_and_says_so() -> None:
     assert notes == ["1 Go package(s) failed to build, so their tests did not run."]
 
 
+def test_go_modules_missing_offline_are_named() -> None:
+    counts, _, notes = parsers.go(GO_MISSING)
+    assert counts is None
+    assert notes[1:] == [f"Not in the sandbox's offline Go module cache: {m}." for m in (
+        "github.com/google/uuid@v1.6.0", "golang.org/x/sync/errgroup", "github.com/google/go-cmp@v0.5.0")]
+
+
 def test_maven_sums_module_results_and_ignores_per_class_lines() -> None:
     counts, failed, _ = parsers.maven(MAVEN)
     assert counts == {"passed": 2, "failed": 2, "skipped": 1, "total": 5}
@@ -189,6 +239,11 @@ def test_gradle() -> None:
     counts, failed, _ = parsers.gradle(GRADLE)
     assert counts == {"passed": 1, "failed": 1, "skipped": 1, "total": 3}
     assert failed == ["CalcTest.addsNegative()"]
+
+
+def test_gradle_testng_names_leave_out_the_suite_gradle_adds() -> None:
+    _, failed, _ = parsers.gradle("Gradle suite > Gradle test > com.shop.CalcTest > addsNegative FAILED\n")
+    assert failed == ["com.shop.CalcTest.addsNegative"]
 
 
 def test_gradle_offline_dependency_is_named() -> None:
@@ -212,6 +267,9 @@ HOSTILE = [
     ("x" * 100_000 + "\n") * 20,
     "--- " * 500_000,
     "[ERROR]   " + "a." * 999_000,
+    ("  Failed " + "a [" * 1_300 + "\n") * 500,
+    ("warning NU1603" + "depends on x (" * 280 + "\n") * 500,
+    ("error NU1100: Unable to resolve " * 125 + "\n") * 500,
 ]
 
 

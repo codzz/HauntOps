@@ -1,4 +1,4 @@
-// Fills the sandbox image's read-only Gradle dependency cache (/opt/gradle-ro) with JUnit 5. See docs/sandbox.md.
+// Fills the sandbox image's read-only Gradle dependency cache (/opt/gradle-ro) with JUnit 5 and TestNG. See docs/sandbox.md.
 plugins { id 'java' }
 repositories { mavenCentral() }
 dependencies {
@@ -8,5 +8,11 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.11.4'
+}
+// One source set per TestNG version, because a classpath holds a single version.
+['7.10.2', '7.12.0'].each { version ->
+    def testng = sourceSets.create("testng${version.replace('.', '')}")
+    dependencies.add(testng.implementationConfigurationName, "org.testng:testng:$version")
+    test.inputs.files(testng.compileClasspath, testng.runtimeClasspath)
 }
 test { useJUnitPlatform() }

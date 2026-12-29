@@ -27,18 +27,19 @@ The sandbox cannot download anything at run time. Each toolchain's dependencies 
 
 | Toolchain | How a repository's dependencies are found | Cached in the image (`services/sandbox/warm/`) |
 |---|---|---|
-| .NET | `dotnet restore` with all NuGet sources cleared | `Warm.csproj`: Microsoft.NET.Test.Sdk, xUnit and the .NET 8, 9 and 10 reference packs |
+| .NET | `dotnet restore` with all NuGet sources cleared | `Warm.csproj`: Microsoft.NET.Test.Sdk 17.12.0, 17.14.2 and 18.13.0; xUnit 2.9.2 and 2.9.3 (runner 2.8.2 and 3.1.5); NUnit 3.14.0 and 4.6.1 (adapter 5.2.0 and 6.4.0, analyzers 3.10.0 and 4.16.0); MSTest 3.11.1 and 4.5.3; coverlet.collector 10.1.1; and the .NET 8, 9 and 10 reference packs |
 | Python | `pip install --no-index` from the wheelhouse, for `requirements*.txt` (root and target folder) and `pyproject.toml` (dependencies plus the `test`, `tests`, `testing` and `dev` groups) | `python-requirements.txt`: pytest, pytest-asyncio, pytest-mock, pytest-cov, hypothesis, requests, httpx, respx, responses, pydantic, fastapi, starlette, flask, django, sqlalchemy, attrs, python-dateutil, pyyaml, freezegun, anyio, and their dependencies |
 | Node | `npm ci --offline --ignore-scripts` (or `npm install` without a `package-lock.json`) from the npm cache. Each run gets its own copy of the cache's index, because npm finds nothing in a cache it cannot write to; the package contents are linked and stay read-only. A committed `node_modules` is used as is | `node/package.json`: the latest jest, ts-jest, babel-jest, Babel presets, typescript, vitest, mocha, chai, sinon, supertest and their type packages; `node-old/`: jest 29 and vitest 3 |
 | Go | the repository's `vendor/` folder, else the module cache (`GOPROXY=off`); a `go.work` workspace is left in workspace mode | `go/go.mod`: testify v1.10.0 and go-cmp v0.7.0 |
-| Maven | `-o` with `/opt/m2` as a read-only tail of a per-run repository | `maven/`: junit-jupiter 5.11.4, junit 4.13.2, assertj 3.27.3, mockito 5.15.2, Maven's default plugin versions and surefire 3.5.2, compiler 3.13.0, resources 3.3.1 |
-| Gradle | `--offline` with `/opt/gradle-ro` as `GRADLE_RO_DEP_CACHE` | `gradle/build.gradle`: the same test libraries and the JUnit platform launcher |
+| Maven | `-o` with `/opt/m2` as a read-only tail of a per-run repository | `maven/`: junit-jupiter 5.11.4, junit 4.13.2, TestNG 7.10.2 and 7.12.0, assertj 3.27.3, mockito 5.15.2, Maven's default plugin versions and surefire 3.5.2, compiler 3.13.0, resources 3.3.1 |
+| Gradle | `--offline` with `/opt/gradle-ro` as `GRADLE_RO_DEP_CACHE` | `gradle/build.gradle`: the same test libraries, including both TestNG versions, and the JUnit platform launcher |
 
 What happens when something is missing:
 
 - **Python:** packages are installed one by one, so the rest still install. When the requested version is missing but another is cached, the cached one is used, and the limitation names both. Missing packages are listed.
 - **Node:** if the offline install fails, the tests run with the image's own Jest, Vitest or Mocha (`/opt/node-tools`). Tests that import other packages then fail. The limitation names the packages missing from the cache, or quotes npm's error when it names none. ES-module tests cannot use the fallback tools' packages.
-- **Go, Maven and Gradle:** the build stops, and the limitation names the missing module or artifact.
+- **.NET:** a package reference such as `Version="4.3.2"` means "4.3.2 or later" to NuGet. If that version is not cached, restore uses the next higher cached one, and the limitation names both. So a project that asks for an older version than the cached ones runs, with a newer package than it asked for. This can cross a major version: xUnit 1 or NUnit 2 references get a later major, and their tests may not compile. The build stops, and the limitation names the package, when the project asks for a version newer than every cached one, an exact version (`[4.3.2]`) that is not cached, a floating version (`4.*`), or a package that is not cached at all. xUnit v3 and NUnit 5 are not cached.
+- **Go, Maven and Gradle:** the exact version must be cached; there is no fallback to another one. Otherwise the build stops, and the limitation names the missing module or artifact.
 
 To support another stack, add it to the warm files and rebuild the image (`docker compose build sandbox`).
 
@@ -55,7 +56,7 @@ The sandbox is its own container (`services/sandbox`), defined in `docker-compos
 - **Archive checks:** at most 50 MB compressed, 300 MB and 20,000 files unpacked. Absolute paths, `..`, links and special files are rejected.
 - **Limits per run:** a 240-second wall-clock timeout (`SANDBOX_RUN_TIMEOUT_SECONDS`) covers installing dependencies and running the tests. After it, the whole process group is killed. 2 MB of output is kept: the first 1.5 MB and the last 512 KB, because result summaries come at the end. Java build tools get `-Xmx768m`.
 - **.NET versions:** the image has the .NET 10 SDK and runtime only. Projects that target `net8.0` or `net9.0` still build, because their reference packs are in the image, and their tests run on the .NET 10 runtime (`DOTNET_ROLL_FORWARD=Major`). Both versions are out of support, so a test that depends on behaviour specific to them may differ.
-- **Image size:** about 2.4 GB unpacked and 1 GB to download, because it holds six toolchains and their caches. Docker Desktop can show about 3.7 GB, because it counts both.
+- **Image size:** about 2.9 GB unpacked and 1.1 GB to download, because it holds six toolchains and their caches. Docker Desktop can show about 4 GB, because it counts both.
 
 ## Running several at once
 
