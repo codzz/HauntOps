@@ -1,0 +1,58 @@
+{
+  "id": "N06",
+  "set": 3,
+  "language": "typescript",
+  "category": "outside",
+  "title": "New products do not appear in search (BENCHMARK DATA)",
+  "description": "Products added after 08:30 cannot be found. Older ones can.",
+  "severity": "Medium",
+  "occurredAt": "2026-12-19T08:30:00Z",
+  "services": [
+    "search"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "cluster_block_exception",
+      "read-only"
+    ]
+  },
+  "logs": {
+    "seed": 4306,
+    "start": "2026-12-19T06:00:00Z",
+    "end": "2026-12-19T09:20:00Z",
+    "traffic": [
+      {
+        "service": "search",
+        "method": "PUT",
+        "route": "/products/{id}",
+        "perMinute": 3,
+        "durationMs": [
+          20,
+          90
+        ]
+      },
+      {
+        "service": "search",
+        "method": "GET",
+        "route": "/search",
+        "perMinute": 7,
+        "durationMs": [
+          15,
+          70
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "search",
+        "method": "PUT",
+        "route": "/products/{id}",
+        "from": "2026-12-19T08:29:00Z",
+        "share": 1.0,
+        "message": "ResponseError: cluster_block_exception: index [products] blocked by: [FORBIDDEN/12/index read-only / allow delete (api)];\n    at SniffingTransport.request (/srv/app/node_modules/@elastic/transport/lib/Transport.js:479:27)\n    at async Client.IndexApi [as index] (/srv/app/node_modules/@elastic/elasticsearch/lib/api/api/index.js:34:12)\n    at async indexProduct (/srv/app/src/indexer.ts:11:3)"
+      }
+    ],
+    "events": []
+  }
+}

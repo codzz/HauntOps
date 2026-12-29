@@ -1,0 +1,91 @@
+[
+  {
+    "id": "7affe8db-735e-4f92-9345-cc5435de9c38",
+    "investigationId": "f0b52b72-36bc-4381-81f1-4103f8d94bb0",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit 5e5caf5102 (\"Say when few are left\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 5e5caf5102 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "e18991fd-7490-4dc4-850b-ce9f34aff2de"
+    ],
+    "contradictingEvidenceIds": [
+      "6e803938-cc39-410f-8be6-52d6eb2599ce"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "eb3b8a8e-9dce-4d84-a106-62c159398772",
+    "investigationId": "f0b52b72-36bc-4381-81f1-4103f8d94bb0",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 4332925446 (\"Tidy service addresses\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 4332925446 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "e5e17c87-3047-4e62-b7ec-ee21cd1ffdcf"
+    ],
+    "contradictingEvidenceIds": [
+      "6e803938-cc39-410f-8be6-52d6eb2599ce"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "e348a4d5-85ed-4372-a583-b1c3a68190c1",
+    "investigationId": "f0b52b72-36bc-4381-81f1-4103f8d94bb0",
+    "rank": 3,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "stock-levels"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "6f9e1844-29dc-4463-adca-9707649aeb35"
+    ],
+    "contradictingEvidenceIds": [
+      "6e803938-cc39-410f-8be6-52d6eb2599ce"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

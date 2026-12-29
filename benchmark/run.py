@@ -181,7 +181,7 @@ def main() -> int:
     parser.add_argument("--start", action="store_true", help="Build and start a throwaway benchmark stack first.")
     parser.add_argument("--stop", action="store_true", help="Remove the throwaway stack and its data at the end.")
     parser.add_argument("--only", nargs="*", default=[], help="Scenario ids to run, for example B01 P03. Default: all.")
-    parser.add_argument("--set", type=int, choices=(1, 2), help="Run one incident set only. Default: both, with separate totals.")
+    parser.add_argument("--set", type=int, choices=(1, 2, 3), help="Run one incident set only. Default: all, with separate totals.")
     parser.add_argument("--out", default=str(ROOT / "benchmark-results"), help="Folder for results and transcripts.")
     parser.add_argument("--timeout-minutes", type=int, default=150, help="Time allowed for all investigations.")
     args = parser.parse_args()

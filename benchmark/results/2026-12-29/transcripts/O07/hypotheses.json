@@ -1,0 +1,61 @@
+[
+  {
+    "id": "7de3cb09-b18c-492b-a387-d9169006b185",
+    "investigationId": "3adba5c3-6ef3-4661-8bf0-e0134d872b6f",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: another system answered with a web page instead of data. The log says: \"Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: '<' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.\".",
+    "investigativeScore": 1.05,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 1.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "shipping"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "754069e3-f0de-4fdc-b6ba-2ee378d2e891",
+      "1b55be7b-5b43-4739-9043-a95c7046a4e2"
+    ],
+    "contradictingEvidenceIds": [
+      "80357a72-809d-4bab-a33f-d5d44fe8d3d3"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "9dd558b7-889b-4a33-b209-21ce52e386f8",
+    "investigationId": "3adba5c3-6ef3-4661-8bf0-e0134d872b6f",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 62b8357c9e (\"Keep the delivery time with each rate\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 62b8357c9e runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "72d5c0db-fc55-4b2f-baf6-8ecfe1d41a01"
+    ],
+    "contradictingEvidenceIds": [
+      "80357a72-809d-4bab-a33f-d5d44fe8d3d3"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

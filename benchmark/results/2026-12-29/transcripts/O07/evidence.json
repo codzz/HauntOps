@@ -1,0 +1,240 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "754069e3-f0de-4fdc-b6ba-2ee378d2e891",
+    "investigationId": "3adba5c3-6ef3-4661-8bf0-e0134d872b6f",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/fd08a11c-7940-47f7-92de-bdc0c6e44023",
+    "title": "200 records from shipping: \"Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: <str> is an invalid start of a \u2026\"",
+    "summary": "200 records at level error from shipping between 2026-12-08T02:00:14+00:00 and 2026-12-08T02:49:57+00:00. Message pattern: Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: <str> is an invalid start of a value. Path: $ | LineNumber: <n> | BytePositionInLine: <n>. at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex) at System.Text.Json.JsonSerial\u2026",
+    "occurredAt": "2026-12-08T02:00:14.17+00:00",
+    "collectedAt": "2026-12-29T14:52:58.33819+00:00",
+    "excerpt": "2026-12-08T02:00:14+00:00 ERROR shipping [req-000721] Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: '<' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.\n   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)\n   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)\n   at Shipping.CarrierRates.Read(String body)\n   at Microsoft.AspNetCore.Rout\u2026\n2026-12-08T02:00:23+00:00 ERROR shipping [req-000722] Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: '<' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.\n   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)\n   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)\n   at Shipping.CarrierRates.Read(String body)\n   at Microsoft.AspNetCore.Rout\u2026\n2026-12-08T02:00:40+00:00 ERROR shipping [req-000723] Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: '<' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.\n   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)\n   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)\n   at Shipping.CarrierRates.Read(String body)\n   at Microsoft.AspNetCore.Rout\u2026\n2026-12-08T02:00:51+00:00 ERROR shipping [req-000724] Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: '<' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.\n   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)\n   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)\n   at Shipping.CarrierRates.Read(String body)\n   at Microsoft.AspNetCore.Rout\u2026\n... 195 more records ...\n2026-12-08T02:49:57+00:00 ERROR shipping [req-000918] Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: '<' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.\n   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)\n   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)\n   at Shipping.CarrierRates.Read(String body)\n   at Microsoft.AspNetCore.Rout\u2026",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: <str> is an invalid start of a value. Path: $ | LineNumber: <n> | BytePositionInLine: <n>. at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex) at System.Text.Json.JsonSerial\u2026",
+      "service": "shipping",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-08T02:49:57+00:00",
+      "firstSeen": "2026-12-08T02:00:14+00:00",
+      "recordIds": [
+        "fd08a11c-7940-47f7-92de-bdc0c6e44023",
+        "c89bff2e-8060-4b71-8b83-b2b8ab9d1b3b",
+        "b914e3ee-3f26-4e56-a4cd-53566b2b9200",
+        "ab4c267f-a75b-4758-b87f-3e0cb4392d0a",
+        "1802223d-3027-48ae-9ea6-370ae400c66d",
+        "b9ae65f7-0db7-456c-a30b-301a5f52d932",
+        "f54bde5a-8d83-4104-8a43-118041c52881",
+        "3169baf6-9b6e-40af-93bc-fd62218cbb81",
+        "8b888d1e-4a95-4010-936f-7c7451a2116f",
+        "968006b7-ec89-4786-a620-d119928c0385",
+        "a65a0ff3-ea24-4146-ab7c-519074b00475",
+        "d25fd195-527e-4f09-aae0-fe6ca167d5e1",
+        "708eac57-dbfd-49d7-bbd2-98c745279308",
+        "db4616b6-2b1e-41f5-8d88-a187753556d7",
+        "89d3154a-42a6-40cc-9307-65840f66348c",
+        "5f8681da-4c9a-4002-8884-f6758e8cbb72",
+        "a4435c5c-6dea-4a0c-a187-9f853d8bba0d",
+        "d414a15e-dbdb-4320-9288-f92d13a67fe1",
+        "1d0fc7af-a2ab-45f4-bb1d-35a0843cc557",
+        "95e951a1-6b87-4468-be6e-12c01d72625a"
+      ],
+      "requestIds": [
+        "req-000721",
+        "req-000722",
+        "req-000723",
+        "req-000724",
+        "req-000725",
+        "req-000726",
+        "req-000727",
+        "req-000728",
+        "req-000729",
+        "req-000730"
+      ],
+      "recordCount": 200,
+      "outsideFailure": {
+        "what": "another system answered with a web page instead of data",
+        "quote": "Unhandled exception while handling GET /shipping/rates: System.Text.Json.JsonException: '<' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0."
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "1b55be7b-5b43-4739-9043-a95c7046a4e2",
+    "investigationId": "3adba5c3-6ef3-4661-8bf0-e0134d872b6f",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/5d643ea0-3324-4927-b65b-50f70b31a615",
+    "title": "200 records from shipping: \"GET /shipping/rates <n> <n>ms\"",
+    "summary": "200 records at level error from shipping between 2026-12-08T02:00:14+00:00 and 2026-12-08T02:49:57+00:00. Message pattern: GET /shipping/rates <n> <n>ms",
+    "occurredAt": "2026-12-08T02:00:14.202+00:00",
+    "collectedAt": "2026-12-29T14:52:58.33819+00:00",
+    "excerpt": "2026-12-08T02:00:14+00:00 ERROR shipping [req-000721] GET /shipping/rates 500 32ms\n2026-12-08T02:00:23+00:00 ERROR shipping [req-000722] GET /shipping/rates 500 35ms\n2026-12-08T02:00:40+00:00 ERROR shipping [req-000723] GET /shipping/rates 500 15ms\n2026-12-08T02:00:51+00:00 ERROR shipping [req-000724] GET /shipping/rates 500 19ms\n... 195 more records ...\n2026-12-08T02:49:57+00:00 ERROR shipping [req-000918] GET /shipping/rates 500 50ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /shipping/rates <n> <n>ms",
+      "service": "shipping",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-08T02:49:57+00:00",
+      "firstSeen": "2026-12-08T02:00:14+00:00",
+      "recordIds": [
+        "5d643ea0-3324-4927-b65b-50f70b31a615",
+        "bf210487-c6fe-42b9-ad9a-2f4e4eb0cc88",
+        "d85b31bf-bae2-4faa-a612-c76a73ca2179",
+        "16d952a3-a9af-4608-a8e4-a5a8ddbdb2a4",
+        "e756f498-4008-4134-a54d-a12e57363936",
+        "7ff602d3-5372-45eb-9d3f-a35faa61b3c9",
+        "ec641315-2275-48ec-802d-7c9f8b54dc62",
+        "9dc01e86-caf9-4cc8-85da-7a0465998a0e",
+        "6d542c98-9a20-4feb-acea-9caba4823c4e",
+        "3fce6b55-d06d-4e87-a49c-d5f12a69cd17",
+        "5179e38a-0cd2-4b05-92d1-6f60efe535d5",
+        "2e1e5eda-b0bb-4f96-88de-e0a7a356cb87",
+        "830b6d2b-642e-48a5-9939-d3fcb2bbc7a6",
+        "9cd7fe62-42a7-40d2-a987-3ae3e821fbec",
+        "abec2d71-5e33-4cbc-9924-a160e8f64029",
+        "52e908dd-8871-4e3a-af57-0afc9beb743b",
+        "fa7af4c7-32a9-467c-82a5-e48517c50008",
+        "d2ca4430-c6f9-4b9c-b863-9d16781b7204",
+        "1ecb2c4e-e4b9-43c4-9961-d085d0302672",
+        "c2194f60-0561-4e12-a7f2-2dca1e1bfa0b"
+      ],
+      "requestIds": [
+        "req-000721",
+        "req-000722",
+        "req-000723",
+        "req-000724",
+        "req-000725",
+        "req-000726",
+        "req-000727",
+        "req-000728",
+        "req-000729",
+        "req-000730"
+      ],
+      "recordCount": 200,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "80357a72-809d-4bab-a33f-d5d44fe8d3d3",
+    "investigationId": "3adba5c3-6ef3-4661-8bf0-e0134d872b6f",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:o07@62b8357c9e865934b07e526468deee87c5daf6e7:src/Shipping/CarrierRates.cs#L9-L9",
+    "title": "Stack frame maps to Shipping.CarrierRates.Read (src/Shipping/CarrierRates.cs:9)",
+    "summary": "Shipping.CarrierRates.Read is declared at src/Shipping/CarrierRates.cs:9. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:58.382239+00:00",
+    "excerpt": "at Shipping.CarrierRates.Read(String body)",
+    "metadata": {
+      "rank": 0,
+      "commit": "62b8357c9e865934b07e526468deee87c5daf6e7",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Shipping.CarrierRates.Read is declared at src/Shipping/CarrierRates.cs:9.",
+        "frame": {
+          "raw": "at Shipping.CarrierRates.Read(String body)",
+          "line": null,
+          "path": null,
+          "symbol": "Shipping.CarrierRates.Read",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Read",
+          "path": "src/Shipping/CarrierRates.cs",
+          "endLine": 9,
+          "language": "C#",
+          "container": "Shipping.CarrierRates",
+          "startLine": 9,
+          "qualifiedName": "Shipping.CarrierRates.Read"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "754069e3-f0de-4fdc-b6ba-2ee378d2e891"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8b895c28-a252-41ad-bd16-142887e07643",
+    "investigationId": "3adba5c3-6ef3-4661-8bf0-e0134d872b6f",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:o07@62b8357c9e865934b07e526468deee87c5daf6e7:src/Shipping/CarrierRates.cs#L9-L9",
+    "title": "Source of Shipping.CarrierRates.Read at 62b8357c9e",
+    "summary": "method Shipping.CarrierRates.Read in src/Shipping/CarrierRates.cs, lines 9-9.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:58.382239+00:00",
+    "excerpt": "    9      public static IReadOnlyList<Rate> Read(string body) => JsonSerializer.Deserialize<List<Rate>>(body, Options) ?? [];",
+    "metadata": {
+      "rank": 1,
+      "commit": "62b8357c9e865934b07e526468deee87c5daf6e7",
+      "symbol": {
+        "kind": "method",
+        "name": "Read",
+        "path": "src/Shipping/CarrierRates.cs",
+        "endLine": 9,
+        "language": "C#",
+        "container": "Shipping.CarrierRates",
+        "startLine": 9,
+        "qualifiedName": "Shipping.CarrierRates.Read"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "72d5c0db-fc55-4b2f-baf6-8ecfe1d41a01",
+    "investigationId": "3adba5c3-6ef3-4661-8bf0-e0134d872b6f",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:o07@62b8357c9e865934b07e526468deee87c5daf6e7",
+    "title": "Commit 62b8357c9e: Keep the delivery time with each rate",
+    "summary": "Committed 2026-12-07T23:35:00+00:00 (2 hours before the incident start) by Lee Builder. Changed 1 file(s): src/Shipping/Rate.cs.",
+    "occurredAt": "2026-12-07T23:35:00+00:00",
+    "collectedAt": "2026-12-29T14:52:58.382239+00:00",
+    "excerpt": "diff --git a/src/Shipping/Rate.cs b/src/Shipping/Rate.cs\nindex 7c0850e..6b20062 100644\n--- a/src/Shipping/Rate.cs\n+++ b/src/Shipping/Rate.cs\n@@ -1,3 +1,3 @@\n namespace Shipping;\n \n-public sealed record Rate(string Service, decimal Price);\n+public sealed record Rate(string Service, decimal Price, int? Days = null);\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "62b8357c9e865934b07e526468deee87c5daf6e7",
+      "parents": [
+        "745f57303562ec46f2667b2688bd458e88abb541"
+      ],
+      "committedAt": "2026-12-07T23:35:00+00:00",
+      "filesChanged": [
+        "src/Shipping/Rate.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

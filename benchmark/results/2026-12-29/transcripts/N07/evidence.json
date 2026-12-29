@@ -1,0 +1,183 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "a6937883-3291-4b95-9fa3-9d0438b8b7bc",
+    "investigationId": "0e35acbd-8675-4b42-819e-ec4aa8ac9c46",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/ed969b4b-29b3-4bfc-9dba-3cff44352f49",
+    "title": "6 records from price-import: \"Price import failed Traceback (most recent call last): File <str>, line <n>, in import_prices price = float(row[<str>])\u2026\"",
+    "summary": "6 records at level error from price-import between 2026-12-20T02:00:00+00:00 and 2026-12-20T02:50:00+00:00. Message pattern: Price import failed Traceback (most recent call last): File <str>, line <n>, in import_prices price = float(row[<str>]) KeyError: <str>",
+    "occurredAt": "2026-12-20T02:00:00+00:00",
+    "collectedAt": "2026-12-29T14:52:45.465818+00:00",
+    "excerpt": "2026-12-20T02:00:00+00:00 ERROR price-import Price import failed\nTraceback (most recent call last):\n  File \"/srv/app/priceimport/prices.py\", line 4, in import_prices\n    price = float(row[\"unit_price\"])\nKeyError: 'unit_price'\n2026-12-20T02:10:00+00:00 ERROR price-import Price import failed\nTraceback (most recent call last):\n  File \"/srv/app/priceimport/prices.py\", line 4, in import_prices\n    price = float(row[\"unit_price\"])\nKeyError: 'unit_price'\n2026-12-20T02:20:00+00:00 ERROR price-import Price import failed\nTraceback (most recent call last):\n  File \"/srv/app/priceimport/prices.py\", line 4, in import_prices\n    price = float(row[\"unit_price\"])\nKeyError: 'unit_price'\n2026-12-20T02:30:00+00:00 ERROR price-import Price import failed\nTraceback (most recent call last):\n  File \"/srv/app/priceimport/prices.py\", line 4, in import_prices\n    price = float(row[\"unit_price\"])\nKeyError: 'unit_price'\n... 1 more records ...\n2026-12-20T02:50:00+00:00 ERROR price-import Price import failed\nTraceback (most recent call last):\n  File \"/srv/app/priceimport/prices.py\", line 4, in import_prices\n    price = float(row[\"unit_price\"])\nKeyError: 'unit_price'",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Price import failed Traceback (most recent call last): File <str>, line <n>, in import_prices price = float(row[<str>]) KeyError: <str>",
+      "service": "price-import",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-20T02:50:00+00:00",
+      "firstSeen": "2026-12-20T02:00:00+00:00",
+      "recordIds": [
+        "ed969b4b-29b3-4bfc-9dba-3cff44352f49",
+        "5092d037-d62a-4316-9a0c-00a990d3b585",
+        "54536718-a16b-4487-9461-905f3fcd7496",
+        "92b17bc5-0a27-4922-9daf-5db0ef14091e",
+        "06ed9f18-7c3e-461b-873e-be191f74ade9",
+        "e2ca0ade-7097-4e49-a6ab-21104d9e4c2f"
+      ],
+      "requestIds": [],
+      "recordCount": 6,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "bd676f35-faf0-48b3-bbbf-965e10b72d31",
+    "investigationId": "0e35acbd-8675-4b42-819e-ec4aa8ac9c46",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:n07@3efe78af70c3f1fbef13820fc7382d5067100500:priceimport/prices.py#L1-L7",
+    "title": "Stack frame maps to priceimport.prices.import_prices (priceimport/prices.py:1)",
+    "summary": "Line 4 of priceimport/prices.py is inside priceimport.prices.import_prices. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:45.502829+00:00",
+    "excerpt": "File \"/srv/app/priceimport/prices.py\", line 4, in import_prices",
+    "metadata": {
+      "rank": 0,
+      "commit": "3efe78af70c3f1fbef13820fc7382d5067100500",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 4 of priceimport/prices.py is inside priceimport.prices.import_prices.",
+        "frame": {
+          "raw": "File \"/srv/app/priceimport/prices.py\", line 4, in import_prices",
+          "line": 4,
+          "path": "/srv/app/priceimport/prices.py",
+          "symbol": "import_prices",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "import_prices",
+          "path": "priceimport/prices.py",
+          "endLine": 7,
+          "language": "Python",
+          "container": "priceimport.prices",
+          "startLine": 1,
+          "qualifiedName": "priceimport.prices.import_prices"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "a6937883-3291-4b95-9fa3-9d0438b8b7bc"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a33cbbd5-e0b5-4b5f-b153-68ce114902bd",
+    "investigationId": "0e35acbd-8675-4b42-819e-ec4aa8ac9c46",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:n07@3efe78af70c3f1fbef13820fc7382d5067100500:priceimport/prices.py#L1-L7",
+    "title": "Source of priceimport.prices.import_prices at 3efe78af70",
+    "summary": "function priceimport.prices.import_prices in priceimport/prices.py, lines 1-7.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:45.502829+00:00",
+    "excerpt": "    1  def import_prices(rows: list[dict[str, str]], store: dict[str, float]) -> int:\n    2      count = 0\n    3      for row in rows:\n    4          price = float(row[\"unit_price\"])\n    5          store[row[\"sku\"]] = round(price, 2)\n    6          count += 1\n    7      return count",
+    "metadata": {
+      "rank": 1,
+      "commit": "3efe78af70c3f1fbef13820fc7382d5067100500",
+      "symbol": {
+        "kind": "function",
+        "name": "import_prices",
+        "path": "priceimport/prices.py",
+        "endLine": 7,
+        "language": "Python",
+        "container": "priceimport.prices",
+        "startLine": 1,
+        "qualifiedName": "priceimport.prices.import_prices"
+      },
+      "changedBy": [
+        "3efe78af70c3f1fbef13820fc7382d5067100500"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "931c1ad6-be4c-4633-9e72-8baafba2fb03",
+    "investigationId": "0e35acbd-8675-4b42-819e-ec4aa8ac9c46",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:n07@3efe78af70c3f1fbef13820fc7382d5067100500",
+    "title": "Commit 3efe78af70: Reformat the price import",
+    "summary": "Committed 2026-12-19T15:20:00+00:00 (10 hours before the incident start) by Lee Builder. Changed 1 file(s): priceimport/prices.py. Changes lines inside priceimport.prices.import_prices, named by stack frames in the logs.",
+    "occurredAt": "2026-12-19T15:20:00+00:00",
+    "collectedAt": "2026-12-29T14:52:45.502829+00:00",
+    "excerpt": "diff --git a/priceimport/prices.py b/priceimport/prices.py\nindex 92845b6..3df15aa 100644\n--- a/priceimport/prices.py\n+++ b/priceimport/prices.py\n@@ -1,6 +1,7 @@\n-def import_prices(rows, store):\n+def import_prices(rows: list[dict[str, str]], store: dict[str, float]) -> int:\n     count = 0\n     for row in rows:\n-        store[row[\"sku\"]] = round(float(row[\"unit_price\"]), 2)\n+        price = float(row[\"unit_price\"])\n+        store[row[\"sku\"]] = round(price, 2)\n         count += 1\n     return count\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "3efe78af70c3f1fbef13820fc7382d5067100500",
+      "parents": [
+        "3b43f987c2d106f264ea3abd5159ebb2af268cc9"
+      ],
+      "committedAt": "2026-12-19T15:20:00+00:00",
+      "filesChanged": [
+        "priceimport/prices.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "priceimport.prices.import_prices"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "5e1ef63f-00e3-4b4e-9fd7-1f6b46498780",
+    "investigationId": "0e35acbd-8675-4b42-819e-ec4aa8ac9c46",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/7bef138e-7864-4f5c-aa59-70119502f5b3",
+    "title": "Tests pass at 3efe78af70 and at its parent",
+    "summary": "pytest on the repository root. Suspect 3efe78af70: 1 passed, 0 failed, 0 skipped. Parent 3b43f987c2: 1 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:50.407554+00:00",
+    "excerpt": ".                                                                        [100%]\n1 passed in 0.01s\n",
+    "metadata": {
+      "plan": "pytest detected in pyproject.toml (dependency pytest)",
+      "rank": 0,
+      "runner": "pytest",
+      "target": "",
+      "outcome": "both_pass",
+      "testRunIds": [
+        "7bef138e-7864-4f5c-aa59-70119502f5b3",
+        "a63b9983-fef7-490c-8120-7d9d7495effe"
+      ],
+      "newlyFailing": [],
+      "parentCommit": "3b43f987c2d106f264ea3abd5159ebb2af268cc9",
+      "suspectCommit": "3efe78af70c3f1fbef13820fc7382d5067100500",
+      "failedAtSuspect": []
+    },
+    "reliability": 0.7,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

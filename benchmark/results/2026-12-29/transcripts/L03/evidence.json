@@ -1,0 +1,270 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "19292f91-fa16-407a-b5d1-afc08d842d7f",
+    "investigationId": "02af5fcb-dca8-47d1-a0ae-149a29a963ba",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/e2555082-677d-47ab-9730-89ea5e4b446a",
+    "title": "104 records from media: \"Error: ENOSPC: no space left on device, write at async writeFile (node:internal/fs/promises:<n>:<n>) at async makeThumb\u2026\"",
+    "summary": "104 records at level error from media between 2026-12-12T16:28:05+00:00 and 2026-12-12T17:19:47+00:00. Message pattern: Error: ENOSPC: no space left on device, write at async writeFile (node:internal/fs/promises:<n>:<n>) at async makeThumbnail (/srv/app/src/thumbnails.ts:<n>:<n>)",
+    "occurredAt": "2026-12-12T16:28:05.396+00:00",
+    "collectedAt": "2026-12-29T14:52:07.182308+00:00",
+    "excerpt": "2026-12-12T16:28:05+00:00 ERROR media [req-003058] Error: ENOSPC: no space left on device, write\n    at async writeFile (node:internal/fs/promises:1242:14)\n    at async makeThumbnail (/srv/app/src/thumbnails.ts:11:3)\n2026-12-12T16:28:23+00:00 ERROR media [req-003057] Error: ENOSPC: no space left on device, write\n    at async writeFile (node:internal/fs/promises:1242:14)\n    at async makeThumbnail (/srv/app/src/thumbnails.ts:11:3)\n2026-12-12T16:29:10+00:00 ERROR media [req-003059] Error: ENOSPC: no space left on device, write\n    at async writeFile (node:internal/fs/promises:1242:14)\n    at async makeThumbnail (/srv/app/src/thumbnails.ts:11:3)\n2026-12-12T16:29:16+00:00 ERROR media [req-003060] Error: ENOSPC: no space left on device, write\n    at async writeFile (node:internal/fs/promises:1242:14)\n    at async makeThumbnail (/srv/app/src/thumbnails.ts:11:3)\n... 99 more records ...\n2026-12-12T17:19:47+00:00 ERROR media [req-003159] Error: ENOSPC: no space left on device, write\n    at async writeFile (node:internal/fs/promises:1242:14)\n    at async makeThumbnail (/srv/app/src/thumbnails.ts:11:3)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Error: ENOSPC: no space left on device, write at async writeFile (node:internal/fs/promises:<n>:<n>) at async makeThumbnail (/srv/app/src/thumbnails.ts:<n>:<n>)",
+      "service": "media",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-12T17:19:47+00:00",
+      "firstSeen": "2026-12-12T16:28:05+00:00",
+      "recordIds": [
+        "e2555082-677d-47ab-9730-89ea5e4b446a",
+        "d9eadaaf-0ac6-4277-a525-8e2273762a53",
+        "1f7ed134-2a4d-416c-a37f-92653251ee08",
+        "3093d118-b8d4-470c-9442-d30b68e3d947",
+        "78816f8f-18c2-42b9-b6a5-e777cee9f648",
+        "36596031-522b-4c9c-9ebe-cd0269c7749d",
+        "27c739d7-fcd9-44a7-9d27-abe90b036e60",
+        "7e4c5ada-12e2-464a-8a43-a6df051eb321",
+        "e512e2e6-8c6d-443c-84d8-f9a1ac2ad235",
+        "b60d0c2e-a3e0-4ed3-a147-4a692d161598",
+        "1771552a-bb4c-4607-8013-b27d9e44ef64",
+        "56d9aa89-d5c1-49fd-b483-cbf0e2d7d8ee",
+        "3622351b-681e-478b-9b16-c60d1a469638",
+        "8ace613d-8b27-47ee-a760-58c9ca4310d0",
+        "5330d044-c557-4769-8889-40f1215ca774",
+        "ea155de8-230c-402d-9ddf-5156eb3a4232",
+        "ae3d35a2-8fea-4add-8a6f-8e3c26572640",
+        "798c2a3d-1744-46f5-a6f9-d7997e2976e0",
+        "4a2aeae5-d34b-47c4-9013-38a0fa8b256e",
+        "aa87b0b8-4ebb-42d8-a2b8-3a72d381250d"
+      ],
+      "requestIds": [
+        "req-003057",
+        "req-003058",
+        "req-003059",
+        "req-003060",
+        "req-003061",
+        "req-003062",
+        "req-003063",
+        "req-003064",
+        "req-003065",
+        "req-003066"
+      ],
+      "recordCount": 104,
+      "outsideFailure": {
+        "what": "a disk or storage quota was full",
+        "quote": "Error: ENOSPC: no space left on device, write"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "cbedc186-afa3-431a-ba77-985e470c976d",
+    "investigationId": "02af5fcb-dca8-47d1-a0ae-149a29a963ba",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/536e29bf-65b5-48f6-bc1c-efa03fccf992",
+    "title": "104 records from media: \"POST /photos <n> <n>ms\"",
+    "summary": "104 records at level error from media between 2026-12-12T16:28:05+00:00 and 2026-12-12T17:19:47+00:00. Message pattern: POST /photos <n> <n>ms",
+    "occurredAt": "2026-12-12T16:28:05.427+00:00",
+    "collectedAt": "2026-12-29T14:52:07.182308+00:00",
+    "excerpt": "2026-12-12T16:28:05+00:00 ERROR media [req-003058] POST /photos 500 31ms\n2026-12-12T16:28:23+00:00 ERROR media [req-003057] POST /photos 500 15ms\n2026-12-12T16:29:10+00:00 ERROR media [req-003059] POST /photos 500 57ms\n2026-12-12T16:29:16+00:00 ERROR media [req-003060] POST /photos 500 38ms\n... 99 more records ...\n2026-12-12T17:19:47+00:00 ERROR media [req-003159] POST /photos 500 37ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /photos <n> <n>ms",
+      "service": "media",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-12T17:19:47+00:00",
+      "firstSeen": "2026-12-12T16:28:05+00:00",
+      "recordIds": [
+        "536e29bf-65b5-48f6-bc1c-efa03fccf992",
+        "ac781ad2-975c-484e-9d52-e19793d76a4e",
+        "770a32eb-e80f-46c8-8bee-29006a73c456",
+        "8cdb692b-3ed2-41a1-a8bf-cfc0dcabc861",
+        "1e002b83-c3d2-4780-80c0-61e40ba0cf08",
+        "360874c8-8e07-453c-9d14-347ee3cbba7c",
+        "d3b747a7-2d49-4a9e-b40b-1699018a0051",
+        "f0f6ce12-12c1-48ba-8384-3fe222a60cc4",
+        "e627a6a3-0979-4d3f-b3ab-334089798191",
+        "ed4c0759-405f-4be8-9c1c-b6eb274f40d1",
+        "55b35768-bf90-450c-b037-3aee9ec169b2",
+        "9184d039-efaa-4691-81e2-2fb78cca35fa",
+        "290a4778-b57f-4aa7-8d56-98ef09acf185",
+        "45814085-a64c-418a-b204-5432a0f4fc18",
+        "ab3fc013-75de-4046-b654-80b0d910fd49",
+        "8520f581-9301-4247-b124-2eb102c78652",
+        "a6c80b98-cb62-46cd-9729-a56721ebf15f",
+        "a3bd4fee-75a8-412f-8867-76dda861230b",
+        "77db7f0e-a148-4151-aa4f-3872c38a7596",
+        "e29f6df5-8ee8-4dd6-9fb5-ce8f1d30f07f"
+      ],
+      "requestIds": [
+        "req-003057",
+        "req-003058",
+        "req-003059",
+        "req-003060",
+        "req-003061",
+        "req-003062",
+        "req-003063",
+        "req-003064",
+        "req-003065",
+        "req-003066"
+      ],
+      "recordCount": 104,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0200c6e6-cf78-48f3-b55a-fdb84aa532b1",
+    "investigationId": "02af5fcb-dca8-47d1-a0ae-149a29a963ba",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:l03@af6dbb879e9510ad66a22140ceb0d44ff0fee7c3:src/thumbnails.ts#L8-L15",
+    "title": "Stack frame maps to makeThumbnail (src/thumbnails.ts:8)",
+    "summary": "Line 11 of src/thumbnails.ts is inside makeThumbnail. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:07.229554+00:00",
+    "excerpt": "at async makeThumbnail (/srv/app/src/thumbnails.ts:11:3)",
+    "metadata": {
+      "rank": 0,
+      "commit": "af6dbb879e9510ad66a22140ceb0d44ff0fee7c3",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 11 of src/thumbnails.ts is inside makeThumbnail.",
+        "frame": {
+          "raw": "at async makeThumbnail (/srv/app/src/thumbnails.ts:11:3)",
+          "line": 11,
+          "path": "/srv/app/src/thumbnails.ts",
+          "symbol": "makeThumbnail",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "makeThumbnail",
+          "path": "src/thumbnails.ts",
+          "endLine": 15,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 8,
+          "qualifiedName": "makeThumbnail"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "19292f91-fa16-407a-b5d1-afc08d842d7f"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ed6c2347-9776-44b9-8dd2-4bc68ce18042",
+    "investigationId": "02af5fcb-dca8-47d1-a0ae-149a29a963ba",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:l03@af6dbb879e9510ad66a22140ceb0d44ff0fee7c3:src/thumbnails.ts#L8-L15",
+    "title": "Source of makeThumbnail at af6dbb879e",
+    "summary": "function makeThumbnail in src/thumbnails.ts, lines 8-15.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:07.229554+00:00",
+    "excerpt": "    8  export async function makeThumbnail(files: Files, resize: Resize, path: string): Promise<string> {\n    9    const image = await files.read(path);\n   10    // Work on a copy, so a failed resize never damages the original.\n   11    await files.write(`/tmp/originals/${Date.now()}-${path.replaceAll(\"/\", \"_\")}`, image);\n   12    const target = `${path}.thumb`;\n   13    await files.write(target, resize(image));\n   14    return target;\n   15  }",
+    "metadata": {
+      "rank": 1,
+      "commit": "af6dbb879e9510ad66a22140ceb0d44ff0fee7c3",
+      "symbol": {
+        "kind": "function",
+        "name": "makeThumbnail",
+        "path": "src/thumbnails.ts",
+        "endLine": 15,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 8,
+        "qualifiedName": "makeThumbnail"
+      },
+      "changedBy": [
+        "af6dbb879e9510ad66a22140ceb0d44ff0fee7c3"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "13e17d20-1cba-4e38-b15c-3827683f8b11",
+    "investigationId": "02af5fcb-dca8-47d1-a0ae-149a29a963ba",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:l03@af6dbb879e9510ad66a22140ceb0d44ff0fee7c3",
+    "title": "Commit af6dbb879e: Keep originals while resizing",
+    "summary": "Committed 2026-12-12T13:45:00+00:00 (2 hours before the incident start) by Dana Ops. Changed 1 file(s): src/thumbnails.ts. Changes lines inside makeThumbnail, named by stack frames in the logs.",
+    "occurredAt": "2026-12-12T13:45:00+00:00",
+    "collectedAt": "2026-12-29T14:52:07.229554+00:00",
+    "excerpt": "diff --git a/src/thumbnails.ts b/src/thumbnails.ts\nindex 12cf3b9..c3b17a5 100644\n--- a/src/thumbnails.ts\n+++ b/src/thumbnails.ts\n@@ -7,6 +7,8 @@ export type Resize = (image: Uint8Array) => Uint8Array;\n \n export async function makeThumbnail(files: Files, resize: Resize, path: string): Promise<string> {\n   const image = await files.read(path);\n+  // Work on a copy, so a failed resize never damages the original.\n+  await files.write(`/tmp/originals/${Date.now()}-${path.replaceAll(\"/\", \"_\")}`, image);\n   const target = `${path}.thumb`;\n   await files.write(target, resize(image));\n   return target;\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "af6dbb879e9510ad66a22140ceb0d44ff0fee7c3",
+      "parents": [
+        "33f9d4b5ced0bf190e8b5cdd3cbe72183493bc5d"
+      ],
+      "committedAt": "2026-12-12T13:45:00+00:00",
+      "filesChanged": [
+        "src/thumbnails.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "makeThumbnail"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "6a2a9b0c-a14f-40d9-a3a2-eeda0fcce2d1",
+    "investigationId": "02af5fcb-dca8-47d1-a0ae-149a29a963ba",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from media in the 24 hours before commit af6dbb879e",
+    "summary": "2731 records from media exist between 2026-12-11T13:45:00+00:00 and 2026-12-12T13:45:00+00:00; 0 match the error pattern \"Error: ENOSPC: no space left on device, write at async writeFile (node:internal/fs/promises:<n>:<n>) at async makeThumbnail (/srv/app/src/thumbnails.ts:<n>:<n>)\".",
+    "occurredAt": "2026-12-12T13:45:00+00:00",
+    "collectedAt": "2026-12-29T14:52:12.664977+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "af6dbb879e9510ad66a22140ceb0d44ff0fee7c3",
+      "pattern": "Error: ENOSPC: no space left on device, write at async writeFile (node:internal/fs/promises:<n>:<n>) at async makeThumbnail (/srv/app/src/thumbnails.ts:<n>:<n>)",
+      "service": "media",
+      "windowEnd": "2026-12-12T13:45:00+00:00",
+      "windowStart": "2026-12-11T13:45:00+00:00",
+      "recordsInWindow": 2731,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

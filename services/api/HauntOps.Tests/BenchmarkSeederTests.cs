@@ -23,7 +23,7 @@ public class BenchmarkSeederTests(PostgresFixture fixture)
 
         await using var db = fixture.CreateDbContext();
         var folders = Directory.GetDirectories(scenariosDir).Where(d => File.Exists(Path.Combine(d, "scenario.json"))).ToList();
-        Assert.Equal(37, folders.Count);
+        Assert.Equal(49, folders.Count);
         foreach (var folder in folders)
         {
             var name = Path.GetFileName(folder);

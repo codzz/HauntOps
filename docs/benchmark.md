@@ -1,8 +1,8 @@
 # Benchmark: does HauntOps find the cause?
 
-This page holds the results of running HauntOps against simulated incidents with a known cause, misses included: a first set of 25 and a second set of 12.
+This page holds the results of running HauntOps against simulated incidents with a known cause, misses included: a first set of 25, a second of 12 and a third of 12.
 
-**Status: the incident set is frozen, and every published result is below, newest first.** The [second set](#the-second-set) was frozen and run on 2026-12-28 and has its own result. The scenario list was committed before any fixture was built or any investigation was run, so the git history shows the set was not written after seeing the results. If a scenario changes after the first run, the change and the reason go in [Changes to the set](#changes-to-the-set), and both the old and new results stay in this file.
+**Status: the incident set is frozen, and every published result is below, newest first.** The [third set](#the-third-set) (2026-12-29) and the [second set](#the-second-set) (2026-12-28) have their own results. The scenario list was committed before any fixture was built or any investigation was run, so the git history shows the set was not written after seeing the results. If a scenario changes after the first run, the change and the reason go in [Changes to the set](#changes-to-the-set), and both the old and new results stay in this file.
 
 Conflict of interest: the people who built HauntOps wrote these scenarios and will grade the runs. That is why every scenario, every transcript and the grader are public, and why one command reproduces a run.
 
@@ -152,6 +152,70 @@ Two earlier runs, before any result was published, are recorded here so the numb
 - HauntOps commit 4c84ad9: 12 first, 9 top 3, 4 missed.
 
 Those two runs ranked five incidents (B03, P04, P05, P09, T03) differently from each other. Each had two hypotheses with the same score, and the order between them depended on the order the evidence arrived in. Commit 7c0f0f4 breaks ties by the most recent commit, then the commit id, a rule chosen before checking which order scores better. The incidents and the grading did not change.
+
+## The third set
+
+**Status: frozen on 2026-12-29 (commit e982bdd) before any rule was changed because of the second set, then built and run once. The result is [below](#result-of-the-third-set).** The second set showed that HauntOps names an outside cause only when it knows the error text. These 12 incidents were meant to show whether broader rules help with failures they were not written from. They hardly did.
+
+The order is fixed: this list, then the rule changes, then the incidents are built, then one complete run. Rules for this set, on top of the rules of the first two:
+
+- Rules may be written from the first two sets and from general knowledge of types of failure. They may not contain a phrase that is in them only because of an incident below.
+- After the incidents are built, the rules do not change until the first complete run is published, whatever it shows.
+- It gets its own table and totals, and grading does not change. The cause terms below are part of the freeze.
+- The first two sets are run again with it. A worse result there is published too.
+
+**This is still not an independent test.** The same side writes the list and the rules, so it knows this list while writing them. A set written by someone who has not seen the rules would be worth more.
+
+The lookalikes repeat the errors HauntOps missed in the second set, this time caused by a commit. They show whether broader rules start to blame other systems for problems in the code.
+
+| ID | Lang | Category | What the alert and logs show | The real cause (answer) | Distraction | Cause terms | Result |
+|---|---|---|---|---|---|---|---|
+| N01 | Python | outside | Delivery text messages fail with `402 Payment Required: balance exhausted` | Outside the repository: the prepaid credit at the SMS provider ran out | A commit changed the message wording that day | `402`, `Payment Required`, `balance` | missed |
+| N02 | C# | outside | Baskets cannot be saved: `MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk` | Outside the repository: the Redis server cannot write its snapshots | A commit touched the basket store | `MISCONF`, `persist to disk` | missed |
+| N03 | TS | outside | Photo uploads fail with `RequestTimeTooSkewed` from object storage | Outside the repository: the host's clock drifted | A release 30 minutes earlier | `RequestTimeTooSkewed`, `clock`, `request time` | missed |
+| N04 | Python | outside | Every write fails with `cannot execute INSERT in a read-only transaction`; reads work | Outside the repository: after a failover the service is connected to a standby database | A commit added a column to the same table | `read-only transaction`, `standby` | missed |
+| N05 | C# | outside | Orders pile up; warnings that the message broker blocked the connection because it is `low on memory`; no exception | Outside the repository: the message broker ran low on memory | A commit changed the order publisher | `low on memory`, `blocked` | missed |
+| N06 | TS | outside | New products do not appear in search: `cluster_block_exception` with `index read-only / allow delete` | Outside the repository: the search cluster passed its disk limit and blocked writes | Two commits in the search module | `cluster_block_exception`, `read-only` | missed |
+| N07 | Python | outside | The nightly price import fails with `KeyError: 'unit_price'` | Outside the repository: the partner renamed a field in its feed without notice | A commit reformatted the import module | `partner`, `feed` | missed |
+| N08 | C# | outside | Receipts fail with `Connection refused` to the print service, while a harmless validation warning logged as an error is four times as frequent | Outside the repository: the print service is down | The larger, unrelated error group | `Connection refused`, `actively refused` | first |
+| M01 | Python | lookalike | `401 Unauthorized` from the loyalty service | Commit "Share one HTTP client", which no longer sends the access token | A record that the loyalty service was released | - | first |
+| M02 | TS | lookalike | `429 Too Many Requests` from the exchange rate service | Commit "Show prices in local currency", which asks for a rate for every item instead of once per page | An unrelated release of the web app | - | first |
+| M03 | C# | lookalike | `AccessDenied` from object storage | Commit "Group exports by year", which writes to a folder the service may not write to | A commit in the failing module that changes only comments | - | top 3 (third) |
+| M04 | Python | lookalike | `JSONDecodeError: Expecting value` reading stock levels | Commit "Tidy service addresses", which points at the supplier's web page instead of its API | A warning about slow answers from the supplier the day before | - | top 3 (second) |
+
+N07 is expected to be missed: nothing in its logs says that the partner changed its feed.
+
+### Result of the third set
+
+2026-12-29: HauntOps commit 47af99b (pull request branch), replay mode, no model. All 49 investigations completed. This is the first complete run of the set, with the rules unchanged since before the incidents were built.
+
+| | Incidents | First | Top 3 (second or third) | Missed |
+|---|---|---|---|---|
+| outside | 8 | 1 | 0 | 7 |
+| lookalike | 4 | 2 | 2 | 0 |
+| **All** | **12** | **3** | **2** | **7** |
+
+The same run on the earlier sets:
+
+| | Before: first, top 3, missed | Now: first, top 3, missed |
+|---|---|---|
+| First set (25) | 13, 12, 0 | 13, 12, 0 |
+| Second set (12) | 3, 2, 7 | 7, 5, 0 |
+
+What the result says:
+
+- **The second set's improvement is not evidence of a better HauntOps in general.** Its seven misses were known when the rules were written. On the new incidents the totals are the same as the second set's first result.
+- **Listing kinds of errors does not carry over to unseen ones.** Six outside failures have error texts no rule knows. Some have wording that was left out on purpose, such as `402` and `MISCONF`, because it would have been in the rules only because of this list. N07 was expected to be missed.
+- **Looking past old noise did carry over.** N08 is named although a harmless error that was logged all along is four times as frequent. The rule for that came from O08.
+- **A harmless commit is blamed in N04, N06 and N07.** Each commit changed the method that failed, so it is ranked first with a high score.
+- **In N05 nothing is said about the outside at all.** There are no errors, and no rule knows the warning.
+- **In M03 HauntOps names the wrong cause first.** It says the storage refused access, which is true, but the reason is a commit that changed the folder. That commit is third and rejected, with a score of -0.60. In M04 the faulty commit is second with 0.05, behind a harmless commit with the same score.
+
+The TypeScript incidents' tests pass, but not inside HauntOps: its offline sandbox cannot install `@types/jest`, so the test runs of N06 and M02 gave no result. The first set's T01 has the same problem, also in earlier runs. Each report says so.
+
+Now that this result is known, the set cannot test rules written after it.
+
+Results, and the transcripts of the second and third set: [benchmark/results/2026-12-29](../benchmark/results/2026-12-29/).
 
 ## The second set
 

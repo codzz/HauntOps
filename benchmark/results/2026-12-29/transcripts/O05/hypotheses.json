@@ -1,0 +1,55 @@
+[
+  {
+    "id": "fd8af8a6-3453-47cf-945d-0a815ad11cdc",
+    "investigationId": "a9002278-84db-41ae-8dc0-e0be95a1754c",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit 5d81f5c6a0 (\"Show the total on the order page\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 5d81f5c6a0 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "4604f129-c9c5-4b6e-b91b-7bcb4d31d9d9"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "3561598c-947e-4127-8929-8147cae48d54",
+    "investigationId": "a9002278-84db-41ae-8dc0-e0be95a1754c",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "No errors were logged, but a repeated warning points outside this repository: a database copy was behind the original. The log says: \"Read replica is 90 seconds behind the primary\".",
+    "investigativeScore": 0.7,
+    "scoreRationale": "Supporting: 0.70 (Log). Contradicting: 0. Score = 0.70.",
+    "status": "Challenged",
+    "affectedServices": [
+      "shop"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "7bd77451-01c5-4a75-a956-84ea40396e41"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

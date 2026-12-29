@@ -29,6 +29,7 @@ from hauntops_worker.safety import truncate
 AGENT_NAME = "analyst_critic"
 MAX_OTHER_COMMITS = 3
 LOOKBACK_BEFORE_COMMIT = timedelta(hours=24)
+BACKGROUND_LEAD = timedelta(minutes=30)  # errors logged this long before the incident start were there all along
 RECENT_DEPLOYMENT = timedelta(hours=2)
 DEPLOYMENT_LOOKBACK = timedelta(hours=24)
 RELIABILITY_ABSENCE = 0.6
@@ -99,16 +100,24 @@ def _ts(dt: datetime) -> str:
     return dt.isoformat(timespec="seconds")
 
 
-def _named_outside_failure(error_groups: list[EvidenceRow]) -> EvidenceRow | None:
+def _started_long_before(group: EvidenceRow, incident_at: datetime | None) -> bool:
+    first = _parse_time(group.metadata.get("firstSeen"))
+    return first is not None and incident_at is not None and first < incident_at - BACKGROUND_LEAD
+
+
+def _named_outside_failure(error_groups: list[EvidenceRow], incident_at: datetime | None) -> EvidenceRow | None:
     """The largest error group that reports a failure of another system, unless it is background noise: fewer than half
-    as many records as the largest error group."""
+    as many records as the largest error group. Groups that began with the incident are compared with each other first,
+    so errors that were logged all along do not hide a new failure."""
     def count(e: EvidenceRow) -> int:
         return int(e.metadata.get("recordCount") or 0)
 
-    named = max((g for g in error_groups if g.metadata.get("outsideFailure")), key=count, default=None)
-    if named is None or count(named) * 2 < max(count(g) for g in error_groups):
-        return None
-    return named
+    recent = [g for g in error_groups if not _started_long_before(g, incident_at)]
+    for candidates in (recent, error_groups):
+        named = max((g for g in candidates if g.metadata.get("outsideFailure")), key=count, default=None)
+        if named is not None and count(named) * 2 >= max(count(g) for g in candidates):
+            return named
+    return None
 
 
 KIND_ORDER = ("code_change", "deployment", "other_change", "outside_repository")
@@ -272,13 +281,18 @@ def analyse(
     uncited = [g for g in error_groups if g.id not in cited_logs] if code_read else []
     # A group that reports a failure of another system names the cause and is cited, even when its frames pass through the
     # repository's code: that code made the call that failed. The frame mappings still count against the hypothesis.
-    named = _named_outside_failure(error_groups) if code_read else None
-    if error_groups:
+    # Without any error record, a repeated warning that began with the incident can name the cause.
+    warnings = [] if error_groups else [e for e in logs if e.metadata.get("kind") == "warning_group"
+                                        and not _started_long_before(e, incident_at)]
+    named = _named_outside_failure(error_groups or warnings, incident_at) if code_read else None
+    if error_groups or named:
         supporting = _dedupe([*([named] if named else []), *uncited[:3]])
         explanation = "The errors originate outside this repository: in a dependency, the runtime, the database or another service."
         if named:
             failure = named.metadata["outsideFailure"]
-            explanation = f"The errors originate outside this repository: {failure['what']}. The log says: \"{failure['quote']}\"."
+            opening = ("The errors originate outside this repository" if error_groups
+                       else "No errors were logged, but a repeated warning points outside this repository")
+            explanation = f"{opening}: {failure['what']}. The log says: \"{failure['quote']}\"."
         d = Draft(kind="outside_repository", supporting=supporting, contradicting=list(mappings),
                   explanation=truncate(explanation, 2000),
                   services=sorted({str(g.metadata.get("service")) for g in supporting if g.metadata.get("service")}),
@@ -288,7 +302,7 @@ def analyse(
         if not code_read:
             d.critique.append("The repository could not be read, so nothing shows whether the errors start in its code or outside it.")
             d.missing.append("The repository's code, to check whether the stack frames point into it.")
-        elif not uncited:
+        elif error_groups and not uncited:
             d.critique.append("Every error group with stack frames is explained by repository code.")
         drafts.append(d)
 

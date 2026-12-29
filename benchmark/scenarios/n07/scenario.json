@@ -1,0 +1,54 @@
+{
+  "id": "N07",
+  "set": 3,
+  "language": "python",
+  "category": "outside",
+  "title": "Nightly price import fails (BENCHMARK DATA)",
+  "description": "Prices were not updated last night. The import stops at the first row.",
+  "severity": "High",
+  "occurredAt": "2026-12-20T02:00:00Z",
+  "services": [
+    "price-import"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "partner",
+      "feed"
+    ]
+  },
+  "logs": {
+    "seed": 4307,
+    "start": "2026-12-20T00:00:00Z",
+    "end": "2026-12-20T03:00:00Z",
+    "traffic": [
+      {
+        "service": "price-import",
+        "method": "GET",
+        "route": "/health",
+        "perMinute": 2,
+        "durationMs": [
+          1,
+          5
+        ]
+      }
+    ],
+    "failures": [],
+    "events": [
+      {
+        "at": "2026-12-20T00:30:00Z",
+        "service": "price-import",
+        "level": "info",
+        "message": "Exchange rates updated"
+      },
+      {
+        "at": "2026-12-20T02:00:00Z",
+        "service": "price-import",
+        "level": "error",
+        "message": "Price import failed\nTraceback (most recent call last):\n  File \"/srv/app/priceimport/prices.py\", line 4, in import_prices\n    price = float(row[\"unit_price\"])\nKeyError: 'unit_price'",
+        "every": 10,
+        "until": "2026-12-20T02:50:00Z"
+      }
+    ]
+  }
+}

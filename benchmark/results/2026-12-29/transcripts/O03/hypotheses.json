@@ -1,0 +1,61 @@
+[
+  {
+    "id": "a63c858f-af86-474e-ae73-cfabe6ea74e5",
+    "investigationId": "a484172d-c196-4a39-98e0-b355415cf848",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "orders-web"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "43ef8965-7bea-4262-8399-bb4a09f1ca75",
+      "428ec538-6ba3-4c28-919a-bc79226ba6ed"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "e0986891-9232-4340-bd56-075bff5fc272",
+    "investigationId": "a484172d-c196-4a39-98e0-b355415cf848",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a server in a cluster could not accept the request. The log says: \"KafkaJSProtocolError: This server is not the leader for that topic-partition\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "orders-web"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "4ed279ed-ef9e-43c1-ab0a-da336570b2bf",
+      "428ec538-6ba3-4c28-919a-bc79226ba6ed"
+    ],
+    "contradictingEvidenceIds": [
+      "98b78d55-8636-4a30-b32e-72a1151d89c5"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

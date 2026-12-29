@@ -1,0 +1,56 @@
+{
+  "id": "N03",
+  "set": 3,
+  "language": "typescript",
+  "category": "outside",
+  "title": "Product photos cannot be uploaded (BENCHMARK DATA)",
+  "description": "Every photo upload in the back office fails since 09:50.",
+  "severity": "Medium",
+  "occurredAt": "2026-12-16T09:50:00Z",
+  "services": [
+    "photos"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "RequestTimeTooSkewed",
+      "clock",
+      "request time"
+    ]
+  },
+  "logs": {
+    "seed": 4303,
+    "start": "2026-12-16T07:30:00Z",
+    "end": "2026-12-16T10:45:00Z",
+    "traffic": [
+      {
+        "service": "photos",
+        "method": "POST",
+        "route": "/photos",
+        "perMinute": 3,
+        "durationMs": [
+          80,
+          400
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "photos",
+        "method": "POST",
+        "route": "/photos",
+        "from": "2026-12-16T09:49:00Z",
+        "share": 1.0,
+        "message": "RequestTimeTooSkewed: The difference between the request time and the current time is too large.\n    at throwDefaultError (/srv/app/node_modules/@smithy/smithy-client/dist-cjs/index.js:388:20)\n    at async S3Client.send (/srv/app/node_modules/@aws-sdk/client-s3/dist-cjs/index.js:142:12)\n    at async uploadPhoto (/srv/app/src/photos.ts:7:3)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-16T09:20:00Z",
+        "service": "photos",
+        "level": "info",
+        "message": "Released photos 3.4.0"
+      }
+    ]
+  }
+}

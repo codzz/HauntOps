@@ -13,12 +13,13 @@ The analyst and critic stage runs after the test runner. It calls no model. It r
 
 ### Naming an outside cause
 
-When an error group's message reports a standard failure of another system, the `outside_repository` hypothesis says what failed and quotes the log line. The failures it recognises, by fixed patterns and without a model: a full disk, a host name that cannot be resolved, a failed secure connection, a refused or dropped connection, an unavailable database, a 502, 503 or 504 answer from another system, and a timeout.
+When an error group's message reports a standard failure of another system, the `outside_repository` hypothesis says what failed and quotes the log line. The failures it recognises, by fixed patterns and without a model: a full disk, a host name that cannot be resolved, a failed secure connection, a refused or dropped connection, an unavailable database, refused access (such as a 401 or 403 answer), a limit that was reached (such as a 429 answer), a cluster server that cannot accept the request, a database copy that is behind, a web page in place of data, a 502, 503 or 504 answer from another system, and a timeout.
 
 - The quoted error group is cited as support even when its stack frames pass through the repository, because that code made the call that failed. The frame mappings still count against the hypothesis.
-- A failure with fewer than half as many records as the largest error group is treated as background noise and not named.
+- A failure with fewer than half as many records as the largest error group is treated as background noise and not named. Errors that were already logged more than 30 minutes before the incident start are left out of that comparison when the failure is newer, so they do not hide it.
+- When there are no error records at all, a warning can name the cause: it must report one of these failures, appear at least three times and not have started more than 30 minutes before the incident. It counts for less than an error (reliability 0.7).
 - Errors that code can cause on its own, such as an invalid SQL query, are not recognised. Without a recognised failure the hypothesis stays general and names nothing.
-- A timeout can also come from this repository's own settings. The hypothesis competes with the others; it is not a conclusion.
+- A timeout, a refused access or a reached limit can also come from a change in this repository. The hypothesis competes with the others; it is not a conclusion.
 
 ## Investigative score
 

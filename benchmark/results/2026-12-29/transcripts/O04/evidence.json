@@ -1,0 +1,240 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "11f650fa-ca19-4153-998c-9d99914da476",
+    "investigationId": "0ad00b7b-4dcd-40b0-b48e-65ffd1252639",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/88fc58d0-fbf5-432a-ac9d-1facb7c0a8bd",
+    "title": "153 records from invoices: \"Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3\u2026\"",
+    "summary": "153 records at level error from invoices between 2026-12-04T15:39:25+00:00 and 2026-12-04T16:29:50+00:00. Message pattern: Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: <n>, Error code: AccessDenied) at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request) at Invoices.InvoiceStore.Upload(Int3<n> number, DateOnly date, Byte[] \u2026",
+    "occurredAt": "2026-12-04T15:39:25.233+00:00",
+    "collectedAt": "2026-12-29T14:52:57.86408+00:00",
+    "excerpt": "2026-12-04T15:39:25+00:00 ERROR invoices [req-000478] Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Invoices.InvoiceStore.Upload(Int32 number, DateOnly date, Byte[] pdf)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-04T15:39:36+00:00 ERROR invoices [req-000480] Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Invoices.InvoiceStore.Upload(Int32 number, DateOnly date, Byte[] pdf)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-04T15:39:40+00:00 ERROR invoices [req-000479] Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Invoices.InvoiceStore.Upload(Int32 number, DateOnly date, Byte[] pdf)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-04T15:40:14+00:00 ERROR invoices [req-000482] Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Invoices.InvoiceStore.Upload(Int32 number, DateOnly date, Byte[] pdf)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 148 more records ...\n2026-12-04T16:29:50+00:00 ERROR invoices [req-000629] Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Invoices.InvoiceStore.Upload(Int32 number, DateOnly date, Byte[] pdf)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: <n>, Error code: AccessDenied) at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request) at Invoices.InvoiceStore.Upload(Int3<n> number, DateOnly date, Byte[] \u2026",
+      "service": "invoices",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-04T16:29:50+00:00",
+      "firstSeen": "2026-12-04T15:39:25+00:00",
+      "recordIds": [
+        "88fc58d0-fbf5-432a-ac9d-1facb7c0a8bd",
+        "d94b51ed-762c-4814-b55d-0d50f89a8672",
+        "61a0c9b8-855b-4cec-b3c3-644dbbea997b",
+        "b230e341-1583-4c3f-8c75-f6675170eadf",
+        "8dcb29d4-949f-4819-9864-90facacf9698",
+        "9acfb728-e93e-4af8-819f-c7ff6b9b6123",
+        "f072f285-acbb-4b2e-ad82-ce7951e3a536",
+        "5b515e34-6e30-45a4-974b-234e8fd13eed",
+        "292f552f-d8ee-4ef4-ac16-d68f172007c2",
+        "e957f82a-002f-48bb-8911-ad34db350e5d",
+        "0d8147ec-e529-4cc6-8190-1da628728232",
+        "5b947ab9-6d59-4ce4-8867-c73024b4f736",
+        "38131cf0-c062-4d8a-ab02-66b4dbfb39e5",
+        "0bcc1e0a-2ffb-4e32-b677-11fab448ced9",
+        "116731fd-be02-431d-a115-fb677405a11e",
+        "b0dcdb22-795d-4826-9b2b-cea368d67cdd",
+        "01830874-9b68-47a6-9e0e-f22cb089a676",
+        "130b20be-a1d3-4024-8ef8-37721308a164",
+        "074c9046-a1c3-472a-9930-2a79f876de9c",
+        "84c45ffe-8985-4245-8769-29cf9efc9d56"
+      ],
+      "requestIds": [
+        "req-000478",
+        "req-000479",
+        "req-000480",
+        "req-000481",
+        "req-000482",
+        "req-000483",
+        "req-000484",
+        "req-000485",
+        "req-000486",
+        "req-000487"
+      ],
+      "recordCount": 153,
+      "outsideFailure": {
+        "what": "another system refused access",
+        "quote": "Unhandled exception while handling POST /invoices/{number}/pdf: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "bc658684-0b01-4e14-83b3-8e282c0d876e",
+    "investigationId": "0ad00b7b-4dcd-40b0-b48e-65ffd1252639",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/f8c08ecf-2607-43e2-b9b9-0e23b3e58b0a",
+    "title": "153 records from invoices: \"POST /invoices/{number}/pdf <n> <n>ms\"",
+    "summary": "153 records at level error from invoices between 2026-12-04T15:39:25+00:00 and 2026-12-04T16:29:50+00:00. Message pattern: POST /invoices/{number}/pdf <n> <n>ms",
+    "occurredAt": "2026-12-04T15:39:25.262+00:00",
+    "collectedAt": "2026-12-29T14:52:57.86408+00:00",
+    "excerpt": "2026-12-04T15:39:25+00:00 ERROR invoices [req-000478] POST /invoices/{number}/pdf 500 29ms\n2026-12-04T15:39:36+00:00 ERROR invoices [req-000480] POST /invoices/{number}/pdf 500 59ms\n2026-12-04T15:39:40+00:00 ERROR invoices [req-000479] POST /invoices/{number}/pdf 500 49ms\n2026-12-04T15:40:15+00:00 ERROR invoices [req-000482] POST /invoices/{number}/pdf 500 18ms\n... 148 more records ...\n2026-12-04T16:29:50+00:00 ERROR invoices [req-000629] POST /invoices/{number}/pdf 500 16ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /invoices/{number}/pdf <n> <n>ms",
+      "service": "invoices",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-04T16:29:50+00:00",
+      "firstSeen": "2026-12-04T15:39:25+00:00",
+      "recordIds": [
+        "f8c08ecf-2607-43e2-b9b9-0e23b3e58b0a",
+        "1c6e773a-3eae-4c6d-a018-550a3a589777",
+        "c46a9129-9af4-4061-ab7c-c2fc178cebf4",
+        "762ae8f7-43f2-4d60-9a27-f541b6dcb174",
+        "d2bbd78d-7a35-4040-bf5e-00870ef1799a",
+        "7f9a1573-fce8-4b84-8850-4ff2e1983c11",
+        "0ead6855-7720-46ac-bf2c-f23344580b19",
+        "5a6fc32f-154d-4781-a951-2034a69cdc21",
+        "8c3c7de9-fff6-4e62-a34e-b72da0cc4256",
+        "be6f4e7d-0ca5-4682-9320-e9f6de015d0c",
+        "c6f0591d-357b-4016-8219-896870fafbf0",
+        "3cb19091-788a-4d20-9dea-5f67e74e778a",
+        "9650bf4b-bc86-4436-8792-a52d412720d2",
+        "162fd6d1-29cd-4b2c-ad34-b4a54d808a8b",
+        "79b080de-8a51-48c6-8c63-67f94b984f35",
+        "3e45a698-d8dd-4ad2-aca4-fde427c8733e",
+        "5a246ca7-ca94-4c7f-809b-2ad41006537b",
+        "05b288d7-848d-4388-94aa-3f0845168987",
+        "7026979b-45af-49d6-855d-adc96d845799",
+        "f0afaa03-584f-484e-a929-df52446abdcc"
+      ],
+      "requestIds": [
+        "req-000478",
+        "req-000479",
+        "req-000480",
+        "req-000481",
+        "req-000482",
+        "req-000483",
+        "req-000484",
+        "req-000485",
+        "req-000486",
+        "req-000487"
+      ],
+      "recordCount": 153,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f3d0bd35-89a3-44e2-b814-be28a5812024",
+    "investigationId": "0ad00b7b-4dcd-40b0-b48e-65ffd1252639",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:o04@a0d09b73b04f1e2377d39646e13818cdb5845016:src/Invoices/InvoiceStore.cs#L12-L17",
+    "title": "Stack frame maps to Invoices.InvoiceStore.Upload (src/Invoices/InvoiceStore.cs:12)",
+    "summary": "Invoices.InvoiceStore.Upload is declared at src/Invoices/InvoiceStore.cs:12. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:57.907854+00:00",
+    "excerpt": "at Invoices.InvoiceStore.Upload(Int32 number, DateOnly date, Byte[] pdf)",
+    "metadata": {
+      "rank": 0,
+      "commit": "a0d09b73b04f1e2377d39646e13818cdb5845016",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Invoices.InvoiceStore.Upload is declared at src/Invoices/InvoiceStore.cs:12.",
+        "frame": {
+          "raw": "at Invoices.InvoiceStore.Upload(Int32 number, DateOnly date, Byte[] pdf)",
+          "line": null,
+          "path": null,
+          "symbol": "Invoices.InvoiceStore.Upload",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Upload",
+          "path": "src/Invoices/InvoiceStore.cs",
+          "endLine": 17,
+          "language": "C#",
+          "container": "Invoices.InvoiceStore",
+          "startLine": 12,
+          "qualifiedName": "Invoices.InvoiceStore.Upload"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "11f650fa-ca19-4153-998c-9d99914da476"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "59d1bc6f-56ca-461d-be03-1ca3b7382080",
+    "investigationId": "0ad00b7b-4dcd-40b0-b48e-65ffd1252639",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:o04@a0d09b73b04f1e2377d39646e13818cdb5845016:src/Invoices/InvoiceStore.cs#L12-L17",
+    "title": "Source of Invoices.InvoiceStore.Upload at a0d09b73b0",
+    "summary": "method Invoices.InvoiceStore.Upload in src/Invoices/InvoiceStore.cs, lines 12-17.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:57.907854+00:00",
+    "excerpt": "   12      public string Upload(int number, DateOnly date, byte[] pdf)\n   13      {\n   14          var key = KeyFor(number, date);\n   15          storage.Put(\"invoices\", key, pdf);\n   16          return key;\n   17      }",
+    "metadata": {
+      "rank": 1,
+      "commit": "a0d09b73b04f1e2377d39646e13818cdb5845016",
+      "symbol": {
+        "kind": "method",
+        "name": "Upload",
+        "path": "src/Invoices/InvoiceStore.cs",
+        "endLine": 17,
+        "language": "C#",
+        "container": "Invoices.InvoiceStore",
+        "startLine": 12,
+        "qualifiedName": "Invoices.InvoiceStore.Upload"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "5bc79288-a446-449b-8437-1db310779f24",
+    "investigationId": "0ad00b7b-4dcd-40b0-b48e-65ffd1252639",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:o04@a0d09b73b04f1e2377d39646e13818cdb5845016",
+    "title": "Commit a0d09b73b0: Name invoice files by date and number",
+    "summary": "Committed 2026-12-04T14:20:00+00:00 (80 minutes before the incident start) by Dana Ops. Changed 1 file(s): src/Invoices/InvoiceStore.cs.",
+    "occurredAt": "2026-12-04T14:20:00+00:00",
+    "collectedAt": "2026-12-29T14:52:57.907854+00:00",
+    "excerpt": "diff --git a/src/Invoices/InvoiceStore.cs b/src/Invoices/InvoiceStore.cs\nindex 70d942e..f7ed020 100644\n--- a/src/Invoices/InvoiceStore.cs\n+++ b/src/Invoices/InvoiceStore.cs\n@@ -7,7 +7,7 @@ public interface IObjectStorage\n \n public sealed class InvoiceStore(IObjectStorage storage)\n {\n-    public static string KeyFor(int number, DateOnly date) => $\"{date:yyyy-MM}/{number}.pdf\";\n+    public static string KeyFor(int number, DateOnly date) => $\"{date:yyyy-MM}/invoice-{date:yyyyMMdd}-{number}.pdf\";\n \n     public string Upload(int number, DateOnly date, byte[] pdf)\n     {\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "a0d09b73b04f1e2377d39646e13818cdb5845016",
+      "parents": [
+        "5621322f5599406c6e97159279960c072629139f"
+      ],
+      "committedAt": "2026-12-04T14:20:00+00:00",
+      "filesChanged": [
+        "src/Invoices/InvoiceStore.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

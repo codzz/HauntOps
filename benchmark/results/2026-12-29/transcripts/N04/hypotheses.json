@@ -1,0 +1,64 @@
+[
+  {
+    "id": "8937a52a-de3d-4576-b373-e60c7656a927",
+    "investigationId": "0463a961-35ec-495d-b522-8c400f7e4427",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 2cf730e37c changed ordernotes.notes.add_note, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "order-notes"
+    ],
+    "verificationPlan": [
+      "Review the diff of 2cf730e37c for ordernotes.notes.add_note.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure."
+    ],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "2f451344-b320-430d-bd05-402e38847313",
+      "81033c48-a9dd-4328-825b-f5efbb25e5ad",
+      "6be8bce9-8ed9-41f8-b132-eecd7f232e47",
+      "2ecb84c2-b65a-4030-b5af-7f9dc43aeaff"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "47df9209-7f0a-4640-93b0-4c12932464e8",
+    "investigationId": "0463a961-35ec-495d-b522-8c400f7e4427",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "order-notes"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "22464a05-4ee1-40ab-8b20-876e12e19b4f"
+    ],
+    "contradictingEvidenceIds": [
+      "81033c48-a9dd-4328-825b-f5efbb25e5ad"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

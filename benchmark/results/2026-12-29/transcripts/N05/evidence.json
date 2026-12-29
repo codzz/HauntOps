@@ -1,0 +1,33 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "f23d4aab-3bfe-4621-9b5f-ed7c14ea79f7",
+    "investigationId": "88b37942-28b7-4aa3-afd9-3375cd92e93e",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:n05@a8c97f77463eaab24ac10a347e913b7abb29dc6e",
+    "title": "Commit a8c97f7746: Explain the order message",
+    "summary": "Committed 2026-12-18T13:40:00+00:00 (95 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Ordering/OrderPublisher.cs.",
+    "occurredAt": "2026-12-18T13:40:00+00:00",
+    "collectedAt": "2026-12-29T14:52:38.62869+00:00",
+    "excerpt": "diff --git a/src/Ordering/OrderPublisher.cs b/src/Ordering/OrderPublisher.cs\nindex 0fb3351..b191f5a 100644\n--- a/src/Ordering/OrderPublisher.cs\n+++ b/src/Ordering/OrderPublisher.cs\n@@ -7,5 +7,6 @@ public interface IChannel\n \n public sealed class OrderPublisher(IChannel channel)\n {\n+    // Consumers read the order id only.\n     public void Publish(string orderId) => channel.Publish(\"orders\", $\"{{\\\"order\\\":\\\"{orderId}\\\"}}\");\n }\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Lee Builder",
+      "commit": "a8c97f77463eaab24ac10a347e913b7abb29dc6e",
+      "parents": [
+        "52b47d4634cbdef8ff1cf1a93bec362b981a796e"
+      ],
+      "committedAt": "2026-12-18T13:40:00+00:00",
+      "filesChanged": [
+        "src/Ordering/OrderPublisher.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "id": "N02",
+  "set": 3,
+  "language": "csharp",
+  "category": "outside",
+  "title": "Baskets are not saved (BENCHMARK DATA)",
+  "description": "Shoppers lose their basket from 16:40. Existing baskets still open.",
+  "severity": "High",
+  "occurredAt": "2026-12-15T16:40:00Z",
+  "services": [
+    "baskets"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "MISCONF",
+      "persist to disk"
+    ]
+  },
+  "logs": {
+    "seed": 4302,
+    "start": "2026-12-15T14:15:00Z",
+    "end": "2026-12-15T17:30:00Z",
+    "traffic": [
+      {
+        "service": "baskets",
+        "method": "PUT",
+        "route": "/baskets/{customer}",
+        "perMinute": 4,
+        "durationMs": [
+          5,
+          30
+        ]
+      },
+      {
+        "service": "baskets",
+        "method": "GET",
+        "route": "/baskets/{customer}",
+        "perMinute": 6,
+        "durationMs": [
+          3,
+          20
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "baskets",
+        "method": "PUT",
+        "route": "/baskets/{customer}",
+        "from": "2026-12-15T16:39:00Z",
+        "share": 1.0,
+        "message": "Unhandled exception while handling PUT /baskets/{customer}: StackExchange.Redis.RedisServerException: MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled.\n   at StackExchange.Redis.ConnectionMultiplexer.ExecuteSyncImpl[T](Message message, ResultProcessor`1 processor, ServerEndPoint server)\n   at Baskets.BasketStore.Save(String customer, IEnumerable`1 skus)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)"
+      }
+    ],
+    "events": []
+  }
+}

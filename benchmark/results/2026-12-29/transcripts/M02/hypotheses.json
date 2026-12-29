@@ -1,0 +1,124 @@
+[
+  {
+    "id": "165b75d4-927d-42e8-a1fa-6779a5e97c70",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 3f50e0cd17 changed pricePage, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "prices"
+    ],
+    "verificationPlan": [
+      "Review the diff of 3f50e0cd17 for pricePage.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "d8b8269a-491b-4fd5-9292-7d33e4ab5395",
+      "cbc4337f-7947-49bf-b16f-6bf49796b92e",
+      "92d860d2-9802-4014-9b7a-33b7b91cb18e",
+      "ec26304a-7334-4b61-bdd2-c14d36dcc8c7"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "dd58ce84-8cd8-471e-9f12-b7b65183ca61",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "prices"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "344366f2-2d20-4a48-b6da-eab876de0c15",
+      "0bb37be5-fb8f-4333-9ee3-0432590f788b"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "8538c847-447f-4011-8d10-fa063bcd3628",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "rank": 3,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a limit set by another system was reached. The log says: \"Error: exchange rate service answered 429 Too Many Requests\".",
+    "investigativeScore": 0.1,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer) + 0.85 (Analyzer). Score = 0.10.",
+    "status": "Challenged",
+    "affectedServices": [
+      "prices"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "92d860d2-9802-4014-9b7a-33b7b91cb18e",
+      "0bb37be5-fb8f-4333-9ee3-0432590f788b"
+    ],
+    "contradictingEvidenceIds": [
+      "cbc4337f-7947-49bf-b16f-6bf49796b92e",
+      "e42053a2-bc9b-4f2c-a9da-72dba4ace7a0"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "df610e1b-6ee5-4ae1-86f0-a19603504808",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "rank": 4,
+    "kind": "other_change",
+    "explanation": "Commit ab292c83d6 (\"Say since when the shop exists\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.8,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer) + 0.85 (Analyzer). Score = -0.80.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by ab292c83d6 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "ee88d567-db35-4cac-aea1-62886e1ff339"
+    ],
+    "contradictingEvidenceIds": [
+      "cbc4337f-7947-49bf-b16f-6bf49796b92e",
+      "e42053a2-bc9b-4f2c-a9da-72dba4ace7a0"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

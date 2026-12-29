@@ -1,0 +1,92 @@
+[
+  {
+    "id": "a912d25b-5f84-4f8d-8749-b926182cf6fd",
+    "investigationId": "5431ae86-d3f9-4608-8f4c-bd30f794513e",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 4b3a4995c3 changed indexProduct, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "search"
+    ],
+    "verificationPlan": [
+      "Review the diff of 4b3a4995c3 for indexProduct.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "ddd63f8f-2f75-4e1f-a062-fb8a9480a952",
+      "d310400e-de4d-43aa-80bb-9ed513cce60d",
+      "476a8f82-ff40-4916-91cc-d17371312630",
+      "c002b34b-a74b-49b5-9869-0c6ed287730c"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "ed52a63e-c77b-4c2a-9ffe-60536e83b3f2",
+    "investigationId": "5431ae86-d3f9-4608-8f4c-bd30f794513e",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit d96a2aac3a (\"Search in lower case\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by d96a2aac3a runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "dfb0737d-de74-4959-a1b2-db301215dc15"
+    ],
+    "contradictingEvidenceIds": [
+      "d310400e-de4d-43aa-80bb-9ed513cce60d"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "028e308b-d11e-48e9-8049-b87c27f1a7f3",
+    "investigationId": "5431ae86-d3f9-4608-8f4c-bd30f794513e",
+    "rank": 3,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "search"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "fd63042e-1419-49cd-8b21-23680bf5c551"
+    ],
+    "contradictingEvidenceIds": [
+      "d310400e-de4d-43aa-80bb-9ed513cce60d"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

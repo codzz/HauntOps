@@ -46,9 +46,9 @@ def scenario(first_seen: str = "2026-03-01T10:00:00+00:00", outcome: str | None 
     return {"rows": rows, "group": group, "mapping": mapping, "suspect": suspect, "other": other, "repro": repro}
 
 
-def run(rows: list[EvidenceRow], prior: PriorErrors | None = None) -> tuple[dict[str, Any], list[Any]]:
+def run(rows: list[EvidenceRow], prior: PriorErrors | None = None, incident_at: datetime | None = None) -> tuple[dict[str, Any], list[Any]]:
     output, evidence, _ = analyse(rows, code_output={"status": "completed"}, tests_output={"status": "completed"},
-                                  errors_before=(lambda *_: prior) if prior else None)
+                                  errors_before=(lambda *_: prior) if prior else None, incident_at=incident_at)
     data = output.model_dump(mode="json")
     jsonschema.validate(data, SCHEMA)
     return data, evidence

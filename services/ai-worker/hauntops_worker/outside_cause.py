@@ -1,9 +1,11 @@
 """
 Recognises log messages that report a standard failure of another system: a full disk, a refused connection, an
-unavailable database and so on. Fixed patterns, no model. The result quotes the log line, so a hypothesis that uses it
+unavailable database, refused access, a used-up limit and so on. Fixed patterns, no model. The result quotes the log line, so a hypothesis that uses it
 says nothing the log does not say.
 
-Errors a code change can cause on its own, such as an invalid SQL query or a null reference, are not listed here.
+Errors that arise inside this code, such as an invalid SQL query or a null reference, are not listed here. A listed
+failure can still follow from a code change, such as a request that no longer sends its token: the quote says what
+happened, not whose fault it is.
 """
 
 from __future__ import annotations
@@ -29,6 +31,20 @@ _FAILURES: tuple[tuple[str, re.Pattern[str]], ...] = tuple((what, re.compile(pat
      r"\bECONNREFUSED\b|connection refused|actively refused"),
     ("a network connection was dropped",
      r"\bECONNRESET\b|connection reset|socket hang up|broken pipe"),
+    ("another system refused access",
+     r"\b(?:returned|responded with|replied with|answered)\b[^\n]{0,30}\b40[13]\b|does not indicate success: 40[13]\b"
+     r"|\b40[13] (?:client error|unauthorized|forbidden)|\bAccessDenied\b|access denied for user|password authentication failed"
+     r"|\bInvalidAccessKeyId\b|\bExpiredToken\b|\binvalid[_ ]api[_ ]key\b"),
+    ("a limit set by another system was reached",
+     r"\b(?:returned|responded with|replied with|answered)\b[^\n]{0,30}\b429\b|does not indicate success: 429\b"
+     r"|\btoo many requests\b|\brate limit (?:was )?exceeded\b|\bquota (?:was )?exceeded\b|\bThrottlingException\b"),
+    ("a server in a cluster could not accept the request",
+     r"\bnot the leader\b|\bleader not available\b|LEADER_NOT_AVAILABLE|NotLeaderFor|\bnot (?:the )?primary\b|NotWritablePrimary"
+     r"|against a read[- ]only replica|not enough (?:in-sync )?replicas|NOT_ENOUGH_REPLICAS"),
+    ("a database copy was behind the original",
+     r"\breplica\b[^\n]{0,40}\bbehind\b|\breplication lag\b"),
+    ("another system answered with a web page instead of data",
+     r"'<' is an invalid start of a value|unexpected token '?<|while parsing value: <|content type text/html"),
     ("another system answered with an error response",
      r"\b(?:returned|responded with|replied with|answered)\b[^\n]{0,30}\b50[234]\b|does not indicate success: 50[234]\b"
      r"|\b50[234] (?:server error|bad gateway|service unavailable|gateway time-?out)"),

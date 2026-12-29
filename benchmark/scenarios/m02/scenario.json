@@ -1,0 +1,52 @@
+{
+  "id": "M02",
+  "set": 3,
+  "language": "typescript",
+  "category": "lookalike",
+  "title": "Price pages fail (BENCHMARK DATA)",
+  "description": "Price pages show an error for many visitors since 12:10.",
+  "severity": "High",
+  "occurredAt": "2026-12-23T12:10:00Z",
+  "services": [
+    "prices"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Show prices in local currency"
+  },
+  "logs": {
+    "seed": 4402,
+    "start": "2026-12-23T09:40:00Z",
+    "end": "2026-12-23T13:05:00Z",
+    "traffic": [
+      {
+        "service": "prices",
+        "method": "GET",
+        "route": "/prices",
+        "perMinute": 6,
+        "durationMs": [
+          40,
+          160
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "prices",
+        "method": "GET",
+        "route": "/prices",
+        "from": "2026-12-23T12:09:00Z",
+        "share": 0.7,
+        "message": "Error: exchange rate service answered 429 Too Many Requests\n    at rateFor (/srv/app/src/rates.ts:8:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async pricePage (/srv/app/src/page.ts:9:3)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-23T11:45:00Z",
+        "service": "prices",
+        "level": "info",
+        "message": "Released storefront-web 13.2.0"
+      }
+    ]
+  }
+}

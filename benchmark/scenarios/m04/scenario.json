@@ -1,0 +1,52 @@
+{
+  "id": "M04",
+  "set": 3,
+  "language": "python",
+  "category": "lookalike",
+  "title": "Stock levels are not updated (BENCHMARK DATA)",
+  "description": "Stock levels have not changed since 08:05.",
+  "severity": "High",
+  "occurredAt": "2026-12-26T08:05:00Z",
+  "services": [
+    "stock-levels"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Tidy service addresses"
+  },
+  "logs": {
+    "seed": 4404,
+    "start": "2026-12-26T05:40:00Z",
+    "end": "2026-12-26T09:00:00Z",
+    "traffic": [
+      {
+        "service": "stock-levels",
+        "method": "POST",
+        "route": "/refresh",
+        "perMinute": 2,
+        "durationMs": [
+          90,
+          400
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "stock-levels",
+        "method": "POST",
+        "route": "/refresh",
+        "from": "2026-12-26T08:04:00Z",
+        "share": 1.0,
+        "message": "Stock refresh failed\nTraceback (most recent call last):\n  File \"/srv/app/stocklevels/stock.py\", line 8, in stock_level\n    return int(response.json()[\"level\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_models.py\", line 832, in json\n    return jsonlib.loads(self.content, **kwargs)\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 356, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-25T10:00:00Z",
+        "service": "stock-levels",
+        "level": "warn",
+        "message": "Supplier answered slowly: 4100 ms"
+      }
+    ]
+  }
+}

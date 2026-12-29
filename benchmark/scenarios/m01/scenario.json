@@ -1,0 +1,52 @@
+{
+  "id": "M01",
+  "set": 3,
+  "language": "python",
+  "category": "lookalike",
+  "title": "Loyalty points are missing at checkout (BENCHMARK DATA)",
+  "description": "Points are not shown since 14:20.",
+  "severity": "Medium",
+  "occurredAt": "2026-12-22T14:20:00Z",
+  "services": [
+    "loyalty"
+  ],
+  "answer": {
+    "kind": "commit",
+    "commitMessage": "Share one HTTP client"
+  },
+  "logs": {
+    "seed": 4401,
+    "start": "2026-12-22T11:50:00Z",
+    "end": "2026-12-22T15:15:00Z",
+    "traffic": [
+      {
+        "service": "loyalty",
+        "method": "GET",
+        "route": "/points/{customer}",
+        "perMinute": 5,
+        "durationMs": [
+          20,
+          90
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "loyalty",
+        "method": "GET",
+        "route": "/points/{customer}",
+        "from": "2026-12-22T14:19:00Z",
+        "share": 1.0,
+        "message": "Reading points failed\nTraceback (most recent call last):\n  File \"/srv/app/loyalty/points.py\", line 11, in points_for\n    raise LoyaltyError(\nloyalty.points.LoyaltyError: loyalty service answered 401 Unauthorized"
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-22T13:55:00Z",
+        "service": "loyalty",
+        "level": "info",
+        "message": "Loyalty service released version 5.0.0"
+      }
+    ]
+  }
+}

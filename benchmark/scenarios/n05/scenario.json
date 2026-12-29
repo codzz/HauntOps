@@ -1,0 +1,61 @@
+{
+  "id": "N05",
+  "set": 3,
+  "language": "csharp",
+  "category": "outside",
+  "title": "Orders pile up before the warehouse (BENCHMARK DATA)",
+  "description": "Accepted orders have not reached the warehouse since 15:15.",
+  "severity": "Critical",
+  "occurredAt": "2026-12-18T15:15:00Z",
+  "services": [
+    "ordering"
+  ],
+  "answer": {
+    "kind": "outside_repository",
+    "causeTerms": [
+      "low on memory",
+      "blocked"
+    ]
+  },
+  "logs": {
+    "seed": 4305,
+    "start": "2026-12-18T12:50:00Z",
+    "end": "2026-12-18T16:10:00Z",
+    "traffic": [
+      {
+        "service": "ordering",
+        "method": "POST",
+        "route": "/orders",
+        "perMinute": 4,
+        "durationMs": [
+          20,
+          80
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "service": "ordering",
+        "method": "POST",
+        "route": "/orders",
+        "from": "2026-12-18T15:14:00Z",
+        "share": 0.9,
+        "status": 202,
+        "durationMs": [
+          9000,
+          10000
+        ]
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-18T15:14:00Z",
+        "service": "ordering",
+        "level": "warn",
+        "message": "Message broker blocked the connection: low on memory",
+        "every": 2,
+        "until": "2026-12-18T16:08:00Z"
+      }
+    ]
+  }
+}

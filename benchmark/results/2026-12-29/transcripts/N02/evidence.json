@@ -1,0 +1,299 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "06d83e8f-7af5-4da1-bff0-97b000831a0a",
+    "investigationId": "6392a187-7d53-44af-b220-cac3737e5197",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/3135c954-8eb2-4b7b-9632-9905b9ae44c3",
+    "title": "510 records from baskets: \"Unhandled exception while handling PUT /baskets/{customer}: StackExchange.Redis.RedisServerException: MISCONF Redis is \u2026\"",
+    "summary": "510 records at level error from baskets between 2026-12-15T16:39:04+00:00 and 2026-12-15T17:29:53+00:00. Message pattern: Unhandled exception while handling PUT /baskets/{customer}: StackExchange.Redis.RedisServerException: MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled. at StackExchange.Redis.ConnectionMultiplexer.Exe\u2026",
+    "occurredAt": "2026-12-15T16:39:04.079+00:00",
+    "collectedAt": "2026-12-29T14:52:31.888068+00:00",
+    "excerpt": "2026-12-15T16:39:04+00:00 ERROR baskets [req-001449] Unhandled exception while handling PUT /baskets/{customer}: StackExchange.Redis.RedisServerException: MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled.\n   at StackExchange.Redis.ConnectionMultiplexer.ExecuteSyncImpl[T](Message message, ResultProcessor`1 processor, ServerEndPoint server)\n   at Baskets.BasketStore.Save(String customer, IEnumerable\u2026\n2026-12-15T16:39:08+00:00 ERROR baskets [req-001446] Unhandled exception while handling PUT /baskets/{customer}: StackExchange.Redis.RedisServerException: MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled.\n   at StackExchange.Redis.ConnectionMultiplexer.ExecuteSyncImpl[T](Message message, ResultProcessor`1 processor, ServerEndPoint server)\n   at Baskets.BasketStore.Save(String customer, IEnumerable\u2026\n2026-12-15T16:39:10+00:00 ERROR baskets [req-001444] Unhandled exception while handling PUT /baskets/{customer}: StackExchange.Redis.RedisServerException: MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled.\n   at StackExchange.Redis.ConnectionMultiplexer.ExecuteSyncImpl[T](Message message, ResultProcessor`1 processor, ServerEndPoint server)\n   at Baskets.BasketStore.Save(String customer, IEnumerable\u2026\n2026-12-15T16:39:20+00:00 ERROR baskets [req-001448] Unhandled exception while handling PUT /baskets/{customer}: StackExchange.Redis.RedisServerException: MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled.\n   at StackExchange.Redis.ConnectionMultiplexer.ExecuteSyncImpl[T](Message message, ResultProcessor`1 processor, ServerEndPoint server)\n   at Baskets.BasketStore.Save(String customer, IEnumerable\u2026\n... 505 more records ...\n2026-12-15T17:29:53+00:00 ERROR baskets [req-001948] Unhandled exception while handling PUT /baskets/{customer}: StackExchange.Redis.RedisServerException: MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled.\n   at StackExchange.Redis.ConnectionMultiplexer.ExecuteSyncImpl[T](Message message, ResultProcessor`1 processor, ServerEndPoint server)\n   at Baskets.BasketStore.Save(String customer, IEnumerable\u2026",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling PUT /baskets/{customer}: StackExchange.Redis.RedisServerException: MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled. at StackExchange.Redis.ConnectionMultiplexer.Exe\u2026",
+      "service": "baskets",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-15T17:29:53+00:00",
+      "firstSeen": "2026-12-15T16:39:04+00:00",
+      "recordIds": [
+        "3135c954-8eb2-4b7b-9632-9905b9ae44c3",
+        "1577d11b-ffe7-4451-bc30-184455323ba8",
+        "8e939161-09d1-4559-9083-c5dfe1743e8f",
+        "c377122d-3948-42cf-b5e7-f97f20b198f0",
+        "2d453fcc-6a0d-49a5-ba64-dd649907e989",
+        "4c340d7f-bd1f-4863-8807-f91cff5789d4",
+        "70cb3024-99bb-4630-ad47-fc5770ac0f45",
+        "dabb1f98-9279-493b-8e90-242ace87894d",
+        "0588881e-cecc-4d6b-8564-ac257f1703a3",
+        "4c6f5d41-9eb9-4e08-94b5-2fee484a1353",
+        "bb94d082-9efb-4819-92b6-9facb0e1abc9",
+        "2965d7cd-2cc8-4c48-96bb-9bb574b36b60",
+        "12b13071-26c0-45e6-816d-3e2f53d9eecf",
+        "571ff31d-144f-4476-8641-845c3be7c79e",
+        "6609a811-6bd1-43d4-a758-b5b1fafa8b2a",
+        "65a88cd1-f175-4557-b0be-1509d1f02723",
+        "bfcb1981-6934-493d-8aeb-9d119dfe3935",
+        "5581ad97-3fdb-416f-a035-1fc380a0639a",
+        "8b5fdd34-feea-4a0e-b5c4-ae8961f2536c",
+        "92655c36-103e-4285-b14d-5c31527ee5a4"
+      ],
+      "requestIds": [
+        "req-001441",
+        "req-001442",
+        "req-001443",
+        "req-001444",
+        "req-001445",
+        "req-001446",
+        "req-001447",
+        "req-001448",
+        "req-001449",
+        "req-001450"
+      ],
+      "recordCount": 510,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "1853d0f9-b072-4e63-a974-9c1e9a76e23e",
+    "investigationId": "6392a187-7d53-44af-b220-cac3737e5197",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/0c0be508-cdab-4e3c-b4aa-9725c2398bc6",
+    "title": "306 records from baskets: \"GET /baskets/{customer} <n> <n>ms\"",
+    "summary": "306 records at level error from baskets between 2026-12-15T16:39:04+00:00 and 2026-12-15T17:29:53+00:00. Message pattern: GET /baskets/{customer} <n> <n>ms",
+    "occurredAt": "2026-12-15T16:39:04.111+00:00",
+    "collectedAt": "2026-12-29T14:52:31.888068+00:00",
+    "excerpt": "2026-12-15T16:39:04+00:00 ERROR baskets [req-001449] GET /baskets/{customer} 500 32ms\n2026-12-15T16:39:08+00:00 ERROR baskets [req-001446] GET /baskets/{customer} 500 31ms\n2026-12-15T16:39:20+00:00 ERROR baskets [req-001448] GET /baskets/{customer} 500 56ms\n2026-12-15T16:39:24+00:00 ERROR baskets [req-001445] GET /baskets/{customer} 500 60ms\n... 301 more records ...\n2026-12-15T17:29:53+00:00 ERROR baskets [req-001948] GET /baskets/{customer} 500 57ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /baskets/{customer} <n> <n>ms",
+      "service": "baskets",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-15T17:29:53+00:00",
+      "firstSeen": "2026-12-15T16:39:04+00:00",
+      "recordIds": [
+        "0c0be508-cdab-4e3c-b4aa-9725c2398bc6",
+        "c0776fe5-f22c-492c-bd87-9c94d1041014",
+        "c002cb75-4524-46c7-8242-8531e524312c",
+        "1d5ae060-a4fe-4567-9aab-b41faa166b26",
+        "9a64629d-6394-4eb7-b60b-6462088853a2",
+        "a5b507a1-af3d-40b2-8fef-a2e834b10c6e",
+        "c4cb23b6-1493-43c2-beb3-e2bf4d42c9ce",
+        "c54a0c04-6ab2-48e8-a2cf-03b65e438076",
+        "f6084a12-75c5-4638-b7a5-7486ce2be1a1",
+        "53c83cd5-b1ce-4aa5-a2f7-164a2a9a4a0b",
+        "2db1a9d7-683c-4fe5-8f53-6a1c175f8047",
+        "21c3a89d-f204-478b-b1e0-c07c8fc23ed4",
+        "a7469f10-566c-48c6-b311-1a0136200adc",
+        "02f1a023-44ff-4b51-be5e-b8db7196cbea",
+        "0d0b2b6a-5153-46cb-b57b-27d25667e243",
+        "0f1e90b6-a4b2-43c2-a5dc-9ddb9ce2954c",
+        "7ad195bd-a920-4b85-ac80-1d47044cb402",
+        "62972e02-4c07-4053-8bb9-c0d44a720ac9",
+        "73c2b4de-34b6-4f3e-b6ba-67a929d36458",
+        "3db7fc22-a140-4aea-bb88-eb157396a950"
+      ],
+      "requestIds": [
+        "req-001445",
+        "req-001446",
+        "req-001447",
+        "req-001448",
+        "req-001449",
+        "req-001450",
+        "req-001455",
+        "req-001456",
+        "req-001457",
+        "req-001458"
+      ],
+      "recordCount": 306,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4609c807-6a30-4fa7-aa7b-1cbbf7a40b63",
+    "investigationId": "6392a187-7d53-44af-b220-cac3737e5197",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/7095bfc0-ea5f-4145-8637-78ac9415c27b",
+    "title": "204 records from baskets: \"PUT /baskets/{customer} <n> <n>ms\"",
+    "summary": "204 records at level error from baskets between 2026-12-15T16:39:10+00:00 and 2026-12-15T17:29:43+00:00. Message pattern: PUT /baskets/{customer} <n> <n>ms",
+    "occurredAt": "2026-12-15T16:39:10.588+00:00",
+    "collectedAt": "2026-12-29T14:52:31.888068+00:00",
+    "excerpt": "2026-12-15T16:39:10+00:00 ERROR baskets [req-001444] PUT /baskets/{customer} 500 55ms\n2026-12-15T16:39:32+00:00 ERROR baskets [req-001443] PUT /baskets/{customer} 500 24ms\n2026-12-15T16:39:52+00:00 ERROR baskets [req-001442] PUT /baskets/{customer} 500 30ms\n2026-12-15T16:39:54+00:00 ERROR baskets [req-001441] PUT /baskets/{customer} 500 21ms\n... 199 more records ...\n2026-12-15T17:29:43+00:00 ERROR baskets [req-001943] PUT /baskets/{customer} 500 34ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 2,
+      "pattern": "PUT /baskets/{customer} <n> <n>ms",
+      "service": "baskets",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-15T17:29:43+00:00",
+      "firstSeen": "2026-12-15T16:39:10+00:00",
+      "recordIds": [
+        "7095bfc0-ea5f-4145-8637-78ac9415c27b",
+        "853157f0-e998-4bf0-9524-760ff3da1039",
+        "88d916dd-44da-4677-8c5a-d067307e1b18",
+        "f106e054-9f6a-404f-aaf6-436850ccabc2",
+        "097f31b6-7e9f-4071-9eef-0a10a7bf1be6",
+        "cbdd6449-65b9-43b1-be48-e9c097a258e2",
+        "ba4d6d53-9b3a-4a8e-a156-3af18eb9b17f",
+        "8ad2f40f-0777-479b-ab67-2e8e610d5d78",
+        "f6180622-47ce-4b34-beca-c98347ea621e",
+        "85f1691c-b3a3-4e46-9293-72ed02918454",
+        "ad52a607-86c1-4832-b6c6-739b9fe9664d",
+        "d9826a18-f865-4b1b-8a23-467c370708a8",
+        "483fb3d7-e2fe-4ab8-b6ce-c7914744060c",
+        "a9b9ae65-9eb3-4666-81fd-933af10e04f6",
+        "ecfeb9d2-9c8c-4a88-9da9-a65de7380162",
+        "5839f065-e509-4e32-b2a3-5e0d596f8cc1",
+        "7605b440-4303-4ce5-94fe-d0918381e062",
+        "53cc1d8b-d534-448f-ae04-62786930b163",
+        "ace8472a-b8ab-4aee-a3f0-dd9e790cf713",
+        "56fc8718-4974-453f-903c-0528ef4554dc"
+      ],
+      "requestIds": [
+        "req-001441",
+        "req-001442",
+        "req-001443",
+        "req-001444",
+        "req-001451",
+        "req-001452",
+        "req-001453",
+        "req-001454",
+        "req-001461",
+        "req-001462"
+      ],
+      "recordCount": 204,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0cf39de8-c2a9-437d-9625-e3f1e45240a4",
+    "investigationId": "6392a187-7d53-44af-b220-cac3737e5197",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:n02@9e8b2c515d022708037748d5ac1675ae2eebdf0e:src/Baskets/BasketStore.cs#L11-L11",
+    "title": "Stack frame maps to Baskets.BasketStore.Save (src/Baskets/BasketStore.cs:11)",
+    "summary": "Baskets.BasketStore.Save is declared at src/Baskets/BasketStore.cs:11. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:31.962837+00:00",
+    "excerpt": "at Baskets.BasketStore.Save(String customer, IEnumerable`1 skus)",
+    "metadata": {
+      "rank": 0,
+      "commit": "9e8b2c515d022708037748d5ac1675ae2eebdf0e",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Baskets.BasketStore.Save is declared at src/Baskets/BasketStore.cs:11.",
+        "frame": {
+          "raw": "at Baskets.BasketStore.Save(String customer, IEnumerable`1 skus)",
+          "line": null,
+          "path": null,
+          "symbol": "Baskets.BasketStore.Save",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Save",
+          "path": "src/Baskets/BasketStore.cs",
+          "endLine": 11,
+          "language": "C#",
+          "container": "Baskets.BasketStore",
+          "startLine": 11,
+          "qualifiedName": "Baskets.BasketStore.Save"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "06d83e8f-7af5-4da1-bff0-97b000831a0a"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "25569330-096b-453d-a179-f18982ccc902",
+    "investigationId": "6392a187-7d53-44af-b220-cac3737e5197",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:n02@9e8b2c515d022708037748d5ac1675ae2eebdf0e:src/Baskets/BasketStore.cs#L11-L11",
+    "title": "Source of Baskets.BasketStore.Save at 9e8b2c515d",
+    "summary": "method Baskets.BasketStore.Save in src/Baskets/BasketStore.cs, lines 11-11.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:31.962837+00:00",
+    "excerpt": "   11      public void Save(string customer, IEnumerable<string> skus) => store.Set($\"basket:{customer}\", string.Join(',', skus));",
+    "metadata": {
+      "rank": 1,
+      "commit": "9e8b2c515d022708037748d5ac1675ae2eebdf0e",
+      "symbol": {
+        "kind": "method",
+        "name": "Save",
+        "path": "src/Baskets/BasketStore.cs",
+        "endLine": 11,
+        "language": "C#",
+        "container": "Baskets.BasketStore",
+        "startLine": 11,
+        "qualifiedName": "Baskets.BasketStore.Save"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "5c453350-f7cd-42bf-ba8c-ab5bcc49f984",
+    "investigationId": "6392a187-7d53-44af-b220-cac3737e5197",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:n02@9e8b2c515d022708037748d5ac1675ae2eebdf0e",
+    "title": "Commit 9e8b2c515d: Ignore empty basket entries",
+    "summary": "Committed 2026-12-15T15:10:00+00:00 (90 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Baskets/BasketStore.cs.",
+    "occurredAt": "2026-12-15T15:10:00+00:00",
+    "collectedAt": "2026-12-29T14:52:31.962837+00:00",
+    "excerpt": "diff --git a/src/Baskets/BasketStore.cs b/src/Baskets/BasketStore.cs\nindex f81073c..262431e 100644\n--- a/src/Baskets/BasketStore.cs\n+++ b/src/Baskets/BasketStore.cs\n@@ -10,5 +10,5 @@ public sealed class BasketStore(IKeyValueStore store)\n {\n     public void Save(string customer, IEnumerable<string> skus) => store.Set($\"basket:{customer}\", string.Join(',', skus));\n \n-    public string[] Load(string customer) => store.Get($\"basket:{customer}\")?.Split(',') ?? [];\n+    public string[] Load(string customer) => store.Get($\"basket:{customer}\")?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? [];\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "9e8b2c515d022708037748d5ac1675ae2eebdf0e",
+      "parents": [
+        "9edcab83ac0f65113ea6db411838fcc408622692"
+      ],
+      "committedAt": "2026-12-15T15:10:00+00:00",
+      "filesChanged": [
+        "src/Baskets/BasketStore.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

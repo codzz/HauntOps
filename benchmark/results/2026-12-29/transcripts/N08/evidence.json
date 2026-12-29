@@ -1,0 +1,380 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "9ae86e4e-19bb-4eab-85b6-bf2a81b3f831",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/ae7d2e01-1280-449d-a7ab-5921bc99a216",
+    "title": "1360 records from receipts: \"Unhandled exception while handling POST /receipts/email: System.FormatException: The e-mail address has no @ sign. at R\u2026\"",
+    "summary": "1360 records at level error from receipts between 2026-12-21T08:45:02+00:00 and 2026-12-21T11:34:50+00:00. Message pattern: Unhandled exception while handling POST /receipts/email: System.FormatException: The e-mail address has no @ sign. at Receipts.EmailCheck.Require(String address) at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "occurredAt": "2026-12-21T08:45:02.047+00:00",
+    "collectedAt": "2026-12-29T14:52:50.769675+00:00",
+    "excerpt": "2026-12-21T08:45:02+00:00 ERROR receipts [req-000309] Unhandled exception while handling POST /receipts/email: System.FormatException: The e-mail address has no @ sign.\n   at Receipts.EmailCheck.Require(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-21T08:45:02+00:00 ERROR receipts [req-000306] Unhandled exception while handling POST /receipts/email: System.FormatException: The e-mail address has no @ sign.\n   at Receipts.EmailCheck.Require(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-21T08:45:04+00:00 ERROR receipts [req-000304] Unhandled exception while handling POST /receipts/email: System.FormatException: The e-mail address has no @ sign.\n   at Receipts.EmailCheck.Require(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-21T08:45:25+00:00 ERROR receipts [req-000310] Unhandled exception while handling POST /receipts/email: System.FormatException: The e-mail address has no @ sign.\n   at Receipts.EmailCheck.Require(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 1355 more records ...\n2026-12-21T11:34:50+00:00 ERROR receipts [req-001994] Unhandled exception while handling POST /receipts/email: System.FormatException: The e-mail address has no @ sign.\n   at Receipts.EmailCheck.Require(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling POST /receipts/email: System.FormatException: The e-mail address has no @ sign. at Receipts.EmailCheck.Require(String address) at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+      "service": "receipts",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-21T11:34:50+00:00",
+      "firstSeen": "2026-12-21T08:45:02+00:00",
+      "recordIds": [
+        "ae7d2e01-1280-449d-a7ab-5921bc99a216",
+        "ef614898-682b-4103-9456-aa3ba59b6189",
+        "d22b6a0d-3294-4748-b141-801250cdc1b4",
+        "66a25c9f-ad29-4d89-a5dc-5740916e1c10",
+        "40bc82b2-e2a0-422d-b30a-855cd132303b",
+        "e6f4611e-8256-4b3d-8135-8236b305c237",
+        "efe2ab59-5e76-483c-9fd7-f709b2f5bfe8",
+        "43d595e4-6ad9-44f5-9ad9-b9ef747f2709",
+        "b4fcf9c7-0d84-4432-9172-5f463d468377",
+        "d1708301-5764-4ef4-a14d-25783bc5e3c2",
+        "a2db9001-0830-40fc-be34-3751360cf509",
+        "569dc788-ebcb-455f-aff9-8f14dddb17c0",
+        "720a92fa-7ee1-4aaf-a71e-a867abb48556",
+        "9d7ff95b-17f4-47d1-99ab-92846dcac8f9",
+        "4c38973d-21b5-497e-a0e6-881be58e5ad0",
+        "0b5f4af4-9558-44b6-8edf-21fd3572b89d",
+        "aa1faae4-fba4-41ec-9346-5252aaadf3c5",
+        "29de5b45-26cf-4182-a8a0-db0f4dd2c9df",
+        "523896aa-4f3e-4ee9-91f6-6a74fc40a89c",
+        "64fee5c9-993c-444c-b22f-db0d11b6c953"
+      ],
+      "requestIds": [
+        "req-000303",
+        "req-000304",
+        "req-000305",
+        "req-000306",
+        "req-000307",
+        "req-000308",
+        "req-000309",
+        "req-000310",
+        "req-000313",
+        "req-000314"
+      ],
+      "recordCount": 1360,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "7e2636b8-f850-4372-84b9-357f0fb8bf58",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/18bc7a0b-a561-4552-99fd-d06aadd2f94a",
+    "title": "102 records from receipts: \"Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.inte\u2026\"",
+    "summary": "102 records at level error from receipts between 2026-12-21T10:44:15+00:00 and 2026-12-21T11:34:57+00:00. Message pattern: Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:<n>) at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int3<n> port, HttpRequestMessage initialRequest) at Receipts.ReceiptPrinter.Print(String order, D\u2026",
+    "occurredAt": "2026-12-21T10:44:15.176+00:00",
+    "collectedAt": "2026-12-29T14:52:50.769675+00:00",
+    "excerpt": "2026-12-21T10:44:15+00:00 ERROR receipts [req-001491] Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:9100)\n   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest)\n   at Receipts.ReceiptPrinter.Print(String order, Decimal total)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-21T10:44:23+00:00 ERROR receipts [req-001492] Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:9100)\n   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest)\n   at Receipts.ReceiptPrinter.Print(String order, Decimal total)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-21T10:45:19+00:00 ERROR receipts [req-001501] Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:9100)\n   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest)\n   at Receipts.ReceiptPrinter.Print(String order, Decimal total)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-21T10:45:22+00:00 ERROR receipts [req-001502] Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:9100)\n   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest)\n   at Receipts.ReceiptPrinter.Print(String order, Decimal total)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 97 more records ...\n2026-12-21T11:34:57+00:00 ERROR receipts [req-001992] Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:9100)\n   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest)\n   at Receipts.ReceiptPrinter.Print(String order, Decimal total)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:<n>) at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int3<n> port, HttpRequestMessage initialRequest) at Receipts.ReceiptPrinter.Print(String order, D\u2026",
+      "service": "receipts",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-21T11:34:57+00:00",
+      "firstSeen": "2026-12-21T10:44:15+00:00",
+      "recordIds": [
+        "18bc7a0b-a561-4552-99fd-d06aadd2f94a",
+        "f7661232-3066-45d6-8412-8d345c406d5c",
+        "4c08685d-d196-466b-8452-a031a4e604ba",
+        "153b5f8a-95b9-4636-ac88-6e9ccd04ed77",
+        "1978cfad-3093-4602-8de1-091e086aeda4",
+        "ba3554b5-5c1d-44cd-9658-62a726513572",
+        "d3b6b81a-cdea-4951-a34a-2781842be90b",
+        "d0c8c973-f8b6-4f5b-a6d9-cf1c72814305",
+        "8bef053d-fc05-420e-8de2-27bbd0acc167",
+        "6cb3bdce-fae7-4e29-b6e0-8f5dc3fe85b6",
+        "5ced009b-ba97-474c-9dc1-52eb962836ef",
+        "f9a945cf-985e-41af-9459-3170f95b776e",
+        "8cf2fd64-3419-4780-b36e-b6d4cd54d190",
+        "3e990ee0-bc2f-4390-b81d-5b0c1e538f15",
+        "9acccff1-2f60-4529-9fe0-5bc4fb2933c7",
+        "f38fc44b-477c-499b-9fcd-90b00affe7d4",
+        "a827c7ea-6767-4d9d-8c7d-551e01ab34ab",
+        "3ffbaa64-4b86-4da0-84db-f4e8b00408f3",
+        "9f985596-bf8d-4001-869f-34009d467d6d",
+        "6060d07d-b94c-4f6c-834f-5a7b5b532db8"
+      ],
+      "requestIds": [
+        "req-001491",
+        "req-001492",
+        "req-001501",
+        "req-001502",
+        "req-001511",
+        "req-001512",
+        "req-001521",
+        "req-001522",
+        "req-001531",
+        "req-001532"
+      ],
+      "recordCount": 102,
+      "outsideFailure": {
+        "what": "a network connection was refused",
+        "quote": "Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:9100)"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ee48de0f-89f2-4568-a2fa-0d6f18a7d518",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/5d222c9e-3d3a-4ab7-918f-5e84c483d344",
+    "title": "102 records from receipts: \"POST /receipts <n> <n>ms\"",
+    "summary": "102 records at level error from receipts between 2026-12-21T10:44:15+00:00 and 2026-12-21T11:34:57+00:00. Message pattern: POST /receipts <n> <n>ms",
+    "occurredAt": "2026-12-21T10:44:15.199+00:00",
+    "collectedAt": "2026-12-29T14:52:50.769675+00:00",
+    "excerpt": "2026-12-21T10:44:15+00:00 ERROR receipts [req-001491] POST /receipts 500 23ms\n2026-12-21T10:44:23+00:00 ERROR receipts [req-001492] POST /receipts 500 19ms\n2026-12-21T10:45:19+00:00 ERROR receipts [req-001501] POST /receipts 500 34ms\n2026-12-21T10:45:22+00:00 ERROR receipts [req-001502] POST /receipts 500 35ms\n... 97 more records ...\n2026-12-21T11:34:57+00:00 ERROR receipts [req-001992] POST /receipts 500 37ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 2,
+      "pattern": "POST /receipts <n> <n>ms",
+      "service": "receipts",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-21T11:34:57+00:00",
+      "firstSeen": "2026-12-21T10:44:15+00:00",
+      "recordIds": [
+        "5d222c9e-3d3a-4ab7-918f-5e84c483d344",
+        "d603dac8-1a4c-463f-b758-04cc3d513190",
+        "aa2e0ad1-41f8-46bc-834e-6b83df46adcb",
+        "d49844ad-ddfd-4b7a-a04c-36003ec5c9c5",
+        "8fc9a92c-8597-45cd-a20e-dfdfd39d956e",
+        "39f6767b-7452-42d2-a788-935dbe986ce1",
+        "64a81d57-71f6-4076-9f31-bf420b0b6e15",
+        "1ee23f8a-fc4c-4c62-8e47-8149b81f8b48",
+        "f07e8108-e7aa-4973-8a56-4ae07aa07b28",
+        "5fc2d2d1-d993-49a9-bc9f-f94e0500f2d2",
+        "77e176fe-4e28-4927-af89-2153484f628c",
+        "4bf1374c-2e6f-4052-a4a0-b54fb4abffe3",
+        "bdee19e8-d427-45a5-bdfb-248ad3fd03dc",
+        "c541c8d0-3278-4015-9d08-f14a5a896edd",
+        "af1de55e-23f1-42d7-88cb-72a64906babe",
+        "105bf6cb-2192-407a-81d3-601c2cdc5c0b",
+        "1e4e1afe-87b5-4e9e-a60c-9a7f40e5a7d0",
+        "0b652f79-d080-4dcf-801d-b136fe097174",
+        "b6cbbca0-11cb-40f0-a11c-f683b495de7c",
+        "23de16eb-93e2-4579-aaf3-3f169e57db87"
+      ],
+      "requestIds": [
+        "req-001491",
+        "req-001492",
+        "req-001501",
+        "req-001502",
+        "req-001511",
+        "req-001512",
+        "req-001521",
+        "req-001522",
+        "req-001531",
+        "req-001532"
+      ],
+      "recordCount": 102,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "3ae4fd8a-17de-4f6d-8760-e6337f1798ec",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:n08@719e6a7ff8f5287923f50624524ee0b099b4af32:src/Receipts/EmailCheck.cs#L6-L9",
+    "title": "Stack frame maps to Receipts.EmailCheck.Require (src/Receipts/EmailCheck.cs:6)",
+    "summary": "Receipts.EmailCheck.Require is declared at src/Receipts/EmailCheck.cs:6. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:50.828775+00:00",
+    "excerpt": "at Receipts.EmailCheck.Require(String address)",
+    "metadata": {
+      "rank": 0,
+      "commit": "719e6a7ff8f5287923f50624524ee0b099b4af32",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Receipts.EmailCheck.Require is declared at src/Receipts/EmailCheck.cs:6.",
+        "frame": {
+          "raw": "at Receipts.EmailCheck.Require(String address)",
+          "line": null,
+          "path": null,
+          "symbol": "Receipts.EmailCheck.Require",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Require",
+          "path": "src/Receipts/EmailCheck.cs",
+          "endLine": 9,
+          "language": "C#",
+          "container": "Receipts.EmailCheck",
+          "startLine": 6,
+          "qualifiedName": "Receipts.EmailCheck.Require"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "9ae86e4e-19bb-4eab-85b6-bf2a81b3f831"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4c0f3591-2cae-4472-a8bc-8d975a4ea02a",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:n08@719e6a7ff8f5287923f50624524ee0b099b4af32:src/Receipts/EmailCheck.cs#L6-L9",
+    "title": "Source of Receipts.EmailCheck.Require at 719e6a7ff8",
+    "summary": "method Receipts.EmailCheck.Require in src/Receipts/EmailCheck.cs, lines 6-9.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:50.828775+00:00",
+    "excerpt": "    6      public static void Require(string address)\n    7      {\n    8          if (!address.Contains('@')) throw new FormatException(\"The e-mail address has no @ sign.\");\n    9      }",
+    "metadata": {
+      "rank": 1,
+      "commit": "719e6a7ff8f5287923f50624524ee0b099b4af32",
+      "symbol": {
+        "kind": "method",
+        "name": "Require",
+        "path": "src/Receipts/EmailCheck.cs",
+        "endLine": 9,
+        "language": "C#",
+        "container": "Receipts.EmailCheck",
+        "startLine": 6,
+        "qualifiedName": "Receipts.EmailCheck.Require"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "db801431-86d5-4f61-849f-62f6e7ad7442",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:n08@719e6a7ff8f5287923f50624524ee0b099b4af32:src/Receipts/ReceiptPrinter.cs#L10-L11",
+    "title": "Stack frame maps to Receipts.ReceiptPrinter.Print (src/Receipts/ReceiptPrinter.cs:10)",
+    "summary": "Receipts.ReceiptPrinter.Print is declared at src/Receipts/ReceiptPrinter.cs:10. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:50.828775+00:00",
+    "excerpt": "at Receipts.ReceiptPrinter.Print(String order, Decimal total)",
+    "metadata": {
+      "rank": 2,
+      "commit": "719e6a7ff8f5287923f50624524ee0b099b4af32",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Receipts.ReceiptPrinter.Print is declared at src/Receipts/ReceiptPrinter.cs:10.",
+        "frame": {
+          "raw": "at Receipts.ReceiptPrinter.Print(String order, Decimal total)",
+          "line": null,
+          "path": null,
+          "symbol": "Receipts.ReceiptPrinter.Print",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Print",
+          "path": "src/Receipts/ReceiptPrinter.cs",
+          "endLine": 11,
+          "language": "C#",
+          "container": "Receipts.ReceiptPrinter",
+          "startLine": 10,
+          "qualifiedName": "Receipts.ReceiptPrinter.Print"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "7e2636b8-f850-4372-84b9-357f0fb8bf58"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "1d61b0b6-74ec-4a7b-9d21-13292aebbd2b",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:n08@719e6a7ff8f5287923f50624524ee0b099b4af32:src/Receipts/ReceiptPrinter.cs#L10-L11",
+    "title": "Source of Receipts.ReceiptPrinter.Print at 719e6a7ff8",
+    "summary": "method Receipts.ReceiptPrinter.Print in src/Receipts/ReceiptPrinter.cs, lines 10-11.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:50.828775+00:00",
+    "excerpt": "   10      public void Print(string order, decimal total) =>\n   11          service.Send($\"Receipt {order}: {total.ToString(\"0.00\", System.Globalization.CultureInfo.InvariantCulture)}\");",
+    "metadata": {
+      "rank": 3,
+      "commit": "719e6a7ff8f5287923f50624524ee0b099b4af32",
+      "symbol": {
+        "kind": "method",
+        "name": "Print",
+        "path": "src/Receipts/ReceiptPrinter.cs",
+        "endLine": 11,
+        "language": "C#",
+        "container": "Receipts.ReceiptPrinter",
+        "startLine": 10,
+        "qualifiedName": "Receipts.ReceiptPrinter.Print"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "14a3abd0-26ce-4952-a4ab-0a3a1b510ffb",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:n08@719e6a7ff8f5287923f50624524ee0b099b4af32",
+    "title": "Commit 719e6a7ff8: Explain the address check",
+    "summary": "Committed 2026-12-21T09:05:00+00:00 (100 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Receipts/EmailCheck.cs.",
+    "occurredAt": "2026-12-21T09:05:00+00:00",
+    "collectedAt": "2026-12-29T14:52:50.828775+00:00",
+    "excerpt": "diff --git a/src/Receipts/EmailCheck.cs b/src/Receipts/EmailCheck.cs\nindex ce999b1..a2c7cd2 100644\n--- a/src/Receipts/EmailCheck.cs\n+++ b/src/Receipts/EmailCheck.cs\n@@ -2,6 +2,7 @@ namespace Receipts;\n \n public static class EmailCheck\n {\n+    // The caller logs the problem and shows it to the customer.\n     public static void Require(string address)\n     {\n         if (!address.Contains('@')) throw new FormatException(\"The e-mail address has no @ sign.\");\n",
+    "metadata": {
+      "rank": 4,
+      "author": "Lee Builder",
+      "commit": "719e6a7ff8f5287923f50624524ee0b099b4af32",
+      "parents": [
+        "4467926210c5051dae42d0e047411045877f595a"
+      ],
+      "committedAt": "2026-12-21T09:05:00+00:00",
+      "filesChanged": [
+        "src/Receipts/EmailCheck.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]
