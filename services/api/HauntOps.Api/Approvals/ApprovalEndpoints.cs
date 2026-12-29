@@ -13,20 +13,25 @@ using Npgsql;
 namespace HauntOps.Api.Approvals;
 
 public record ProposeActionRequest(string? ActionType, string? Reason, string? IssueType);
-public record DecideRequest(string? Note);
+/// <summary><c>Version</c> is the text the approver read; needed once the text has been edited.</summary>
+public record DecideRequest(string? Note, int? Version = null);
 
 public record ApprovalDto(
     Guid Id, Guid ProjectId, Guid IncidentId, string IncidentTitle, Guid? InvestigationId, string ActionType, string Destination,
     string Reason, string Risk, JsonElement Payload, ApprovalStatus Status, Guid? RequestedBy, DateTimeOffset RequestedAt,
     Guid? DecidedBy, DateTimeOffset? DecidedAt, string? DecisionNote, string? ExecutionResult, string? ExternalUrl,
     DateTimeOffset? ExecutedAt, DataOrigin Origin, int RequiredApprovals, IReadOnlyList<ApprovalVoteDto> Approvals, int EligibleApprovers,
-    string? RequestedByName, string? ViewerBlocked);
+    string? RequestedByName, string? ViewerBlocked,
+    int Version, IReadOnlyList<ApprovalEditDto> Edits, JsonElement? OriginalPayload, bool ViewerCanEdit);
+
+public record ApprovalEditDto(int Version, Guid UserId, string Name, DateTimeOffset At);
 
 public record ApprovalVoteDto(Guid UserId, string Name, string? Note, DateTimeOffset At);
 
 /// <summary>
 /// Human-approved external actions. A project member proposes an action; the payload is built here from stored records
-/// and frozen, so what an owner approves is exactly what is sent. Approving runs it once. Every step is audited.
+/// and stored, so what an owner approves is exactly what is sent. Editing the text while it waits makes a new version and
+/// clears earlier approvals; an approval counts only for the version it names. Approving runs it once. Every step is audited.
 /// </summary>
 public static partial class ApprovalEndpoints
 {
@@ -58,6 +63,7 @@ public static partial class ApprovalEndpoints
 
     public static void MapApprovalEndpoints(this WebApplication app)
     {
+        MapEditEndpoint(app);
         app.MapPost("/api/v1/incidents/{id:guid}/approvals", async (Guid id, ProposeActionRequest request, ClaimsPrincipal principal,
             HauntOpsDbContext db, ActionExecutor executor, CancellationToken ct) =>
         {
@@ -161,17 +167,19 @@ public static partial class ApprovalEndpoints
             var userId = principal.GetUserId();
             var now = DateTimeOffset.UtcNow;
             await using var tx = await db.Database.BeginTransactionAsync(ct);
-            // The project row first, so the setting cannot change meanwhile; then the action, so approvals run one after
-            // the other: an action never runs twice, and two people approving at once are both counted.
-            var needsTwo = await db.Projects.FromSql($"SELECT * FROM projects WHERE id = {approval.ProjectId} FOR SHARE").Select(p => p.TwoApprovers).SingleAsync(ct);
-            await db.Approvals.FromSql($"SELECT * FROM approvals WHERE id = {id} FOR UPDATE").Select(a => a.Id).ToListAsync(ct);
-            await db.Entry(approval).ReloadAsync(ct);
+            // Approvals and edits run one after the other: an action never runs twice, two people approving at once are
+            // both counted, and nobody approves text that was swapped meanwhile.
+            var needsTwo = await LockAsync(db, approval, ct);
             if (approval.Status != ApprovalStatus.Pending) return Results.Problem("This approval was already decided.", statusCode: StatusCodes.Status409Conflict);
+            // Without a version, only text that was never edited can be approved.
+            if ((request?.Version ?? 1) != approval.Version) return Results.Problem(ApproverRules.TextChanged, statusCode: StatusCodes.Status409Conflict);
             var required = needsTwo ? 2 : approval.RequiredApprovals;
             if (required > 1)
             {
                 if (approval.RequestedBy == userId)
                     return Results.Problem("You proposed this action, so two other owners must approve it.", statusCode: StatusCodes.Status403Forbidden);
+                if ((await ApproverRules.AuthorsAsync(db, approval, ct)).Contains(userId))
+                    return Results.Problem("You changed the text of this action, so two other owners must approve it.", statusCode: StatusCodes.Status403Forbidden);
                 if (await db.ApprovalVotes.AnyAsync(v => v.ApprovalId == id && v.UserId == userId, ct))
                     return Results.Problem("You already approved this action. Another owner must approve it too.", statusCode: StatusCodes.Status409Conflict);
             }
@@ -182,7 +190,7 @@ public static partial class ApprovalEndpoints
             if (approvedBefore + 1 < required)
             {
                 AddEvent(db, approval, "approval.first_approved", new { approvalId = approval.Id, actionType = approval.ActionType }, now);
-                Audit.Record(db, principal, approval.ProjectId, "approval.first_approved", "approval", approval.Id, new { note = request?.Note });
+                Audit.Record(db, principal, approval.ProjectId, "approval.first_approved", "approval", approval.Id, new { note = request?.Note, approval.Version });
                 await db.SaveChangesAsync(ct);
                 await tx.CommitAsync(ct);
                 return Results.Ok(await DtoAsync(db, approval, userId, ct));
@@ -192,7 +200,7 @@ public static partial class ApprovalEndpoints
             approval.DecidedAt = now;
             approval.DecisionNote = request?.Note;
             AddEvent(db, approval, "approval.approved", new { approvalId = approval.Id, actionType = approval.ActionType }, now);
-            Audit.Record(db, principal, approval.ProjectId, "approval.approved", "approval", approval.Id, new { note = request?.Note });
+            Audit.Record(db, principal, approval.ProjectId, "approval.approved", "approval", approval.Id, new { note = request?.Note, approval.Version });
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct); // before sending, so a crash while sending cannot lead to a second send
             return Results.Ok(await ExecuteAndRecordAsync(db, executor, principal, approval, ct));
@@ -266,6 +274,18 @@ public static partial class ApprovalEndpoints
         return await DtoAsync(db, approval, principal.GetUserId(), ct);
     }
 
+    /// <summary>
+    /// Locks the project row, so the setting cannot change meanwhile, then the action, and reloads it. Returns whether the
+    /// project needs two approvers. Always in this order, so two requests cannot wait for each other.
+    /// </summary>
+    private static async Task<bool> LockAsync(HauntOpsDbContext db, Approval approval, CancellationToken ct)
+    {
+        var needsTwo = await db.Projects.FromSql($"SELECT * FROM projects WHERE id = {approval.ProjectId} FOR SHARE").Select(p => p.TwoApprovers).SingleAsync(ct);
+        await db.Approvals.FromSql($"SELECT * FROM approvals WHERE id = {approval.Id} FOR UPDATE").Select(a => a.Id).ToListAsync(ct);
+        await db.Entry(approval).ReloadAsync(ct);
+        return needsTwo;
+    }
+
     private static async Task<(Approval? Approval, IResult? Denied)> ForOwnerAsync(HauntOpsDbContext db, ClaimsPrincipal principal, Guid id, CancellationToken ct)
     {
         var userId = principal.GetUserId();
@@ -330,7 +350,8 @@ public static partial class ApprovalEndpoints
         var owners = (await db.ProjectMembers.Where(m => projectIds.Contains(m.ProjectId) && m.Role == ProjectRole.Owner
                 && db.Users.Any(u => u.Id == m.UserId && !u.IsDisabled)).Select(m => new { m.ProjectId, m.UserId }).ToListAsync(ct))
             .ToLookup(m => m.ProjectId, m => m.UserId);
-        var people = votes.SelectMany(g => g.Select(v => v.UserId)).Concat(rows.Where(r => r.RequestedBy != null).Select(r => r.RequestedBy!.Value)).Distinct().ToList();
+        var edits = (await db.ApprovalEdits.Where(e => ids.Contains(e.ApprovalId)).OrderBy(e => e.Version).ToListAsync(ct)).ToLookup(e => e.ApprovalId);
+        var people = votes.SelectMany(g => g.Select(v => v.UserId)).Concat(edits.SelectMany(g => g.Select(e => e.UserId))).Concat(rows.Where(r => r.RequestedBy != null).Select(r => r.RequestedBy!.Value)).Distinct().ToList();
         var names = await db.Users.Where(u => people.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
         var incidentIds = rows.Select(r => r.IncidentId).Distinct().ToList();
         var titles = await db.Incidents.Where(i => incidentIds.Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.Title, ct);
@@ -343,13 +364,17 @@ public static partial class ApprovalEndpoints
                 .Select(v => new ApprovalVoteDto(v.UserId, names.GetValueOrDefault(v.UserId, ""), v.Note, v.CreatedAt)).ToList();
             var blocked = !pending || required < 2 ? null
                 : a.RequestedBy == viewerId ? "proposer"
+                : edits[a.Id].Any(e => e.UserId == viewerId) ? "editor"
                 : approvals.Any(v => v.UserId == viewerId) ? "approved" : null;
             return new ApprovalDto(
                 a.Id, a.ProjectId, a.IncidentId, titles.GetValueOrDefault(a.IncidentId, ""), a.InvestigationId, a.ActionType, a.Destination,
             a.Reason, a.Risk, JsonDocument.Parse(a.Payload).RootElement.Clone(), a.Status, a.RequestedBy, a.RequestedAt, a.DecidedBy,
             a.DecidedAt, a.DecisionNote, a.ExecutionResult, a.ExternalUrl, a.ExecutedAt, a.Origin,
-            required, approvals, owners[a.ProjectId].Count(o => required < 2 || o != a.RequestedBy),
-            a.RequestedBy is { } by ? names.GetValueOrDefault(by) : null, blocked);
+            required, approvals, owners[a.ProjectId].Count(o => required < 2 || (o != a.RequestedBy && edits[a.Id].All(e => e.UserId != o))),
+            a.RequestedBy is { } by ? names.GetValueOrDefault(by) : null, blocked,
+            a.Version, edits[a.Id].Select(e => new ApprovalEditDto(e.Version, e.UserId, names.GetValueOrDefault(e.UserId, ""), e.CreatedAt)).ToList(),
+            edits[a.Id].FirstOrDefault() is { } first ? JsonDocument.Parse(first.PreviousPayload).RootElement.Clone() : null,
+            pending && (a.RequestedBy == viewerId || owners[a.ProjectId].Contains(viewerId)));
         }).ToList();
     }
 

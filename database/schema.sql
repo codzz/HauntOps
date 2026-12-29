@@ -2308,3 +2308,44 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229120802_EditActions') THEN
+    ALTER TABLE approvals ADD version integer NOT NULL DEFAULT 1;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229120802_EditActions') THEN
+    CREATE TABLE approval_edits (
+        approval_id uuid NOT NULL,
+        version integer NOT NULL,
+        user_id uuid NOT NULL,
+        previous_payload jsonb NOT NULL,
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_approval_edits PRIMARY KEY (approval_id, version),
+        CONSTRAINT fk_approval_edits_approvals_approval_id FOREIGN KEY (approval_id) REFERENCES approvals (id) ON DELETE CASCADE,
+        CONSTRAINT fk_approval_edits_users_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229120802_EditActions') THEN
+    CREATE INDEX ix_approval_edits_user_id ON approval_edits (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229120802_EditActions') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261229120802_EditActions', '10.0.16');
+    END IF;
+END $EF$;
+COMMIT;
+
