@@ -6,6 +6,7 @@
 - **Two approvers.** A project can require two different owners to approve a Jira issue or Slack message, neither of them the person who proposed it. Off by default. Includes a database migration, applied when the API starts. See docs/approvals.md.
 - **Ready-made images.** `docker-compose.images.yml` runs a release from published images for Intel/AMD and ARM instead of building it. Building from source works as before. See docs/operations.md.
 - The test sandbox image is about 200 MB smaller. No toolchain was removed.
+- **Fixed: building the test sandbox could fail** when Apache's archive server was unreachable. Maven now comes from Maven Central, and dropped downloads are tried again.
 
 ## 0.6.0 (2026-12-29)
 

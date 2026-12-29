@@ -15,23 +15,25 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* /usr/lib/jvm/*/jmods
 
 # Node, Go, Maven and Gradle come from their official downloads, each checked against its published checksum.
+# A dropped connection is tried again. Maven comes from Maven Central, because Apache's archive server is often unreachable.
 # Node's C headers and Go's own test suite are left out: nothing here compiles native Node modules or Go itself.
 RUN set -eu; arch="$(dpkg --print-architecture)"; \
     case "$arch" in amd64) node_arch=x64; go_arch=amd64 ;; arm64) node_arch=arm64; go_arch=arm64 ;; *) echo "unsupported $arch"; exit 1 ;; esac; \
+    get() { curl -fsSL --connect-timeout 20 --retry 5 --retry-all-errors "$@"; }; \
     cd /tmp; \
     base="https://nodejs.org/dist/latest-v${NODE_MAJOR}.x"; \
-    file="$(curl -fsSL "$base/SHASUMS256.txt" | grep -E " node-v[0-9.]+-linux-${node_arch}\.tar\.xz$" | awk '{print $2}')"; \
-    curl -fsSLO "$base/$file"; curl -fsSL "$base/SHASUMS256.txt" | grep " $file\$" | sha256sum -c -; \
+    file="$(get "$base/SHASUMS256.txt" | grep -E " node-v[0-9.]+-linux-${node_arch}\.tar\.xz$" | awk '{print $2}')"; \
+    get -O "$base/$file"; get "$base/SHASUMS256.txt" | grep " $file\$" | sha256sum -c -; \
     tar -xJf "$file" -C /usr/local --strip-components=1 --exclude='*/CHANGELOG.md' --exclude='*/README.md' --exclude='node-*/include'; rm "$file"; \
     go_file="go${GO_VERSION}.linux-${go_arch}.tar.gz"; \
-    curl -fsSLO "https://dl.google.com/go/$go_file"; echo "$(curl -fsSL "https://dl.google.com/go/$go_file.sha256")  $go_file" | sha256sum -c -; \
+    get -O "https://dl.google.com/go/$go_file"; echo "$(get "https://dl.google.com/go/$go_file.sha256")  $go_file" | sha256sum -c -; \
     tar -xzf "$go_file" -C /usr/local --exclude=go/test --exclude=go/api; rm "$go_file"; \
-    mvn_file="apache-maven-${MAVEN_VERSION}-bin.tar.gz"; mvn_url="https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/$mvn_file"; \
-    curl -fsSLO "$mvn_url"; echo "$(curl -fsSL "$mvn_url.sha512")  $mvn_file" | sha512sum -c -; \
+    mvn_file="apache-maven-${MAVEN_VERSION}-bin.tar.gz"; mvn_url="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/$mvn_file"; \
+    get -O "$mvn_url"; echo "$(get "$mvn_url.sha512")  $mvn_file" | sha512sum -c -; \
     tar -xzf "$mvn_file" -C /opt; mv "/opt/apache-maven-${MAVEN_VERSION}" /opt/maven; rm "$mvn_file"; \
     gradle_file="gradle-${GRADLE_VERSION}-bin.zip"; \
-    curl -fsSLO "https://services.gradle.org/distributions/$gradle_file"; \
-    echo "$(curl -fsSL "https://services.gradle.org/distributions/$gradle_file.sha256")  $gradle_file" | sha256sum -c -; \
+    get -O "https://services.gradle.org/distributions/$gradle_file"; \
+    echo "$(get "https://services.gradle.org/distributions/$gradle_file.sha256")  $gradle_file" | sha256sum -c -; \
     unzip -q "$gradle_file" -d /opt; mv "/opt/gradle-${GRADLE_VERSION}" /opt/gradle; rm "$gradle_file"
 
 ENV PATH=/usr/local/go/bin:/opt/maven/bin:/opt/gradle/bin:$PATH \
