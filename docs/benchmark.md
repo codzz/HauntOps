@@ -211,7 +211,9 @@ What the result says:
 - **In N05 nothing is said about the outside at all.** There are no errors, and no rule knows the warning.
 - **In M03 HauntOps names the wrong cause first.** It says the storage refused access, which is true, but the reason is a commit that changed the folder. That commit is third and rejected, with a score of -0.60. In M04 the faulty commit is second with 0.05, behind a harmless commit with the same score.
 
-The TypeScript incidents' tests pass, but not inside HauntOps: its offline sandbox cannot install `@types/jest`, so the test runs of N06 and M02 gave no result. The first set's T01 has the same problem, also in earlier runs. Each report says so.
+The TypeScript incidents' tests did not run inside HauntOps: npm could not use the sandbox's read-only package cache, so the test runs of T01, T02, L03, L04, N06 and M02 gave no result. This was so in every earlier run with those incidents, and each report says that the packages could not be installed. An earlier version of this page named only T01, N06 and M02.
+
+**Fixed after this run.** The results above are from before the fix. A check of the 13 TypeScript incidents with the fix gave the same rank for each. T01's tests now fail at the faulty commit and pass before it, which confirms the cause. In L03, L04, N06 and M02 the tests run and pass at both commits, because they do not cover the change. In T02 the faulty commit crashes Jest, so there is still no result for it.
 
 Now that this result is known, the set cannot test rules written after it.
 

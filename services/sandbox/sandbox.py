@@ -177,6 +177,19 @@ def _first_error(output: str) -> str:
     return lines[-1][:300] if lines else "no output"
 
 
+def _run_npm_cache(ctx: Context) -> Path:
+    """An npm cache of the run's own. npm finds nothing in a cache it cannot write to, and the image's cache is
+    read-only so that runs cannot change what later runs install. The index (about 5 MB) is copied; the package
+    contents (about 300 MB) are linked and stay read-only."""
+    shared = _opt("SANDBOX_NPM_CACHE", "/opt/npm-cache") / "_cacache"
+    own = ctx.home / "npm-cache"
+    if (shared / "index-v5").is_dir() and not own.exists():
+        (own / "_cacache").mkdir(parents=True)
+        shutil.copytree(shared / "index-v5", own / "_cacache" / "index-v5")
+        (own / "_cacache" / "content-v2").symlink_to(shared / "content-v2", target_is_directory=True)
+    return own
+
+
 def _prepare_node(ctx: Context) -> list[str]:
     """Install the project's packages from the offline npm cache; without them, fall back to the sandbox's test tools."""
     project = ctx.project
@@ -187,7 +200,7 @@ def _prepare_node(ctx: Context) -> list[str]:
     others = [name for name in NODE_LOCKS if (project / name).is_file()]
     if others and not lock.is_file():
         notes.append(f"The repository uses {others[0]}; npm installed from package.json without it, so package versions may differ.")
-    env = {**ctx.env, "npm_config_cache": str(_opt("SANDBOX_NPM_CACHE", "/opt/npm-cache")),
+    env = {**ctx.env, "npm_config_cache": str(_run_npm_cache(ctx)),
            "npm_config_logs_dir": str(ctx.home / "npm-logs"), "npm_config_update_notifier": "false"}
     argv = (["npm", "ci"] if lock.is_file() else ["npm", "install", "--no-package-lock"]) + [
         "--offline", "--ignore-scripts", "--no-audit", "--no-fund"]
