@@ -6,7 +6,7 @@ All commands run from the repository root. They work in bash, zsh and PowerShell
 
 ## Install
 
-Requirements: Docker with Compose v2 (Docker Desktop on Windows and macOS), about 6 GB of free disk for images and build cache, and 4 GB of memory for Docker. Nothing else is installed on the host.
+Requirements: Docker Engine 28 or later ([why](#sandbox-network)) with Compose v2 (Docker Desktop on Windows and macOS), about 6 GB of free disk for images and build cache, and 4 GB of memory for Docker. Nothing else is installed on the host.
 
 1. Create `.env` from the template and replace every `CHANGE_ME` value.
 
@@ -68,7 +68,7 @@ Everything is set in `.env`; `.env.example` documents each value. The important 
 |---|---|---|
 | `POSTGRES_PASSWORD` | Database password | Read by PostgreSQL only when its volume is first created. See [Changing the database password](#changing-the-database-password). |
 | `HAUNTOPS_SETUP_TOKEN` | One-time token for `/setup` | Unused once an administrator exists. |
-| `HAUNTOPS_ENCRYPTION_KEY` | Encrypts stored integration credentials, webhook secrets and the model API key | 32 random bytes, base64. Back it up with the database. Changing it makes stored credentials unreadable. |
+| `HAUNTOPS_ENCRYPTION_KEY` | Encrypts stored integration credentials, webhook secrets, model API keys and two-step sign-in secrets | 32 random bytes, base64. Back it up with the database. Changing it makes stored credentials unreadable, unless you follow [Changing the encryption key](#changing-the-encryption-key). |
 | `HAUNTOPS_PROFILE` | `demo` or `standard` | |
 | `HAUNTOPS_MODEL_MODE` | `replay` (default, sends nothing) or `live` | Live mode also needs `HAUNTOPS_MODEL_NAME` and, except for a local server, `HAUNTOPS_MODEL_API_KEY`. A model chosen on the Settings page replaces these (see [Choosing the model](#choosing-the-model)). |
 | `HAUNTOPS_LOG_RETENTION_DAYS` | Days before stored log records are deleted | Default 30; `0` keeps them forever. See [Data retention](#data-retention). |
@@ -87,7 +87,7 @@ After editing `.env`, apply it with `docker compose up -d`. Compose recreates on
 | What | Where | Why |
 |---|---|---|
 | The database | `hauntops_pgdata` volume | All projects, incidents, evidence, reports, approvals and the audit trail. |
-| `.env` | repository root | Above all `HAUNTOPS_ENCRYPTION_KEY`. Without it, stored integration credentials and webhook secrets cannot be decrypted. Keep this file private. |
+| `.env` | repository root | Above all `HAUNTOPS_ENCRYPTION_KEY`. Without it, stored integration credentials, webhook secrets, model API keys and two-step sign-in secrets cannot be decrypted. Keep this file private. |
 | Recorded model runs | `services/ai-worker/recordings/` | Only if you record live runs for replay. |
 | Session keys (optional) | `hauntops_api_keys` volume | Losing them only signs everyone out. |
 
@@ -144,6 +144,22 @@ These commands were checked by dumping a running installation and restoring into
 The API applies database migrations when it starts. The worker waits for the API to be healthy, so it never sees an old schema. Migrations only move forward. To go back to an older version, check out that version and restore the backup you made before upgrading.
 
 Session keys are kept in a volume, so an upgrade normally keeps everyone signed in. An upgrade that changes how sessions are checked can sign everyone out once.
+
+## Sandbox network
+
+The sandbox runs tests from the repositories you investigate, so it must not reach services on the machine that runs Docker. Its network uses the gateway mode `isolated` for that, which Docker Engine 28.0 introduced. `docker version` shows your version under "Server".
+
+| Docker Engine | What happens |
+|---|---|
+| 28 or later | The sandbox reaches neither the internet nor the host. |
+| 27 | `docker compose up` stops with "unknown gateway mode isolated". Upgrade Docker. |
+| 26 or earlier | Docker ignores the setting without a warning. The stack starts, but the sandbox **can reach services that listen on the host**. Upgrade Docker, or set `HAUNTOPS_SANDBOX_URL=` (empty) so no tests run. `scripts/quickstart.sh` and `scripts/smoke-compose.ps1` refuse to start on these versions. |
+
+If you started the stack on version 26 or earlier, recreate it after upgrading Docker: `docker compose down`, then `docker compose up -d --wait`. The data volumes are kept.
+
+To check a running stack (bash; Git Bash on Windows): `./scripts/sandbox-network-check.sh`. It opens a port on the host for a few seconds and confirms that the sandbox cannot connect to it over IPv4.
+
+Up to 0.7, the network was called `sandbox` and let the sandbox reach the host. The normal [upgrade](#upgrade) moves the worker and the sandbox to the new network, `sandbox-isolated`. The old one stays behind, unused. To remove it, find its name with `docker network ls --filter label=com.docker.compose.network=sandbox` and run `docker network rm <name>`.
 
 ## Changing the database password
 
@@ -279,10 +295,10 @@ To replace `HAUNTOPS_ENCRYPTION_KEY` (for example after it may have leaked) with
 
 1. Back up the database and `.env`.
 2. In `.env`, move the current value to `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS=` and put a new key (`openssl rand -base64 32`) in `HAUNTOPS_ENCRYPTION_KEY=`.
-3. Run `docker compose up -d`. When the API starts it re-encrypts every stored credential (integration credentials, webhook signing secrets and the model API key) with the new key, and logs how many it moved. The installation audit trail records it as `encryption_key.rotated`.
+3. Run `docker compose up -d`. When the API starts it re-encrypts every stored credential (integration credentials, webhook signing secrets, the model API key, model profile keys and two-step sign-in secrets) with the new key, and logs how many it moved. The installation audit trail records it as `encryption_key.rotated`.
 4. Remove `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` from `.env` and run `docker compose up -d` again.
 
-Credentials that neither key can read are left as they are and counted in the log; save those again on the Integrations or Settings page.
+Credentials that neither key can read are left as they are and counted in the log; save those again on the Integrations or Settings page. If a two-step sign-in secret cannot be read, that person signs in with a recovery code, turns two-step sign-in off with another one and sets it up again. Without recovery codes, an administrator can turn it off for them ([accounts.md](accounts.md#two-step-sign-in-totp)).
 
 ## Remove HauntOps
 
@@ -293,6 +309,7 @@ Credentials that neither key can read are left as they are and counted in the lo
 | Symptom | Cause and fix |
 |---|---|
 | `docker compose up` stops with "Set POSTGRES_PASSWORD in .env" | `.env` is missing or has no password. Create it as in [Install](#install). |
+| `docker compose up` stops with "unknown gateway mode isolated" | Docker Engine is older than 28. Upgrade Docker ([Sandbox network](#sandbox-network)). |
 | A port is already allocated | Another program uses 5432, 8080 or 3000. Set `POSTGRES_PORT`, `API_PORT` or `WEB_PORT` in `.env`. |
 | The API restarts and logs `password authentication failed` | `POSTGRES_PASSWORD` was changed after the first start. Put the old value back, or change the password as described above. |
 | The API exits with "HAUNTOPS_ENCRYPTION_KEY must be 32 random bytes encoded as base64" | The key is malformed. Generate one with `openssl rand -base64 32`. If credentials are already stored, restore the original key instead. |

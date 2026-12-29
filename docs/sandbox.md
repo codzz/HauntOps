@@ -23,7 +23,7 @@ The suspect and parent runs go one after the other, so two copies of the same te
 
 ## Dependencies without network
 
-The sandbox has no network at run time. Each toolchain's dependencies are cached in the image while it is built, and at run time those caches are read-only. A dependency outside them is named in the run's limitations.
+The sandbox cannot download anything at run time. Each toolchain's dependencies are cached in the image while it is built, and at run time those caches are read-only. A dependency outside them is named in the run's limitations.
 
 | Toolchain | How a repository's dependencies are found | Cached in the image (`services/sandbox/warm/`) |
 |---|---|---|
@@ -49,7 +49,7 @@ Not followed: Yarn, pnpm and Bun lock files (npm installs from `package.json` wi
 
 The sandbox is its own container (`services/sandbox`), defined in `docker-compose.yml`:
 
-- **Network:** only on the `sandbox` network, which is `internal: true`. It has no route to the internet or the host, and no published ports. Only the worker can reach it.
+- **Network:** only on the `sandbox-isolated` network, with no published ports. The network is `internal: true`, so it has no route to the internet, and uses the gateway mode `isolated`, so the Docker host has no address on it and its services cannot be reached. This needs Docker Engine 28 or later ([Sandbox network](operations.md#sandbox-network)). The only other container on the network is the worker, which listens on no port.
 - **No credentials:** nothing is mounted and no secrets are set. The worker sends a `git archive` of one commit, not the repository.
 - **Container:** read-only image, all Linux capabilities dropped, `no-new-privileges`, non-root user, 4 GB memory, 2 CPUs, 1,024 processes.
 - **Scratch space:** `/work` (2 GB) and `/tmp` (1 GB) are tmpfs mounts. Each run unpacks into its own directory and has its own home folder (package installs, Go build cache, Maven and Gradle caches, npm cache index and logs), which is deleted afterwards.

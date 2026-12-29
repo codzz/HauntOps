@@ -6,6 +6,12 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
     $dockerBin = "C:\Program Files\Docker\Docker\resources\bin"
     if (Test-Path $dockerBin) { $env:Path += ";$dockerBin" } else { Write-Error "docker is not installed or not on PATH."; exit 2 }
 }
+# Older versions ignore the setting that keeps the test sandbox away from the host (docs/operations.md#sandbox-network).
+$engine = docker version --format "{{.Server.Version}}"
+if ($LASTEXITCODE -ne 0) { Write-Error "Docker is not running."; exit 2 }
+if ($engine -match "^(\d+)\." -and [int]$Matches[1] -lt 28) {
+    Write-Error "Docker Engine 28 or later is required, but this is $engine. See docs/operations.md#sandbox-network."; exit 2
+}
 function New-EncryptionKey {
     $bytes = New-Object byte[] 32
     [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
