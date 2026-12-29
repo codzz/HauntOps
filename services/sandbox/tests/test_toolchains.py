@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 import sys
 import tarfile
 import time
@@ -51,6 +52,28 @@ def test_npm_ci_runs_offline_without_scripts_when_a_lock_file_exists(tmp_path: P
     assert cwd == tmp_path / "web"
     assert env["npm_config_logs_dir"].startswith(str(ctx.home))
     assert notes == ["Node packages came from the sandbox's offline npm cache; package install scripts were not run."]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="creating symbolic links needs extra rights on Windows")
+def test_npm_gets_a_cache_of_its_own_that_the_run_can_write_to(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """npm finds nothing in a cache it cannot write to, and the image's cache is read-only."""
+    shared = tmp_path / "shared" / "_cacache"
+    (shared / "index-v5" / "aa").mkdir(parents=True)
+    (shared / "index-v5" / "aa" / "entry").write_text("known")
+    (shared / "content-v2").mkdir()
+    monkeypatch.setenv("SANDBOX_NPM_CACHE", str(shared.parent))
+    fake = FakeProcess(0)
+    monkeypatch.setattr(sandbox, "run_process", fake)
+    (tmp_path / "work").mkdir()
+    ctx = make_ctx(tmp_path / "work", {"package.json": "{}"})
+    sandbox._prepare_node(ctx)
+
+    cache = Path(fake.calls[0][2]["npm_config_cache"])
+    assert cache.is_relative_to(ctx.home)
+    (cache / "_cacache" / "index-v5" / "aa" / "entry").write_text("changed by this run")
+    assert (shared / "index-v5" / "aa" / "entry").read_text() == "known"
+    # The contents are far larger than the index, so they are linked, not copied.
+    assert (cache / "_cacache" / "content-v2").resolve() == (shared / "content-v2").resolve()
 
 
 def test_without_an_npm_lock_file_npm_install_is_used_and_another_lock_file_is_mentioned(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -135,6 +158,7 @@ def in_image(*paths: str) -> pytest.MarkDecorator:
     return pytest.mark.skipif(not all(Path(p).exists() for p in paths), reason="needs the sandbox image's toolchains and caches")
 
 
+INSTALLED = "Node packages came from the sandbox's offline npm cache; package install scripts were not run."
 SUM_JS = "exports.add = (a, b) => a + b;\n"
 JEST_TEST = ("const { add } = require('./sum');\n"
              "test('adds', () => { expect(add(1, 2)).toBe(3); });\n"
@@ -147,6 +171,22 @@ def test_jest_project_whose_dependencies_are_in_the_offline_cache() -> None:
     result = run("jest", files)
     assert result["status"] == "failed", result["outputTail"]
     assert result["tests"] == {"passed": 1, "failed": 1, "skipped": 0, "total": 2}
+    assert INSTALLED in result["limitations"]  # type: ignore[operator]
+
+
+@in_image("/opt/node-tools/node_modules/.bin/jest", "/opt/npm-cache")
+@pytest.mark.parametrize("version", ["*", "^29"])
+def test_a_typescript_project_with_jest_types(version: str) -> None:
+    packages = {"jest": version, "ts-jest": version, "@types/jest": version, "typescript": "*"}
+    files = {"package.json": json.dumps({"name": "t", "version": "1.0.0", "jest": {"preset": "ts-jest"}, "devDependencies": packages}),
+             "tsconfig.json": '{"compilerOptions":{"target":"ES2022","module":"commonjs","strict":true,"esModuleInterop":true,"skipLibCheck":true}}',
+             "src/sum.ts": "export function add(a: number, b: number): number {\n  return a + b;\n}\n",
+             "test/sum.test.ts": ('import { expect, test } from "@jest/globals";\nimport { add } from "../src/sum";\n'
+                                  'test("adds", () => { expect(add(1, 2)).toBe(3); });\n')}
+    result = run("jest", files)
+    assert result["status"] == "passed", result["outputTail"]
+    assert result["tests"] == {"passed": 1, "failed": 0, "skipped": 0, "total": 1}
+    assert INSTALLED in result["limitations"]  # type: ignore[operator]
 
 
 @in_image("/opt/node-tools/node_modules/.bin/vitest")
@@ -155,6 +195,7 @@ def test_vitest_project() -> None:
              "sum.test.js": "import { test, expect } from 'vitest';\ntest('adds', () => { expect(1 + 2).toBe(3); });\n"}
     result = run("vitest", files)
     assert result["status"] == "passed", result["outputTail"]
+    assert INSTALLED in result["limitations"]  # type: ignore[operator]
     assert result["tests"] == {"passed": 1, "failed": 0, "skipped": 0, "total": 1}
 
 
