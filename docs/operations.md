@@ -43,11 +43,11 @@ Releases after 0.6.0 can come with ready-made images for Intel/AMD and ARM, so n
 
 You still need the repository, because the Compose files and the demo data come from it. This needs Docker Compose 2.24 or later. The images are about 1.4 GB to download, and 1 GB of that is the test sandbox.
 
-1. Check out a release that has images, for example `git checkout v0.7.0`, and create `.env` as in step 1 above.
+1. Check out a release that has images, for example `git checkout v0.7.1`, and create `.env` as in step 1 above.
 2. Add the same version, without the `v`, to `.env`:
 
    ```
-   HAUNTOPS_VERSION=0.7.0
+   HAUNTOPS_VERSION=0.7.1
    ```
 
 3. Start the stack:
@@ -159,7 +159,7 @@ If you started the stack on version 26 or earlier, recreate it after upgrading D
 
 To check a running stack (bash; Git Bash on Windows): `./scripts/sandbox-network-check.sh`. It opens a port on the host for a few seconds and confirms that the sandbox cannot connect to it over IPv4.
 
-Up to 0.7, the network was called `sandbox` and let the sandbox reach the host. The normal [upgrade](#upgrade) moves the worker and the sandbox to the new network, `sandbox-isolated`. The old one stays behind, unused. To remove it, find its name with `docker network ls --filter label=com.docker.compose.network=sandbox` and run `docker network rm <name>`.
+Up to 0.7.0, the network was called `sandbox` and let the sandbox reach the host. The normal [upgrade](#upgrade) moves the worker and the sandbox to the new network, `sandbox-isolated`. The old one stays behind, unused. To remove it, find its name with `docker network ls --filter label=com.docker.compose.network=sandbox` and run `docker network rm <name>`.
 
 ## Changing the database password
 
