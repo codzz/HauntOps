@@ -23,6 +23,7 @@ public class NotificationDispatcher(IServiceScopeFactory scopes, IConfiguration 
     public const string InvestigationCompleted = "investigation.completed";
     public const string InvestigationFailed = "investigation.failed";
     public const string ApprovalRequested = "approval.requested";
+    public const string ApprovalEdited = "approval.edited";
     public const string ApprovalWaiting = "approval.waiting";
     public const string JobDeadLettered = "job.dead_lettered";
     private const int EventBatch = 500;
@@ -93,6 +94,8 @@ public class NotificationDispatcher(IServiceScopeFactory scopes, IConfiguration 
                 await OnInvestigationEndedAsync(db, writer, e.Id, e.Type, e.ProjectId, e.IncidentId, e.InvestigationId, ct);
             else if (e.Type == ApprovalRequested)
                 await OnApprovalRequestedAsync(db, writer, e.Id, e.ProjectId, e.IncidentId, e.Payload, ct);
+            else if (e.Type == ApprovalEdited)
+                await OnApprovalEditedAsync(db, writer, e.Id, e.ProjectId, e.IncidentId, e.Payload, ct);
         }
         if (events.Count > 0) cursor.LastSequence = events[^1].Sequence;
 
@@ -144,6 +147,18 @@ public class NotificationDispatcher(IServiceScopeFactory scopes, IConfiguration 
             .Join(db.Users.Where(u => !u.IsDisabled), m => m.UserId, u => u.Id, (m, u) => u.Id).ToListAsync(ct);
         await writer.AddAsync(ApprovalWaiting, projectId, incidentId, owners, $"Approval waiting: {title}",
             $"An action ({approval.Destination}) is waiting for {(approval.RequiredApprovals > 1 ? "two owners' approval" : "an owner's decision")}.", $"/incidents/{incidentId}", $"event:{eventId}", slack: false, ct);
+    }
+
+    /// <summary>Tells the people whose approval an edit cleared. Nobody else needs to act again.</summary>
+    private static async Task OnApprovalEditedAsync(HauntOpsDbContext db, Writer writer, Guid eventId, Guid projectId, Guid incidentId,
+        string payload, CancellationToken ct)
+    {
+        using var doc = JsonDocument.Parse(payload);
+        var cleared = doc.RootElement.GetProperty("clearedApprovals").EnumerateArray().Select(u => u.GetGuid()).ToList();
+        var title = await db.Incidents.AsNoTracking().Where(i => i.Id == incidentId).Select(i => i.Title).FirstOrDefaultAsync(ct);
+        if (cleared.Count == 0 || title is null) return;
+        await writer.AddAsync(ApprovalWaiting, projectId, incidentId, await Members(db, projectId, cleared, ct), $"Approve again: {title}",
+            "The text changed after you approved it, so your approval no longer counts.", $"/incidents/{incidentId}", $"event:{eventId}", slack: false, ct);
     }
 
     private static async Task OnJobDeadLetteredAsync(HauntOpsDbContext db, Writer writer, Guid jobId, Guid projectId, Guid investigationId, CancellationToken ct)

@@ -220,6 +220,27 @@ public class NotificationTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public async Task An_edit_that_clears_an_approval_tells_the_person_who_gave_it()
+    {
+        var s = await SeedAsync();
+        var (approver, approverId) = await fixture.CreateSignedInClientAsync(null, false, DataOrigin.Live);
+        var (_, otherId) = await fixture.CreateSignedInClientAsync(null, false, DataOrigin.Live);
+        await using (var db = fixture.CreateDbContext())
+        {
+            foreach (var id in new[] { approverId, otherId })
+                db.ProjectMembers.Add(new ProjectMember { ProjectId = s.ProjectId, UserId = id, Role = ProjectRole.Owner });
+            await db.SaveChangesAsync();
+        }
+        await Ok(await s.Owner.PatchAsJsonAsync($"/api/v1/projects/{s.ProjectId}", new { twoApprovers = true }));
+        var approval = (await Ok(await s.Owner.PostAsJsonAsync($"/api/v1/incidents/{s.IncidentId}/approvals", new { actionType = "slack.notify" }))).GetProperty("id").GetGuid();
+        await Ok(await approver.PostAsJsonAsync($"/api/v1/approvals/{approval}/approve", new { version = 1 }));
+        await Ok(await s.Owner.PatchAsJsonAsync($"/api/v1/approvals/{approval}", new { version = 1, text = "[DEMO DATA] New text" }));
+        var theirs = await NotificationsAsync(approverId, s.IncidentId, 2);
+        Assert.Contains(theirs, n => n.Title.StartsWith("Approve again"));
+        Assert.Single(await NotificationsAsync(otherId, s.IncidentId, 1));
+    }
+
+    [Fact]
     public async Task A_job_that_failed_for_good_notifies_administrators_once()
     {
         var s = await SeedAsync("Dead-lettered incident");

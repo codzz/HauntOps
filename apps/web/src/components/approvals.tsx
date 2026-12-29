@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronRight, MessageSquare, Send, Ticket, X, RotateCcw } from "lucide-react";
+import { ChevronRight, MessageSquare, Pencil, Send, Ticket, X, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ActionTextEditor } from "@/components/action-text-editor";
 import { OriginBadge, tone } from "@/components/badges";
 import { LoadMoreFooter } from "@/components/list-controls";
 import { Facts } from "@/components/page";
@@ -34,6 +35,24 @@ export const statusText: Record<Approval["status"], { label: string; style: stri
   NotExecuted: { label: "Not executed", style: tone.warning },
 };
 
+const previewOf = (payload: Record<string, unknown>) =>
+  typeof payload.text === "string" ? payload.text : `${String(payload.summary ?? "")}\n\n${String(payload.description ?? "")}`;
+
+/** Rendered as text: it is built from incident and report content, which may contain untrusted log text. */
+function TextPreview({ label, text, defaultOpen }: { label: string; text: string; defaultOpen?: boolean }) {
+  return (
+    <Collapsible defaultOpen={defaultOpen} className="overflow-hidden rounded-md border">
+      <CollapsibleTrigger className="group flex w-full items-center gap-1.5 bg-muted/60 px-3 py-2 text-left font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
+        <ChevronRight aria-hidden strokeWidth={1.75} className="size-4 transition-transform group-data-panel-open:rotate-90 motion-reduce:transition-none" />
+        {label}
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <pre className="max-h-64 overflow-auto border-t bg-background p-3 font-mono text-xs leading-5 whitespace-pre-wrap break-words">{text}</pre>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
 /** One proposed action: what will be sent where, why, the risk, and the decision controls for owners. */
 export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
   approval: Approval; canDecide: boolean; showIncident?: boolean; onChanged: () => void;
@@ -41,9 +60,8 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const payload = approval.payload;
-  const preview = typeof payload.text === "string" ? payload.text
-    : `${String(payload.summary ?? "")}\n\n${String(payload.description ?? "")}`;
+  const [draftOpen, setDraftOpen] = useState(false);
+  const editing = draftOpen && approval.status === "Pending";
   const status = statusText[approval.status];
   const needsTwo = approval.requiredApprovals > 1;
   const given = approval.approvals.length;
@@ -53,10 +71,12 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
     setBusy(true);
     setError(null);
     try {
-      await api(`/approvals/${approval.id}/${kind}`, { method: "POST", body: kind === "retry" ? undefined : JSON.stringify({ note: note || null }) });
+      await api(`/approvals/${approval.id}/${kind}`, { method: "POST", body: kind === "retry" ? undefined : JSON.stringify({ note: note || null, version: approval.version }) });
       onChanged();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Something went wrong.");
+      // Someone else decided it or changed the text: show what is there now.
+      if (e instanceof ApiError && e.status === 409) onChanged();
     } finally {
       setBusy(false);
     }
@@ -69,6 +89,16 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
     { label: "Destination", value: approval.destination },
     { label: "Reason", value: approval.reason },
     { label: "Risk", value: <span className="text-muted-foreground">{approval.risk}</span> },
+    ...(approval.edits.length > 0
+      ? [{
+          label: "Edited",
+          value: (
+            <ul aria-label="Edits" className="space-y-0.5">
+              {approval.edits.map((e) => <li key={e.version}>{e.name}, {new Date(e.at).toLocaleString()}</li>)}
+            </ul>
+          ),
+        }]
+      : []),
     ...(needsTwo
       ? [{
           label: "Approvals",
@@ -115,25 +145,31 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
       </div>
       <div className="space-y-4 px-5 py-4">
         <Facts items={facts} />
-        <Collapsible className="overflow-hidden rounded-md border">
-          <CollapsibleTrigger className="group flex w-full items-center gap-1.5 bg-muted/60 px-3 py-2 text-left font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
-            <ChevronRight aria-hidden strokeWidth={1.75} className="size-4 transition-transform group-data-panel-open:rotate-90 motion-reduce:transition-none" />
-            Exactly what will be sent
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            {/* Rendered as text: it is built from incident and report content, which may contain untrusted log text. */}
-            <pre className="max-h-64 overflow-auto border-t bg-background p-3 font-mono text-xs leading-5 whitespace-pre-wrap break-words">{preview}</pre>
-          </CollapsibleContent>
-        </Collapsible>
+        {editing ? (
+          <ActionTextEditor approval={approval} onCancel={() => setDraftOpen(false)} onSaved={() => { setDraftOpen(false); setError(null); onChanged(); }} />
+        ) : (
+          <>
+            {/* Edited text opens by itself, and again after each edit, so nobody approves it unseen. */}
+            <TextPreview key={approval.version} label="Exactly what will be sent" text={previewOf(approval.payload)} defaultOpen={approval.version > 1} />
+            {approval.originalPayload && <TextPreview label="Original text" text={previewOf(approval.originalPayload)} />}
+            {approval.viewerCanEdit && (
+              <Button variant="outline" size="sm" disabled={busy} onClick={() => setDraftOpen(true)}>
+                <Pencil aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                Edit text
+              </Button>
+            )}
+          </>
+        )}
       </div>
       <div className="empty:hidden">
-        {approval.status === "Pending" && canDecide && (
+        {approval.status === "Pending" && canDecide && !editing && (
           <div className="space-y-2 border-t bg-muted/50 px-5 py-4">
             {needsTwo && (
               <p className="text-muted-foreground">
                 {approval.eligibleApprovers < approval.requiredApprovals
-                  ? `This action needs two approvals, but only ${approval.eligibleApprovers === 1 ? "one owner" : "no owner"} can approve it: the person who proposed it cannot. Add another owner, or reject it.`
+                  ? `This action needs two approvals, but only ${approval.eligibleApprovers === 1 ? "one owner" : "no owner"} can approve it: people who proposed it or changed its text cannot. Add another owner, or reject it.`
                   : approval.viewerBlocked === "proposer" ? "You proposed this action, so two other owners must approve it. You can still reject it."
+                  : approval.viewerBlocked === "editor" ? "You changed the text of this action, so two other owners must approve it. You can still reject it."
                     : approval.viewerBlocked === "approved" ? "You approved this action. Another owner must approve it before it is sent. You can still reject it."
                       : missing > 1 ? "Two owners must approve this action. Nothing is sent after the first approval."
                         : "One owner has approved. Your approval sends it."}

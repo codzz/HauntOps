@@ -365,7 +365,13 @@ export interface Approval {
   eligibleApprovers: number;
   requestedByName: string | null;
   /** Why the signed-in person cannot approve this waiting action, apart from not being an owner. */
-  viewerBlocked: "proposer" | "approved" | null;
+  viewerBlocked: "proposer" | "editor" | "approved" | null;
+  /** Goes up with each edit of the text. Approving names the version that was read. */
+  version: number;
+  edits: { version: number; userId: string; name: string; at: string }[];
+  /** The text as first proposed; null when it was never edited. */
+  originalPayload: Record<string, unknown> | null;
+  viewerCanEdit: boolean;
 }
 
 /** Lowercase level names used by log ingestion and the detection endpoints. */

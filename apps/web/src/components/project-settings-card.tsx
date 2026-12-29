@@ -160,7 +160,7 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
             </label>
             {field("twoApprovers") && <p role="alert" className="text-sm text-destructive">{field("twoApprovers")}</p>}
             <p id="settings-two-approvers-help" className="text-xs text-muted-foreground">
-              Two different owners must approve before anything is sent, and nobody can approve their own proposal. One rejection
+              Two different owners must approve before anything is sent, and nobody can approve text they proposed or changed. One rejection
               stops it. Needs at least two active owners, or three if owners propose actions too. It also applies to actions
               already waiting; turning it off does not change those.
             </p>

@@ -250,6 +250,8 @@ public class Approval
     public string Reason { get; set; } = "";
     public string Risk { get; set; } = "";
     public string Payload { get; set; } = "{}";
+    /// <summary>Goes up by one with each edit of the text. An approval names the version its approver read.</summary>
+    public int Version { get; set; } = 1;
     public ApprovalStatus Status { get; set; } = ApprovalStatus.Pending;
     /// <summary>1, or 2 when the project needed two approvers while the action was waiting. Never lowered again.</summary>
     public int RequiredApprovals { get; set; } = 1;
@@ -264,6 +266,17 @@ public class Approval
     public string? ExternalUrl { get; set; }
     public DateTimeOffset? ExecutedAt { get; set; }
     public DataOrigin Origin { get; set; } = DataOrigin.Live;
+}
+
+/// <summary>One change to a waiting action's text. It keeps the text it replaced, so the first edit holds the original.</summary>
+public class ApprovalEdit
+{
+    public Guid ApprovalId { get; set; }
+    /// <summary>The version this edit produced; the first edit is version 2.</summary>
+    public int Version { get; set; }
+    public Guid UserId { get; set; }
+    public string PreviousPayload { get; set; } = "{}";
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 /// <summary>One owner's approval of an action. The key allows one per person and action.</summary>

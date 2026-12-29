@@ -20,6 +20,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<IncidentReport> IncidentReports => Set<IncidentReport>();
     public DbSet<Approval> Approvals => Set<Approval>();
     public DbSet<ApprovalVote> ApprovalVotes => Set<ApprovalVote>();
+    public DbSet<ApprovalEdit> ApprovalEdits => Set<ApprovalEdit>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<LogRecord> LogRecords => Set<LogRecord>();
     public DbSet<ProjectDiscoveryRecord> ProjectDiscoveryRecords => Set<ProjectDiscoveryRecord>();
@@ -252,6 +253,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
         {
             e.ToTable("approvals", t => t.HasCheckConstraint("ck_approvals_required_approvals", "required_approvals IN (1, 2)"));
             e.Property(x => x.RequiredApprovals).HasDefaultValue(1);
+            e.Property(x => x.Version).HasDefaultValue(1);
             e.HasKey(x => x.Id);
             e.Property(x => x.ActionType).HasMaxLength(100).IsRequired();
             e.Property(x => x.Destination).HasMaxLength(500).IsRequired();
@@ -273,6 +275,15 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasIndex(x => x.IncidentId);
             // One waiting request per action and incident, even when two are proposed at the same moment.
             e.HasIndex(x => new { x.IncidentId, x.ActionType }).IsUnique().HasFilter("status = 'Pending'");
+        });
+
+        b.Entity<ApprovalEdit>(e =>
+        {
+            e.ToTable("approval_edits");
+            e.HasKey(x => new { x.ApprovalId, x.Version });
+            e.Property(x => x.PreviousPayload).HasColumnType("jsonb");
+            e.HasOne<Approval>().WithMany().HasForeignKey(x => x.ApprovalId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<ApprovalVote>(e =>

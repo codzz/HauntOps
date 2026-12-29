@@ -54,6 +54,8 @@ export function eventLabel(e: Pick<IncidentEvent, "type" | "payload">): string {
       return "Report generated";
     case "approval.requested":
       return "Action proposed; waiting for approval";
+    case "approval.edited":
+      return "Action text changed";
     case "approval.first_approved":
       return "First approval given; a second is needed";
     case "approval.approved":
