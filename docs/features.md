@@ -19,7 +19,7 @@ Everything HauntOps does today. The [README](../README.md) has the short version
 - **Overview dashboard.** Widgets you can show or hide: needs attention, incident activity, unresolved by severity and by project, recent and recently resolved incidents, agent activity, and investigator accuracy.
 
 ## Actions and integrations
-- **A person approves every outside action.** Jira issues and Slack messages show the exact text before approval. Failures are recorded honestly, and an owner can try again with the same content.
+- **A person approves every outside action.** A project can require two. Jira issues and Slack messages show the exact text before approval. Failures are recorded honestly, and an owner can try again with the same content.
 - **Pick your model provider.** Choose it in Settings: OpenAI, Anthropic, Azure OpenAI, Amazon Bedrock, Google Vertex AI, Google Gemini, OpenRouter, Ollama, or any OpenAI-compatible server. Saving tests it, and the next investigation uses it without a restart. Add fallback models, let projects pick their own, and see tokens and cost per model and project ([models.md](models.md)).
 - **GitHub, GitHub Enterprise, GitLab and Azure DevOps.** Public repositories need no token; private ones need a read-only token. Self-hosted GitLab and GitHub Enterprise servers work too. A discovery step finds the languages, frameworks and test tools, and shows the file behind each finding.
 - **Log ingestion.** Send structured JSON or OpenTelemetry OTLP/HTTP, gzip, deflate or Brotli compressed. Records are stored as received; secret-like values are redacted whenever they are shown, used as evidence or sent to a model. Old logs are deleted after a retention period you set.

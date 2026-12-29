@@ -2254,3 +2254,57 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229014559_TwoApprovers') THEN
+    ALTER TABLE projects ADD two_approvers boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229014559_TwoApprovers') THEN
+    ALTER TABLE approvals ADD required_approvals integer NOT NULL DEFAULT 1;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229014559_TwoApprovers') THEN
+    CREATE TABLE approval_votes (
+        approval_id uuid NOT NULL,
+        user_id uuid NOT NULL,
+        note character varying(1000),
+        created_at timestamp with time zone NOT NULL,
+        CONSTRAINT pk_approval_votes PRIMARY KEY (approval_id, user_id),
+        CONSTRAINT fk_approval_votes_approvals_approval_id FOREIGN KEY (approval_id) REFERENCES approvals (id) ON DELETE CASCADE,
+        CONSTRAINT fk_approval_votes_users_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229014559_TwoApprovers') THEN
+    ALTER TABLE approvals ADD CONSTRAINT ck_approvals_required_approvals CHECK (required_approvals IN (1, 2));
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229014559_TwoApprovers') THEN
+    CREATE INDEX ix_approval_votes_user_id ON approval_votes (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "migration_id" = '20261229014559_TwoApprovers') THEN
+    INSERT INTO __ef_migrations_history (migration_id, product_version)
+    VALUES ('20261229014559_TwoApprovers', '10.0.16');
+    END IF;
+END $EF$;
+COMMIT;
+

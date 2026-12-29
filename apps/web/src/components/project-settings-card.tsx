@@ -37,14 +37,14 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
   const [autoBusy, setAutoBusy] = useState(false);
   const [autoLimit, setAutoLimit] = useState(String(project.autoInvestigateLimit));
 
-  // Saved at once, apart from the form: it is a switch, not a field to edit.
-  async function setAuto(on: boolean) {
+  // Saved at once, apart from the form: these are switches, not fields to edit.
+  async function setSwitch(change: { autoInvestigate: boolean } | { twoApprovers: boolean }) {
     setAutoBusy(true);
     setError(null);
     try {
-      onSaved(await api<Project>(`/projects/${project.id}`, { method: "PATCH", body: JSON.stringify({ autoInvestigate: on }) }));
+      onSaved(await api<Project>(`/projects/${project.id}`, { method: "PATCH", body: JSON.stringify(change) }));
     } catch (err) {
-      setError(err instanceof ApiError ? err : new ApiError(0, "Could not change auto-investigate."));
+      setError(err instanceof ApiError ? err : new ApiError(0, "Could not change the setting."));
     } finally {
       setAutoBusy(false);
     }
@@ -132,7 +132,7 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
           </div>
           <div className="space-y-1 rounded-md border p-3 sm:col-span-2">
             <label className="flex items-center gap-2 font-medium">
-              <Checkbox checked={project.autoInvestigate} disabled={autoBusy} onCheckedChange={(v) => void setAuto(v === true)} />
+              <Checkbox checked={project.autoInvestigate} disabled={autoBusy} onCheckedChange={(v) => void setSwitch({ autoInvestigate: v === true })} />
               Investigate new incidents automatically
             </label>
             <p className="text-xs text-muted-foreground">
@@ -151,6 +151,19 @@ export function ProjectSettingsCard({ project, onSaved }: { project: Project; on
                 them. Investigations that people start are never limited. Saved with the button below.
               </p>
             </div>
+          </div>
+          <div className="space-y-1 rounded-md border p-3 sm:col-span-2">
+            <label className="flex items-center gap-2 font-medium">
+              <Checkbox checked={project.twoApprovers} disabled={autoBusy} onCheckedChange={(v) => void setSwitch({ twoApprovers: v === true })}
+                        aria-describedby="settings-two-approvers-help" />
+              Require two approvers for Jira issues and Slack messages
+            </label>
+            {field("twoApprovers") && <p role="alert" className="text-sm text-destructive">{field("twoApprovers")}</p>}
+            <p id="settings-two-approvers-help" className="text-xs text-muted-foreground">
+              Two different owners must approve before anything is sent, and nobody can approve their own proposal. One rejection
+              stops it. Needs at least two active owners, or three if owners propose actions too. It also applies to actions
+              already waiting; turning it off does not change those.
+            </p>
           </div>
           {error && Object.keys(error.fieldErrors).length === 0 && (
             <Alert variant="destructive" role="alert" className="sm:col-span-2"><AlertDescription>{error.message}</AlertDescription></Alert>

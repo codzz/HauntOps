@@ -136,14 +136,14 @@ public class NotificationDispatcher(IServiceScopeFactory scopes, IConfiguration 
         }
         catch (JsonException) { }
         if (approvalId is null) return;
-        var approval = await db.Approvals.AsNoTracking().Where(a => a.Id == approvalId).Select(a => new { a.RequestedBy, a.Destination }).FirstOrDefaultAsync(ct);
+        var approval = await db.Approvals.AsNoTracking().Where(a => a.Id == approvalId).Select(a => new { a.RequestedBy, a.Destination, a.RequiredApprovals }).FirstOrDefaultAsync(ct);
         var title = await db.Incidents.AsNoTracking().Where(i => i.Id == incidentId).Select(i => i.Title).FirstOrDefaultAsync(ct);
         if (approval is null || title is null) return;
         var owners = await db.ProjectMembers.AsNoTracking()
             .Where(m => m.ProjectId == projectId && m.Role == ProjectRole.Owner && m.UserId != approval.RequestedBy)
             .Join(db.Users.Where(u => !u.IsDisabled), m => m.UserId, u => u.Id, (m, u) => u.Id).ToListAsync(ct);
         await writer.AddAsync(ApprovalWaiting, projectId, incidentId, owners, $"Approval waiting: {title}",
-            $"An action ({approval.Destination}) is waiting for an owner's decision.", $"/incidents/{incidentId}", $"event:{eventId}", slack: false, ct);
+            $"An action ({approval.Destination}) is waiting for {(approval.RequiredApprovals > 1 ? "two owners' approval" : "an owner's decision")}.", $"/incidents/{incidentId}", $"event:{eventId}", slack: false, ct);
     }
 
     private static async Task OnJobDeadLetteredAsync(HauntOpsDbContext db, Writer writer, Guid jobId, Guid projectId, Guid investigationId, CancellationToken ct)

@@ -19,6 +19,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
     public DbSet<IncidentEvent> IncidentEvents => Set<IncidentEvent>();
     public DbSet<IncidentReport> IncidentReports => Set<IncidentReport>();
     public DbSet<Approval> Approvals => Set<Approval>();
+    public DbSet<ApprovalVote> ApprovalVotes => Set<ApprovalVote>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<LogRecord> LogRecords => Set<LogRecord>();
     public DbSet<ProjectDiscoveryRecord> ProjectDiscoveryRecords => Set<ProjectDiscoveryRecord>();
@@ -70,6 +71,7 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.ToTable("projects", t => t.HasCheckConstraint("ck_projects_auto_investigate_limit",
                 $"auto_investigate_limit BETWEEN 1 AND {Project.MaxAutoInvestigateLimit}"));
             e.Property(x => x.AutoInvestigateLimit).HasDefaultValue(Project.DefaultAutoInvestigateLimit);
+            e.Property(x => x.TwoApprovers).HasDefaultValue(false);
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(200).IsRequired();
             e.Property(x => x.Description).HasMaxLength(4000);
@@ -248,7 +250,8 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
 
         b.Entity<Approval>(e =>
         {
-            e.ToTable("approvals");
+            e.ToTable("approvals", t => t.HasCheckConstraint("ck_approvals_required_approvals", "required_approvals IN (1, 2)"));
+            e.Property(x => x.RequiredApprovals).HasDefaultValue(1);
             e.HasKey(x => x.Id);
             e.Property(x => x.ActionType).HasMaxLength(100).IsRequired();
             e.Property(x => x.Destination).HasMaxLength(500).IsRequired();
@@ -270,6 +273,15 @@ public class HauntOpsDbContext(DbContextOptions<HauntOpsDbContext> options) : Db
             e.HasIndex(x => x.IncidentId);
             // One waiting request per action and incident, even when two are proposed at the same moment.
             e.HasIndex(x => new { x.IncidentId, x.ActionType }).IsUnique().HasFilter("status = 'Pending'");
+        });
+
+        b.Entity<ApprovalVote>(e =>
+        {
+            e.ToTable("approval_votes");
+            e.HasKey(x => new { x.ApprovalId, x.UserId });
+            e.Property(x => x.Note).HasMaxLength(1000);
+            e.HasOne<Approval>().WithMany().HasForeignKey(x => x.ApprovalId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<AuditEvent>(e =>

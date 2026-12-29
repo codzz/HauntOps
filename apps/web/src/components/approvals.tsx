@@ -45,6 +45,9 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
   const preview = typeof payload.text === "string" ? payload.text
     : `${String(payload.summary ?? "")}\n\n${String(payload.description ?? "")}`;
   const status = statusText[approval.status];
+  const needsTwo = approval.requiredApprovals > 1;
+  const given = approval.approvals.length;
+  const missing = approval.requiredApprovals - given;
 
   async function decide(kind: "approve" | "reject" | "retry") {
     setBusy(true);
@@ -66,6 +69,21 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
     { label: "Destination", value: approval.destination },
     { label: "Reason", value: approval.reason },
     { label: "Risk", value: <span className="text-muted-foreground">{approval.risk}</span> },
+    ...(needsTwo
+      ? [{
+          label: "Approvals",
+          value: (
+            <>
+              {given} of {approval.requiredApprovals}
+              {given > 0 && (
+                <ul aria-label="Approved by" className="mt-1 space-y-0.5 text-muted-foreground">
+                  {approval.approvals.map((v) => <li key={v.userId}>{v.name}, {new Date(v.at).toLocaleString()}{v.note && `: ${v.note}`}</li>)}
+                </ul>
+              )}
+            </>
+          ),
+        }]
+      : []),
     ...(approval.decidedAt
       ? [{
           label: approval.status === "Rejected" ? "Rejected" : "Approved",
@@ -111,13 +129,25 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
       <div className="empty:hidden">
         {approval.status === "Pending" && canDecide && (
           <div className="space-y-2 border-t bg-muted/50 px-5 py-4">
+            {needsTwo && (
+              <p className="text-muted-foreground">
+                {approval.eligibleApprovers < approval.requiredApprovals
+                  ? `This action needs two approvals, but only ${approval.eligibleApprovers === 1 ? "one owner" : "no owner"} can approve it: the person who proposed it cannot. Add another owner, or reject it.`
+                  : approval.viewerBlocked === "proposer" ? "You proposed this action, so two other owners must approve it. You can still reject it."
+                    : approval.viewerBlocked === "approved" ? "You approved this action. Another owner must approve it before it is sent. You can still reject it."
+                      : missing > 1 ? "Two owners must approve this action. Nothing is sent after the first approval."
+                        : "One owner has approved. Your approval sends it."}
+              </p>
+            )}
             <Label htmlFor={`note-${approval.id}`}>Decision note (required to reject)</Label>
             <Textarea id={`note-${approval.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             <div className="flex flex-wrap gap-2">
-              <Button disabled={busy} className="px-3" onClick={() => void decide("approve")}>
-                <Send aria-hidden data-icon="inline-start" strokeWidth={1.75} />
-                {busy ? "Working…" : "Approve and send"}
-              </Button>
+              {approval.viewerBlocked === null && (
+                <Button disabled={busy} className="px-3" onClick={() => void decide("approve")}>
+                  <Send aria-hidden data-icon="inline-start" strokeWidth={1.75} />
+                  {busy ? "Working…" : missing > 1 ? "Approve" : "Approve and send"}
+                </Button>
+              )}
               <Button variant="outline" disabled={busy} onClick={() => void decide("reject")}>
                 <X aria-hidden data-icon="inline-start" strokeWidth={1.75} />
                 Reject
@@ -125,7 +155,7 @@ export function ApprovalItem({ approval, canDecide, showIncident, onChanged }: {
             </div>
           </div>
         )}
-        {approval.status === "Pending" && !canDecide && <p className="border-t bg-muted/50 px-5 py-3 text-muted-foreground">A project owner must approve this action.</p>}
+        {approval.status === "Pending" && !canDecide && <p className="border-t bg-muted/50 px-5 py-3 text-muted-foreground">{needsTwo ? "Two project owners must approve this action." : "A project owner must approve this action."}</p>}
         {(approval.status === "ExecutionFailed" || approval.status === "NotExecuted") && canDecide && (
           <div className="flex flex-wrap items-center gap-2 border-t bg-muted/50 px-5 py-3">
             <Button variant="outline" disabled={busy} onClick={() => void decide("retry")}>
@@ -234,8 +264,8 @@ export function IncidentApprovals({ incidentId, canDecide, refreshKey = 0 }: { i
       <CardHeader><CardTitle>Actions</CardTitle></CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p className="text-muted-foreground">
-          HauntOps never changes anything outside itself on its own. Propose an action; a project owner sees exactly what
-          will be sent and approves or rejects it. Every step is recorded in the project&apos;s audit trail.
+          HauntOps never changes anything outside itself on its own. Propose an action; the project&apos;s owners see exactly
+          what will be sent and approve or reject it. Every step is recorded in the project&apos;s audit trail.
         </p>
         <div className="space-y-1">
           <Label htmlFor={`reason-${incidentId}`}>Why (optional, shown to the owner who decides)</Label>

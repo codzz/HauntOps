@@ -404,6 +404,12 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("requested_by");
 
+                    b.Property<int>("RequiredApprovals")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("required_approvals");
+
                     b.Property<string>("Risk")
                         .IsRequired()
                         .HasMaxLength(1000)
@@ -439,7 +445,38 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProjectId", "Status")
                         .HasDatabaseName("ix_approvals_project_id_status");
 
-                    b.ToTable("approvals", (string)null);
+                    b.ToTable("approvals", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_approvals_required_approvals", "required_approvals IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.ApprovalVote", b =>
+                {
+                    b.Property<Guid>("ApprovalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approval_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.HasKey("ApprovalId", "UserId")
+                        .HasName("pk_approval_votes");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_approval_votes_user_id");
+
+                    b.ToTable("approval_votes", (string)null);
                 });
 
             modelBuilder.Entity("HauntOps.Domain.AuditEvent", b =>
@@ -2223,6 +2260,12 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("repository_url");
 
+                    b.Property<bool>("TwoApprovers")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("two_approvers");
+
                     b.HasKey("Id")
                         .HasName("pk_projects");
 
@@ -2840,6 +2883,23 @@ namespace HauntOps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RequestedBy")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_approvals_users_requested_by");
+                });
+
+            modelBuilder.Entity("HauntOps.Domain.ApprovalVote", b =>
+                {
+                    b.HasOne("HauntOps.Domain.Approval", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_approval_votes_approvals_approval_id");
+
+                    b.HasOne("HauntOps.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_approval_votes_users_user_id");
                 });
 
             modelBuilder.Entity("HauntOps.Domain.DetectionRecord", b =>

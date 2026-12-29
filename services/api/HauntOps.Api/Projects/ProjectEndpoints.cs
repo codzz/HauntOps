@@ -15,13 +15,13 @@ public record CreateProjectRequest(string? Name, string? Description, string? Re
 
 /// <summary>A null field is left unchanged. An empty repository URL disconnects the repository.</summary>
 public record UpdateProjectRequest(string? Name, string? Description, string? RepositoryUrl, string? DefaultBranch, bool? AutoInvestigate = null,
-    string? RepositoryHost = null, int? AutoInvestigateLimit = null);
+    string? RepositoryHost = null, int? AutoInvestigateLimit = null, bool? TwoApprovers = null);
 
 public record ProjectDto(
     Guid Id, string Name, string? Description, string? RepositoryUrl, RepositoryKind RepositoryKind, string DefaultBranch,
     DataOrigin Origin, DateTimeOffset? LastDiscoveryAt, DateTimeOffset CreatedAt, int OpenIncidents, ProjectRole? MyRole,
     IReadOnlyList<string> Languages, bool AutoInvestigate = false, Guid? ModelProfileId = null, string? ModelProfileName = null,
-    int AutoInvestigateLimit = Project.DefaultAutoInvestigateLimit);
+    int AutoInvestigateLimit = Project.DefaultAutoInvestigateLimit, bool TwoApprovers = false);
 
 public static class ProjectEndpoints
 {
@@ -116,8 +116,18 @@ public static class ProjectEndpoints
                 errors["autoInvestigateLimit"] = [$"Choose a number from 1 to {Project.MaxAutoInvestigateLimit}."];
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            // Counted under the lock that removing or demoting an owner takes, so the project cannot end up with too few.
+            if (request.TwoApprovers == true && await ApproverRules.LockAndCountOwnersAsync(db, id, ct) < ApproverRules.MinimumOwners)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["twoApprovers"] = [ApproverRules.TooFewOwners] });
             var project = await db.Projects.SingleAsync(p => p.Id == id, ct);
             var changed = new List<string>();
+            var requireTwo = request.TwoApprovers == true && !project.TwoApprovers;
+            if (request.TwoApprovers is { } two && two != project.TwoApprovers)
+            {
+                project.TwoApprovers = two;
+                changed.Add(two ? "twoApproversOn" : "twoApproversOff");
+            }
             if (request.Name is not null && request.Name.Trim() != project.Name) { project.Name = request.Name.Trim(); changed.Add("name"); }
             if (request.Description is not null)
             {
@@ -153,9 +163,14 @@ public static class ProjectEndpoints
             if (changed.Count > 0)
             {
                 Audit.Record(db, principal, id, "project.updated", "project", id,
-                    new { changed, project.Name, project.RepositoryUrl, project.DefaultBranch, project.AutoInvestigateLimit, removedIntegrations });
+                    new { changed, project.Name, project.RepositoryUrl, project.DefaultBranch, project.AutoInvestigateLimit, project.TwoApprovers, removedIntegrations });
                 await db.SaveChangesAsync(ct);
             }
+            // Actions already waiting follow the stricter rule. Turning it off does not loosen them.
+            if (requireTwo)
+                await db.Approvals.Where(a => a.ProjectId == id && a.Status == ApprovalStatus.Pending)
+                    .ExecuteUpdateAsync(s => s.SetProperty(a => a.RequiredApprovals, 2), ct);
+            await tx.CommitAsync(ct);
 
             var row = await db.Projects.Where(p => p.Id == id).Select(p => new
             {
@@ -188,7 +203,7 @@ public static class ProjectEndpoints
 
     private static ProjectDto ToDto(Project p, int open, ProjectRole? role, string? discoveryResult, string? modelName = null) =>
         new(p.Id, p.Name, p.Description, p.RepositoryUrl, p.RepositoryKind, p.DefaultBranch, p.Origin, p.LastDiscoveryAt, p.CreatedAt,
-            open, role, LanguagesOf(discoveryResult), p.AutoInvestigate, p.ModelProfileId, modelName, p.AutoInvestigateLimit);
+            open, role, LanguagesOf(discoveryResult), p.AutoInvestigate, p.ModelProfileId, modelName, p.AutoInvestigateLimit, p.TwoApprovers);
 
     private static Task<ProjectRole?> RoleOf(HauntOpsDbContext db, Guid projectId, Guid userId, CancellationToken ct) =>
         db.ProjectMembers.Where(m => m.ProjectId == projectId && m.UserId == userId).Select(m => (ProjectRole?)m.Role).FirstOrDefaultAsync(ct);
