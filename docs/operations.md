@@ -6,7 +6,7 @@ All commands run from the repository root. They work in bash, zsh and PowerShell
 
 ## Install
 
-Requirements: Docker with Compose v2 (Docker Desktop on Windows and macOS), about 6 GB of free disk for images and build cache, and 4 GB of memory for Docker. Nothing else is installed on the host.
+Requirements: Docker Engine 28 or later ([why](#sandbox-network)) with Compose v2 (Docker Desktop on Windows and macOS), about 6 GB of free disk for images and build cache, and 4 GB of memory for Docker. Nothing else is installed on the host.
 
 1. Create `.env` from the template and replace every `CHANGE_ME` value.
 
@@ -144,6 +144,22 @@ These commands were checked by dumping a running installation and restoring into
 The API applies database migrations when it starts. The worker waits for the API to be healthy, so it never sees an old schema. Migrations only move forward. To go back to an older version, check out that version and restore the backup you made before upgrading.
 
 Session keys are kept in a volume, so an upgrade normally keeps everyone signed in. An upgrade that changes how sessions are checked can sign everyone out once.
+
+## Sandbox network
+
+The sandbox runs tests from the repositories you investigate, so it must not reach services on the machine that runs Docker. Its network uses the gateway mode `isolated` for that, which Docker Engine 28.0 introduced. `docker version` shows your version under "Server".
+
+| Docker Engine | What happens |
+|---|---|
+| 28 or later | The sandbox reaches neither the internet nor the host. |
+| 27 | `docker compose up` stops with "unknown gateway mode isolated". Upgrade Docker. |
+| 26 or earlier | Docker ignores the setting without a warning. The stack starts, but the sandbox **can reach services that listen on the host**. Upgrade Docker, or set `HAUNTOPS_SANDBOX_URL=` (empty) so no tests run. `scripts/quickstart.sh` and `scripts/smoke-compose.ps1` refuse to start on these versions. |
+
+If you started the stack on version 26 or earlier, recreate it after upgrading Docker: `docker compose down`, then `docker compose up -d --wait`. The data volumes are kept.
+
+To check a running stack (bash; Git Bash on Windows): `./scripts/sandbox-network-check.sh`. It opens a port on the host for a few seconds and confirms that the sandbox cannot connect to it over IPv4.
+
+Up to 0.7, the network was called `sandbox` and let the sandbox reach the host. The normal [upgrade](#upgrade) moves the worker and the sandbox to the new network, `sandbox-isolated`. The old one stays behind, unused. To remove it, find its name with `docker network ls --filter label=com.docker.compose.network=sandbox` and run `docker network rm <name>`.
 
 ## Changing the database password
 
@@ -293,6 +309,7 @@ Credentials that neither key can read are left as they are and counted in the lo
 | Symptom | Cause and fix |
 |---|---|
 | `docker compose up` stops with "Set POSTGRES_PASSWORD in .env" | `.env` is missing or has no password. Create it as in [Install](#install). |
+| `docker compose up` stops with "unknown gateway mode isolated" | Docker Engine is older than 28. Upgrade Docker ([Sandbox network](#sandbox-network)). |
 | A port is already allocated | Another program uses 5432, 8080 or 3000. Set `POSTGRES_PORT`, `API_PORT` or `WEB_PORT` in `.env`. |
 | The API restarts and logs `password authentication failed` | `POSTGRES_PASSWORD` was changed after the first start. Put the old value back, or change the password as described above. |
 | The API exits with "HAUNTOPS_ENCRYPTION_KEY must be 32 random bytes encoded as base64" | The key is malformed. Generate one with `openssl rand -base64 32`. If credentials are already stored, restore the original key instead. |

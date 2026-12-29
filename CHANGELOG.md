@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Security: the test sandbox could reach services on the Docker host.** Its network blocked the internet but not services listening on the host, so tests from an investigated repository could connect to them. Both are now blocked. The normal upgrade applies the fix. **Needs Docker Engine 28 or later:** version 27 refuses to start the stack, and with older versions the sandbox can still reach the host. See docs/operations.md#sandbox-network.
 - **Fixed: Node packages were never installed in the test sandbox.** npm could not use the read-only package cache, so every Jest, Vitest and Mocha run fell back to the sandbox's own tools. Plain JavaScript tests usually still ran; TypeScript tests that use Jest's types did not run at all. Rebuild the sandbox image to get the fix. See docs/sandbox.md.
 - **More outside failures are named.** An investigation now also recognises refused access, reached limits, cluster servers that cannot accept a request, database copies that are behind and web pages in place of data. Errors that were logged long before the incident no longer hide a new failure, and without any errors a repeated warning can name the cause. See docs/hypotheses.md.
 - **A third benchmark set.** 12 new incidents, frozen before the rules changed. HauntOps named the outside cause in 1 of 8, so the broader rules help little with failures they do not list. All 7 misses of the second set are now found, but the rules were written from them. See docs/benchmark.md.

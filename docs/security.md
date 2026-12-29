@@ -10,7 +10,7 @@ HauntOps is single-tenant and self-hosted. This page lists what protects an inst
 | api (ASP.NET Core) | `127.0.0.1:8080` on the host, and the web container | Published on localhost so collectors and alert sources on the host can send logs and webhooks. |
 | postgres | `127.0.0.1:5432` on the host, and the API and worker | Bound to localhost. The password comes from `.env`. |
 | worker | nothing (no ports) | Talks to PostgreSQL, the sandbox and, when configured, the model provider and GitHub. |
-| sandbox | the worker only | On an `internal: true` network with no route to the internet or the host. See [sandbox.md](sandbox.md). |
+| sandbox | the worker only | On its own network with no route to the internet and no address of the Docker host. This needs Docker Engine 28 or later: on version 26 or earlier the sandbox can reach services that listen on the host. See [Sandbox network](operations.md#sandbox-network) and [sandbox.md](sandbox.md). |
 
 Every port binds to `127.0.0.1`. To expose HauntOps to other machines, put a TLS-terminating reverse proxy in front of the web port, set `HAUNTOPS_SECURE_COOKIES=true`, and add `Strict-Transport-Security` at that proxy (HauntOps cannot know whether it is served over HTTPS, so it does not send HSTS itself).
 

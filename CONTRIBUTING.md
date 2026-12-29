@@ -8,7 +8,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 
 ## Run it
 
-Follow [Try it in five minutes](README.md#try-it-in-five-minutes). You need Docker with Compose v2.
+Follow [Try it in five minutes](README.md#try-it-in-five-minutes). You need Docker Engine 28 or later with Compose v2.
 
 ## Run the tests
 
