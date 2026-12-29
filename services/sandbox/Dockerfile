@@ -9,21 +9,23 @@ ARG GO_VERSION=1.26.0
 ARG MAVEN_VERSION=3.9.9
 ARG GRADLE_VERSION=8.14.3
 
+# jmods is only for building custom Java runtimes (jlink); compiling and testing do not read it.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 python3-pytest python3-pip openjdk-21-jdk-headless unzip xz-utils ca-certificates curl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* /usr/lib/jvm/*/jmods
 
 # Node, Go, Maven and Gradle come from their official downloads, each checked against its published checksum.
+# Node's C headers and Go's own test suite are left out: nothing here compiles native Node modules or Go itself.
 RUN set -eu; arch="$(dpkg --print-architecture)"; \
     case "$arch" in amd64) node_arch=x64; go_arch=amd64 ;; arm64) node_arch=arm64; go_arch=arm64 ;; *) echo "unsupported $arch"; exit 1 ;; esac; \
     cd /tmp; \
     base="https://nodejs.org/dist/latest-v${NODE_MAJOR}.x"; \
     file="$(curl -fsSL "$base/SHASUMS256.txt" | grep -E " node-v[0-9.]+-linux-${node_arch}\.tar\.xz$" | awk '{print $2}')"; \
     curl -fsSLO "$base/$file"; curl -fsSL "$base/SHASUMS256.txt" | grep " $file\$" | sha256sum -c -; \
-    tar -xJf "$file" -C /usr/local --strip-components=1 --exclude='*/CHANGELOG.md' --exclude='*/README.md'; rm "$file"; \
+    tar -xJf "$file" -C /usr/local --strip-components=1 --exclude='*/CHANGELOG.md' --exclude='*/README.md' --exclude='node-*/include'; rm "$file"; \
     go_file="go${GO_VERSION}.linux-${go_arch}.tar.gz"; \
     curl -fsSLO "https://dl.google.com/go/$go_file"; echo "$(curl -fsSL "https://dl.google.com/go/$go_file.sha256")  $go_file" | sha256sum -c -; \
-    tar -xzf "$go_file" -C /usr/local; rm "$go_file"; \
+    tar -xzf "$go_file" -C /usr/local --exclude=go/test --exclude=go/api; rm "$go_file"; \
     mvn_file="apache-maven-${MAVEN_VERSION}-bin.tar.gz"; mvn_url="https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/$mvn_file"; \
     curl -fsSLO "$mvn_url"; echo "$(curl -fsSL "$mvn_url.sha512")  $mvn_file" | sha512sum -c -; \
     tar -xzf "$mvn_file" -C /opt; mv "/opt/apache-maven-${MAVEN_VERSION}" /opt/maven; rm "$mvn_file"; \

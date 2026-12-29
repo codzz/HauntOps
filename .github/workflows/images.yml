@@ -1,0 +1,129 @@
+name: Images
+
+# Builds the four images for Intel/AMD and ARM and tests them as a running stack. For a version tag it then publishes
+# exactly those tested images to GitHub's container registry, but only while the repository variable PUBLISH_IMAGES is "true".
+on:
+  push:
+    tags: ["v*"]
+  # Run it on a version tag to publish a release whose tag run did not publish.
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "**/Dockerfile"
+      - "**/.dockerignore"
+      - docker-compose*.yml
+      - scripts/smoke-compose.ps1
+      - services/sandbox/**
+      - .github/workflows/images.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PREFIX: ghcr.io/codzz/hauntops
+  PUBLISH: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && vars.PUBLISH_IMAGES == 'true' }}
+
+jobs:
+  build:
+    name: Build and test (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Choose the version
+        run: |
+          version="$(jq -r .version apps/web/package.json)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but the code says $version."; exit 1
+          fi
+          # Pull requests use a version that is never published, so a missing local image cannot be pulled instead.
+          [ "$GITHUB_REF_TYPE" = tag ] || version="test"
+          echo "HAUNTOPS_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          build() {
+            docker build -t "$PREFIX-$1:$HAUNTOPS_VERSION" \
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              --label "org.opencontainers.image.version=$HAUNTOPS_VERSION" \
+              --label "org.opencontainers.image.title=HauntOps $1" "$2"
+          }
+          build api services/api
+          build worker services/ai-worker
+          build sandbox services/sandbox
+          build web apps/web
+          docker image ls
+      - name: Sandbox tests, without network and with the limits of docker-compose.yml
+        run: >-
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true
+          --tmpfs /work:exec,mode=1777,size=2g --tmpfs /tmp:exec,mode=1777,size=1g --memory 4g --pids-limit 1024
+          "$PREFIX-sandbox:$HAUNTOPS_VERSION" python3 -m pytest /app/tests -q -p no:cacheprovider -rs
+      - name: Start the stack from the images
+        run: pwsh -File scripts/smoke-compose.ps1
+        env:
+          COMPOSE_FILE: docker-compose.yml:docker-compose.images.yml
+      - name: Investigate a demo incident on it
+        run: python3 scripts/check-images.py
+      - if: failure()
+        run: docker compose logs --tail 200
+      - name: Keep the tested images for publishing
+        if: env.PUBLISH == 'true'
+        shell: bash # with pipefail, so a failed save stops the job
+        run: docker save "$PREFIX"-{api,worker,sandbox,web}:"$HAUNTOPS_VERSION" | zstd -T0 -3 -o images.tar.zst
+      - if: env.PUBLISH == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: images-${{ matrix.arch }}
+          path: images.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  # Runs no code from the repository: it only loads, pushes and joins the images tested above.
+  publish:
+    name: Publish
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && vars.PUBLISH_IMAGES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+      - name: Push both architectures and join them under the version
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for image in api worker sandbox web; do
+            if docker buildx imagetools inspect "$PREFIX-$image:$version" >/dev/null 2>&1; then
+              echo "::error::$PREFIX-$image:$version is already published. A published version is never replaced."; exit 1
+            fi
+          done
+          for arch in amd64 arm64; do
+            zstd -dc "images-$arch/images.tar.zst" | docker load
+            for image in api worker sandbox web; do
+              docker tag "$PREFIX-$image:$version" "$PREFIX-$image:$version-$arch"
+              docker push -q "$PREFIX-$image:$version-$arch"
+              docker rmi "$PREFIX-$image:$version" "$PREFIX-$image:$version-$arch"
+            done
+            rm "images-$arch/images.tar.zst"
+          done
+          # Last, so a version appears only when every image was pushed.
+          for image in api worker sandbox web; do
+            docker buildx imagetools create -t "$PREFIX-$image:$version" "$PREFIX-$image:$version-amd64" "$PREFIX-$image:$version-arm64"
+            docker buildx imagetools inspect "$PREFIX-$image:$version"
+          done

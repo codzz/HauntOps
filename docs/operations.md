@@ -37,6 +37,29 @@ Requirements: Docker with Compose v2 (Docker Desktop on Windows and macOS), abou
 
 The first build takes several minutes: it builds the API, the worker, the web app and the sandbox image, which pre-restores test packages. Later starts take seconds.
 
+### Use the published images
+
+Releases after 0.6.0 can come with ready-made images for Intel/AMD and ARM, so nothing is built on your machine. The [packages page](https://github.com/codzz?tab=packages&repo_name=HauntOps) lists the versions that exist. If it lists none, build from source as above.
+
+You still need the repository, because the Compose files and the demo data come from it. This needs Docker Compose 2.24 or later. The images are about 1.4 GB to download, and 1 GB of that is the test sandbox.
+
+1. Check out a release that has images, for example `git checkout v0.7.0`, and create `.env` as in step 1 above.
+2. Add the same version, without the `v`, to `.env`:
+
+   ```
+   HAUNTOPS_VERSION=0.7.0
+   ```
+
+3. Start the stack:
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.images.yml up -d --wait
+   ```
+
+Use both `-f` options in every later `docker compose` command. A plain `docker compose up` builds from source again. To avoid typing them, add `COMPOSE_FILE=docker-compose.yml:docker-compose.images.yml` to `.env`. On Windows, separate the two names with `;` instead of `:`.
+
+There is no `latest` tag: a version always means the same images. Without the test sandbox you save 1 GB: set `HAUNTOPS_SANDBOX_URL=` (empty) in `.env` and add `--scale sandbox=0`. Investigations then run no tests.
+
 ## Configuration
 
 Everything is set in `.env`; `.env.example` documents each value. The important ones:
@@ -116,7 +139,7 @@ These commands were checked by dumping a running installation and restoring into
 1. Back up the database and `.env` (see above).
 2. Get the new version: `git pull`.
 3. Compare `.env.example` with your `.env` and add any new settings. Missing settings use the defaults in `docker-compose.yml`.
-4. Rebuild and restart: `docker compose up -d --build --wait`.
+4. Rebuild and restart: `docker compose up -d --build --wait`. With the [published images](#use-the-published-images), check out the new release instead of step 2, set `HAUNTOPS_VERSION` to it, and start the stack as described there.
 
 The API applies database migrations when it starts. The worker waits for the API to be healthy, so it never sees an old schema. Migrations only move forward. To go back to an older version, check out that version and restore the backup you made before upgrading.
 
