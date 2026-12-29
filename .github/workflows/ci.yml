@@ -92,6 +92,8 @@ jobs:
       - run: pwsh -File scripts/smoke-compose.ps1
         env:
           HAUNTOPS_AUTH_RATE_LIMIT_PER_MINUTE: "200"
+      # Tests from investigated repositories run in the sandbox, so it must not reach services on the Docker host.
+      - run: bash scripts/sandbox-network-check.sh
       - run: npm ci
         working-directory: apps/web
       - run: npx playwright install --with-deps chromium
