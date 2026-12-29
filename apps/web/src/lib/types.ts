@@ -121,6 +121,8 @@ export interface Project {
   autoInvestigate: boolean;
   /** Automatic investigations that may be queued or running at once. */
   autoInvestigateLimit: number;
+  /** Outside actions need two owners to approve, neither of them the proposer. */
+  twoApprovers: boolean;
   /** The model profile this project's investigations use; null means the installation model. */
   modelProfileId: string | null;
   modelProfileName: string | null;
@@ -356,6 +358,14 @@ export interface Approval {
   externalUrl: string | null;
   executedAt: string | null;
   origin: DataOrigin;
+  requiredApprovals: number;
+  /** While waiting: the approvals that count so far. Afterwards: everyone who approved. */
+  approvals: { userId: string; name: string; note: string | null; at: string }[];
+  /** Active owners who may approve this action. */
+  eligibleApprovers: number;
+  requestedByName: string | null;
+  /** Why the signed-in person cannot approve this waiting action, apart from not being an owner. */
+  viewerBlocked: "proposer" | "approved" | null;
 }
 
 /** Lowercase level names used by log ingestion and the detection endpoints. */

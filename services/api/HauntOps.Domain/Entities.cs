@@ -50,6 +50,8 @@ public class Project
     public int AutoInvestigateLimit { get; set; } = DefaultAutoInvestigateLimit;
     public const int DefaultAutoInvestigateLimit = 3;
     public const int MaxAutoInvestigateLimit = 20;
+    /// <summary>Outside actions need two different owners to approve, neither of them the person who proposed it. Off by default.</summary>
+    public bool TwoApprovers { get; set; }
     /// <summary>The model profile this project's investigations use; null uses the installation model.</summary>
     public Guid? ModelProfileId { get; set; }
 }
@@ -249,6 +251,8 @@ public class Approval
     public string Risk { get; set; } = "";
     public string Payload { get; set; } = "{}";
     public ApprovalStatus Status { get; set; } = ApprovalStatus.Pending;
+    /// <summary>1, or 2 when the project needed two approvers while the action was waiting. Never lowered again.</summary>
+    public int RequiredApprovals { get; set; } = 1;
     public Guid? RequestedBy { get; set; }
     public DateTimeOffset RequestedAt { get; set; }
     public Guid? DecidedBy { get; set; }
@@ -260,6 +264,15 @@ public class Approval
     public string? ExternalUrl { get; set; }
     public DateTimeOffset? ExecutedAt { get; set; }
     public DataOrigin Origin { get; set; } = DataOrigin.Live;
+}
+
+/// <summary>One owner's approval of an action. The key allows one per person and action.</summary>
+public class ApprovalVote
+{
+    public Guid ApprovalId { get; set; }
+    public Guid UserId { get; set; }
+    public string? Note { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 /// <summary>

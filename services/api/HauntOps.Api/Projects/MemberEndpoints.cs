@@ -83,6 +83,8 @@ public static class MemberEndpoints
             if (member is null) return Results.NotFound();
             if (member.Role == ProjectRole.Owner && owners.Count <= 1)
                 return Results.Problem("A project must keep at least one owner. Add another owner first.", statusCode: StatusCodes.Status409Conflict);
+            if (member.Role == ProjectRole.Owner && await ApproverRules.WouldLeaveTooFewAsync(db, id, userId, ct))
+                return Results.Problem(ApproverRules.OwnerNeeded, statusCode: StatusCodes.Status409Conflict);
 
             db.ProjectMembers.Remove(member);
             var unassigned = await UnassignAsync(db, id, userId, callerId, ct);
@@ -116,6 +118,8 @@ public static class MemberEndpoints
             if (member.Role == newRole) return Results.Ok(await DtoAsync(db, member, ct));
             if (member.Role == ProjectRole.Owner && owners.Count <= 1)
                 return Results.Problem("A project must keep at least one owner. Make someone else an owner first.", statusCode: StatusCodes.Status409Conflict);
+            if (member.Role == ProjectRole.Owner && await ApproverRules.WouldLeaveTooFewAsync(db, id, userId, ct))
+                return Results.Problem(ApproverRules.OwnerNeeded, statusCode: StatusCodes.Status409Conflict);
             var previous = member.Role;
             member.Role = newRole;
             Audit.Record(db, principal, id, "member.role_changed", "user", userId, new { from = previous.ToString(), to = newRole.ToString() });

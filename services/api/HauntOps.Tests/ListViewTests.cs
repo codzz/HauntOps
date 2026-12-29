@@ -658,7 +658,8 @@ public class ListViewTests(PostgresFixture fixture)
          "serviceId", "serviceName", "resolvedAt", "resolutionNote", "assigneeId", "assigneeName", "autoInvestigateSkippedAtLimit"];
     private static readonly string[] ApprovalFields =
         ["id", "projectId", "incidentId", "incidentTitle", "investigationId", "actionType", "destination", "reason", "risk", "payload", "status",
-         "requestedBy", "requestedAt", "decidedBy", "decidedAt", "decisionNote", "executionResult", "externalUrl", "executedAt", "origin"];
+         "requestedBy", "requestedAt", "decidedBy", "decidedAt", "decisionNote", "executionResult", "externalUrl", "executedAt", "origin",
+         "requiredApprovals", "approvals", "eligibleApprovers", "requestedByName", "viewerBlocked"];
     private static readonly string[] AdminJobFields =
         ["jobId", "investigationId", "incidentId", "incidentTitle", "projectId", "projectName", "status", "investigationStatus", "attempts",
          "maxAttempts", "lastError", "createdAt", "updatedAt"];
