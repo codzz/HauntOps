@@ -32,12 +32,15 @@ MAX_CHAINS = 3
 MAX_EXCERPT_LINES = 5
 MAX_RECORD_IDS = 20
 BUCKET = timedelta(minutes=5)
+MIN_WARNINGS = 3  # a recognised warning seen less often is not evidence
 SPIKE_MIN_COUNT = 3
 SPIKE_FACTOR = 5.0
 ERROR_LEVELS = {"error", "fatal"}
+WARNING_LEVELS = {"warn", "warning"}
 
 RELIABILITY_GROUP = 0.9
 RELIABILITY_CHAIN = 0.8
+RELIABILITY_WARNING = 0.7
 RELIABILITY_KEYWORD = 0.5
 NOTES_STRUCTURED = "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service."
 NOTES_PULLED = "Read from {sources} at investigation time. Timestamps are as stored by that system."
@@ -137,6 +140,34 @@ def _group_notes(rows: list[LogRow], origin: Origin) -> str:
     return _notes(text, origin)
 
 
+def _warning_groups(rows: list[LogRow]) -> list[EvidenceDraft]:
+    """Repeated warnings that report a failure of another system, largest first. Other warnings are left out."""
+    grouped: dict[tuple[str, str], list[LogRow]] = defaultdict(list)
+    failures: dict[tuple[str, str], dict[str, str]] = {}
+    for r in rows:
+        failure = find_outside_failure(r.message) if r.level.lower() in WARNING_LEVELS else None
+        if failure:
+            key = (r.service, fingerprint(r.message))
+            grouped[key].append(r)
+            failures.setdefault(key, failure)
+    ranked = sorted(((k, m) for k, m in grouped.items() if len(m) >= MIN_WARNINGS), key=lambda kv: (-len(kv[1]), kv[1][0].logged_at))
+    drafts = []
+    for (service, pattern), members in ranked[:MAX_GROUPS]:
+        origin = _origin(members)
+        drafts.append(EvidenceDraft(
+            type="Log", provider=AGENT_NAME,
+            title=truncate(f"{_records(len(members))} from {service}: \"{truncate(pattern, 120)}\"", 300),
+            summary=(f"{_records(len(members))} at level {members[0].level.lower()} from {service} between {_ts(members[0].logged_at)} "
+                     f"and {_ts(members[-1].logged_at)}. Message pattern: {pattern}"),
+            reliability=RELIABILITY_WARNING, reliability_notes=_group_notes(members, origin), origin=origin,
+            source_ref=f"log_records/{members[0].id}", occurred_at=members[0].logged_at, excerpt=_excerpt(members),
+            metadata={**_record_metadata(members), "kind": "warning_group", "service": service, "pattern": pattern,
+                      "firstSeen": _ts(members[0].logged_at), "lastSeen": _ts(members[-1].logged_at),
+                      "outsideFailure": failures[(service, pattern)]},
+        ))
+    return drafts
+
+
 def _record_metadata(rows: list[LogRow]) -> dict[str, Any]:
     return {
         "recordIds": [r.id for r in rows[:MAX_RECORD_IDS]],
@@ -200,6 +231,10 @@ def investigate(
     services = sorted({r.service for r in rows})
     errors = [r for r in rows if r.level.lower() in ERROR_LEVELS]
     limitations.append("Only error and fatal records are grouped. Warnings and slow requests are not analysed as errors.")
+    if not errors:
+        warnings = _warning_groups(rows)
+        evidence.extend(warnings)
+        findings.extend(truncate(f"There are no error records. {w.title}", 1000) for w in warnings)
 
     # 1. Recurring error groups.
     grouped: dict[tuple[str, str], list[LogRow]] = defaultdict(list)
