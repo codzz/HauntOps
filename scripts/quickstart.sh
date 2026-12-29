@@ -5,6 +5,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 command -v docker >/dev/null 2>&1 || { echo "Docker with Compose v2 is required: https://docs.docker.com/get-docker/" >&2; exit 2; }
+# Older versions ignore the setting that keeps the test sandbox away from the host (docs/operations.md#sandbox-network).
+engine=$(docker version --format '{{.Server.Version}}') || { echo "Docker is not running." >&2; exit 2; }
+[[ ! "${engine%%.*}" =~ ^[0-9]+$ || "${engine%%.*}" -ge 28 ]] ||
+  { echo "Docker Engine 28 or later is required, but this is $engine. See docs/operations.md#sandbox-network." >&2; exit 2; }
 
 if [ ! -f .env ]; then
   command -v openssl >/dev/null 2>&1 || { echo "openssl is required to generate the secrets in .env." >&2; exit 2; }

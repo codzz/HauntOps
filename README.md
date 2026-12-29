@@ -38,7 +38,7 @@
 ---
 
 - **Evidence behind every claim.** Each claim in the report links to a stored piece of evidence. When evidence is missing, the report says so.
-- **Checked against your code.** Your own test suite runs at the suspect commit and at its parent, in a sandbox with no network and no credentials. A hypothesis the tests contradict loses score.
+- **Checked against your code.** Your own test suite runs at the suspect commit and at its parent, in a sandbox with no internet access and no credentials. A hypothesis the tests contradict loses score.
 - **People stay in control.** HauntOps never touches production, and it sends nothing to Jira or Slack until a person approves the exact text.
 
 An alert from your monitoring tool opens an incident, or you open one by hand, and one click starts the investigation. Only triage uses a model; every other stage is deterministic, so an investigation still finishes with no model at all.
@@ -104,7 +104,7 @@ If the page says the sandbox is offline or cooling down, the free machine has re
 
 ## Try it in five minutes
 
-You need Docker with Compose v2: about 6 GB of disk and 4 GB of memory for Docker. You don't need an account, an API key or a model. The demo is fully offline.
+You need Docker Engine 28 or later with Compose v2: about 6 GB of disk and 4 GB of memory for Docker. You don't need an account, an API key or a model. The demo is fully offline.
 
 ```bash
 git clone https://github.com/codzz/HauntOps.git
