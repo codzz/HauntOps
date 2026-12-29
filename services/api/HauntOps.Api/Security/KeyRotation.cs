@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using HauntOps.Api.Auth;
 using HauntOps.Api.Integrations;
 using HauntOps.Api.Ingestion;
 using HauntOps.Api.Models;
@@ -14,7 +15,8 @@ public record KeyRotationResult(int Reencrypted, int AlreadyCurrent, int Unreada
 /// <summary>
 /// Changing HAUNTOPS_ENCRYPTION_KEY without losing stored credentials: put the new key in HAUNTOPS_ENCRYPTION_KEY and
 /// the old one in HAUNTOPS_ENCRYPTION_KEY_PREVIOUS, then restart. At startup the API re-encrypts every stored credential
-/// (integration credentials, webhook signing secrets, the model API key) that the old key can read, with the new key.
+/// (integration credentials, webhook signing secrets, the model API key, model profile keys, two-step sign-in secrets)
+/// that the old key can read, with the new key.
 /// Afterwards HAUNTOPS_ENCRYPTION_KEY_PREVIOUS can be removed. The worker starts after the API, so it only ever sees
 /// the new key's ciphertexts.
 /// </summary>
@@ -33,14 +35,14 @@ public static class KeyRotation
                 current_++;
                 return null; // already the new key
             }
-            catch (CryptographicException) { }
+            catch (Exception ex) when (IsUnreadable(ex)) { }
             try
             {
                 var plain = previous.Unprotect(ciphertext, associatedData);
                 reencrypted++;
                 return current.Protect(plain, associatedData);
             }
-            catch (CryptographicException)
+            catch (Exception ex) when (IsUnreadable(ex))
             {
                 unreadable++;
                 return null;
@@ -53,6 +55,10 @@ public static class KeyRotation
             if (Move(secret.Ciphertext, IngestionCredentials.WebhookAssociatedData(secret.ProjectId)) is { } moved) secret.Ciphertext = moved;
         foreach (var model in await db.ModelSettings.Where(m => m.SecretCiphertext != null).ToListAsync(ct))
             if (Move(model.SecretCiphertext!, ModelEndpoints.AssociatedData) is { } moved) model.SecretCiphertext = moved;
+        foreach (var profile in await db.ModelProfiles.Where(p => p.SecretCiphertext != null).ToListAsync(ct))
+            if (Move(profile.SecretCiphertext!, ModelProfileEndpoints.AssociatedData(profile.Id)) is { } moved) profile.SecretCiphertext = moved;
+        foreach (var user in await db.Users.Where(u => u.TotpSecret != null).ToListAsync(ct))
+            if (Move(user.TotpSecret!, MfaEndpoints.SecretAad(user)) is { } moved) user.TotpSecret = moved;
 
         if (reencrypted > 0)
         {
@@ -62,6 +68,9 @@ public static class KeyRotation
         await db.SaveChangesAsync(ct);
         return new KeyRotationResult(reencrypted, current_, unreadable);
     }
+
+    /// <summary>Encrypted with another key, or damaged (not valid base64). One such value must not stop the others.</summary>
+    private static bool IsUnreadable(Exception ex) => ex is CryptographicException or FormatException;
 
     /// <summary>Runs at startup when both keys are set and valid. Logs counts, never values.</summary>
     public static async Task RunAtStartupAsync(WebApplication app)

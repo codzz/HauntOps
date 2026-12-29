@@ -249,5 +249,6 @@ public static class MfaEndpoints
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(normalized)));
     }
 
-    private static string SecretAad(User user) => $"{SecretPurpose}:{user.Id}";
+    /// <summary>Binds the stored authenticator secret to its account.</summary>
+    public static string SecretAad(User user) => $"{SecretPurpose}:{user.Id}";
 }
