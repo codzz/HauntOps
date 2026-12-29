@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Ready-made images.** `docker-compose.images.yml` runs a release from published images for Intel/AMD and ARM instead of building it. Building from source works as before. See docs/operations.md.
+- The test sandbox image is about 200 MB smaller. No toolchain was removed.
+
 ## 0.6.0 (2026-12-29)
 
 - **Log search.** Search a project's stored logs by text, service, level and time, page through them, and open them around an incident's start. Secrets are redacted and cannot be searched for.

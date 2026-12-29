@@ -55,7 +55,7 @@ The sandbox is its own container (`services/sandbox`), defined in `docker-compos
 - **Archive checks:** at most 50 MB compressed, 300 MB and 20,000 files unpacked. Absolute paths, `..`, links and special files are rejected.
 - **Limits per run:** a 240-second wall-clock timeout (`SANDBOX_RUN_TIMEOUT_SECONDS`) covers installing dependencies and running the tests. After it, the whole process group is killed. 2 MB of output is kept: the first 1.5 MB and the last 512 KB, because result summaries come at the end. Java build tools get `-Xmx768m`.
 - **.NET versions:** the image has the .NET 10 SDK and runtime only. Projects that target `net8.0` or `net9.0` still build, because their reference packs are in the image, and their tests run on the .NET 10 runtime (`DOTNET_ROLL_FORWARD=Major`). Both versions are out of support, so a test that depends on behaviour specific to them may differ.
-- **Image size:** about 4 GB, because it holds six toolchains and their caches.
+- **Image size:** about 2.4 GB unpacked and 1 GB to download, because it holds six toolchains and their caches. Docker Desktop can show about 3.7 GB, because it counts both.
 
 ## Running several at once
 
