@@ -1,0 +1,33 @@
+[
+  {
+    "id": "c466745a-ab49-4265-81b9-390456b31416",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a host name could not be resolved. The log says: \"socket.gaierror: [Errno -3] Temporary failure in name resolution\".",
+    "investigativeScore": -0.65,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer) + 0.85 (Analyzer) + 0.75 (Analyzer). Score = -0.65.",
+    "status": "Rejected",
+    "affectedServices": [
+      "notifications"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "53b1134f-3fd6-4a4d-a31e-3d43191a54c8",
+      "136a8e9a-00f9-44d5-ae7a-710b7e34f198"
+    ],
+    "contradictingEvidenceIds": [
+      "0285c020-9cbb-473f-87e1-1a1a6f500ae7",
+      "4a3fa13a-0c18-4b3c-be20-93fbfadb7f3f",
+      "7d9d3cf3-dca8-4b86-a831-3638f87f5918"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

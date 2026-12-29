@@ -1,0 +1,348 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "9f01948a-01b4-4132-a401-68473aa39076",
+    "investigationId": "54f4b1c4-109d-48c1-a42c-5895fa9ae24c",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/294eec20-8dbe-4fc4-abd4-0d6b59107991",
+    "title": "170 records from reporting: \"Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (<n>x8<n>): <n>: remaining connection slo\u2026\"",
+    "summary": "170 records at level error from reporting between 2026-12-11T14:05:07+00:00 and 2026-12-11T14:59:52+00:00. Message pattern: Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (<n>x8<n>): <n>: remaining connection slots are reserved for roles with the SUPERUSER attribute at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout) at Reporting.Data.OrderStore.Find(String id) at Microsoft.AspN\u2026",
+    "occurredAt": "2026-12-11T14:05:07.323+00:00",
+    "collectedAt": "2026-12-29T14:52:07.028795+00:00",
+    "excerpt": "2026-12-11T14:05:07+00:00 ERROR reporting [req-001088] Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\n   at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)\n   at Reporting.Data.OrderStore.Find(String id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-11T14:05:51+00:00 ERROR reporting [req-001086] Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\n   at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)\n   at Reporting.Data.OrderStore.Find(String id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-11T14:05:53+00:00 ERROR reporting [req-001087] Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\n   at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)\n   at Reporting.Data.OrderStore.Find(String id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-11T14:07:46+00:00 ERROR reporting [req-001105] Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\n   at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)\n   at Reporting.Data.OrderStore.Find(String id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 165 more records ...\n2026-12-11T14:59:52+00:00 ERROR reporting [req-001468] Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\n   at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)\n   at Reporting.Data.OrderStore.Find(String id)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (<n>x8<n>): <n>: remaining connection slots are reserved for roles with the SUPERUSER attribute at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout) at Reporting.Data.OrderStore.Find(String id) at Microsoft.AspN\u2026",
+      "service": "reporting",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-11T14:59:52+00:00",
+      "firstSeen": "2026-12-11T14:05:07+00:00",
+      "recordIds": [
+        "294eec20-8dbe-4fc4-abd4-0d6b59107991",
+        "877cbcdd-42c7-49b1-b30c-c35d837aa23d",
+        "2e086462-f45b-4ded-befb-fcb0850b08d4",
+        "5bc9d0ab-9649-4d89-8d2a-3e8bd06f4c89",
+        "42a50822-c7d1-4aff-8ae1-fbb938fa265d",
+        "d9207acb-4a36-4b72-b7d3-cebf0e8c1885",
+        "3dc4706b-edd4-4f22-8e94-055176402d7c",
+        "759fb0d8-562a-4676-b1ae-c3c1d9505a3d",
+        "cce07867-6b39-4bdb-a65b-804ba169b94b",
+        "ceeade91-5ecb-46ad-8f58-215a239893c8",
+        "1c0f1d53-6fbe-4f1f-8727-19134894a08f",
+        "6607dc52-d773-4402-9163-85ed90b0d087",
+        "e050130f-e510-409a-a506-685dafdce916",
+        "4db09f35-1209-4904-8af5-f4a5406152a9",
+        "3a65a00a-ac12-4356-a68e-12890e758787",
+        "7384ff5f-1d39-41f4-9316-97b1531184ab",
+        "cccfb1f5-1776-4192-af0d-ed68531b620f",
+        "1491513c-2e72-4c02-8060-456141146acb",
+        "70aaac01-60fe-4334-a82c-d863e5add2d9",
+        "270052b2-2c1d-4b89-85f8-f8fb86ee1336"
+      ],
+      "requestIds": [
+        "req-001086",
+        "req-001087",
+        "req-001088",
+        "req-001102",
+        "req-001105",
+        "req-001115",
+        "req-001123",
+        "req-001124",
+        "req-001125",
+        "req-001187"
+      ],
+      "recordCount": 170,
+      "outsideFailure": {
+        "what": "the database was unavailable or did not answer",
+        "quote": "Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "c0c60d74-559f-4036-8280-3c57fcba700b",
+    "investigationId": "54f4b1c4-109d-48c1-a42c-5895fa9ae24c",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/b55ab866-142c-4d8f-9e3d-7da6ae32ead8",
+    "title": "170 records from reporting: \"GET /orders/{id} <n> <n>ms\"",
+    "summary": "170 records at level error from reporting between 2026-12-11T14:05:07+00:00 and 2026-12-11T14:59:52+00:00. Message pattern: GET /orders/{id} <n> <n>ms",
+    "occurredAt": "2026-12-11T14:05:07.381+00:00",
+    "collectedAt": "2026-12-29T14:52:07.028795+00:00",
+    "excerpt": "2026-12-11T14:05:07+00:00 ERROR reporting [req-001088] GET /orders/{id} 500 58ms\n2026-12-11T14:05:51+00:00 ERROR reporting [req-001086] GET /orders/{id} 500 22ms\n2026-12-11T14:05:53+00:00 ERROR reporting [req-001087] GET /orders/{id} 500 21ms\n2026-12-11T14:07:46+00:00 ERROR reporting [req-001105] GET /orders/{id} 500 40ms\n... 165 more records ...\n2026-12-11T14:59:52+00:00 ERROR reporting [req-001468] GET /orders/{id} 500 57ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /orders/{id} <n> <n>ms",
+      "service": "reporting",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-11T14:59:52+00:00",
+      "firstSeen": "2026-12-11T14:05:07+00:00",
+      "recordIds": [
+        "b55ab866-142c-4d8f-9e3d-7da6ae32ead8",
+        "0b804ac3-dd5d-4fb8-9e05-44058ad60b35",
+        "5242847d-00a6-4c26-8fc4-12b319cdb157",
+        "534361eb-4619-42cf-9941-91e394827ccf",
+        "7ebf6812-6aaf-492c-859a-a64c80702c90",
+        "ca57952d-c5c0-4daf-8cc4-e55c4f56812f",
+        "6c531a11-2607-411d-91e8-83e5ac1b9775",
+        "55eb4824-ea8b-4357-9330-bdb193926ac4",
+        "26611abd-060a-4f38-b9c6-e55201e5d314",
+        "7bba52b4-5d1e-4542-89bc-9d0d958a0b89",
+        "3a7960fb-8ce6-4b9d-b368-7af3319891a9",
+        "62a955c5-dafc-4dc1-8e48-49ec16478d8a",
+        "78fcf941-40df-433e-8514-3f5a5a8b363e",
+        "de3c2224-bf8d-47e0-bcc6-20b32810e33c",
+        "78b982ff-acb3-4d42-be7e-f6d123c5dc10",
+        "a6cf8a13-dd65-40bb-b727-f6662be06c81",
+        "cdceea89-2cc9-4cb7-bda3-de499d428850",
+        "55c5d512-6ca5-461f-9736-9d0d32b1c4c4",
+        "2fb34fb1-b7d4-4c69-90ab-99138fe59d73",
+        "8c4fa725-89b1-4500-95f4-3f43a4702a10"
+      ],
+      "requestIds": [
+        "req-001086",
+        "req-001087",
+        "req-001088",
+        "req-001102",
+        "req-001105",
+        "req-001115",
+        "req-001123",
+        "req-001124",
+        "req-001125",
+        "req-001187"
+      ],
+      "recordCount": 170,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "00319bfc-f55e-4eba-91a1-9abc27532fef",
+    "investigationId": "54f4b1c4-109d-48c1-a42c-5895fa9ae24c",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:l02@bfcd72e048e11782568e60286eac2d0ea71911bb:src/Reporting/Data/Connections.cs#L10-L10",
+    "title": "Stack frame maps to Reporting.Data.IConnectionPool.Open (src/Reporting/Data/Connections.cs:10)",
+    "summary": "Only the name Open matches (2 declaration(s)); the containing type or module differs. Weak match. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:07.083141+00:00",
+    "excerpt": "at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)",
+    "metadata": {
+      "rank": 0,
+      "commit": "bfcd72e048e11782568e60286eac2d0ea71911bb",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Only the name Open matches (2 declaration(s)); the containing type or module differs. Weak match.",
+        "frame": {
+          "raw": "at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout)",
+          "line": null,
+          "path": null,
+          "symbol": "Npgsql.Internal.NpgsqlConnector.Open",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Open",
+          "path": "src/Reporting/Data/Connections.cs",
+          "endLine": 10,
+          "language": "C#",
+          "container": "Reporting.Data.IConnectionPool",
+          "startLine": 10,
+          "qualifiedName": "Reporting.Data.IConnectionPool.Open"
+        },
+        "matchedBy": "name_only",
+        "candidates": 2
+      },
+      "logEvidenceIds": [
+        "9f01948a-01b4-4132-a401-68473aa39076"
+      ]
+    },
+    "reliability": 0.25,
+    "reliabilityNotes": "Only the short name matches. The frame may refer to a different declaration. Several declarations match equally well, so the match is ambiguous. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a8d23bf0-648b-4050-92b7-c45bfbb52b00",
+    "investigationId": "54f4b1c4-109d-48c1-a42c-5895fa9ae24c",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:l02@bfcd72e048e11782568e60286eac2d0ea71911bb:src/Reporting/Data/Connections.cs#L10-L10",
+    "title": "Source of Reporting.Data.IConnectionPool.Open at bfcd72e048",
+    "summary": "method Reporting.Data.IConnectionPool.Open in src/Reporting/Data/Connections.cs, lines 10-10.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:07.083141+00:00",
+    "excerpt": "   10      IConnection Open();",
+    "metadata": {
+      "rank": 1,
+      "commit": "bfcd72e048e11782568e60286eac2d0ea71911bb",
+      "symbol": {
+        "kind": "method",
+        "name": "Open",
+        "path": "src/Reporting/Data/Connections.cs",
+        "endLine": 10,
+        "language": "C#",
+        "container": "Reporting.Data.IConnectionPool",
+        "startLine": 10,
+        "qualifiedName": "Reporting.Data.IConnectionPool.Open"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "dc2b67f1-56c9-4e2d-85f0-a703328bef2e",
+    "investigationId": "54f4b1c4-109d-48c1-a42c-5895fa9ae24c",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:l02@bfcd72e048e11782568e60286eac2d0ea71911bb:src/Reporting/Data/OrderStore.cs#L6-L10",
+    "title": "Stack frame maps to Reporting.Data.OrderStore.Find (src/Reporting/Data/OrderStore.cs:6)",
+    "summary": "Reporting.Data.OrderStore.Find is declared at src/Reporting/Data/OrderStore.cs:6. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:07.083141+00:00",
+    "excerpt": "at Reporting.Data.OrderStore.Find(String id)",
+    "metadata": {
+      "rank": 2,
+      "commit": "bfcd72e048e11782568e60286eac2d0ea71911bb",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Reporting.Data.OrderStore.Find is declared at src/Reporting/Data/OrderStore.cs:6.",
+        "frame": {
+          "raw": "at Reporting.Data.OrderStore.Find(String id)",
+          "line": null,
+          "path": null,
+          "symbol": "Reporting.Data.OrderStore.Find",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Find",
+          "path": "src/Reporting/Data/OrderStore.cs",
+          "endLine": 10,
+          "language": "C#",
+          "container": "Reporting.Data.OrderStore",
+          "startLine": 6,
+          "qualifiedName": "Reporting.Data.OrderStore.Find"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "9f01948a-01b4-4132-a401-68473aa39076"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f5dc2f0f-cec7-4f4b-a558-11a6b7fef4ac",
+    "investigationId": "54f4b1c4-109d-48c1-a42c-5895fa9ae24c",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:l02@bfcd72e048e11782568e60286eac2d0ea71911bb:src/Reporting/Data/OrderStore.cs#L6-L10",
+    "title": "Source of Reporting.Data.OrderStore.Find at bfcd72e048",
+    "summary": "method Reporting.Data.OrderStore.Find in src/Reporting/Data/OrderStore.cs, lines 6-10.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:07.083141+00:00",
+    "excerpt": "    6      public string? Find(string id)\n    7      {\n    8          using var connection = pool.Open();\n    9          return connection.Query(\"select id from orders\").FirstOrDefault(row => row == id);\n   10      }",
+    "metadata": {
+      "rank": 3,
+      "commit": "bfcd72e048e11782568e60286eac2d0ea71911bb",
+      "symbol": {
+        "kind": "method",
+        "name": "Find",
+        "path": "src/Reporting/Data/OrderStore.cs",
+        "endLine": 10,
+        "language": "C#",
+        "container": "Reporting.Data.OrderStore",
+        "startLine": 6,
+        "qualifiedName": "Reporting.Data.OrderStore.Find"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a5963ad6-699c-4532-aa9b-02f943c909e3",
+    "investigationId": "54f4b1c4-109d-48c1-a42c-5895fa9ae24c",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:l02@bfcd72e048e11782568e60286eac2d0ea71911bb",
+    "title": "Commit bfcd72e048: Explain the order lookup",
+    "summary": "Committed 2026-12-11T13:10:00+00:00 (50 minutes before the incident start) by Dana Ops. Changed 1 file(s): src/Reporting/Data/OrderStore.cs.",
+    "occurredAt": "2026-12-11T13:10:00+00:00",
+    "collectedAt": "2026-12-29T14:52:07.083141+00:00",
+    "excerpt": "diff --git a/src/Reporting/Data/OrderStore.cs b/src/Reporting/Data/OrderStore.cs\nindex 2303d05..f588ecd 100644\n--- a/src/Reporting/Data/OrderStore.cs\n+++ b/src/Reporting/Data/OrderStore.cs\n@@ -2,6 +2,7 @@ namespace Reporting.Data;\n \n public sealed class OrderStore(IConnectionPool pool)\n {\n+    // Returns null when the order does not exist; the page then shows a message.\n     public string? Find(string id)\n     {\n         using var connection = pool.Open();\n",
+    "metadata": {
+      "rank": 4,
+      "author": "Dana Ops",
+      "commit": "bfcd72e048e11782568e60286eac2d0ea71911bb",
+      "parents": [
+        "1a360157a7b5d08d6d9bf9a098c0d244c96b4702"
+      ],
+      "committedAt": "2026-12-11T13:10:00+00:00",
+      "filesChanged": [
+        "src/Reporting/Data/OrderStore.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2f797959-791c-40d8-9a7b-964f252f6ee6",
+    "investigationId": "54f4b1c4-109d-48c1-a42c-5895fa9ae24c",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:l02@1a360157a7b5d08d6d9bf9a098c0d244c96b4702",
+    "title": "Commit 1a360157a7: Stream large reports",
+    "summary": "Committed 2026-12-11T12:30:00+00:00 (90 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Reporting/Data/ReportReader.cs.",
+    "occurredAt": "2026-12-11T12:30:00+00:00",
+    "collectedAt": "2026-12-29T14:52:07.083141+00:00",
+    "excerpt": "diff --git a/src/Reporting/Data/ReportReader.cs b/src/Reporting/Data/ReportReader.cs\nindex 5190ae4..248393f 100644\n--- a/src/Reporting/Data/ReportReader.cs\n+++ b/src/Reporting/Data/ReportReader.cs\n@@ -2,9 +2,10 @@ namespace Reporting.Data;\n \n public sealed class ReportReader(IConnectionPool pool)\n {\n+    // Rows are read one at a time, so a large report no longer has to fit in memory.\n     public IEnumerable<string> Rows(string report)\n     {\n-        using var connection = pool.Open();\n-        return connection.Query($\"select * from {report}\").ToList();\n+        var connection = pool.Open();\n+        return connection.Query($\"select * from {report}\");\n     }\n }\n",
+    "metadata": {
+      "rank": 5,
+      "author": "Lee Builder",
+      "commit": "1a360157a7b5d08d6d9bf9a098c0d244c96b4702",
+      "parents": [
+        "c1f43c0b8dca89167abb2a03384525f633f983b8"
+      ],
+      "committedAt": "2026-12-11T12:30:00+00:00",
+      "filesChanged": [
+        "src/Reporting/Data/ReportReader.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

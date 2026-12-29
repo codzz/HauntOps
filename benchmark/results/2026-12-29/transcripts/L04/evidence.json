@@ -1,0 +1,298 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "a7089790-0568-42d8-b263-71913797d35a",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/befa0fec-2d69-4f6d-b920-b7b3c96b23b0",
+    "title": "337 records from storefront-web: \"Error: recommendations answered <n> Service Unavailable at recommendationsFor (/srv/app/src/recommendations.ts:<n>:<n>)\u2026\"",
+    "summary": "337 records at level error from storefront-web between 2026-12-13T20:13:06+00:00 and 2026-12-13T20:59:52+00:00. Message pattern: Error: recommendations answered <n> Service Unavailable at recommendationsFor (/srv/app/src/recommendations.ts:<n>:<n>) at process.processTicksAndRejections (node:internal/process/task_queues:<n>:<n>)",
+    "occurredAt": "2026-12-13T20:13:06.383+00:00",
+    "collectedAt": "2026-12-29T14:52:12.767323+00:00",
+    "excerpt": "2026-12-13T20:13:06+00:00 ERROR storefront-web [req-001069] Error: recommendations answered 503 Service Unavailable\n    at recommendationsFor (/srv/app/src/recommendations.ts:8:19)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n2026-12-13T20:13:09+00:00 ERROR storefront-web [req-001065] Error: recommendations answered 503 Service Unavailable\n    at recommendationsFor (/srv/app/src/recommendations.ts:8:19)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n2026-12-13T20:13:24+00:00 ERROR storefront-web [req-001072] Error: recommendations answered 503 Service Unavailable\n    at recommendationsFor (/srv/app/src/recommendations.ts:8:19)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n2026-12-13T20:13:36+00:00 ERROR storefront-web [req-001068] Error: recommendations answered 503 Service Unavailable\n    at recommendationsFor (/srv/app/src/recommendations.ts:8:19)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n... 332 more records ...\n2026-12-13T20:59:52+00:00 ERROR storefront-web [req-001436] Error: recommendations answered 503 Service Unavailable\n    at recommendationsFor (/srv/app/src/recommendations.ts:8:19)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Error: recommendations answered <n> Service Unavailable at recommendationsFor (/srv/app/src/recommendations.ts:<n>:<n>) at process.processTicksAndRejections (node:internal/process/task_queues:<n>:<n>)",
+      "service": "storefront-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-13T20:59:52+00:00",
+      "firstSeen": "2026-12-13T20:13:06+00:00",
+      "recordIds": [
+        "befa0fec-2d69-4f6d-b920-b7b3c96b23b0",
+        "92af549c-18c1-44de-9611-29624c50ed10",
+        "2c9d946e-92d0-402f-8e7e-2481c386cdd1",
+        "5f81eed0-ed5b-41b2-9277-ff3c45789844",
+        "75e13040-3e29-45fa-9991-5ff992c41efe",
+        "441aa224-9d33-4566-af24-880b2eff560f",
+        "6b19821b-b90e-43da-893a-54fcfc4074a3",
+        "9d49c88e-9be0-447d-9503-ccf6329cd198",
+        "cb7871a3-8814-4653-88e1-78b9ac7a853d",
+        "c5fc364e-96ac-4ab7-88d6-0046f64fb7a5",
+        "1faa0c7e-b7c3-44a4-be8d-3e679fc8b7b6",
+        "9af0601d-d978-40dd-9df1-92ca035341cb",
+        "42965734-0ea2-49b9-8e9e-b2acd7c80e07",
+        "d1f4cad4-3173-4733-bbeb-07fd92f5394b",
+        "b4f4cb9b-cc78-4835-9497-8b96a17300b5",
+        "88e6bea3-bcad-4fa9-b96a-17e9486b43bf",
+        "2603ec78-9169-4576-a211-d140a76ec9eb",
+        "054eedfc-4a69-4fb3-b593-0444a54079e6",
+        "04ef29c8-3457-4752-a2b7-fb3d0aa1a2b5",
+        "645dfce8-dec0-4065-beca-f670dc522549"
+      ],
+      "requestIds": [
+        "req-001065",
+        "req-001066",
+        "req-001067",
+        "req-001068",
+        "req-001069",
+        "req-001070",
+        "req-001071",
+        "req-001072",
+        "req-001073",
+        "req-001074"
+      ],
+      "recordCount": 337,
+      "outsideFailure": {
+        "what": "another system answered with an error response",
+        "quote": "Error: recommendations answered 503 Service Unavailable"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "acaecaaf-922f-4a99-a418-a69fd84fa5f9",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/f4b27933-0866-49f3-b996-3a0e37af0a3d",
+    "title": "337 records from storefront-web: \"GET /home <n> <n>ms\"",
+    "summary": "337 records at level error from storefront-web between 2026-12-13T20:13:36+00:00 and 2026-12-13T21:00:22+00:00. Message pattern: GET /home <n> <n>ms",
+    "occurredAt": "2026-12-13T20:13:36.438+00:00",
+    "collectedAt": "2026-12-29T14:52:12.767323+00:00",
+    "excerpt": "2026-12-13T20:13:36+00:00 ERROR storefront-web [req-001069] GET /home 504 30055ms\n2026-12-13T20:13:39+00:00 ERROR storefront-web [req-001065] GET /home 504 30030ms\n2026-12-13T20:13:54+00:00 ERROR storefront-web [req-001072] GET /home 504 30007ms\n2026-12-13T20:14:06+00:00 ERROR storefront-web [req-001068] GET /home 504 30030ms\n... 332 more records ...\n2026-12-13T21:00:22+00:00 ERROR storefront-web [req-001436] GET /home 504 30065ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /home <n> <n>ms",
+      "service": "storefront-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-13T21:00:22+00:00",
+      "firstSeen": "2026-12-13T20:13:36+00:00",
+      "recordIds": [
+        "f4b27933-0866-49f3-b996-3a0e37af0a3d",
+        "f97a0d44-4ebc-4d30-b57a-c3b6771c8d04",
+        "81b32481-eff1-4b55-92e0-94e1edc5a10a",
+        "07807e17-4727-477d-abf6-f55b80e681f6",
+        "fddf1058-eea6-4d57-90fc-da4c314c5867",
+        "d17c6879-f943-4c3c-a3b1-6fa0890a6aef",
+        "d5cc2daa-c5c3-4427-a33e-c43548139fef",
+        "2bd51137-d244-405b-98a5-9d1981582f5b",
+        "f2401d78-a794-4a95-b574-5ee062163e71",
+        "14a501cd-afd6-4995-b133-4af69c0ad406",
+        "cfb5d356-7ab9-450a-ba46-756fddf7c230",
+        "e9917251-f6c4-4d02-85fc-ebc0902088f4",
+        "8d22bcff-4e2e-4d52-9da4-385c23a99764",
+        "703225e7-ce65-472b-b433-ca0ed607b9c7",
+        "6f71230a-8ac4-40ff-80d1-0d0ebc05f1cf",
+        "5a52ccfc-07fd-4855-a62f-fc63be06240d",
+        "16d15e8d-f0d1-4097-bdce-4c4f2c780557",
+        "32945d68-94c9-471a-96f2-c5b9421a263c",
+        "3ba494b4-47d5-4c3d-adc6-22d2e7edbcd0",
+        "f0234d3c-9f9a-44ac-8e31-abd2bdfda9f6"
+      ],
+      "requestIds": [
+        "req-001065",
+        "req-001066",
+        "req-001067",
+        "req-001068",
+        "req-001069",
+        "req-001070",
+        "req-001071",
+        "req-001072",
+        "req-001073",
+        "req-001074"
+      ],
+      "recordCount": 337,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "23c2300c-ad27-4f30-b675-4f2f46754858",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/4ddd0028-43a0-47ac-a88a-727763663e5e",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from storefront-web at 2026-12-13T19:10:00+00:00.",
+    "occurredAt": "2026-12-13T19:10:00+00:00",
+    "collectedAt": "2026-12-29T14:52:12.767323+00:00",
+    "excerpt": "2026-12-13T19:10:00+00:00 INFO storefront-web Released storefront-web 12.6.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "4ddd0028-43a0-47ac-a88a-727763663e5e"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a42f74b3-cb79-492e-8613-54a2be01f2d7",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:l04@16c635641e310f5309e5c2586edf8ae9646cfee3:src/recommendations.ts#L4-L10",
+    "title": "Stack frame maps to recommendationsFor (src/recommendations.ts:4)",
+    "summary": "Line 8 of src/recommendations.ts is inside recommendationsFor. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:12.813734+00:00",
+    "excerpt": "at recommendationsFor (/srv/app/src/recommendations.ts:8:19)",
+    "metadata": {
+      "rank": 0,
+      "commit": "16c635641e310f5309e5c2586edf8ae9646cfee3",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 8 of src/recommendations.ts is inside recommendationsFor.",
+        "frame": {
+          "raw": "at recommendationsFor (/srv/app/src/recommendations.ts:8:19)",
+          "line": 8,
+          "path": "/srv/app/src/recommendations.ts",
+          "symbol": "recommendationsFor",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "recommendationsFor",
+          "path": "src/recommendations.ts",
+          "endLine": 10,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 4,
+          "qualifiedName": "recommendationsFor"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "a7089790-0568-42d8-b263-71913797d35a"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "cf4819d8-43d0-4e1a-9d8c-caca023f7fd1",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:l04@16c635641e310f5309e5c2586edf8ae9646cfee3:src/recommendations.ts#L4-L10",
+    "title": "Source of recommendationsFor at 16c635641e",
+    "summary": "function recommendationsFor in src/recommendations.ts, lines 4-10.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:12.813734+00:00",
+    "excerpt": "    4  export async function recommendationsFor(call: Call, userId: string): Promise<string[]> {\n    5    for (;;) {\n    6      const answer = await call(userId);\n    7      if (answer.status === 200) return answer.items;\n    8      console.error(new Error(`recommendations answered ${answer.status} ${answer.statusText}`));\n    9    }\n   10  }",
+    "metadata": {
+      "rank": 1,
+      "commit": "16c635641e310f5309e5c2586edf8ae9646cfee3",
+      "symbol": {
+        "kind": "function",
+        "name": "recommendationsFor",
+        "path": "src/recommendations.ts",
+        "endLine": 10,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 4,
+        "qualifiedName": "recommendationsFor"
+      },
+      "changedBy": [
+        "16c635641e310f5309e5c2586edf8ae9646cfee3"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "78b643a5-6352-4191-99bf-a7c0c2f0a9b6",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:l04@16c635641e310f5309e5c2586edf8ae9646cfee3",
+    "title": "Commit 16c635641e: Retry recommendations",
+    "summary": "Committed 2026-12-13T19:40:00+00:00 (35 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/recommendations.ts. Changes lines inside recommendationsFor, named by stack frames in the logs.",
+    "occurredAt": "2026-12-13T19:40:00+00:00",
+    "collectedAt": "2026-12-29T14:52:12.813734+00:00",
+    "excerpt": "diff --git a/src/recommendations.ts b/src/recommendations.ts\nindex 6bee6a3..b6aeced 100644\n--- a/src/recommendations.ts\n+++ b/src/recommendations.ts\n@@ -2,7 +2,9 @@ export interface Answer { status: number; statusText: string; items: string[] }\n export type Call = (userId: string) => Promise<Answer>;\n \n export async function recommendationsFor(call: Call, userId: string): Promise<string[]> {\n-  const answer = await call(userId);\n-  if (answer.status !== 200) return [];\n-  return answer.items;\n+  for (;;) {\n+    const answer = await call(userId);\n+    if (answer.status === 200) return answer.items;\n+    console.error(new Error(`recommendations answered ${answer.status} ${answer.statusText}`));\n+  }\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "16c635641e310f5309e5c2586edf8ae9646cfee3",
+      "parents": [
+        "48d7d5fad6cd1a61ded3ecc68db79568a9d98c49"
+      ],
+      "committedAt": "2026-12-13T19:40:00+00:00",
+      "filesChanged": [
+        "src/recommendations.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "recommendationsFor"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "cd7c368a-2231-4102-8c4b-4fa1bc222347",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from storefront-web in the 24 hours before commit 16c635641e",
+    "summary": "801 records from storefront-web exist between 2026-12-12T19:40:00+00:00 and 2026-12-13T19:40:00+00:00; 0 match the error pattern \"Error: recommendations answered <n> Service Unavailable at recommendationsFor (/srv/app/src/recommendations.ts:<n>:<n>) at process.processTicksAndRejections (node:internal/process/task_queues:<n>:<n>)\".",
+    "occurredAt": "2026-12-13T19:40:00+00:00",
+    "collectedAt": "2026-12-29T14:52:18.359304+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "16c635641e310f5309e5c2586edf8ae9646cfee3",
+      "pattern": "Error: recommendations answered <n> Service Unavailable at recommendationsFor (/srv/app/src/recommendations.ts:<n>:<n>) at process.processTicksAndRejections (node:internal/process/task_queues:<n>:<n>)",
+      "service": "storefront-web",
+      "windowEnd": "2026-12-13T19:40:00+00:00",
+      "windowStart": "2026-12-12T19:40:00+00:00",
+      "recordsInWindow": 801,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

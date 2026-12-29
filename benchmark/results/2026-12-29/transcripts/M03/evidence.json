@@ -1,0 +1,348 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "b5283e4b-8c3f-4d6f-9533-6706dbc38942",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/16bb25f8-6466-4b34-8f08-634355f2cdc0",
+    "title": "112 records from exports: \"Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: <n>,\u2026\"",
+    "summary": "112 records at level error from exports between 2026-12-24T16:59:00+00:00 and 2026-12-24T17:54:30+00:00. Message pattern: Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: <n>, Error code: AccessDenied) at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request) at Exports.ExportStore.Save(String key, String body) at Exports.ExportJob.Run(String\u2026",
+    "occurredAt": "2026-12-24T16:59:00.124+00:00",
+    "collectedAt": "2026-12-29T14:52:31.158137+00:00",
+    "excerpt": "2026-12-24T16:59:00+00:00 ERROR exports [req-000300] Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Exports.ExportStore.Save(String key, String body)\n   at Exports.ExportJob.Run(String report, DateOnly day, String body)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-24T16:59:42+00:00 ERROR exports [req-000299] Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Exports.ExportStore.Save(String key, String body)\n   at Exports.ExportJob.Run(String report, DateOnly day, String body)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-24T17:00:05+00:00 ERROR exports [req-000302] Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Exports.ExportStore.Save(String key, String body)\n   at Exports.ExportJob.Run(String report, DateOnly day, String body)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-24T17:00:06+00:00 ERROR exports [req-000301] Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Exports.ExportStore.Save(String key, String body)\n   at Exports.ExportJob.Run(String report, DateOnly day, String body)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 107 more records ...\n2026-12-24T17:54:30+00:00 ERROR exports [req-000409] Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\n   at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request)\n   at Exports.ExportStore.Save(String key, String body)\n   at Exports.ExportJob.Run(String report, DateOnly day, String body)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: <n>, Error code: AccessDenied) at Amazon.S3.AmazonS3Client.PutObjectAsync(PutObjectRequest request) at Exports.ExportStore.Save(String key, String body) at Exports.ExportJob.Run(String\u2026",
+      "service": "exports",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-24T17:54:30+00:00",
+      "firstSeen": "2026-12-24T16:59:00+00:00",
+      "recordIds": [
+        "16bb25f8-6466-4b34-8f08-634355f2cdc0",
+        "d3716f8c-7535-464a-8859-6e5950ebc69f",
+        "d45f556b-d89d-4607-82f8-c09438d20488",
+        "0687f4db-f9d6-4537-9214-92e9bc4a1102",
+        "d7a84f46-9bb3-4a97-ac4e-52db2bc656f5",
+        "19ee859d-0037-4726-8e6c-d8b6ca43f681",
+        "1077e1ba-0bfe-47d5-ae20-c5fcb88a6a2f",
+        "3d58a787-22b5-429a-adc7-ce3ddc14259d",
+        "71636d73-f5e9-47a9-9d5a-9d07a9b8aecb",
+        "5d111fbf-cbdb-44e9-b826-ce5973618c03",
+        "85645618-4d49-45d5-b482-2b6d42704a4f",
+        "92643bb4-9436-4d90-8af0-54aff89bbd2c",
+        "9840f19e-ea10-446d-994d-727a2b5fc042",
+        "ae60a870-79af-43f3-9784-e3b794a4030b",
+        "e3cd37d6-522b-4c1b-b3f9-34fd32c18e6e",
+        "065b5baf-4cd8-49cb-abd0-b6bf154af9e7",
+        "31010178-5fb7-4946-844d-420957c01b1b",
+        "1677a122-8322-4004-87df-372cb55269de",
+        "c82f3cbb-bbbf-4e85-be10-834e7ce0cd66",
+        "3a9b988d-adc5-4c4e-ac63-591a187722df"
+      ],
+      "requestIds": [
+        "req-000299",
+        "req-000300",
+        "req-000301",
+        "req-000302",
+        "req-000303",
+        "req-000304",
+        "req-000305",
+        "req-000306",
+        "req-000307",
+        "req-000308"
+      ],
+      "recordCount": 112,
+      "outsideFailure": {
+        "what": "another system refused access",
+        "quote": "Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d1575536-3c77-43f1-91ac-fa10cf1563dd",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/f03d6104-594b-4301-96e8-a53db9f3f2f0",
+    "title": "112 records from exports: \"POST /exports <n> <n>ms\"",
+    "summary": "112 records at level error from exports between 2026-12-24T16:59:00+00:00 and 2026-12-24T17:54:30+00:00. Message pattern: POST /exports <n> <n>ms",
+    "occurredAt": "2026-12-24T16:59:00.176+00:00",
+    "collectedAt": "2026-12-29T14:52:31.158137+00:00",
+    "excerpt": "2026-12-24T16:59:00+00:00 ERROR exports [req-000300] POST /exports 500 52ms\n2026-12-24T16:59:42+00:00 ERROR exports [req-000299] POST /exports 500 50ms\n2026-12-24T17:00:05+00:00 ERROR exports [req-000302] POST /exports 500 46ms\n2026-12-24T17:00:06+00:00 ERROR exports [req-000301] POST /exports 500 48ms\n... 107 more records ...\n2026-12-24T17:54:30+00:00 ERROR exports [req-000409] POST /exports 500 17ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /exports <n> <n>ms",
+      "service": "exports",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-24T17:54:30+00:00",
+      "firstSeen": "2026-12-24T16:59:00+00:00",
+      "recordIds": [
+        "f03d6104-594b-4301-96e8-a53db9f3f2f0",
+        "5fc0fb8a-e5e7-4297-bd54-2d468b2b634e",
+        "f0aaa42f-90f0-4694-b164-bd949f2a0ad6",
+        "71cee8da-80d9-4d0c-b3ca-1ec6406b375d",
+        "8158dbc0-d7d1-428c-afd0-4d3a71e5a8ce",
+        "fc15f1a2-a436-46e0-8946-4c0a82226c4b",
+        "c4f10a2f-8ffe-4729-84da-23094bbe9d1c",
+        "b0ae5c7c-45bc-48c9-a2e6-d1543cfac946",
+        "556a72d7-a604-4d0e-b7e7-5887dcb69bcf",
+        "6b22bc3b-3c2d-483f-aaf0-4583e24256b0",
+        "6ea64233-358f-4bbf-af96-043923e73102",
+        "75bb7872-1fce-40a1-99f9-c2dc892ed490",
+        "edb7aaa3-8f83-467f-abd9-f1aff91ad0c9",
+        "da2a2b35-dc5e-4d58-988d-914bc2b272b5",
+        "c00bb7bc-7d99-4c15-a226-0caa0b952e8f",
+        "7da5622f-2bb2-49d1-9249-209896609a4a",
+        "71da3de1-a1ae-41f7-a43f-7b85bd9f286a",
+        "a3891ad9-3342-4bfb-93aa-4d41bbc0911a",
+        "bdeca964-e446-4521-97ff-9494d0c564db",
+        "40daf0c0-d9d1-45c1-8039-e457646f2902"
+      ],
+      "requestIds": [
+        "req-000299",
+        "req-000300",
+        "req-000301",
+        "req-000302",
+        "req-000303",
+        "req-000304",
+        "req-000305",
+        "req-000306",
+        "req-000307",
+        "req-000308"
+      ],
+      "recordCount": 112,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "87c71ed7-570e-44a1-989c-1a8b1629ecda",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:m03@bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa:src/Exports/ExportStore.cs#L11-L11",
+    "title": "Stack frame maps to Exports.ExportStore.Save (src/Exports/ExportStore.cs:11)",
+    "summary": "Exports.ExportStore.Save is declared at src/Exports/ExportStore.cs:11. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:31.210008+00:00",
+    "excerpt": "at Exports.ExportStore.Save(String key, String body)",
+    "metadata": {
+      "rank": 0,
+      "commit": "bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Exports.ExportStore.Save is declared at src/Exports/ExportStore.cs:11.",
+        "frame": {
+          "raw": "at Exports.ExportStore.Save(String key, String body)",
+          "line": null,
+          "path": null,
+          "symbol": "Exports.ExportStore.Save",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Save",
+          "path": "src/Exports/ExportStore.cs",
+          "endLine": 11,
+          "language": "C#",
+          "container": "Exports.ExportStore",
+          "startLine": 11,
+          "qualifiedName": "Exports.ExportStore.Save"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "b5283e4b-8c3f-4d6f-9533-6706dbc38942"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "629bf78f-2196-48a7-81e2-36138a8786d2",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:m03@bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa:src/Exports/ExportStore.cs#L11-L11",
+    "title": "Source of Exports.ExportStore.Save at bbfc02d8d8",
+    "summary": "method Exports.ExportStore.Save in src/Exports/ExportStore.cs, lines 11-11.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:31.210008+00:00",
+    "excerpt": "   11      public void Save(string key, string body) => storage.Put(key, body);",
+    "metadata": {
+      "rank": 1,
+      "commit": "bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa",
+      "symbol": {
+        "kind": "method",
+        "name": "Save",
+        "path": "src/Exports/ExportStore.cs",
+        "endLine": 11,
+        "language": "C#",
+        "container": "Exports.ExportStore",
+        "startLine": 11,
+        "qualifiedName": "Exports.ExportStore.Save"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "7b2c5411-ad38-40ff-a42d-f82b96a0e393",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:m03@bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa:src/Exports/ExportStore.cs#L16-L21",
+    "title": "Stack frame maps to Exports.ExportJob.Run (src/Exports/ExportStore.cs:16)",
+    "summary": "Exports.ExportJob.Run is declared at src/Exports/ExportStore.cs:16. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:31.210008+00:00",
+    "excerpt": "at Exports.ExportJob.Run(String report, DateOnly day, String body)",
+    "metadata": {
+      "rank": 2,
+      "commit": "bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Exports.ExportJob.Run is declared at src/Exports/ExportStore.cs:16.",
+        "frame": {
+          "raw": "at Exports.ExportJob.Run(String report, DateOnly day, String body)",
+          "line": null,
+          "path": null,
+          "symbol": "Exports.ExportJob.Run",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Run",
+          "path": "src/Exports/ExportStore.cs",
+          "endLine": 21,
+          "language": "C#",
+          "container": "Exports.ExportJob",
+          "startLine": 16,
+          "qualifiedName": "Exports.ExportJob.Run"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "b5283e4b-8c3f-4d6f-9533-6706dbc38942"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f40ddeab-67ea-4832-82aa-6faa91d24f2a",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:m03@bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa:src/Exports/ExportStore.cs#L16-L21",
+    "title": "Source of Exports.ExportJob.Run at bbfc02d8d8",
+    "summary": "method Exports.ExportJob.Run in src/Exports/ExportStore.cs, lines 16-21.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:31.210008+00:00",
+    "excerpt": "   16      public string Run(string report, DateOnly day, string body)\n   17      {\n   18          var key = ExportNames.For(report, day);\n   19          store.Save(key, body);\n   20          return key;\n   21      }",
+    "metadata": {
+      "rank": 3,
+      "commit": "bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa",
+      "symbol": {
+        "kind": "method",
+        "name": "Run",
+        "path": "src/Exports/ExportStore.cs",
+        "endLine": 21,
+        "language": "C#",
+        "container": "Exports.ExportJob",
+        "startLine": 16,
+        "qualifiedName": "Exports.ExportJob.Run"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "f3282046-34cd-4b60-a418-77a5588dfad5",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:m03@bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa",
+    "title": "Commit bbfc02d8d8: Explain how exports are replaced",
+    "summary": "Committed 2026-12-24T16:10:00+00:00 (50 minutes before the incident start) by Dana Ops. Changed 1 file(s): src/Exports/ExportStore.cs.",
+    "occurredAt": "2026-12-24T16:10:00+00:00",
+    "collectedAt": "2026-12-29T14:52:31.210008+00:00",
+    "excerpt": "diff --git a/src/Exports/ExportStore.cs b/src/Exports/ExportStore.cs\nindex 55a4463..052c6b9 100644\n--- a/src/Exports/ExportStore.cs\n+++ b/src/Exports/ExportStore.cs\n@@ -7,6 +7,7 @@ public interface IObjectStorage\n \n public sealed class ExportStore(IObjectStorage storage)\n {\n+    // An existing export with the same key is replaced.\n     public void Save(string key, string body) => storage.Put(key, body);\n }\n \n",
+    "metadata": {
+      "rank": 4,
+      "author": "Dana Ops",
+      "commit": "bbfc02d8d84e0f03e68a42b317cae5fa0b4357fa",
+      "parents": [
+        "88d7ff3bfb8a39ce075eb3e4958c741c559e7c9e"
+      ],
+      "committedAt": "2026-12-24T16:10:00+00:00",
+      "filesChanged": [
+        "src/Exports/ExportStore.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b06e0c41-1f3b-43ba-ab74-de0d72108672",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:m03@88d7ff3bfb8a39ce075eb3e4958c741c559e7c9e",
+    "title": "Commit 88d7ff3bfb: Group exports by year",
+    "summary": "Committed 2026-12-24T15:20:00+00:00 (100 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Exports/ExportNames.cs.",
+    "occurredAt": "2026-12-24T15:20:00+00:00",
+    "collectedAt": "2026-12-29T14:52:31.210008+00:00",
+    "excerpt": "diff --git a/src/Exports/ExportNames.cs b/src/Exports/ExportNames.cs\nindex aadee28..eada622 100644\n--- a/src/Exports/ExportNames.cs\n+++ b/src/Exports/ExportNames.cs\n@@ -2,5 +2,5 @@ namespace Exports;\n \n public static class ExportNames\n {\n-    public static string For(string report, DateOnly day) => $\"exports/{report}-{day:yyyy-MM-dd}.csv\";\n+    public static string For(string report, DateOnly day) => $\"{day:yyyy}/{report}-{day:yyyy-MM-dd}.csv\";\n }\n",
+    "metadata": {
+      "rank": 5,
+      "author": "Lee Builder",
+      "commit": "88d7ff3bfb8a39ce075eb3e4958c741c559e7c9e",
+      "parents": [
+        "8e36507f3ff63668082aa4d9cd4f82aa7030a66e"
+      ],
+      "committedAt": "2026-12-24T15:20:00+00:00",
+      "filesChanged": [
+        "src/Exports/ExportNames.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

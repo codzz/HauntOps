@@ -1,0 +1,94 @@
+[
+  {
+    "id": "0b5bef27-d67d-46c6-acc8-98593a81e064",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: another system refused access. The log says: \"Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\".",
+    "investigativeScore": 0.3,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer) + 0.75 (Analyzer). Score = 0.30.",
+    "status": "Challenged",
+    "affectedServices": [
+      "exports"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "b5283e4b-8c3f-4d6f-9533-6706dbc38942",
+      "d1575536-3c77-43f1-91ac-fa10cf1563dd"
+    ],
+    "contradictingEvidenceIds": [
+      "7b2c5411-ad38-40ff-a42d-f82b96a0e393",
+      "87c71ed7-570e-44a1-989c-1a8b1629ecda"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "82a35669-5e4f-4ad1-97b5-3d00c736237f",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit bbfc02d8d8 (\"Explain how exports are replaced\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.6,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer) + 0.75 (Analyzer). Score = -0.60.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by bbfc02d8d8 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "f3282046-34cd-4b60-a418-77a5588dfad5"
+    ],
+    "contradictingEvidenceIds": [
+      "7b2c5411-ad38-40ff-a42d-f82b96a0e393",
+      "87c71ed7-570e-44a1-989c-1a8b1629ecda"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "57fc1564-f300-4724-b86b-3a87dcf62c5a",
+    "investigationId": "4d576356-fe99-407e-ac25-bbe39f295ecf",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 88d7ff3bfb (\"Group exports by year\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.6,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer) + 0.75 (Analyzer). Score = -0.60.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 88d7ff3bfb runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "b06e0c41-1f3b-43ba-ab74-de0d72108672"
+    ],
+    "contradictingEvidenceIds": [
+      "7b2c5411-ad38-40ff-a42d-f82b96a0e393",
+      "87c71ed7-570e-44a1-989c-1a8b1629ecda"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

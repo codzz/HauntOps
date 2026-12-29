@@ -1,0 +1,264 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "6766e4e8-0a2a-4f3d-8598-58ce650c080c",
+    "investigationId": "3054c52b-6345-4a65-9a08-b279651f47c1",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/e757e3b9-6f8f-4b10-854f-773e206c4e23",
+    "title": "168 records from photos: \"RequestTimeTooSkewed: The difference between the request time and the current time is too large. at throwDefaultError (\u2026\"",
+    "summary": "168 records at level error from photos between 2026-12-16T09:49:11+00:00 and 2026-12-16T10:44:45+00:00. Message pattern: RequestTimeTooSkewed: The difference between the request time and the current time is too large. at throwDefaultError (/srv/app/node_modules/@smithy/smithy-client/dist-cjs/index.js:<n>:<n>) at async S3Client.send (/srv/app/node_modules/@aws-sdk/client-s3/dist-cjs/index.js:<n>:<n>) at async uploadPh\u2026",
+    "occurredAt": "2026-12-16T09:49:11.226+00:00",
+    "collectedAt": "2026-12-29T14:52:32.127823+00:00",
+    "excerpt": "2026-12-16T09:49:11+00:00 ERROR photos [req-000420] RequestTimeTooSkewed: The difference between the request time and the current time is too large.\n    at throwDefaultError (/srv/app/node_modules/@smithy/smithy-client/dist-cjs/index.js:388:20)\n    at async S3Client.send (/srv/app/node_modules/@aws-sdk/client-s3/dist-cjs/index.js:142:12)\n    at async uploadPhoto (/srv/app/src/photos.ts:7:3)\n2026-12-16T09:49:23+00:00 ERROR photos [req-000419] RequestTimeTooSkewed: The difference between the request time and the current time is too large.\n    at throwDefaultError (/srv/app/node_modules/@smithy/smithy-client/dist-cjs/index.js:388:20)\n    at async S3Client.send (/srv/app/node_modules/@aws-sdk/client-s3/dist-cjs/index.js:142:12)\n    at async uploadPhoto (/srv/app/src/photos.ts:7:3)\n2026-12-16T09:49:39+00:00 ERROR photos [req-000418] RequestTimeTooSkewed: The difference between the request time and the current time is too large.\n    at throwDefaultError (/srv/app/node_modules/@smithy/smithy-client/dist-cjs/index.js:388:20)\n    at async S3Client.send (/srv/app/node_modules/@aws-sdk/client-s3/dist-cjs/index.js:142:12)\n    at async uploadPhoto (/srv/app/src/photos.ts:7:3)\n2026-12-16T09:50:20+00:00 ERROR photos [req-000421] RequestTimeTooSkewed: The difference between the request time and the current time is too large.\n    at throwDefaultError (/srv/app/node_modules/@smithy/smithy-client/dist-cjs/index.js:388:20)\n    at async S3Client.send (/srv/app/node_modules/@aws-sdk/client-s3/dist-cjs/index.js:142:12)\n    at async uploadPhoto (/srv/app/src/photos.ts:7:3)\n... 163 more records ...\n2026-12-16T10:44:45+00:00 ERROR photos [req-000583] RequestTimeTooSkewed: The difference between the request time and the current time is too large.\n    at throwDefaultError (/srv/app/node_modules/@smithy/smithy-client/dist-cjs/index.js:388:20)\n    at async S3Client.send (/srv/app/node_modules/@aws-sdk/client-s3/dist-cjs/index.js:142:12)\n    at async uploadPhoto (/srv/app/src/photos.ts:7:3)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "RequestTimeTooSkewed: The difference between the request time and the current time is too large. at throwDefaultError (/srv/app/node_modules/@smithy/smithy-client/dist-cjs/index.js:<n>:<n>) at async S3Client.send (/srv/app/node_modules/@aws-sdk/client-s3/dist-cjs/index.js:<n>:<n>) at async uploadPh\u2026",
+      "service": "photos",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-16T10:44:45+00:00",
+      "firstSeen": "2026-12-16T09:49:11+00:00",
+      "recordIds": [
+        "e757e3b9-6f8f-4b10-854f-773e206c4e23",
+        "85207dc2-9be0-4404-85e4-62673978762c",
+        "a5ce60b6-4fb9-4527-976c-606cfa72f0fd",
+        "70264c28-4300-4c48-bc65-96c4f61a54f2",
+        "a9f15fae-8657-4ff5-acea-0de3f0988a8c",
+        "bf6bce81-98d7-42a7-bf5f-b1ab6dd7be78",
+        "8f06b3ac-0dc3-45b0-95ed-1876b446671d",
+        "93313c39-ea88-4252-bf1e-bfe58e762f66",
+        "2930de15-864a-44a3-be13-ebc89e3da3a8",
+        "9fad0970-cad4-400e-80ce-c456b53eb263",
+        "85475d98-ca8a-43a1-af1b-27a695a0953a",
+        "985f273e-7bc3-4ff2-b15e-88ba3b1d14d7",
+        "2cce636d-831e-4e06-8229-8a5dd8ac3cb7",
+        "4f6cba3a-f669-47ba-8ea0-89e9a2555a57",
+        "70c670de-f3de-4b70-9033-e3f275328b84",
+        "6836c7ef-91fc-415a-a732-16de80a160b5",
+        "b231518d-af33-4cec-8fc5-953bcd25b758",
+        "f22926e5-1d63-493a-a54d-366eae26ffaf",
+        "63ffc947-1383-4e29-b022-3249a54abb27",
+        "d8a21453-820f-4ff1-a860-40a6fcb2b4c3"
+      ],
+      "requestIds": [
+        "req-000418",
+        "req-000419",
+        "req-000420",
+        "req-000421",
+        "req-000422",
+        "req-000423",
+        "req-000424",
+        "req-000425",
+        "req-000426",
+        "req-000427"
+      ],
+      "recordCount": 168,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2d2479a3-1827-45d7-919b-cfb97f5ba8b9",
+    "investigationId": "3054c52b-6345-4a65-9a08-b279651f47c1",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/f7727c69-09fd-452e-8c6e-83d32abbdd5d",
+    "title": "168 records from photos: \"POST /photos <n> <n>ms\"",
+    "summary": "168 records at level error from photos between 2026-12-16T09:49:11+00:00 and 2026-12-16T10:44:46+00:00. Message pattern: POST /photos <n> <n>ms",
+    "occurredAt": "2026-12-16T09:49:11.284+00:00",
+    "collectedAt": "2026-12-29T14:52:32.127823+00:00",
+    "excerpt": "2026-12-16T09:49:11+00:00 ERROR photos [req-000420] POST /photos 500 58ms\n2026-12-16T09:49:23+00:00 ERROR photos [req-000419] POST /photos 500 42ms\n2026-12-16T09:49:39+00:00 ERROR photos [req-000418] POST /photos 500 21ms\n2026-12-16T09:50:21+00:00 ERROR photos [req-000421] POST /photos 500 52ms\n... 163 more records ...\n2026-12-16T10:44:46+00:00 ERROR photos [req-000583] POST /photos 500 45ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /photos <n> <n>ms",
+      "service": "photos",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-16T10:44:46+00:00",
+      "firstSeen": "2026-12-16T09:49:11+00:00",
+      "recordIds": [
+        "f7727c69-09fd-452e-8c6e-83d32abbdd5d",
+        "59ce2bfd-2827-47c9-a316-941167292974",
+        "9febe961-4beb-4abe-93b0-95f4a8cd2317",
+        "0c677fd2-94a3-4be2-a592-87208f3a8e67",
+        "c9806eef-3ea3-44fa-a245-3a736672c56e",
+        "86e4e07d-8fb3-4fe9-be55-fbc40e7995e4",
+        "67e833a8-411e-474c-8174-c473c5f3f99a",
+        "c4947b21-a654-4cd8-a655-a78aec784fbe",
+        "3eedae52-d752-4007-9ea4-fcd1c5d766ba",
+        "2c804f83-b783-4eac-86ad-91e84b54fe32",
+        "8f25d3c9-86b4-4bca-ab1b-59c8891bd7d5",
+        "0fb69f8b-cb41-4b5c-9bad-f261f076cc3d",
+        "531088de-e3a2-46a9-9625-514c88a69beb",
+        "d5429c58-b81f-4320-a3b1-a8de9638e30f",
+        "2a73ece0-d329-4987-a2e0-d9c4ba82d59a",
+        "a0196d85-4ece-46b0-9d73-7c075ee14839",
+        "9eef117b-27f1-4bc6-b53a-c1683f36e354",
+        "7af9ec61-5bf9-48f8-9bcd-42cf94a0ccbe",
+        "15fcbac2-8a16-4f4f-97c1-0780c6f07f95",
+        "fa96913b-85a5-450d-aec2-9d7c35c1f984"
+      ],
+      "requestIds": [
+        "req-000418",
+        "req-000419",
+        "req-000420",
+        "req-000421",
+        "req-000422",
+        "req-000423",
+        "req-000424",
+        "req-000425",
+        "req-000426",
+        "req-000427"
+      ],
+      "recordCount": 168,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "3ce87fc7-eee6-4c1c-b13e-ef7f2c99b251",
+    "investigationId": "3054c52b-6345-4a65-9a08-b279651f47c1",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/6c1594e2-f46d-4043-8057-b26c133357db",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from photos at 2026-12-16T09:20:00+00:00.",
+    "occurredAt": "2026-12-16T09:20:00+00:00",
+    "collectedAt": "2026-12-29T14:52:32.127823+00:00",
+    "excerpt": "2026-12-16T09:20:00+00:00 INFO photos Released photos 3.4.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "6c1594e2-f46d-4043-8057-b26c133357db"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "af0b0c6f-7d47-4158-8c5a-2dc3ed31f79e",
+    "investigationId": "3054c52b-6345-4a65-9a08-b279651f47c1",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:n03@2acdde58b1e383477060443f3bf87e0e6b913096:src/photos.ts#L5-L9",
+    "title": "Stack frame maps to uploadPhoto (src/photos.ts:5)",
+    "summary": "Line 7 of src/photos.ts is inside uploadPhoto. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:32.196232+00:00",
+    "excerpt": "at async uploadPhoto (/srv/app/src/photos.ts:7:3)",
+    "metadata": {
+      "rank": 0,
+      "commit": "2acdde58b1e383477060443f3bf87e0e6b913096",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 7 of src/photos.ts is inside uploadPhoto.",
+        "frame": {
+          "raw": "at async uploadPhoto (/srv/app/src/photos.ts:7:3)",
+          "line": 7,
+          "path": "/srv/app/src/photos.ts",
+          "symbol": "uploadPhoto",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "uploadPhoto",
+          "path": "src/photos.ts",
+          "endLine": 9,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 5,
+          "qualifiedName": "uploadPhoto"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "6766e4e8-0a2a-4f3d-8598-58ce650c080c"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "54210e70-6201-42c5-8c55-ceda21a6b8e3",
+    "investigationId": "3054c52b-6345-4a65-9a08-b279651f47c1",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:n03@2acdde58b1e383477060443f3bf87e0e6b913096:src/photos.ts#L5-L9",
+    "title": "Source of uploadPhoto at 2acdde58b1",
+    "summary": "function uploadPhoto in src/photos.ts, lines 5-9.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:32.196232+00:00",
+    "excerpt": "    5  export async function uploadPhoto(store: ObjectStore, product: string, name: string, body: Uint8Array): Promise<string> {\n    6    const key = `photos/${product}/${name.toLowerCase()}`;\n    7    await store.put(key, body);\n    8    return key;\n    9  }",
+    "metadata": {
+      "rank": 1,
+      "commit": "2acdde58b1e383477060443f3bf87e0e6b913096",
+      "symbol": {
+        "kind": "function",
+        "name": "uploadPhoto",
+        "path": "src/photos.ts",
+        "endLine": 9,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 5,
+        "qualifiedName": "uploadPhoto"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "76cc4d36-da5c-423d-aeb7-c7e4398dbddb",
+    "investigationId": "3054c52b-6345-4a65-9a08-b279651f47c1",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:n03@2acdde58b1e383477060443f3bf87e0e6b913096",
+    "title": "Commit 2acdde58b1: Put photo numbers in brackets",
+    "summary": "Committed 2026-12-16T08:55:00+00:00 (55 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/captions.ts.",
+    "occurredAt": "2026-12-16T08:55:00+00:00",
+    "collectedAt": "2026-12-29T14:52:32.196232+00:00",
+    "excerpt": "diff --git a/src/captions.ts b/src/captions.ts\nindex a977a46..f8b5bb0 100644\n--- a/src/captions.ts\n+++ b/src/captions.ts\n@@ -1,3 +1,3 @@\n export function caption(product: string, index: number): string {\n-  return `${product} photo ${index}`;\n+  return `${product} (photo ${index})`;\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "2acdde58b1e383477060443f3bf87e0e6b913096",
+      "parents": [
+        "7a5c8e3b9531b95c18ee86547954c2f42c619381"
+      ],
+      "committedAt": "2026-12-16T08:55:00+00:00",
+      "filesChanged": [
+        "src/captions.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

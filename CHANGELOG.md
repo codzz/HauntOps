@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **More outside failures are named.** An investigation now also recognises refused access, reached limits, cluster servers that cannot accept a request, database copies that are behind and web pages in place of data. Errors that were logged long before the incident no longer hide a new failure, and without any errors a repeated warning can name the cause. See docs/hypotheses.md.
+- **A third benchmark set.** 12 new incidents, frozen before the rules changed. HauntOps named the outside cause in 1 of 8, so the broader rules help little with failures they do not list. All 7 misses of the second set are now found, but the rules were written from them. See docs/benchmark.md.
+
 ## 0.7.0 (2026-12-29)
 
 - **Edit messages before they are sent.** The person who proposed a Jira issue or Slack message, or an owner, can change its text while it waits. The original is kept, each edit clears the approvals already given, and an approval is refused if the text changed after the page was opened. API clients must send `version` to approve an edited action. Includes a database migration, applied when the API starts. See docs/approvals.md.

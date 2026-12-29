@@ -1,0 +1,237 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "4ed279ed-ef9e-43c1-ab0a-da336570b2bf",
+    "investigationId": "a484172d-c196-4a39-98e0-b355415cf848",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/0aeeb816-5f0b-4d8b-a4b4-c48caeb5694f",
+    "title": "156 records from orders-web: \"KafkaJSProtocolError: This server is not the leader for that topic-partition at createErrorFromCode (/srv/app/node_modu\u2026\"",
+    "summary": "156 records at level error from orders-web between 2026-12-03T13:04:53+00:00 and 2026-12-03T13:59:59+00:00. Message pattern: KafkaJSProtocolError: This server is not the leader for that topic-partition at createErrorFromCode (/srv/app/node_modules/kafkajs/src/protocol/error.js:<n>:<n>) at Object.parse (/srv/app/node_modules/kafkajs/src/protocol/requests/produce/v3/response.js:<n>:<n>) at Connection.send (/srv/app/node_mo\u2026",
+    "occurredAt": "2026-12-03T13:04:53.159+00:00",
+    "collectedAt": "2026-12-29T14:52:57.72693+00:00",
+    "excerpt": "2026-12-03T13:04:53+00:00 ERROR orders-web [req-000498] KafkaJSProtocolError: This server is not the leader for that topic-partition\n    at createErrorFromCode (/srv/app/node_modules/kafkajs/src/protocol/error.js:581:10)\n    at Object.parse (/srv/app/node_modules/kafkajs/src/protocol/requests/produce/v3/response.js:47:11)\n    at Connection.send (/srv/app/node_modules/kafkajs/src/network/connection.js:433:35)\n    at async publishOrder (/srv/app/src/publisher.ts:5:3)\n2026-12-03T13:04:53+00:00 ERROR orders-web [req-000500] KafkaJSProtocolError: This server is not the leader for that topic-partition\n    at createErrorFromCode (/srv/app/node_modules/kafkajs/src/protocol/error.js:581:10)\n    at Object.parse (/srv/app/node_modules/kafkajs/src/protocol/requests/produce/v3/response.js:47:11)\n    at Connection.send (/srv/app/node_modules/kafkajs/src/network/connection.js:433:35)\n    at async publishOrder (/srv/app/src/publisher.ts:5:3)\n2026-12-03T13:04:59+00:00 ERROR orders-web [req-000499] KafkaJSProtocolError: This server is not the leader for that topic-partition\n    at createErrorFromCode (/srv/app/node_modules/kafkajs/src/protocol/error.js:581:10)\n    at Object.parse (/srv/app/node_modules/kafkajs/src/protocol/requests/produce/v3/response.js:47:11)\n    at Connection.send (/srv/app/node_modules/kafkajs/src/network/connection.js:433:35)\n    at async publishOrder (/srv/app/src/publisher.ts:5:3)\n2026-12-03T13:05:20+00:00 ERROR orders-web [req-000503] KafkaJSProtocolError: This server is not the leader for that topic-partition\n    at createErrorFromCode (/srv/app/node_modules/kafkajs/src/protocol/error.js:581:10)\n    at Object.parse (/srv/app/node_modules/kafkajs/src/protocol/requests/produce/v3/response.js:47:11)\n    at Connection.send (/srv/app/node_modules/kafkajs/src/network/connection.js:433:35)\n    at async publishOrder (/srv/app/src/publisher.ts:5:3)\n... 151 more records ...\n2026-12-03T13:59:59+00:00 ERROR orders-web [req-000718] KafkaJSProtocolError: This server is not the leader for that topic-partition\n    at createErrorFromCode (/srv/app/node_modules/kafkajs/src/protocol/error.js:581:10)\n    at Object.parse (/srv/app/node_modules/kafkajs/src/protocol/requests/produce/v3/response.js:47:11)\n    at Connection.send (/srv/app/node_modules/kafkajs/src/network/connection.js:433:35)\n    at async publishOrder (/srv/app/src/publisher.ts:5:3)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "KafkaJSProtocolError: This server is not the leader for that topic-partition at createErrorFromCode (/srv/app/node_modules/kafkajs/src/protocol/error.js:<n>:<n>) at Object.parse (/srv/app/node_modules/kafkajs/src/protocol/requests/produce/v3/response.js:<n>:<n>) at Connection.send (/srv/app/node_mo\u2026",
+      "service": "orders-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-03T13:59:59+00:00",
+      "firstSeen": "2026-12-03T13:04:53+00:00",
+      "recordIds": [
+        "0aeeb816-5f0b-4d8b-a4b4-c48caeb5694f",
+        "1afd1613-9266-402e-b041-cc8c4b208605",
+        "a4bce485-52ac-40bc-94f1-20517e348715",
+        "26b2b6f9-f61c-4992-9346-f4c96ddc89fe",
+        "7e205af9-91d4-4c1e-9c89-37fc385d6c0f",
+        "b810d912-d09c-497e-854d-3c9881142aee",
+        "bb097e10-b268-4304-9e95-7609b4f37c1e",
+        "a523aed0-a272-413f-8d09-580dc60b57e6",
+        "0f334137-5e08-47f5-acd4-cae910d36b39",
+        "01d04a81-8684-4a18-a361-694e123403a1",
+        "00475e20-9d0b-4507-996d-5985a6e2bdbb",
+        "13910bb4-7397-4c8d-bcbe-649ad95256c0",
+        "dbbcc398-8743-4ca8-8e75-6eb895cbf9f5",
+        "f8225872-82fe-42cd-8943-9a01afea1d3a",
+        "8702135b-570e-4645-a85f-465dd6619ab3",
+        "af163ca4-30ee-4b24-9e36-a70ec3ec0972",
+        "c88fec1d-fdde-450f-9908-2fcf5e8c3828",
+        "47b63828-0cd0-4fe5-ba8b-bf13a48b10bb",
+        "e2613928-2d19-4421-bb92-395866933952",
+        "ea1a4255-da36-4ea7-9816-e9d49d393ee2"
+      ],
+      "requestIds": [
+        "req-000498",
+        "req-000499",
+        "req-000500",
+        "req-000502",
+        "req-000503",
+        "req-000504",
+        "req-000505",
+        "req-000506",
+        "req-000508",
+        "req-000509"
+      ],
+      "recordCount": 156,
+      "outsideFailure": {
+        "what": "a server in a cluster could not accept the request",
+        "quote": "KafkaJSProtocolError: This server is not the leader for that topic-partition"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "428ec538-6ba3-4c28-919a-bc79226ba6ed",
+    "investigationId": "a484172d-c196-4a39-98e0-b355415cf848",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/f0b49600-7c38-4742-8207-a0e1d5075176",
+    "title": "156 records from orders-web: \"POST /orders <n> <n>ms\"",
+    "summary": "156 records at level error from orders-web between 2026-12-03T13:04:53+00:00 and 2026-12-03T13:59:59+00:00. Message pattern: POST /orders <n> <n>ms",
+    "occurredAt": "2026-12-03T13:04:53.198+00:00",
+    "collectedAt": "2026-12-29T14:52:57.72693+00:00",
+    "excerpt": "2026-12-03T13:04:53+00:00 ERROR orders-web [req-000498] POST /orders 500 39ms\n2026-12-03T13:04:53+00:00 ERROR orders-web [req-000500] POST /orders 500 31ms\n2026-12-03T13:04:59+00:00 ERROR orders-web [req-000499] POST /orders 500 52ms\n2026-12-03T13:05:20+00:00 ERROR orders-web [req-000503] POST /orders 500 59ms\n... 151 more records ...\n2026-12-03T13:59:59+00:00 ERROR orders-web [req-000718] POST /orders 500 32ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /orders <n> <n>ms",
+      "service": "orders-web",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-03T13:59:59+00:00",
+      "firstSeen": "2026-12-03T13:04:53+00:00",
+      "recordIds": [
+        "f0b49600-7c38-4742-8207-a0e1d5075176",
+        "84cf4e8e-9515-4b97-97a7-6a42eb8dc5f0",
+        "2459c597-157d-4ceb-97f1-d7067161a7c8",
+        "6f223b1f-f774-4028-86cc-12040dac6829",
+        "b1a9202f-e9fc-4a51-8464-75191e3a5d60",
+        "983b3718-7745-4b8a-b853-34bd2a71e027",
+        "535aae76-6544-486a-8446-bc18b4a1f6ca",
+        "ea406733-2079-4c0c-a492-99dcc683dddd",
+        "50b2fa15-6137-4fc5-927d-9ad94c83c830",
+        "22fde781-07e5-46bc-b75b-09753d246bef",
+        "d2fc042f-f132-4859-9e7f-0aa6b3026f80",
+        "a4325f79-8c05-4f5e-b2bf-1f80ac8b266d",
+        "ac3def94-120a-435d-94fe-9a8b432396f5",
+        "4154e5e3-ac2b-4224-8b9d-f832ced84168",
+        "998f3ea9-5ff7-4815-ae58-c2afcb2ba87a",
+        "31ff2038-4108-4c8e-91e5-6f728769b3a4",
+        "89a6a9e6-f8dc-4f4a-9e4d-f119c2a91c4d",
+        "7d8741f8-f720-422f-9205-01c5851f3586",
+        "6ee23b18-1880-4237-a5ae-c25eb1e77d7f",
+        "eb023621-8373-495a-b302-41db486ad1fe"
+      ],
+      "requestIds": [
+        "req-000498",
+        "req-000499",
+        "req-000500",
+        "req-000502",
+        "req-000503",
+        "req-000504",
+        "req-000505",
+        "req-000506",
+        "req-000508",
+        "req-000509"
+      ],
+      "recordCount": 156,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "43ef8965-7bea-4262-8399-bb4a09f1ca75",
+    "investigationId": "a484172d-c196-4a39-98e0-b355415cf848",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/a05bb5bd-95d0-4fc5-8101-2e78a6ec3642",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from orders-web at 2026-12-03T12:45:00+00:00.",
+    "occurredAt": "2026-12-03T12:45:00+00:00",
+    "collectedAt": "2026-12-29T14:52:57.72693+00:00",
+    "excerpt": "2026-12-03T12:45:00+00:00 INFO orders-web Released orders-web 5.2.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "a05bb5bd-95d0-4fc5-8101-2e78a6ec3642"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "98b78d55-8636-4a30-b32e-72a1151d89c5",
+    "investigationId": "a484172d-c196-4a39-98e0-b355415cf848",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:o03@d91202536b0aea7a3c28b6eeefdd784c90da42c0:src/publisher.ts#L3-L6",
+    "title": "Stack frame maps to publishOrder (src/publisher.ts:3)",
+    "summary": "Line 5 of src/publisher.ts is inside publishOrder. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:57.769782+00:00",
+    "excerpt": "at async publishOrder (/srv/app/src/publisher.ts:5:3)",
+    "metadata": {
+      "rank": 0,
+      "commit": "d91202536b0aea7a3c28b6eeefdd784c90da42c0",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 5 of src/publisher.ts is inside publishOrder.",
+        "frame": {
+          "raw": "at async publishOrder (/srv/app/src/publisher.ts:5:3)",
+          "line": 5,
+          "path": "/srv/app/src/publisher.ts",
+          "symbol": "publishOrder",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "publishOrder",
+          "path": "src/publisher.ts",
+          "endLine": 6,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 3,
+          "qualifiedName": "publishOrder"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "4ed279ed-ef9e-43c1-ab0a-da336570b2bf"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "db953382-2c32-49bf-b499-8dd0e3a9bc6b",
+    "investigationId": "a484172d-c196-4a39-98e0-b355415cf848",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:o03@d91202536b0aea7a3c28b6eeefdd784c90da42c0:src/publisher.ts#L3-L6",
+    "title": "Source of publishOrder at d91202536b",
+    "summary": "function publishOrder in src/publisher.ts, lines 3-6.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:57.769782+00:00",
+    "excerpt": "    3  export async function publishOrder(producer: Producer, orderId: string, total: number): Promise<void> {\n    4    const body = JSON.stringify({ orderId, total });\n    5    await producer.send(\"orders\", body);\n    6  }",
+    "metadata": {
+      "rank": 1,
+      "commit": "d91202536b0aea7a3c28b6eeefdd784c90da42c0",
+      "symbol": {
+        "kind": "function",
+        "name": "publishOrder",
+        "path": "src/publisher.ts",
+        "endLine": 6,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 3,
+        "qualifiedName": "publishOrder"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

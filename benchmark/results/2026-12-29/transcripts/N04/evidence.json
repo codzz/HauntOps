@@ -1,0 +1,298 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "6be8bce9-8ed9-41f8-b132-eecd7f232e47",
+    "investigationId": "0463a961-35ec-495d-b522-8c400f7e4427",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/4a2b5718-4f56-41e8-a4fe-ebbac1213687",
+    "title": "153 records from order-notes: \"Saving a note failed Traceback (most recent call last): File <str>, line <n>, in add_note cursor.execute(\"INSERT psycop\u2026\"",
+    "summary": "153 records at level error from order-notes between 2026-12-17T11:29:00+00:00 and 2026-12-17T12:19:34+00:00. Message pattern: Saving a note failed Traceback (most recent call last): File <str>, line <n>, in add_note cursor.execute(\"INSERT psycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction",
+    "occurredAt": "2026-12-17T11:29:00.353+00:00",
+    "collectedAt": "2026-12-29T14:52:32.382938+00:00",
+    "excerpt": "2026-12-17T11:29:00+00:00 ERROR order-notes [req-001344] Saving a note failed\nTraceback (most recent call last):\n  File \"/srv/app/ordernotes/notes.py\", line 3, in add_note\n    cursor.execute(\"INSERT\npsycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction\n2026-12-17T11:29:51+00:00 ERROR order-notes [req-001343] Saving a note failed\nTraceback (most recent call last):\n  File \"/srv/app/ordernotes/notes.py\", line 3, in add_note\n    cursor.execute(\"INSERT\npsycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction\n2026-12-17T11:29:55+00:00 ERROR order-notes [req-001342] Saving a note failed\nTraceback (most recent call last):\n  File \"/srv/app/ordernotes/notes.py\", line 3, in add_note\n    cursor.execute(\"INSERT\npsycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction\n2026-12-17T11:30:04+00:00 ERROR order-notes [req-001351] Saving a note failed\nTraceback (most recent call last):\n  File \"/srv/app/ordernotes/notes.py\", line 3, in add_note\n    cursor.execute(\"INSERT\npsycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction\n... 148 more records ...\n2026-12-17T12:19:34+00:00 ERROR order-notes [req-001793] Saving a note failed\nTraceback (most recent call last):\n  File \"/srv/app/ordernotes/notes.py\", line 3, in add_note\n    cursor.execute(\"INSERT\npsycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Saving a note failed Traceback (most recent call last): File <str>, line <n>, in add_note cursor.execute(\"INSERT psycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction",
+      "service": "order-notes",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-17T12:19:34+00:00",
+      "firstSeen": "2026-12-17T11:29:00+00:00",
+      "recordIds": [
+        "4a2b5718-4f56-41e8-a4fe-ebbac1213687",
+        "01949be1-1458-4260-b8fd-7a380cff51ed",
+        "fcfae036-c8bc-4882-b44c-c85c56abfe3a",
+        "13acc115-fe04-4bc3-8602-2d42fb913f85",
+        "e652e555-383e-428f-89ad-e68261d7daa3",
+        "87998398-b791-469a-81d3-1693fc38f512",
+        "41311f1f-46d9-421d-b17f-36f3dd955273",
+        "2c2014ea-d792-40fa-9949-d5d8f3ebfab9",
+        "01a28062-8933-44b5-acb5-0a9b782a3c6b",
+        "50332ba6-48bf-44ec-8ef4-c8d36ba9c0ac",
+        "6a573ad4-6be1-42c5-ac58-514da96eb435",
+        "fb62c3d0-4ba4-435c-a513-bd58b160db02",
+        "4ccb085a-766e-4f11-a7eb-3e876755d982",
+        "229dea5a-11dd-47e2-b342-a923ebbc7b7a",
+        "7540262e-a3b4-4262-90f9-c3337d534509",
+        "c8e3103e-d5bb-481b-8cb9-18514205e2a3",
+        "a32f7480-0b52-49e6-aef1-7bf64ed37090",
+        "484005af-875b-4d6b-b6ed-e711d9372c35",
+        "1c286869-84fd-46c0-9c49-17bcf7e1636b",
+        "16264d15-f67e-4a7b-9222-af95d67f9e56"
+      ],
+      "requestIds": [
+        "req-001342",
+        "req-001343",
+        "req-001344",
+        "req-001351",
+        "req-001352",
+        "req-001353",
+        "req-001360",
+        "req-001361",
+        "req-001362",
+        "req-001369"
+      ],
+      "recordCount": 153,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "22464a05-4ee1-40ab-8b20-876e12e19b4f",
+    "investigationId": "0463a961-35ec-495d-b522-8c400f7e4427",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/8d67aa9d-5113-426c-9289-688c08367a96",
+    "title": "153 records from order-notes: \"POST /notes <n> <n>ms\"",
+    "summary": "153 records at level error from order-notes between 2026-12-17T11:29:00+00:00 and 2026-12-17T12:19:34+00:00. Message pattern: POST /notes <n> <n>ms",
+    "occurredAt": "2026-12-17T11:29:00.372+00:00",
+    "collectedAt": "2026-12-29T14:52:32.382938+00:00",
+    "excerpt": "2026-12-17T11:29:00+00:00 ERROR order-notes [req-001344] POST /notes 500 19ms\n2026-12-17T11:29:51+00:00 ERROR order-notes [req-001343] POST /notes 500 19ms\n2026-12-17T11:29:55+00:00 ERROR order-notes [req-001342] POST /notes 500 46ms\n2026-12-17T11:30:04+00:00 ERROR order-notes [req-001351] POST /notes 500 29ms\n... 148 more records ...\n2026-12-17T12:19:34+00:00 ERROR order-notes [req-001793] POST /notes 500 47ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /notes <n> <n>ms",
+      "service": "order-notes",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-17T12:19:34+00:00",
+      "firstSeen": "2026-12-17T11:29:00+00:00",
+      "recordIds": [
+        "8d67aa9d-5113-426c-9289-688c08367a96",
+        "f7a0ce9c-6c69-4ac8-91f9-907ed3a69bcc",
+        "27666c09-7137-47a7-8fbb-c77493ee0cad",
+        "58985d11-99d1-40ed-9826-1806f42e7fea",
+        "6f8c84aa-3456-4318-a85e-1cec02c67cab",
+        "65370635-7c07-4da8-acbb-8a3b65c51c4d",
+        "22cfbb45-11db-4cd5-b434-f0a6d629fe61",
+        "4b739957-f9aa-450e-b60b-f6a1f7f617a4",
+        "9f60a79c-3de7-4daf-b972-b3f244a52258",
+        "2852f39e-8997-48ca-a7ca-1e1fff61bded",
+        "a37054c1-364c-472e-bc69-70d8b7745db6",
+        "16b10622-27c3-4c8d-b952-71ea7a9d0499",
+        "adc09022-0fa7-44d8-9a21-1bb5b47024c4",
+        "a9c2431d-7878-4a8e-8cae-4ce7e907fcd5",
+        "60acded6-8de1-4111-b53d-a0a58fa6c502",
+        "2ccabbdb-8b0c-4ffb-bf74-938b6f4228a7",
+        "a3b7c67d-4e5c-47a8-8ec0-5751c19e6a3d",
+        "950f0aab-daa8-4ac6-9b2e-f523c065aed9",
+        "e3bd4c56-8d6f-44b8-9a0c-96739f7803ff",
+        "4f1c6f03-d771-4ef7-b2e6-ad0d56a106da"
+      ],
+      "requestIds": [
+        "req-001342",
+        "req-001343",
+        "req-001344",
+        "req-001351",
+        "req-001352",
+        "req-001353",
+        "req-001360",
+        "req-001361",
+        "req-001362",
+        "req-001369"
+      ],
+      "recordCount": 153,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "81033c48-a9dd-4328-825b-f5efbb25e5ad",
+    "investigationId": "0463a961-35ec-495d-b522-8c400f7e4427",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:n04@2cf730e37c3f20b60e508201bd4577b1c4298779:ordernotes/notes.py#L1-L4",
+    "title": "Stack frame maps to ordernotes.notes.add_note (ordernotes/notes.py:1)",
+    "summary": "Line 3 of ordernotes/notes.py is inside ordernotes.notes.add_note. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:32.460816+00:00",
+    "excerpt": "File \"/srv/app/ordernotes/notes.py\", line 3, in add_note",
+    "metadata": {
+      "rank": 0,
+      "commit": "2cf730e37c3f20b60e508201bd4577b1c4298779",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 3 of ordernotes/notes.py is inside ordernotes.notes.add_note.",
+        "frame": {
+          "raw": "File \"/srv/app/ordernotes/notes.py\", line 3, in add_note",
+          "line": 3,
+          "path": "/srv/app/ordernotes/notes.py",
+          "symbol": "add_note",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "add_note",
+          "path": "ordernotes/notes.py",
+          "endLine": 4,
+          "language": "Python",
+          "container": "ordernotes.notes",
+          "startLine": 1,
+          "qualifiedName": "ordernotes.notes.add_note"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "6be8bce9-8ed9-41f8-b132-eecd7f232e47"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2c7a8427-f79c-4425-85e7-cf78e569031c",
+    "investigationId": "0463a961-35ec-495d-b522-8c400f7e4427",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:n04@2cf730e37c3f20b60e508201bd4577b1c4298779:ordernotes/notes.py#L1-L4",
+    "title": "Source of ordernotes.notes.add_note at 2cf730e37c",
+    "summary": "function ordernotes.notes.add_note in ordernotes/notes.py, lines 1-4.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:32.460816+00:00",
+    "excerpt": "    1  def add_note(connection, order_id: str, text: str, author: str = \"\") -> None:\n    2      with connection.cursor() as cursor:\n    3          cursor.execute(\"INSERT INTO order_notes (order_id, text, author) VALUES (%s, %s, %s)\", (order_id, text, author))\n    4      connection.commit()",
+    "metadata": {
+      "rank": 1,
+      "commit": "2cf730e37c3f20b60e508201bd4577b1c4298779",
+      "symbol": {
+        "kind": "function",
+        "name": "add_note",
+        "path": "ordernotes/notes.py",
+        "endLine": 4,
+        "language": "Python",
+        "container": "ordernotes.notes",
+        "startLine": 1,
+        "qualifiedName": "ordernotes.notes.add_note"
+      },
+      "changedBy": [
+        "2cf730e37c3f20b60e508201bd4577b1c4298779"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2f451344-b320-430d-bd05-402e38847313",
+    "investigationId": "0463a961-35ec-495d-b522-8c400f7e4427",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:n04@2cf730e37c3f20b60e508201bd4577b1c4298779",
+    "title": "Commit 2cf730e37c: Record who wrote a note",
+    "summary": "Committed 2026-12-17T10:05:00+00:00 (85 minutes before the incident start) by Lee Builder. Changed 2 file(s): migrations/002_author.sql, ordernotes/notes.py. Changes lines inside ordernotes.notes.add_note, named by stack frames in the logs.",
+    "occurredAt": "2026-12-17T10:05:00+00:00",
+    "collectedAt": "2026-12-29T14:52:32.460816+00:00",
+    "excerpt": "diff --git a/ordernotes/notes.py b/ordernotes/notes.py\nindex a2c5fec..ddb30fe 100644\n--- a/ordernotes/notes.py\n+++ b/ordernotes/notes.py\n@@ -1,6 +1,6 @@\n-def add_note(connection, order_id: str, text: str) -> None:\n+def add_note(connection, order_id: str, text: str, author: str = \"\") -> None:\n     with connection.cursor() as cursor:\n-        cursor.execute(\"INSERT INTO order_notes (order_id, text) VALUES (%s, %s)\", (order_id, text))\n+        cursor.execute(\"INSERT INTO order_notes (order_id, text, author) VALUES (%s, %s, %s)\", (order_id, text, author))\n     connection.commit()\n \n \n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "2cf730e37c3f20b60e508201bd4577b1c4298779",
+      "parents": [
+        "ac705813970138cd436e48a6f7667030d1389036"
+      ],
+      "committedAt": "2026-12-17T10:05:00+00:00",
+      "filesChanged": [
+        "migrations/002_author.sql",
+        "ordernotes/notes.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "ordernotes.notes.add_note"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d15be890-8a32-4be6-a59a-966f62c8c5a0",
+    "investigationId": "0463a961-35ec-495d-b522-8c400f7e4427",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/dcf880b7-65b3-4816-bcd9-09d8454fc9e5",
+    "title": "Tests pass at 2cf730e37c and at its parent",
+    "summary": "pytest on the repository root. Suspect 2cf730e37c: 1 passed, 0 failed, 0 skipped. Parent ac70581397: 1 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:38.496999+00:00",
+    "excerpt": ".                                                                        [100%]\n1 passed in 0.01s\n",
+    "metadata": {
+      "plan": "pytest detected in pyproject.toml (dependency pytest)",
+      "rank": 0,
+      "runner": "pytest",
+      "target": "",
+      "outcome": "both_pass",
+      "testRunIds": [
+        "dcf880b7-65b3-4816-bcd9-09d8454fc9e5",
+        "221bd3c1-a0e8-47c8-beba-65ebf32d0349"
+      ],
+      "newlyFailing": [],
+      "parentCommit": "ac705813970138cd436e48a6f7667030d1389036",
+      "suspectCommit": "2cf730e37c3f20b60e508201bd4577b1c4298779",
+      "failedAtSuspect": []
+    },
+    "reliability": 0.7,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2ecb84c2-b65a-4030-b5af-7f9dc43aeaff",
+    "investigationId": "0463a961-35ec-495d-b522-8c400f7e4427",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from order-notes in the 24 hours before commit 2cf730e37c",
+    "summary": "585 records from order-notes exist between 2026-12-16T10:05:00+00:00 and 2026-12-17T10:05:00+00:00; 0 match the error pattern \"Saving a note failed Traceback (most recent call last): File <str>, line <n>, in add_note cursor.execute(\"INSERT psycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction\".",
+    "occurredAt": "2026-12-17T10:05:00+00:00",
+    "collectedAt": "2026-12-29T14:52:38.509447+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "2cf730e37c3f20b60e508201bd4577b1c4298779",
+      "pattern": "Saving a note failed Traceback (most recent call last): File <str>, line <n>, in add_note cursor.execute(\"INSERT psycopg.errors.ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction",
+      "service": "order-notes",
+      "windowEnd": "2026-12-17T10:05:00+00:00",
+      "windowStart": "2026-12-16T10:05:00+00:00",
+      "recordsInWindow": 585,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

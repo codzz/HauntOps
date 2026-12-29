@@ -1,0 +1,29 @@
+[
+  {
+    "id": "8852ba8d-a52f-4c50-8c4d-3257a15614da",
+    "investigationId": "88b37942-28b7-4aa3-afd9-3375cd92e93e",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit a8c97f7746 (\"Explain the order message\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by a8c97f7746 runs in the failing requests."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "f23d4aab-3bfe-4621-9b5f-ed7c14ea79f7"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

@@ -1,0 +1,64 @@
+[
+  {
+    "id": "7e7919c1-ac1c-41f3-bd25-568aedac03c1",
+    "investigationId": "0e35acbd-8675-4b42-819e-ec4aa8ac9c46",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 3efe78af70 changed priceimport.prices.import_prices, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 2.65,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log). Contradicting: 0. Score = 2.65.",
+    "status": "Proposed",
+    "affectedServices": [
+      "price-import"
+    ],
+    "verificationPlan": [
+      "Review the diff of 3efe78af70 for priceimport.prices.import_prices.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure."
+    ],
+    "missingEvidence": [
+      "Logs from price-import before the commit, to check whether the error already occurred.",
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "931c1ad6-be4c-4633-9e72-8baafba2fb03",
+      "bd676f35-faf0-48b3-bbbf-965e10b72d31",
+      "a6937883-3291-4b95-9fa3-9d0438b8b7bc"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "f2a630e1-1ce1-4e86-8e70-fa53f4ce500b",
+    "investigationId": "0e35acbd-8675-4b42-819e-ec4aa8ac9c46",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": -0.85,
+    "scoreRationale": "Supporting: 0. Contradicting: 0.85 (Analyzer). Score = -0.85.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Every error group with stack frames is explained by repository code.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [],
+    "contradictingEvidenceIds": [
+      "bd676f35-faf0-48b3-bbbf-965e10b72d31"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

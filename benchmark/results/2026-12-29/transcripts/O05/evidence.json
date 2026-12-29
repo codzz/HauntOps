@@ -1,0 +1,88 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "7bd77451-01c5-4a75-a956-84ea40396e41",
+    "investigationId": "a9002278-84db-41ae-8dc0-e0be95a1754c",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/7f2c4a1d-63b6-453a-b8bb-d41eb74c0981",
+    "title": "48 records from shop: \"Read replica is <n> seconds behind the primary\"",
+    "summary": "48 records at level warn from shop between 2026-12-05T18:08:00+00:00 and 2026-12-05T18:55:00+00:00. Message pattern: Read replica is <n> seconds behind the primary",
+    "occurredAt": "2026-12-05T18:08:00+00:00",
+    "collectedAt": "2026-12-29T14:52:58.007372+00:00",
+    "excerpt": "2026-12-05T18:08:00+00:00 WARN shop Read replica is 90 seconds behind the primary\n2026-12-05T18:09:00+00:00 WARN shop Read replica is 90 seconds behind the primary\n2026-12-05T18:10:00+00:00 WARN shop Read replica is 90 seconds behind the primary\n2026-12-05T18:11:00+00:00 WARN shop Read replica is 90 seconds behind the primary\n... 43 more records ...\n2026-12-05T18:55:00+00:00 WARN shop Read replica is 90 seconds behind the primary",
+    "metadata": {
+      "kind": "warning_group",
+      "rank": 0,
+      "pattern": "Read replica is <n> seconds behind the primary",
+      "service": "shop",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-05T18:55:00+00:00",
+      "firstSeen": "2026-12-05T18:08:00+00:00",
+      "recordIds": [
+        "7f2c4a1d-63b6-453a-b8bb-d41eb74c0981",
+        "5c917269-8654-417e-8cb3-f566ddfb7a6e",
+        "54770696-fe04-4bfa-9c42-8577fdfff6ac",
+        "0989f4e3-fcfa-4999-8b33-8ef966445c6b",
+        "fc321208-ba17-4cf5-bb81-5a5d81c2c7dc",
+        "cd3b7579-a8e0-4101-a1a3-b2deef8685be",
+        "7b77c156-1401-43fe-a8da-bdacbe095d93",
+        "80695a01-f687-4cf1-b9c3-73b2aa67a016",
+        "e738864f-f4b8-4bd6-baa6-c8f421ac748b",
+        "8a05182f-4b67-4f60-a633-ea07f3fadb06",
+        "416003fe-bc61-40d9-af11-810681f54cd3",
+        "4f76c275-9bdf-4a90-8361-17e51796224b",
+        "3e1b78b6-1e97-4ca9-b86c-91eb5d95d22c",
+        "713e0358-5e2c-427f-8ae4-0b66a36819dd",
+        "97d0e03c-5b8b-4ef5-be1f-24ca0fd59679",
+        "64e97273-d599-4016-9fb8-aeb0999ffcf5",
+        "3c53f63f-aa60-4fde-ac16-88848367fa69",
+        "fa168b07-2608-45e4-b10b-567eca9be9fb",
+        "3fa60ca3-e46a-4322-8265-254523a56fe4",
+        "178241fe-b459-4f15-a42e-f622afcdd078"
+      ],
+      "recordCount": 48,
+      "outsideFailure": {
+        "what": "a database copy was behind the original",
+        "quote": "Read replica is 90 seconds behind the primary"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.7,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4604f129-c9c5-4b6e-b91b-7bcb4d31d9d9",
+    "investigationId": "a9002278-84db-41ae-8dc0-e0be95a1754c",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:o05@5d81f5c6a024d98969153203bf01a824cde93482",
+    "title": "Commit 5d81f5c6a0: Show the total on the order page",
+    "summary": "Committed 2026-12-05T16:50:00+00:00 (80 minutes before the incident start) by Lee Builder. Changed 1 file(s): shop/pages.py.",
+    "occurredAt": "2026-12-05T16:50:00+00:00",
+    "collectedAt": "2026-12-29T14:52:58.046923+00:00",
+    "excerpt": "diff --git a/shop/pages.py b/shop/pages.py\nindex 35b4157..990da86 100644\n--- a/shop/pages.py\n+++ b/shop/pages.py\n@@ -1,2 +1,2 @@\n def order_page(order: dict) -> dict:\n-    return {\"id\": order[\"id\"], \"lines\": len(order[\"lines\"])}\n+    return {\"id\": order[\"id\"], \"lines\": len(order[\"lines\"]), \"total\": order.get(\"total\", 0)}\n",
+    "metadata": {
+      "rank": 0,
+      "author": "Lee Builder",
+      "commit": "5d81f5c6a024d98969153203bf01a824cde93482",
+      "parents": [
+        "bf8f3965db745d39932335da002b72a17798c59f"
+      ],
+      "committedAt": "2026-12-05T16:50:00+00:00",
+      "filesChanged": [
+        "shop/pages.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

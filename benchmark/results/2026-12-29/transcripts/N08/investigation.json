@@ -1,0 +1,13 @@
+{
+  "id": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+  "projectId": "77d53e91-baaa-42e8-8043-6d6313e88784",
+  "incidentId": "dd7aa1fb-ea23-497d-a8ae-d9525db3507a",
+  "status": "Completed",
+  "modelOrigin": "Recorded",
+  "createdAt": "2026-12-29T14:50:43.041841+00:00",
+  "completedAt": "2026-12-29T14:52:50.874102+00:00",
+  "jobStatus": "Succeeded",
+  "jobAttempts": 1,
+  "jobMaxAttempts": 3,
+  "jobLastError": null
+}

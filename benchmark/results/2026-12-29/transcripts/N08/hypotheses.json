@@ -1,0 +1,63 @@
+[
+  {
+    "id": "7bbacd32-a317-4b20-a745-12cdf810bb0b",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a network connection was refused. The log says: \"Unhandled exception while handling POST /receipts: System.Net.Http.HttpRequestException: Connection refused (print.internal:9100)\".",
+    "investigativeScore": 0.3,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer) + 0.75 (Analyzer). Score = 0.30.",
+    "status": "Challenged",
+    "affectedServices": [
+      "receipts"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "7e2636b8-f850-4372-84b9-357f0fb8bf58",
+      "ee48de0f-89f2-4568-a2fa-0d6f18a7d518"
+    ],
+    "contradictingEvidenceIds": [
+      "3ae4fd8a-17de-4f6d-8760-e6337f1798ec",
+      "db801431-86d5-4f61-849f-62f6e7ad7442"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "33d89647-f81e-4395-84f2-7f035acccd64",
+    "investigationId": "b8ca7afe-734e-4b31-beae-1aa1519fa738",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 719e6a7ff8 (\"Explain the address check\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.6,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer) + 0.75 (Analyzer). Score = -0.60.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 719e6a7ff8 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "14a3abd0-26ce-4952-a4ab-0a3a1b510ffb"
+    ],
+    "contradictingEvidenceIds": [
+      "3ae4fd8a-17de-4f6d-8760-e6337f1798ec",
+      "db801431-86d5-4f61-849f-62f6e7ad7442"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

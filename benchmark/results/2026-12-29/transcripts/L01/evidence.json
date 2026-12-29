@@ -1,0 +1,269 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "96a8008d-8740-458d-9b40-b809cb5b5397",
+    "investigationId": "2eaf47a6-f66f-40ce-be5a-f7f575e11668",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/ad2c9cfe-a57a-45f7-84ff-b1df1ff26e35",
+    "title": "255 records from quotes: \"Quote failed Traceback (most recent call last): File <str>, line <n>, in fetch_price response = httpx.get(f<str>, timeo\u2026\"",
+    "summary": "255 records at level error from quotes between 2026-12-10T09:49:20+00:00 and 2026-12-10T10:39:58+00:00. Message pattern: Quote failed Traceback (most recent call last): File <str>, line <n>, in fetch_price response = httpx.get(f<str>, timeout=<n>) File <str>, line <n>, in get return request( File <str>, line <n>, in map_httpcore_exceptions raise mapped_exc(message) from exc httpx.ConnectError: [Errno <n>] Connection \u2026",
+    "occurredAt": "2026-12-10T09:49:20.765+00:00",
+    "collectedAt": "2026-12-29T14:52:06.849919+00:00",
+    "excerpt": "2026-12-10T09:49:20+00:00 ERROR quotes [req-000699] Quote failed\nTraceback (most recent call last):\n  File \"/srv/app/quotes/pricing.py\", line 7, in fetch_price\n    response = httpx.get(f\"{service_url('pricing')}/prices/{sku}\", timeout=5)\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx\u2026\n2026-12-10T09:49:33+00:00 ERROR quotes [req-000698] Quote failed\nTraceback (most recent call last):\n  File \"/srv/app/quotes/pricing.py\", line 7, in fetch_price\n    response = httpx.get(f\"{service_url('pricing')}/prices/{sku}\", timeout=5)\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx\u2026\n2026-12-10T09:49:44+00:00 ERROR quotes [req-000700] Quote failed\nTraceback (most recent call last):\n  File \"/srv/app/quotes/pricing.py\", line 7, in fetch_price\n    response = httpx.get(f\"{service_url('pricing')}/prices/{sku}\", timeout=5)\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx\u2026\n2026-12-10T09:49:47+00:00 ERROR quotes [req-000697] Quote failed\nTraceback (most recent call last):\n  File \"/srv/app/quotes/pricing.py\", line 7, in fetch_price\n    response = httpx.get(f\"{service_url('pricing')}/prices/{sku}\", timeout=5)\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx\u2026\n... 250 more records ...\n2026-12-10T10:39:58+00:00 ERROR quotes [req-000950] Quote failed\nTraceback (most recent call last):\n  File \"/srv/app/quotes/pricing.py\", line 7, in fetch_price\n    response = httpx.get(f\"{service_url('pricing')}/prices/{sku}\", timeout=5)\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_api.py\", line 195, in get\n    return request(\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx\u2026",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Quote failed Traceback (most recent call last): File <str>, line <n>, in fetch_price response = httpx.get(f<str>, timeout=<n>) File <str>, line <n>, in get return request( File <str>, line <n>, in map_httpcore_exceptions raise mapped_exc(message) from exc httpx.ConnectError: [Errno <n>] Connection \u2026",
+      "service": "quotes",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-10T10:39:58+00:00",
+      "firstSeen": "2026-12-10T09:49:20+00:00",
+      "recordIds": [
+        "ad2c9cfe-a57a-45f7-84ff-b1df1ff26e35",
+        "f7e207e7-f9e1-4388-9ae3-d91e20cca5ef",
+        "1e362ed0-52c0-4c00-bd9f-e1eed9d495ef",
+        "a68a109d-b286-44a0-9713-b3b5c9494ec1",
+        "5e7c2723-8306-4c4a-951e-28af55cb5660",
+        "566a2d32-9f9f-40d3-896c-03a1b7d2f652",
+        "7df98b3a-abb8-4dbb-ae4e-4c4fa0e7a129",
+        "bf846ab9-931a-42a4-985a-ede5bdf9a087",
+        "3e85aa77-0397-43bc-9947-e0b39773a3be",
+        "5f898de2-7084-412d-be91-c7b3d56a2f9a",
+        "5bdd1c72-f7a5-4871-892c-f4b47f8eaa07",
+        "cdcaf2ba-4bee-4a31-a80c-fae328d580cb",
+        "d865421c-8592-4237-981b-c55f8d8b01e7",
+        "3e4eef1b-67aa-4eec-add6-b539fc388ae2",
+        "63024f4a-81ee-4b3f-ac71-fda3e1d03a63",
+        "a5868817-5367-4c83-b283-62d6d16695ba",
+        "561c2760-cd0b-45b7-9757-4bca20ef66d1",
+        "45f0b8e1-7ab7-448e-9580-c1ab3c80e793",
+        "cd236764-5542-4f26-9e90-79290d2d117b",
+        "8ce49356-2dc0-4523-b832-33041a29d3aa"
+      ],
+      "requestIds": [
+        "req-000696",
+        "req-000697",
+        "req-000698",
+        "req-000699",
+        "req-000700",
+        "req-000701",
+        "req-000702",
+        "req-000703",
+        "req-000704",
+        "req-000705"
+      ],
+      "recordCount": 255,
+      "outsideFailure": {
+        "what": "a network connection was refused",
+        "quote": "httpx.ConnectError: [Errno 111] Connection refused"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "67864cc6-b49a-4900-baf6-4ffcd07593ba",
+    "investigationId": "2eaf47a6-f66f-40ce-be5a-f7f575e11668",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/865891fa-c224-4157-a3c2-ecce35cad80f",
+    "title": "255 records from quotes: \"POST /quotes <n> <n>ms\"",
+    "summary": "255 records at level error from quotes between 2026-12-10T09:49:20+00:00 and 2026-12-10T10:39:58+00:00. Message pattern: POST /quotes <n> <n>ms",
+    "occurredAt": "2026-12-10T09:49:20.77+00:00",
+    "collectedAt": "2026-12-29T14:52:06.849919+00:00",
+    "excerpt": "2026-12-10T09:49:20+00:00 ERROR quotes [req-000699] POST /quotes 500 5ms\n2026-12-10T09:49:33+00:00 ERROR quotes [req-000698] POST /quotes 500 19ms\n2026-12-10T09:49:44+00:00 ERROR quotes [req-000700] POST /quotes 500 10ms\n2026-12-10T09:49:47+00:00 ERROR quotes [req-000697] POST /quotes 500 14ms\n... 250 more records ...\n2026-12-10T10:39:58+00:00 ERROR quotes [req-000950] POST /quotes 500 9ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /quotes <n> <n>ms",
+      "service": "quotes",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-10T10:39:58+00:00",
+      "firstSeen": "2026-12-10T09:49:20+00:00",
+      "recordIds": [
+        "865891fa-c224-4157-a3c2-ecce35cad80f",
+        "8445bc29-abbd-4ba2-b227-64154e8d58d8",
+        "42e2dfbc-d840-4af3-b0c5-0a07b8c0fbc8",
+        "d88f655f-ecce-406f-a410-e1881ecc114d",
+        "948469ad-1fc8-4272-80a5-24e5ed507f3b",
+        "c86725e9-6a2c-4fe9-8d16-e5e0491b1245",
+        "93bca9a8-cc3e-400e-a602-1678e4d0e754",
+        "16f000e2-d9f3-4f9c-a04c-2c30428bbae6",
+        "dc0e0c6e-8a3c-4b2d-ba67-b052cf2fff8b",
+        "d59ed6e9-295c-45e4-aa05-b1e31b9c6af6",
+        "5448a37c-6a6e-475c-afeb-9124b092cbd8",
+        "7ffbbe34-1a1c-485d-aa0b-4de3dcd4ddbd",
+        "91310e50-e355-4a4f-939f-685f8eb8dfdc",
+        "60add360-1175-46d9-b7a3-4b4f092f241e",
+        "c323a343-1cec-446e-a939-82e969f1df51",
+        "a217905e-76d5-4de0-a77f-05382540c9cc",
+        "03faf32a-c059-4a06-b5ca-f839f58c5320",
+        "5f46b7df-49ec-4859-8822-51367a7dd15e",
+        "ed18fa92-9cdf-4bee-b84b-bd69c9d2f172",
+        "d7eabc2b-fe12-457e-94aa-6e8b45160b61"
+      ],
+      "requestIds": [
+        "req-000696",
+        "req-000697",
+        "req-000698",
+        "req-000699",
+        "req-000700",
+        "req-000701",
+        "req-000702",
+        "req-000703",
+        "req-000704",
+        "req-000705"
+      ],
+      "recordCount": 255,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "42444d7b-cb07-4e4f-b4fa-e3b6eaed4e08",
+    "investigationId": "2eaf47a6-f66f-40ce-be5a-f7f575e11668",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/80416f68-b998-4ef9-94ba-e54ee7e74d10",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from quotes at 2026-12-10T09:30:00+00:00.",
+    "occurredAt": "2026-12-10T09:30:00+00:00",
+    "collectedAt": "2026-12-29T14:52:06.849919+00:00",
+    "excerpt": "2026-12-10T09:30:00+00:00 INFO quotes Pricing service released version 8.1.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "80416f68-b998-4ef9-94ba-e54ee7e74d10"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0495cb0a-a991-4dcc-9c7e-b4e806dfa34c",
+    "investigationId": "2eaf47a6-f66f-40ce-be5a-f7f575e11668",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:l01@e4d44cb4a467517a426612e7ddbfe1d8a24125cc:quotes/pricing.py#L6-L9",
+    "title": "Stack frame maps to quotes.pricing.fetch_price (quotes/pricing.py:6)",
+    "summary": "Line 7 of quotes/pricing.py is inside quotes.pricing.fetch_price. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:06.901006+00:00",
+    "excerpt": "File \"/srv/app/quotes/pricing.py\", line 7, in fetch_price",
+    "metadata": {
+      "rank": 0,
+      "commit": "e4d44cb4a467517a426612e7ddbfe1d8a24125cc",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 7 of quotes/pricing.py is inside quotes.pricing.fetch_price.",
+        "frame": {
+          "raw": "File \"/srv/app/quotes/pricing.py\", line 7, in fetch_price",
+          "line": 7,
+          "path": "/srv/app/quotes/pricing.py",
+          "symbol": "fetch_price",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "fetch_price",
+          "path": "quotes/pricing.py",
+          "endLine": 9,
+          "language": "Python",
+          "container": "quotes.pricing",
+          "startLine": 6,
+          "qualifiedName": "quotes.pricing.fetch_price"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "96a8008d-8740-458d-9b40-b809cb5b5397"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "53cd3a45-fd0b-4693-89af-8045fd08838d",
+    "investigationId": "2eaf47a6-f66f-40ce-be5a-f7f575e11668",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:l01@e4d44cb4a467517a426612e7ddbfe1d8a24125cc:quotes/pricing.py#L6-L9",
+    "title": "Source of quotes.pricing.fetch_price at e4d44cb4a4",
+    "summary": "function quotes.pricing.fetch_price in quotes/pricing.py, lines 6-9.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:06.901006+00:00",
+    "excerpt": "    6  def fetch_price(sku: str) -> float:\n    7      response = httpx.get(f\"{service_url('pricing')}/prices/{sku}\", timeout=5)\n    8      response.raise_for_status()\n    9      return float(response.json()[\"price\"])",
+    "metadata": {
+      "rank": 1,
+      "commit": "e4d44cb4a467517a426612e7ddbfe1d8a24125cc",
+      "symbol": {
+        "kind": "function",
+        "name": "fetch_price",
+        "path": "quotes/pricing.py",
+        "endLine": 9,
+        "language": "Python",
+        "container": "quotes.pricing",
+        "startLine": 6,
+        "qualifiedName": "quotes.pricing.fetch_price"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "3ffa0681-ed56-445f-932d-2545348fd148",
+    "investigationId": "2eaf47a6-f66f-40ce-be5a-f7f575e11668",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:l01@e4d44cb4a467517a426612e7ddbfe1d8a24125cc",
+    "title": "Commit e4d44cb4a4: Read service ports from settings",
+    "summary": "Committed 2026-12-10T09:20:00+00:00 (30 minutes before the incident start) by Dana Ops. Changed 2 file(s): config/services.yaml, quotes/services.py.",
+    "occurredAt": "2026-12-10T09:20:00+00:00",
+    "collectedAt": "2026-12-29T14:52:06.901006+00:00",
+    "excerpt": "diff --git a/config/services.yaml b/config/services.yaml\nnew file mode 100644\nindex 0000000..16779b9\n--- /dev/null\n+++ b/config/services.yaml\n@@ -0,0 +1,3 @@\n+ports:\n+  pricing: 8072\n+  stock: 8071\ndiff --git a/quotes/services.py b/quotes/services.py\nindex 6313687..f0f3264 100644\n--- a/quotes/services.py\n+++ b/quotes/services.py\n@@ -1,5 +1,10 @@\n-PORTS = {\"pricing\": 8071, \"stock\": 8072}\n+from pathlib import Path\n+\n+import yaml\n+\n+SETTINGS_FILE = Path(__file__).resolve().parent.parent / \"config\" / \"services.yaml\"\n \n \n def service_url(name: str) -> str:\n-    return f\"http://{name}.internal.example.test:{PORTS[name]}\"\n+    ports = yaml.safe_load(SETTINGS_FILE.read_text())[\"ports\"]\n+    return f\"http://{name}.internal.example.test:{ports[name]}\"\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Dana Ops",
+      "commit": "e4d44cb4a467517a426612e7ddbfe1d8a24125cc",
+      "parents": [
+        "e5d779adedd2997cb38697f896f0d8701b41d31e"
+      ],
+      "committedAt": "2026-12-10T09:20:00+00:00",
+      "filesChanged": [
+        "config/services.yaml",
+        "quotes/services.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

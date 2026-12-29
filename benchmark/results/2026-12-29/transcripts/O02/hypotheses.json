@@ -1,0 +1,64 @@
+[
+  {
+    "id": "6e178593-28a4-4b62-ae2a-47d9700dda62",
+    "investigationId": "c0d2c66a-2dc9-4cd0-8005-2dffe5e22dc7",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit e412fab5e5 changed stocksync.sync.sync_stock, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "stock-sync"
+    ],
+    "verificationPlan": [
+      "Review the diff of e412fab5e5 for stocksync.sync.sync_stock.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure."
+    ],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "ff6b88b9-ef18-46cf-96b8-59b12ac25b2b",
+      "463ee0ce-5758-4bf6-8e1a-4fa7a283dcc7",
+      "a9f1873c-c33b-43f0-9e55-16188beeddae",
+      "f01e6a69-a50c-4b06-a119-fcad1348b329"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "833b1755-0527-4aef-8a99-9034d643c992",
+    "investigationId": "c0d2c66a-2dc9-4cd0-8005-2dffe5e22dc7",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: another system refused access. The log says: \"stocksync.sync.SupplierError: supplier API answered 401 Unauthorized\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "stock-sync"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "a9f1873c-c33b-43f0-9e55-16188beeddae",
+      "06d095e5-faef-4975-a0db-850591133d2d"
+    ],
+    "contradictingEvidenceIds": [
+      "463ee0ce-5758-4bf6-8e1a-4fa7a283dcc7"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

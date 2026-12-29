@@ -1,0 +1,61 @@
+[
+  {
+    "id": "5c1d56c6-e0de-44f4-a546-82a7fabc58f6",
+    "investigationId": "f971165b-0b9b-4d58-a6f7-dd382b4f0e46",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit a08975095a (\"Friendlier delivery texts\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by a08975095a runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "c0a14d31-73f6-4192-aaa0-c1fa9e41966e"
+    ],
+    "contradictingEvidenceIds": [
+      "827f3665-9de1-4217-8457-5b2293bc5f2e"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "056268fc-396d-4353-b0af-a005dbd672c3",
+    "investigationId": "f971165b-0b9b-4d58-a6f7-dd382b4f0e46",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "texts"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Supported by a single piece of evidence."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "419b9a92-dde2-4add-8b23-77aa4cc346ed"
+    ],
+    "contradictingEvidenceIds": [
+      "827f3665-9de1-4217-8457-5b2293bc5f2e"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

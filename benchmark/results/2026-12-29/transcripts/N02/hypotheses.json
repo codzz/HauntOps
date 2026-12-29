@@ -1,0 +1,61 @@
+[
+  {
+    "id": "a22340b8-02e1-41b6-970c-275380a13329",
+    "investigationId": "6392a187-7d53-44af-b220-cac3737e5197",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": 1.05,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 1.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "baskets"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "1853d0f9-b072-4e63-a974-9c1e9a76e23e",
+      "4609c807-6a30-4fa7-aa7b-1cbbf7a40b63"
+    ],
+    "contradictingEvidenceIds": [
+      "0cf39de8-c2a9-437d-9625-e3f1e45240a4"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "9c310336-d755-4aa0-87a3-a13cfa64cab0",
+    "investigationId": "6392a187-7d53-44af-b220-cac3737e5197",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 9e8b2c515d (\"Ignore empty basket entries\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 9e8b2c515d runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "5c453350-f7cd-42bf-ba8c-ab5bcc49f984"
+    ],
+    "contradictingEvidenceIds": [
+      "0cf39de8-c2a9-437d-9625-e3f1e45240a4"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

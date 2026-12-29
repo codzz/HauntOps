@@ -1,0 +1,361 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "146d6564-ba92-4d5f-9fdf-317c9ee3be11",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/268bc492-a6df-43e2-be5b-46d39ecef921",
+    "title": "280 records from loyalty: \"Reading points failed Traceback (most recent call last): File <str>, line <n>, in points_for raise LoyaltyError( loyalt\u2026\"",
+    "summary": "280 records at level error from loyalty between 2026-12-22T14:19:01+00:00 and 2026-12-22T15:14:49+00:00. Message pattern: Reading points failed Traceback (most recent call last): File <str>, line <n>, in points_for raise LoyaltyError( loyalty.points.LoyaltyError: loyalty service answered <n> Unauthorized",
+    "occurredAt": "2026-12-22T14:19:01.128+00:00",
+    "collectedAt": "2026-12-29T14:52:18.442536+00:00",
+    "excerpt": "2026-12-22T14:19:01+00:00 ERROR loyalty [req-000747] Reading points failed\nTraceback (most recent call last):\n  File \"/srv/app/loyalty/points.py\", line 11, in points_for\n    raise LoyaltyError(\nloyalty.points.LoyaltyError: loyalty service answered 401 Unauthorized\n2026-12-22T14:19:07+00:00 ERROR loyalty [req-000749] Reading points failed\nTraceback (most recent call last):\n  File \"/srv/app/loyalty/points.py\", line 11, in points_for\n    raise LoyaltyError(\nloyalty.points.LoyaltyError: loyalty service answered 401 Unauthorized\n2026-12-22T14:19:19+00:00 ERROR loyalty [req-000746] Reading points failed\nTraceback (most recent call last):\n  File \"/srv/app/loyalty/points.py\", line 11, in points_for\n    raise LoyaltyError(\nloyalty.points.LoyaltyError: loyalty service answered 401 Unauthorized\n2026-12-22T14:19:25+00:00 ERROR loyalty [req-000748] Reading points failed\nTraceback (most recent call last):\n  File \"/srv/app/loyalty/points.py\", line 11, in points_for\n    raise LoyaltyError(\nloyalty.points.LoyaltyError: loyalty service answered 401 Unauthorized\n... 275 more records ...\n2026-12-22T15:14:49+00:00 ERROR loyalty [req-001022] Reading points failed\nTraceback (most recent call last):\n  File \"/srv/app/loyalty/points.py\", line 11, in points_for\n    raise LoyaltyError(\nloyalty.points.LoyaltyError: loyalty service answered 401 Unauthorized",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Reading points failed Traceback (most recent call last): File <str>, line <n>, in points_for raise LoyaltyError( loyalty.points.LoyaltyError: loyalty service answered <n> Unauthorized",
+      "service": "loyalty",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-22T15:14:49+00:00",
+      "firstSeen": "2026-12-22T14:19:01+00:00",
+      "recordIds": [
+        "268bc492-a6df-43e2-be5b-46d39ecef921",
+        "ac345198-e750-4894-9a13-b8b692ec23a9",
+        "0aca2f3f-4990-40e0-8069-99dc592bf8d6",
+        "9b32d031-058a-4778-a2e0-fa7827a11799",
+        "a150a306-2199-4465-a43e-f479b0d31d2d",
+        "230d2501-67e4-44a6-812f-255e3ae55a06",
+        "01ac17d7-22ab-4390-aa31-ded1baeacc23",
+        "83f692bc-d0ac-4d8a-9e1e-136381a6a21c",
+        "c073bc64-b4de-49dd-a2be-357db2de7bf5",
+        "3cb28966-c0f0-468d-82e6-4bf977d1771f",
+        "2a62d9af-dcd2-4e58-8476-aacf5c1cd917",
+        "4bd37870-54f7-4cb2-9823-2478cf0bbc8d",
+        "54471773-d497-45c4-8229-191f127e90dd",
+        "8ad5fec9-0482-4a6a-b13d-197c176b3c81",
+        "9b9fef6a-b3df-4b80-b619-08952d7067a3",
+        "851423f0-bd63-4c96-9b93-fc1a8800812a",
+        "36298b56-c1b6-4a17-bb7c-8e1bb89a847f",
+        "077b4031-03d3-4706-8f82-82a088432329",
+        "586406b5-222d-43a8-b316-b731fb1dcb42",
+        "5fe15d70-e92a-4972-97a9-c4f001ec6dc9"
+      ],
+      "requestIds": [
+        "req-000746",
+        "req-000747",
+        "req-000748",
+        "req-000749",
+        "req-000750",
+        "req-000751",
+        "req-000752",
+        "req-000753",
+        "req-000754",
+        "req-000755"
+      ],
+      "recordCount": 280,
+      "outsideFailure": {
+        "what": "another system refused access",
+        "quote": "loyalty.points.LoyaltyError: loyalty service answered 401 Unauthorized"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "7a9b2953-bc28-4da3-8016-9ba423d6ec41",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/16270a3d-bdb3-45bb-870f-c542cadafc4f",
+    "title": "280 records from loyalty: \"GET /points/{customer} <n> <n>ms\"",
+    "summary": "280 records at level error from loyalty between 2026-12-22T14:19:01+00:00 and 2026-12-22T15:14:49+00:00. Message pattern: GET /points/{customer} <n> <n>ms",
+    "occurredAt": "2026-12-22T14:19:01.17+00:00",
+    "collectedAt": "2026-12-29T14:52:18.442536+00:00",
+    "excerpt": "2026-12-22T14:19:01+00:00 ERROR loyalty [req-000747] GET /points/{customer} 500 42ms\n2026-12-22T14:19:07+00:00 ERROR loyalty [req-000749] GET /points/{customer} 500 32ms\n2026-12-22T14:19:19+00:00 ERROR loyalty [req-000746] GET /points/{customer} 500 24ms\n2026-12-22T14:19:25+00:00 ERROR loyalty [req-000748] GET /points/{customer} 500 15ms\n... 275 more records ...\n2026-12-22T15:14:49+00:00 ERROR loyalty [req-001022] GET /points/{customer} 500 47ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /points/{customer} <n> <n>ms",
+      "service": "loyalty",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-22T15:14:49+00:00",
+      "firstSeen": "2026-12-22T14:19:01+00:00",
+      "recordIds": [
+        "16270a3d-bdb3-45bb-870f-c542cadafc4f",
+        "6aca7874-b27a-4132-9427-3bfe9bd52fc9",
+        "1efb5abe-bb44-493d-a9ac-a131e1684165",
+        "be44a0db-d5f3-481f-9790-7c059df29118",
+        "a520cc8e-f3d4-4486-8154-5f7e9c923401",
+        "e8596f26-8b81-4a73-b1cb-715beab18d64",
+        "2fee9214-f4cf-4cfd-a548-5b9dde110001",
+        "4762761a-be70-4e83-a696-9bd03aa06d8f",
+        "afe9a0cf-a175-4b8a-bcbd-4f8c6d8c4595",
+        "627693a4-f2ee-4c7e-a22b-44034f5f2c26",
+        "7e9cf8fa-e9ca-41b1-8ad7-cea3bbe65368",
+        "1648a891-0cf4-4326-9907-18d6d980ddae",
+        "d8f5e3ec-a636-4a87-8a5c-05e2d16dab47",
+        "cdd2057a-f4ff-4092-8cae-d9a53343917a",
+        "03f8cd4e-1485-4272-92a0-349f6052fed2",
+        "d2213125-f91f-4777-977b-5f619f3abe20",
+        "aea195bc-69bf-4bf6-b10a-f421ada7b4d2",
+        "9e7cb744-a372-4afd-9a61-d6ec631995b0",
+        "9f09948f-dfdb-4b5a-9418-b89e2823d654",
+        "a824b49f-53f3-4db7-8d4c-aeab9e3741d0"
+      ],
+      "requestIds": [
+        "req-000746",
+        "req-000747",
+        "req-000748",
+        "req-000749",
+        "req-000750",
+        "req-000751",
+        "req-000752",
+        "req-000753",
+        "req-000754",
+        "req-000755"
+      ],
+      "recordCount": 280,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "17d78daf-7045-4278-9ada-a60d2f5c91a7",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/e0e599dc-336d-423d-9b94-bf0e72a61062",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from loyalty at 2026-12-22T13:55:00+00:00.",
+    "occurredAt": "2026-12-22T13:55:00+00:00",
+    "collectedAt": "2026-12-29T14:52:18.442536+00:00",
+    "excerpt": "2026-12-22T13:55:00+00:00 INFO loyalty Loyalty service released version 5.0.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "e0e599dc-336d-423d-9b94-bf0e72a61062"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d1629a6e-93c6-4ca2-90bf-af41d61cb2da",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:m01@ef45de51404d357fa6f29b2bdca21c5dc7b546fd:loyalty/points.py#L8-L12",
+    "title": "Stack frame maps to loyalty.points.points_for (loyalty/points.py:8)",
+    "summary": "Line 11 of loyalty/points.py is inside loyalty.points.points_for. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:18.483364+00:00",
+    "excerpt": "File \"/srv/app/loyalty/points.py\", line 11, in points_for",
+    "metadata": {
+      "rank": 0,
+      "commit": "ef45de51404d357fa6f29b2bdca21c5dc7b546fd",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 11 of loyalty/points.py is inside loyalty.points.points_for.",
+        "frame": {
+          "raw": "File \"/srv/app/loyalty/points.py\", line 11, in points_for",
+          "line": 11,
+          "path": "/srv/app/loyalty/points.py",
+          "symbol": "points_for",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "points_for",
+          "path": "loyalty/points.py",
+          "endLine": 12,
+          "language": "Python",
+          "container": "loyalty.points",
+          "startLine": 8,
+          "qualifiedName": "loyalty.points.points_for"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "146d6564-ba92-4d5f-9fdf-317c9ee3be11"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d86a715f-3b58-4270-a676-ab926586c287",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:m01@ef45de51404d357fa6f29b2bdca21c5dc7b546fd:loyalty/points.py#L8-L12",
+    "title": "Source of loyalty.points.points_for at ef45de5140",
+    "summary": "function loyalty.points.points_for in loyalty/points.py, lines 8-12.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:18.483364+00:00",
+    "excerpt": "    8  def points_for(base_url: str, token: [REDACTED:assignment], customer: str) -> int:\n    9      response = CLIENT.get(f\"{base_url}/points/{customer}\")\n   10      if response.status_code != 200:\n   11          raise LoyaltyError(f\"loyalty service answered {response.status_code} {response.reason_phrase}\")\n   12      return int(response.json()[\"points\"])",
+    "metadata": {
+      "rank": 1,
+      "commit": "ef45de51404d357fa6f29b2bdca21c5dc7b546fd",
+      "symbol": {
+        "kind": "function",
+        "name": "points_for",
+        "path": "loyalty/points.py",
+        "endLine": 12,
+        "language": "Python",
+        "container": "loyalty.points",
+        "startLine": 8,
+        "qualifiedName": "loyalty.points.points_for"
+      },
+      "changedBy": [
+        "434ecb5348d36485177e9e0c04f8f5cb4b273251"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "450b9f53-d7a6-4025-8d7a-273e819071bb",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:m01@434ecb5348d36485177e9e0c04f8f5cb4b273251",
+    "title": "Commit 434ecb5348: Share one HTTP client",
+    "summary": "Committed 2026-12-22T12:40:00+00:00 (100 minutes before the incident start) by Lee Builder. Changed 2 file(s): loyalty/http.py, loyalty/points.py. Changes lines inside loyalty.points.points_for, named by stack frames in the logs.",
+    "occurredAt": "2026-12-22T12:40:00+00:00",
+    "collectedAt": "2026-12-29T14:52:18.483364+00:00",
+    "excerpt": "diff --git a/loyalty/points.py b/loyalty/points.py\nindex 65ef27f..f5e460a 100644\n--- a/loyalty/points.py\n+++ b/loyalty/points.py\n@@ -1,4 +1,4 @@\n-import httpx\n+from loyalty.http import CLIENT\n \n \n class LoyaltyError(Exception):\n@@ -6,8 +6,7 @@ class LoyaltyError(Exception):\n \n \n def points_for(base_url: str, token: [REDACTED:assignment], customer: str) -> int:\n-    with httpx.Client(headers={\"Authorization\": f\"Bearer {token}\"}, timeout=5) as client:\n-        response = client.get(f\"{base_url}/points/{customer}\")\n+    response = CLIENT.get(f\"{base_url}/points/{customer}\")\n     if response.status_code != 200:\n         raise LoyaltyError(f\"loyalty service answered {response.status_code} {response.reason_phrase}\")\n     return int(response.json()[\"points\"])\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "434ecb5348d36485177e9e0c04f8f5cb4b273251",
+      "parents": [
+        "1fad4ffbe929d26b478ae82fb839a9ba63888990"
+      ],
+      "committedAt": "2026-12-22T12:40:00+00:00",
+      "filesChanged": [
+        "loyalty/http.py",
+        "loyalty/points.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "loyalty.points.points_for"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "24955013-cbbf-420a-ac8b-4828074c4ce2",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:m01@ef45de51404d357fa6f29b2bdca21c5dc7b546fd",
+    "title": "Commit ef45de5140: Add a silver badge",
+    "summary": "Committed 2026-12-22T13:25:00+00:00 (55 minutes before the incident start) by Dana Ops. Changed 1 file(s): loyalty/badges.py.",
+    "occurredAt": "2026-12-22T13:25:00+00:00",
+    "collectedAt": "2026-12-29T14:52:18.483364+00:00",
+    "excerpt": "diff --git a/loyalty/badges.py b/loyalty/badges.py\nindex 07469aa..765601d 100644\n--- a/loyalty/badges.py\n+++ b/loyalty/badges.py\n@@ -1,2 +1,2 @@\n def badge(points: int) -> str:\n-    return \"gold\" if points >= 1000 else \"member\"\n+    return \"gold\" if points >= 1000 else \"silver\" if points >= 500 else \"member\"\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Dana Ops",
+      "commit": "ef45de51404d357fa6f29b2bdca21c5dc7b546fd",
+      "parents": [
+        "434ecb5348d36485177e9e0c04f8f5cb4b273251"
+      ],
+      "committedAt": "2026-12-22T13:25:00+00:00",
+      "filesChanged": [
+        "loyalty/badges.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "c75761a9-ea42-4ace-b813-135a80daaa95",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "type": "Reproduction",
+    "provider": "test_runner",
+    "sourceRef": "test_runs/8a79d208-59c9-4aa8-9e0b-8f72a46c8644",
+    "title": "Tests pass at 434ecb5348 and at its parent",
+    "summary": "pytest on the repository root. Suspect 434ecb5348: 2 passed, 0 failed, 0 skipped. Parent 1fad4ffbe9: 2 passed, 0 failed, 0 skipped.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:25.357642+00:00",
+    "excerpt": "..                                                                       [100%]\n2 passed in 0.08s\n",
+    "metadata": {
+      "plan": "pytest detected in pyproject.toml (dependency pytest)",
+      "rank": 0,
+      "runner": "pytest",
+      "target": "",
+      "outcome": "both_pass",
+      "testRunIds": [
+        "8a79d208-59c9-4aa8-9e0b-8f72a46c8644",
+        "3b463457-74cd-4c41-8073-a85871cecac6"
+      ],
+      "newlyFailing": [],
+      "parentCommit": "1fad4ffbe929d26b478ae82fb839a9ba63888990",
+      "suspectCommit": "434ecb5348d36485177e9e0c04f8f5cb4b273251",
+      "failedAtSuspect": []
+    },
+    "reliability": 0.7,
+    "reliabilityNotes": "Result of the repository's own tests, run by HauntOps in an isolated sandbox without network access. Tests show what the code does in the sandbox, not in production. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "29ae4c5f-636c-4fee-9674-8d8f8407ad18",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from loyalty in the 24 hours before commit 434ecb5348",
+    "summary": "250 records from loyalty exist between 2026-12-21T12:40:00+00:00 and 2026-12-22T12:40:00+00:00; 0 match the error pattern \"Reading points failed Traceback (most recent call last): File <str>, line <n>, in points_for raise LoyaltyError( loyalty.points.LoyaltyError: loyalty service answered <n> Unauthorized\".",
+    "occurredAt": "2026-12-22T12:40:00+00:00",
+    "collectedAt": "2026-12-29T14:52:25.374708+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "434ecb5348d36485177e9e0c04f8f5cb4b273251",
+      "pattern": "Reading points failed Traceback (most recent call last): File <str>, line <n>, in points_for raise LoyaltyError( loyalty.points.LoyaltyError: loyalty service answered <n> Unauthorized",
+      "service": "loyalty",
+      "windowEnd": "2026-12-22T12:40:00+00:00",
+      "windowStart": "2026-12-21T12:40:00+00:00",
+      "recordsInWindow": 250,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

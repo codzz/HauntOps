@@ -1,0 +1,124 @@
+[
+  {
+    "id": "4b41a9c6-449b-4e57-8d7f-998777dfb08b",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 434ecb5348 changed loyalty.points.points_for, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "loyalty"
+    ],
+    "verificationPlan": [
+      "Review the diff of 434ecb5348 for loyalty.points.points_for.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [
+      "The repository's tests pass before and after this commit; they do not exercise the failure."
+    ],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "450b9f53-d7a6-4025-8d7a-273e819071bb",
+      "d1629a6e-93c6-4ca2-90bf-af41d61cb2da",
+      "146d6564-ba92-4d5f-9fdf-317c9ee3be11",
+      "29ae4c5f-636c-4fee-9674-8d8f8407ad18"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "c4e3d890-2cf7-46a9-87c6-56d599efcf2c",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "loyalty"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "17d78daf-7045-4278-9ada-a60d2f5c91a7",
+      "146d6564-ba92-4d5f-9fdf-317c9ee3be11"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "52eba83f-49a0-48f8-b77a-be3140f75357",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "rank": 3,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: another system refused access. The log says: \"loyalty.points.LoyaltyError: loyalty service answered 401 Unauthorized\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "loyalty"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "146d6564-ba92-4d5f-9fdf-317c9ee3be11",
+      "7a9b2953-bc28-4da3-8016-9ba423d6ec41"
+    ],
+    "contradictingEvidenceIds": [
+      "d1629a6e-93c6-4ca2-90bf-af41d61cb2da"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "3d278b62-9a94-4f05-ab51-80ae93b74e13",
+    "investigationId": "a3617a6b-28f8-45df-98ff-e5439396985b",
+    "rank": 4,
+    "kind": "other_change",
+    "explanation": "Commit ef45de5140 (\"Add a silver badge\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by ef45de5140 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "24955013-cbbf-420a-ac8b-4828074c4ce2"
+    ],
+    "contradictingEvidenceIds": [
+      "d1629a6e-93c6-4ca2-90bf-af41d61cb2da"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

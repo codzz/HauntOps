@@ -1,0 +1,61 @@
+[
+  {
+    "id": "7828e0cf-0b88-4d09-b387-e9e761973598",
+    "investigationId": "786d4173-c879-4bc9-86b7-c71f9d8b490b",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: a limit set by another system was reached. The log says: \"Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered 429 Too Many Requests\".",
+    "investigativeScore": 1.05,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer). Score = 1.05.",
+    "status": "Challenged",
+    "affectedServices": [
+      "addresses"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "25755651-9a06-4a36-8151-7653632d72c3",
+      "97e84cce-67fd-44a2-a4a1-92d2e04fa411"
+    ],
+    "contradictingEvidenceIds": [
+      "207e99ee-3919-45f7-9178-366569412d20"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "05b82239-8f39-44a9-903e-357c56c2a2e2",
+    "investigationId": "786d4173-c879-4bc9-86b7-c71f9d8b490b",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit ae33048a85 (\"Show addresses on one line\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.15,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer). Score = 0.15.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by ae33048a85 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "4464cc15-640b-44e2-8cce-6c7292b1cbf2"
+    ],
+    "contradictingEvidenceIds": [
+      "207e99ee-3919-45f7-9178-366569412d20"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

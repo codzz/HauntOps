@@ -1,0 +1,236 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "789a69da-a9aa-40d7-9c30-01006b8d0f3d",
+    "investigationId": "f971165b-0b9b-4d58-a6f7-dd382b4f0e46",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/9226fba4-901d-4090-9c7c-d88d7f895e34",
+    "title": "168 records from texts: \"Text message failed Traceback (most recent call last): File <str>, line <n>, in send_sms raise SmsError( texts.sms.SmsE\u2026\"",
+    "summary": "168 records at level error from texts between 2026-12-14T13:04:12+00:00 and 2026-12-14T13:59:57+00:00. Message pattern: Text message failed Traceback (most recent call last): File <str>, line <n>, in send_sms raise SmsError( texts.sms.SmsError: SMS provider answered <n> Payment Required: balance exhausted",
+    "occurredAt": "2026-12-14T13:04:12.551+00:00",
+    "collectedAt": "2026-12-29T14:52:31.504078+00:00",
+    "excerpt": "2026-12-14T13:04:12+00:00 ERROR texts [req-000465] Text message failed\nTraceback (most recent call last):\n  File \"/srv/app/texts/sms.py\", line 11, in send_sms\n    raise SmsError(\ntexts.sms.SmsError: SMS provider answered 402 Payment Required: balance exhausted\n2026-12-14T13:04:27+00:00 ERROR texts [req-000464] Text message failed\nTraceback (most recent call last):\n  File \"/srv/app/texts/sms.py\", line 11, in send_sms\n    raise SmsError(\ntexts.sms.SmsError: SMS provider answered 402 Payment Required: balance exhausted\n2026-12-14T13:04:28+00:00 ERROR texts [req-000463] Text message failed\nTraceback (most recent call last):\n  File \"/srv/app/texts/sms.py\", line 11, in send_sms\n    raise SmsError(\ntexts.sms.SmsError: SMS provider answered 402 Payment Required: balance exhausted\n2026-12-14T13:05:09+00:00 ERROR texts [req-000467] Text message failed\nTraceback (most recent call last):\n  File \"/srv/app/texts/sms.py\", line 11, in send_sms\n    raise SmsError(\ntexts.sms.SmsError: SMS provider answered 402 Payment Required: balance exhausted\n... 163 more records ...\n2026-12-14T13:59:57+00:00 ERROR texts [req-000630] Text message failed\nTraceback (most recent call last):\n  File \"/srv/app/texts/sms.py\", line 11, in send_sms\n    raise SmsError(\ntexts.sms.SmsError: SMS provider answered 402 Payment Required: balance exhausted",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Text message failed Traceback (most recent call last): File <str>, line <n>, in send_sms raise SmsError( texts.sms.SmsError: SMS provider answered <n> Payment Required: balance exhausted",
+      "service": "texts",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-14T13:59:57+00:00",
+      "firstSeen": "2026-12-14T13:04:12+00:00",
+      "recordIds": [
+        "9226fba4-901d-4090-9c7c-d88d7f895e34",
+        "8559f47d-b5d9-4592-9005-d25a3aa2cbaa",
+        "562ab8ba-00f6-4423-a685-4aa9c2d980a0",
+        "2997bb8a-692f-469c-9943-2043d5ca947b",
+        "d1cdc972-7e88-47d5-975c-fe3d5c25e986",
+        "39b5cd41-a771-407f-9a71-94019dff57e1",
+        "49835297-0492-4eb6-a3e6-9019686b3d61",
+        "784b6ae1-48c1-4c7b-8d21-7958ed904db2",
+        "711326c9-a38a-48f3-a19d-c2ae458c58d3",
+        "09eb5cc4-83e1-48fd-8dc7-432680808e98",
+        "9a122150-c271-4da4-8905-d274e49444c0",
+        "90aaacc4-bb12-4d36-8f56-70eb6df1e366",
+        "5803d0f0-ae74-4740-a4fe-84a08f5b152b",
+        "670da945-6044-4795-a86c-18b6054f8974",
+        "ef37e119-7624-46bb-bc6a-c571fca74df5",
+        "a4bb25f3-853e-49b8-bd09-91bae48b88f6",
+        "7ad85d85-2ce6-4aca-af54-4b596f7fd75c",
+        "a88d1873-dd40-4221-bf5b-552302167d50",
+        "492e252c-7aef-4269-af3b-5784d554ca2e",
+        "db104b8a-c39f-4dc5-9324-4d9aec605a12"
+      ],
+      "requestIds": [
+        "req-000463",
+        "req-000464",
+        "req-000465",
+        "req-000466",
+        "req-000467",
+        "req-000468",
+        "req-000469",
+        "req-000470",
+        "req-000471",
+        "req-000472"
+      ],
+      "recordCount": 168,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "419b9a92-dde2-4add-8b23-77aa4cc346ed",
+    "investigationId": "f971165b-0b9b-4d58-a6f7-dd382b4f0e46",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/6e000823-a765-49cf-9e05-fca21f641d8d",
+    "title": "168 records from texts: \"POST /texts <n> <n>ms\"",
+    "summary": "168 records at level error from texts between 2026-12-14T13:04:12+00:00 and 2026-12-14T13:59:57+00:00. Message pattern: POST /texts <n> <n>ms",
+    "occurredAt": "2026-12-14T13:04:12.597+00:00",
+    "collectedAt": "2026-12-29T14:52:31.504078+00:00",
+    "excerpt": "2026-12-14T13:04:12+00:00 ERROR texts [req-000465] POST /texts 500 46ms\n2026-12-14T13:04:27+00:00 ERROR texts [req-000464] POST /texts 500 42ms\n2026-12-14T13:04:28+00:00 ERROR texts [req-000463] POST /texts 500 47ms\n2026-12-14T13:05:09+00:00 ERROR texts [req-000467] POST /texts 500 54ms\n... 163 more records ...\n2026-12-14T13:59:57+00:00 ERROR texts [req-000630] POST /texts 500 29ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /texts <n> <n>ms",
+      "service": "texts",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-14T13:59:57+00:00",
+      "firstSeen": "2026-12-14T13:04:12+00:00",
+      "recordIds": [
+        "6e000823-a765-49cf-9e05-fca21f641d8d",
+        "1b39ee62-c83d-4ec0-b1a4-01028a54a1e7",
+        "b05edce8-13d6-4f2e-9b41-d5f1fd62169e",
+        "85e90406-ea7e-4baa-83bd-5e0bbb25c8f2",
+        "9f953c3a-fe70-41f4-8901-d32687488d77",
+        "363e5b9b-c987-4a01-8e84-d8062bdb7cad",
+        "45b244db-8b78-4c77-8be2-b0de5fe9e46d",
+        "957769cc-0636-436e-aaa6-51e65c798540",
+        "19694489-60d7-4be2-be44-577570e48fe3",
+        "3d846acf-a16a-4967-b828-262a91ea7d10",
+        "7f17963b-3ff7-40dd-8a53-ae42af539855",
+        "e38e184f-98a3-441b-a4e7-d44c7ae7e21b",
+        "b274414f-1863-4646-b416-4ef1dabab3c4",
+        "71da678d-8dd9-454e-971b-1f2af907e884",
+        "e4581585-d0e1-4c38-bd10-3e1c8ca627e7",
+        "a3333bea-e467-4837-b762-c97fc479a217",
+        "202e1c24-b940-410d-a30f-02ef3f48cc6f",
+        "cf7f0abe-f49c-440f-b340-af2c8900c4da",
+        "c2fe87fa-ca58-48b4-9a36-4498e4597439",
+        "2923617b-a061-4a1f-99aa-eabde42ed0ba"
+      ],
+      "requestIds": [
+        "req-000463",
+        "req-000464",
+        "req-000465",
+        "req-000466",
+        "req-000467",
+        "req-000468",
+        "req-000469",
+        "req-000470",
+        "req-000471",
+        "req-000472"
+      ],
+      "recordCount": 168,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "827f3665-9de1-4217-8457-5b2293bc5f2e",
+    "investigationId": "f971165b-0b9b-4d58-a6f7-dd382b4f0e46",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:n01@a08975095a8cce0e61a337a4f56830db8294232d:texts/sms.py#L8-L12",
+    "title": "Stack frame maps to texts.sms.send_sms (texts/sms.py:8)",
+    "summary": "Line 11 of texts/sms.py is inside texts.sms.send_sms. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:31.561331+00:00",
+    "excerpt": "File \"/srv/app/texts/sms.py\", line 11, in send_sms",
+    "metadata": {
+      "rank": 0,
+      "commit": "a08975095a8cce0e61a337a4f56830db8294232d",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 11 of texts/sms.py is inside texts.sms.send_sms.",
+        "frame": {
+          "raw": "File \"/srv/app/texts/sms.py\", line 11, in send_sms",
+          "line": 11,
+          "path": "/srv/app/texts/sms.py",
+          "symbol": "send_sms",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "send_sms",
+          "path": "texts/sms.py",
+          "endLine": 12,
+          "language": "Python",
+          "container": "texts.sms",
+          "startLine": 8,
+          "qualifiedName": "texts.sms.send_sms"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "789a69da-a9aa-40d7-9c30-01006b8d0f3d"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "85dd30e0-0817-4a11-af0d-a0c5e2d06fb3",
+    "investigationId": "f971165b-0b9b-4d58-a6f7-dd382b4f0e46",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:n01@a08975095a8cce0e61a337a4f56830db8294232d:texts/sms.py#L8-L12",
+    "title": "Source of texts.sms.send_sms at a08975095a",
+    "summary": "function texts.sms.send_sms in texts/sms.py, lines 8-12.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:31.561331+00:00",
+    "excerpt": "    8  def send_sms(base_url: str, token: [REDACTED:assignment], number: str, text: str) -> str:\n    9      response = httpx.post(f\"{base_url}/messages\", json={\"to\": number, \"text\": text}, headers={\"X-Token\": [REDACTED:assignment]}, timeout=10)\n   10      if response.status_code != 201:\n   11          raise SmsError(f\"SMS provider answered {response.status_code} {response.reason_phrase}: {response.json()['error']}\")\n   12      return response.json()[\"id\"]",
+    "metadata": {
+      "rank": 1,
+      "commit": "a08975095a8cce0e61a337a4f56830db8294232d",
+      "symbol": {
+        "kind": "function",
+        "name": "send_sms",
+        "path": "texts/sms.py",
+        "endLine": 12,
+        "language": "Python",
+        "container": "texts.sms",
+        "startLine": 8,
+        "qualifiedName": "texts.sms.send_sms"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "c0a14d31-73f6-4192-aaa0-c1fa9e41966e",
+    "investigationId": "f971165b-0b9b-4d58-a6f7-dd382b4f0e46",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:n01@a08975095a8cce0e61a337a4f56830db8294232d",
+    "title": "Commit a08975095a: Friendlier delivery texts",
+    "summary": "Committed 2026-12-14T11:20:00+00:00 (105 minutes before the incident start) by Lee Builder. Changed 1 file(s): texts/wording.py.",
+    "occurredAt": "2026-12-14T11:20:00+00:00",
+    "collectedAt": "2026-12-29T14:52:31.561331+00:00",
+    "excerpt": "diff --git a/texts/wording.py b/texts/wording.py\nindex dd4e94e..ff1ca85 100644\n--- a/texts/wording.py\n+++ b/texts/wording.py\n@@ -1,2 +1,2 @@\n def delivery_text(name: str, slot: str) -> str:\n-    return f\"Hello {name}, your parcel arrives {slot}.\"\n+    return f\"Hi {name}! Your parcel arrives {slot}. Thank you for your order.\"\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "a08975095a8cce0e61a337a4f56830db8294232d",
+      "parents": [
+        "97724d18286787053402940f80f23d2c2b0b3d0a"
+      ],
+      "committedAt": "2026-12-14T11:20:00+00:00",
+      "filesChanged": [
+        "texts/wording.py"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

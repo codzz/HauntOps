@@ -1,0 +1,240 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "25755651-9a06-4a36-8151-7653632d72c3",
+    "investigationId": "786d4173-c879-4bc9-86b7-c71f9d8b490b",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/ea770c47-58c1-4b69-b53e-ed177126aa2c",
+    "title": "206 records from addresses: \"Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered <n>\u2026\"",
+    "summary": "206 records at level error from addresses between 2026-12-01T10:18:21+00:00 and 2026-12-01T11:09:36+00:00. Message pattern: Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered <n> Too Many Requests at Addresses.Geocoder.Find(String address) at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "occurredAt": "2026-12-01T10:18:21.153+00:00",
+    "collectedAt": "2026-12-29T14:52:50.9517+00:00",
+    "excerpt": "2026-12-01T10:18:21+00:00 ERROR addresses [req-000695] Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered 429 Too Many Requests\n   at Addresses.Geocoder.Find(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-01T10:18:58+00:00 ERROR addresses [req-000693] Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered 429 Too Many Requests\n   at Addresses.Geocoder.Find(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-01T10:19:02+00:00 ERROR addresses [req-000699] Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered 429 Too Many Requests\n   at Addresses.Geocoder.Find(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n2026-12-01T10:19:06+00:00 ERROR addresses [req-000697] Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered 429 Too Many Requests\n   at Addresses.Geocoder.Find(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)\n... 201 more records ...\n2026-12-01T11:09:36+00:00 ERROR addresses [req-000950] Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered 429 Too Many Requests\n   at Addresses.Geocoder.Find(String address)\n   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered <n> Too Many Requests at Addresses.Geocoder.Find(String address) at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)",
+      "service": "addresses",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-01T11:09:36+00:00",
+      "firstSeen": "2026-12-01T10:18:21+00:00",
+      "recordIds": [
+        "ea770c47-58c1-4b69-b53e-ed177126aa2c",
+        "1755274e-20fc-4d2a-8ad2-fea65cb8ac23",
+        "07d930cd-178a-41f6-927f-6e5ca5af2be8",
+        "010ab638-ee79-43d0-bc0f-eecb40c15219",
+        "d1c00e1c-8fe5-436d-9bbe-b83a62e40f0c",
+        "154cca0e-5b86-4aa1-b00d-547395ddef29",
+        "507a4205-9ea1-40fd-af32-667930138a99",
+        "fcc17d0a-65ca-416d-be14-82563dee2fbb",
+        "43e65894-5b46-4b25-83f3-4fda0163905d",
+        "4ac1b6b6-0db2-4d2b-a2bd-53eaf71be35d",
+        "dbd75b2f-2110-4705-99c3-662b92ca1baa",
+        "22f8c090-1ccc-4f03-b428-fe05b5d14abc",
+        "e72e663f-deee-4b39-8bb9-c874dbddf99b",
+        "378d5b36-ead0-441f-96ce-16a0db68d3f8",
+        "3176ad34-e317-4022-bc74-af25ce1c5174",
+        "128ac410-5ea0-444f-b2eb-d50b21da04fe",
+        "edc56033-79b1-4fac-b9e1-ded5de1c6deb",
+        "4057ab0f-a288-4cd8-9632-2e82b1528a96",
+        "20fa9b38-9959-480a-8c88-9e1d54c79119",
+        "2459b5fa-c2aa-4399-a9fa-a1c386af5597"
+      ],
+      "requestIds": [
+        "req-000693",
+        "req-000695",
+        "req-000697",
+        "req-000698",
+        "req-000699",
+        "req-000701",
+        "req-000702",
+        "req-000703",
+        "req-000704",
+        "req-000706"
+      ],
+      "recordCount": 206,
+      "outsideFailure": {
+        "what": "a limit set by another system was reached",
+        "quote": "Unhandled exception while handling GET /addresses/locate: Addresses.GeocodingException: geocoding provider answered 429 Too Many Requests"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "97e84cce-67fd-44a2-a4a1-92d2e04fa411",
+    "investigationId": "786d4173-c879-4bc9-86b7-c71f9d8b490b",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/560a669f-b51b-4328-9983-44a675e746b2",
+    "title": "206 records from addresses: \"GET /addresses/locate <n> <n>ms\"",
+    "summary": "206 records at level error from addresses between 2026-12-01T10:18:21+00:00 and 2026-12-01T11:09:36+00:00. Message pattern: GET /addresses/locate <n> <n>ms",
+    "occurredAt": "2026-12-01T10:18:21.202+00:00",
+    "collectedAt": "2026-12-29T14:52:50.9517+00:00",
+    "excerpt": "2026-12-01T10:18:21+00:00 ERROR addresses [req-000695] GET /addresses/locate 500 49ms\n2026-12-01T10:18:58+00:00 ERROR addresses [req-000693] GET /addresses/locate 500 17ms\n2026-12-01T10:19:02+00:00 ERROR addresses [req-000699] GET /addresses/locate 500 60ms\n2026-12-01T10:19:06+00:00 ERROR addresses [req-000697] GET /addresses/locate 500 50ms\n... 201 more records ...\n2026-12-01T11:09:36+00:00 ERROR addresses [req-000950] GET /addresses/locate 500 36ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /addresses/locate <n> <n>ms",
+      "service": "addresses",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-01T11:09:36+00:00",
+      "firstSeen": "2026-12-01T10:18:21+00:00",
+      "recordIds": [
+        "560a669f-b51b-4328-9983-44a675e746b2",
+        "e85eb824-3462-4b3d-a4ef-2085006fed05",
+        "6fea6ce4-a06d-46d7-b355-3afc3350414d",
+        "671431cf-f033-44ee-9b8d-fa15327aedd3",
+        "6007dab3-4803-4805-9d26-0f32f5cb17e4",
+        "d8681433-0bc5-45bd-a660-4bce7c1dbc2e",
+        "9d440380-9fd6-4a0f-af80-8d0d48b67001",
+        "3ffc4f73-ce2b-4b17-9c63-1af1a91059fd",
+        "448b0287-9eec-4ef4-a8b2-d6807e297780",
+        "b28b1525-35ee-4950-8739-3085878fbd42",
+        "58d2df06-7d26-40c8-8861-111dfaec30a0",
+        "9ac1f099-2513-4bf7-90dc-aa195414d416",
+        "7d9c6fc6-6e83-441c-919a-63e492609573",
+        "ab508722-058f-4748-a1c1-8a22df069b2a",
+        "7f6d2395-5b01-486f-a7d9-2bd660cfa555",
+        "0068e031-6f10-4025-bb80-b35ba951ba4d",
+        "efb45e85-d0a5-4c7d-aad1-e07a1e995642",
+        "d24c1fd4-918b-4789-8a9f-ce825fd2e255",
+        "b8d28cac-e092-4b8e-a531-93e744b05ae6",
+        "4ec05119-f72a-47af-9174-870245392bc9"
+      ],
+      "requestIds": [
+        "req-000693",
+        "req-000695",
+        "req-000697",
+        "req-000698",
+        "req-000699",
+        "req-000701",
+        "req-000702",
+        "req-000703",
+        "req-000704",
+        "req-000706"
+      ],
+      "recordCount": 206,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "207e99ee-3919-45f7-9178-366569412d20",
+    "investigationId": "786d4173-c879-4bc9-86b7-c71f9d8b490b",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:o01@ae33048a85f7d28990963316b4c78cb6564b3428:src/Addresses/Geocoder.cs#L14-L19",
+    "title": "Stack frame maps to Addresses.Geocoder.Find (src/Addresses/Geocoder.cs:14)",
+    "summary": "Addresses.Geocoder.Find is declared at src/Addresses/Geocoder.cs:14. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:50.994808+00:00",
+    "excerpt": "at Addresses.Geocoder.Find(String address)",
+    "metadata": {
+      "rank": 0,
+      "commit": "ae33048a85f7d28990963316b4c78cb6564b3428",
+      "analyzer": "tree-sitter-c-sharp 0.25.1",
+      "frameMatch": {
+        "note": "Addresses.Geocoder.Find is declared at src/Addresses/Geocoder.cs:14.",
+        "frame": {
+          "raw": "at Addresses.Geocoder.Find(String address)",
+          "line": null,
+          "path": null,
+          "symbol": "Addresses.Geocoder.Find",
+          "language": "C#"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "Find",
+          "path": "src/Addresses/Geocoder.cs",
+          "endLine": 19,
+          "language": "C#",
+          "container": "Addresses.Geocoder",
+          "startLine": 14,
+          "qualifiedName": "Addresses.Geocoder.Find"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "25755651-9a06-4a36-8151-7653632d72c3"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2cf0dbbe-63e1-4f33-a6a8-22ee9dd77bc7",
+    "investigationId": "786d4173-c879-4bc9-86b7-c71f9d8b490b",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:o01@ae33048a85f7d28990963316b4c78cb6564b3428:src/Addresses/Geocoder.cs#L14-L19",
+    "title": "Source of Addresses.Geocoder.Find at ae33048a85",
+    "summary": "method Addresses.Geocoder.Find in src/Addresses/Geocoder.cs, lines 14-19.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:50.994808+00:00",
+    "excerpt": "   14      public Point Find(string address)\n   15      {\n   16          var (status, point) = api.Lookup(address);\n   17          if (status == 429) throw new GeocodingException(\"geocoding provider answered 429 Too Many Requests\");\n   18          return point ?? throw new GeocodingException($\"No location for the address ({status}).\");\n   19      }",
+    "metadata": {
+      "rank": 1,
+      "commit": "ae33048a85f7d28990963316b4c78cb6564b3428",
+      "symbol": {
+        "kind": "method",
+        "name": "Find",
+        "path": "src/Addresses/Geocoder.cs",
+        "endLine": 19,
+        "language": "C#",
+        "container": "Addresses.Geocoder",
+        "startLine": 14,
+        "qualifiedName": "Addresses.Geocoder.Find"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4464cc15-640b-44e2-8cce-6c7292b1cbf2",
+    "investigationId": "786d4173-c879-4bc9-86b7-c71f9d8b490b",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:o01@ae33048a85f7d28990963316b4c78cb6564b3428",
+    "title": "Commit ae33048a85: Show addresses on one line",
+    "summary": "Committed 2026-12-01T09:15:00+00:00 (65 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/Addresses/AddressFormatter.cs.",
+    "occurredAt": "2026-12-01T09:15:00+00:00",
+    "collectedAt": "2026-12-29T14:52:50.994808+00:00",
+    "excerpt": "diff --git a/src/Addresses/AddressFormatter.cs b/src/Addresses/AddressFormatter.cs\nindex b4b095a..a8f1fb2 100644\n--- a/src/Addresses/AddressFormatter.cs\n+++ b/src/Addresses/AddressFormatter.cs\n@@ -2,5 +2,5 @@ namespace Addresses;\n \n public static class AddressFormatter\n {\n-    public static string Format(string street, string city) => $\"{street}\\n{city}\";\n+    public static string Format(string street, string city) => $\"{street}, {city}\";\n }\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "ae33048a85f7d28990963316b4c78cb6564b3428",
+      "parents": [
+        "aee38d96a2045085c7a4847f4d3511784024205d"
+      ],
+      "committedAt": "2026-12-01T09:15:00+00:00",
+      "filesChanged": [
+        "src/Addresses/AddressFormatter.cs"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

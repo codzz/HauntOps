@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ad8d2527-3265-47ef-a6a4-1544a767135f",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "rank": 1,
+    "kind": "code_change",
+    "explanation": "Commit 16c635641e changed recommendationsFor, which the failing requests' stack frames pass through. The change may have introduced the error.",
+    "investigativeScore": 3.25,
+    "scoreRationale": "Supporting: 0.90 (Commit) + 0.85 (Analyzer) + 0.90 (Log) + 0.60 (Log). Contradicting: 0. Score = 3.25.",
+    "status": "Proposed",
+    "affectedServices": [
+      "storefront-web"
+    ],
+    "verificationPlan": [
+      "Review the diff of 16c635641e for recommendationsFor.",
+      "Revert or patch the change in a staging environment and confirm the error stops.",
+      "Add a test that reproduces the failing input if none exists."
+    ],
+    "critique": [],
+    "missingEvidence": [
+      "A test run that shows the failure at the commit and its absence before it."
+    ],
+    "supportingEvidenceIds": [
+      "78b643a5-6352-4191-99bf-a7c0c2f0a9b6",
+      "a42f74b3-cb79-492e-8613-54a2be01f2d7",
+      "a7089790-0568-42d8-b263-71913797d35a",
+      "cd7c368a-2231-4102-8c4b-4fa1bc222347"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "ba68fc22-b049-466a-b600-0799467c6d81",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "rank": 2,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "storefront-web"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "23c2300c-ad27-4f30-b675-4f2f46754858",
+      "a7089790-0568-42d8-b263-71913797d35a"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "05d79a13-db0d-48e3-9c2f-0186c930ad20",
+    "investigationId": "e33fec43-eff2-4020-9275-cee761c04219",
+    "rank": 3,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: another system answered with an error response. The log says: \"Error: recommendations answered 503 Service Unavailable\".",
+    "investigativeScore": 0.95,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.85 (Analyzer). Score = 0.95.",
+    "status": "Challenged",
+    "affectedServices": [
+      "storefront-web"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "a7089790-0568-42d8-b263-71913797d35a",
+      "acaecaaf-922f-4a99-a418-a69fd84fa5f9"
+    ],
+    "contradictingEvidenceIds": [
+      "a42f74b3-cb79-492e-8613-54a2be01f2d7"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

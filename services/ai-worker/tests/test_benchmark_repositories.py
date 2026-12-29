@@ -33,7 +33,7 @@ def test_benchmark_dir_builds_every_scenario_repository_next_to_the_demo_ones(tm
 
     assert (tmp_path / "sample-ecommerce" / ".git").is_dir()
     scenarios = sorted(p.name for p in SCENARIOS.iterdir() if (p / "history").is_dir())
-    assert len(scenarios) == 37
+    assert len(scenarios) == 49
     for name in scenarios:
         assert (tmp_path / name / ".git").is_dir(), name
         assert _subject(tmp_path / name)

@@ -1,0 +1,406 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "92d860d2-9802-4014-9b7a-33b7b91cb18e",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/33f6312d-36ff-4348-8840-ac5da4af11ca",
+    "title": "241 records from prices: \"Error: exchange rate service answered <n> Too Many Requests at rateFor (/srv/app/src/rates.ts:<n>:<n>) at process.proce\u2026\"",
+    "summary": "241 records at level error from prices between 2026-12-23T12:09:02+00:00 and 2026-12-23T13:04:57+00:00. Message pattern: Error: exchange rate service answered <n> Too Many Requests at rateFor (/srv/app/src/rates.ts:<n>:<n>) at process.processTicksAndRejections (node:internal/process/task_queues:<n>:<n>) at async pricePage (/srv/app/src/page.ts:<n>:<n>)",
+    "occurredAt": "2026-12-23T12:09:02.97+00:00",
+    "collectedAt": "2026-12-29T14:52:25.486173+00:00",
+    "excerpt": "2026-12-23T12:09:02+00:00 ERROR prices [req-000897] Error: exchange rate service answered 429 Too Many Requests\n    at rateFor (/srv/app/src/rates.ts:8:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async pricePage (/srv/app/src/page.ts:9:3)\n2026-12-23T12:09:21+00:00 ERROR prices [req-000900] Error: exchange rate service answered 429 Too Many Requests\n    at rateFor (/srv/app/src/rates.ts:8:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async pricePage (/srv/app/src/page.ts:9:3)\n2026-12-23T12:09:22+00:00 ERROR prices [req-000895] Error: exchange rate service answered 429 Too Many Requests\n    at rateFor (/srv/app/src/rates.ts:8:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async pricePage (/srv/app/src/page.ts:9:3)\n2026-12-23T12:09:22+00:00 ERROR prices [req-000899] Error: exchange rate service answered 429 Too Many Requests\n    at rateFor (/srv/app/src/rates.ts:8:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async pricePage (/srv/app/src/page.ts:9:3)\n... 236 more records ...\n2026-12-23T13:04:57+00:00 ERROR prices [req-001228] Error: exchange rate service answered 429 Too Many Requests\n    at rateFor (/srv/app/src/rates.ts:8:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async pricePage (/srv/app/src/page.ts:9:3)",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Error: exchange rate service answered <n> Too Many Requests at rateFor (/srv/app/src/rates.ts:<n>:<n>) at process.processTicksAndRejections (node:internal/process/task_queues:<n>:<n>) at async pricePage (/srv/app/src/page.ts:<n>:<n>)",
+      "service": "prices",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-23T13:04:57+00:00",
+      "firstSeen": "2026-12-23T12:09:02+00:00",
+      "recordIds": [
+        "33f6312d-36ff-4348-8840-ac5da4af11ca",
+        "73115c8f-709c-4546-891c-17804dcd0cb1",
+        "65504e4c-3dc8-460f-89f6-d92f3686b82f",
+        "3adc8a61-639a-4e8f-a889-c8ebcc98172f",
+        "0311f2d5-5fd5-4aec-950e-ec3986a7c41e",
+        "22ec9eb1-3fd6-446a-8aba-f671db1e14a3",
+        "66295eb2-dcbd-4f4a-959c-d2e58bbfbb82",
+        "464324de-df69-4c1c-aa42-1d6e855ad419",
+        "1a61a1c3-d70d-4f09-9c51-ca7a4303d099",
+        "fda68631-1675-4bbd-a851-6651aa19f0a3",
+        "833a521e-a414-4db8-8562-265e871dea60",
+        "fc27cfd8-cde3-4b76-9734-5e33fe6dce06",
+        "54222b31-7933-4b49-a59d-a5c5f43f5aa7",
+        "c1120137-68b5-4041-afe7-6bcc634d6385",
+        "f671cf65-ef3d-4d20-870f-012d1fc48ebc",
+        "4c8ffa59-83d7-4926-8aed-389f788e2ce3",
+        "25eca041-6c52-47d1-9d83-22e1cf379677",
+        "6b76ba3d-5281-43cc-a67a-a6d4393a4a14",
+        "44eebdda-811c-4f1d-9490-649c65ce3355",
+        "bc76d527-7cd9-4fb7-9aba-522aefeda92e"
+      ],
+      "requestIds": [
+        "req-000895",
+        "req-000897",
+        "req-000898",
+        "req-000899",
+        "req-000900",
+        "req-000901",
+        "req-000902",
+        "req-000903",
+        "req-000904",
+        "req-000906"
+      ],
+      "recordCount": 241,
+      "outsideFailure": {
+        "what": "a limit set by another system was reached",
+        "quote": "Error: exchange rate service answered 429 Too Many Requests"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0bb37be5-fb8f-4333-9ee3-0432590f788b",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/2f05483a-5ae5-462c-a333-ce41e9a10be3",
+    "title": "241 records from prices: \"GET /prices <n> <n>ms\"",
+    "summary": "241 records at level error from prices between 2026-12-23T12:09:02+00:00 and 2026-12-23T13:04:57+00:00. Message pattern: GET /prices <n> <n>ms",
+    "occurredAt": "2026-12-23T12:09:02.994+00:00",
+    "collectedAt": "2026-12-29T14:52:25.486173+00:00",
+    "excerpt": "2026-12-23T12:09:02+00:00 ERROR prices [req-000897] GET /prices 500 24ms\n2026-12-23T12:09:21+00:00 ERROR prices [req-000900] GET /prices 500 15ms\n2026-12-23T12:09:22+00:00 ERROR prices [req-000895] GET /prices 500 24ms\n2026-12-23T12:09:22+00:00 ERROR prices [req-000899] GET /prices 500 56ms\n... 236 more records ...\n2026-12-23T13:04:57+00:00 ERROR prices [req-001228] GET /prices 500 44ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "GET /prices <n> <n>ms",
+      "service": "prices",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-23T13:04:57+00:00",
+      "firstSeen": "2026-12-23T12:09:02+00:00",
+      "recordIds": [
+        "2f05483a-5ae5-462c-a333-ce41e9a10be3",
+        "861e0913-0ca5-4eca-b833-725f2831ff4c",
+        "08b1e950-995b-4ae4-ae8a-656292728b28",
+        "91a5c11e-3c91-4ecd-8df8-57d2dd2be069",
+        "bd3fdc5b-c065-4a68-9ed4-b16da29bc58a",
+        "d5d7ae4e-b975-462c-b41d-4bf618e9ec85",
+        "5f4149d3-f2f6-4d81-9c93-602ccd2294c0",
+        "c324e269-4bcb-460b-8fb4-b5c1b1c5fcdd",
+        "14caae80-9a16-43a6-aed0-9078f13b2c1d",
+        "8159dcdd-53af-4bbf-8bf1-f975a4c2f722",
+        "1199f16a-3250-4cf3-9106-52ce79011aa9",
+        "0c0541d3-d17c-4e21-ab6b-2cd807a2596c",
+        "1c505e9d-1d15-4bd2-9080-f141e3894a1d",
+        "6f594ce5-dae8-488a-85b0-379de1a11f21",
+        "c59a1a7c-30e0-4b4e-b296-3660d3a4d358",
+        "acc9e229-268d-48bb-8bd7-f13832374d61",
+        "2f3ee653-1c09-44c8-899c-20a4357d6749",
+        "4116bd39-360b-44b2-83e7-44cbd45e6b9c",
+        "6c80ada7-65a0-49bc-813a-81fbea3fa158",
+        "d7db2c1b-013f-4821-8074-4e11136db2d4"
+      ],
+      "requestIds": [
+        "req-000895",
+        "req-000897",
+        "req-000898",
+        "req-000899",
+        "req-000900",
+        "req-000901",
+        "req-000902",
+        "req-000903",
+        "req-000904",
+        "req-000906"
+      ],
+      "recordCount": 241,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "344366f2-2d20-4a48-b6da-eab876de0c15",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/615ad8b5-25a9-4b62-9c52-e70e0c25fa71",
+    "title": "Records mentioning a deployment or release (1)",
+    "summary": "1 records match deployment keywords. The first is from prices at 2026-12-23T11:45:00+00:00.",
+    "occurredAt": "2026-12-23T11:45:00+00:00",
+    "collectedAt": "2026-12-29T14:52:25.486173+00:00",
+    "excerpt": "2026-12-23T11:45:00+00:00 INFO prices Released storefront-web 13.2.0",
+    "metadata": {
+      "kind": "deploy_keywords",
+      "rank": 2,
+      "sources": [
+        "app.jsonl"
+      ],
+      "recordIds": [
+        "615ad8b5-25a9-4b62-9c52-e70e0c25fa71"
+      ],
+      "recordCount": 1,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.5,
+    "reliabilityNotes": "Keyword match on deploy, release, rollout or upgrade. Not a confirmed deployment record. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "cbc4337f-7947-49bf-b16f-6bf49796b92e",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:m02@3f50e0cd17d765c35548b14beccc515fd0c31621:src/page.ts#L8-L12",
+    "title": "Stack frame maps to pricePage (src/page.ts:8)",
+    "summary": "Line 9 of src/page.ts is inside pricePage. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:25.540122+00:00",
+    "excerpt": "at async pricePage (/srv/app/src/page.ts:9:3)",
+    "metadata": {
+      "rank": 0,
+      "commit": "3f50e0cd17d765c35548b14beccc515fd0c31621",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 9 of src/page.ts is inside pricePage.",
+        "frame": {
+          "raw": "at async pricePage (/srv/app/src/page.ts:9:3)",
+          "line": 9,
+          "path": "/srv/app/src/page.ts",
+          "symbol": "pricePage",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "pricePage",
+          "path": "src/page.ts",
+          "endLine": 12,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 8,
+          "qualifiedName": "pricePage"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "92d860d2-9802-4014-9b7a-33b7b91cb18e"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "943bb20e-19ba-430c-8aa3-135dc60191db",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:m02@3f50e0cd17d765c35548b14beccc515fd0c31621:src/page.ts#L8-L12",
+    "title": "Source of pricePage at 3f50e0cd17",
+    "summary": "function pricePage in src/page.ts, lines 8-12.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:25.540122+00:00",
+    "excerpt": "    8  export async function pricePage(api: RatesApi, items: Item[], currency: string): Promise<string[]> {\n    9    return Promise.all(\n   10      items.map(async (item) => `${item.name}: ${(item.euros * (await rateFor(api, currency))).toFixed(2)} ${currency}`),\n   11    );\n   12  }",
+    "metadata": {
+      "rank": 1,
+      "commit": "3f50e0cd17d765c35548b14beccc515fd0c31621",
+      "symbol": {
+        "kind": "function",
+        "name": "pricePage",
+        "path": "src/page.ts",
+        "endLine": 12,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 8,
+        "qualifiedName": "pricePage"
+      },
+      "changedBy": [
+        "3f50e0cd17d765c35548b14beccc515fd0c31621"
+      ]
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "e42053a2-bc9b-4f2c-a9da-72dba4ace7a0",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:m02@3f50e0cd17d765c35548b14beccc515fd0c31621:src/rates.ts#L5-L11",
+    "title": "Stack frame maps to rateFor (src/rates.ts:5)",
+    "summary": "Line 8 of src/rates.ts is inside rateFor. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:25.540122+00:00",
+    "excerpt": "at rateFor (/srv/app/src/rates.ts:8:11)",
+    "metadata": {
+      "rank": 2,
+      "commit": "3f50e0cd17d765c35548b14beccc515fd0c31621",
+      "analyzer": "tree-sitter-typescript 0.23.2",
+      "frameMatch": {
+        "note": "Line 8 of src/rates.ts is inside rateFor.",
+        "frame": {
+          "raw": "at rateFor (/srv/app/src/rates.ts:8:11)",
+          "line": 8,
+          "path": "/srv/app/src/rates.ts",
+          "symbol": "rateFor",
+          "language": "TypeScript"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "rateFor",
+          "path": "src/rates.ts",
+          "endLine": 11,
+          "language": "TypeScript",
+          "container": null,
+          "startLine": 5,
+          "qualifiedName": "rateFor"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "92d860d2-9802-4014-9b7a-33b7b91cb18e"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "aad630d3-cd65-49da-a326-836c3e21395d",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:m02@3f50e0cd17d765c35548b14beccc515fd0c31621:src/rates.ts#L5-L11",
+    "title": "Source of rateFor at 3f50e0cd17",
+    "summary": "function rateFor in src/rates.ts, lines 5-11.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:25.540122+00:00",
+    "excerpt": "    5  export async function rateFor(api: RatesApi, currency: string): Promise<number> {\n    6    const answer = await api.get(currency);\n    7    if (answer.status !== 200) {\n    8      throw new Error(`exchange rate service answered ${answer.status}${answer.status === 429 ? \" Too Many Requests\" : \"\"}`);\n    9    }\n   10    return answer.rate;\n   11  }",
+    "metadata": {
+      "rank": 3,
+      "commit": "3f50e0cd17d765c35548b14beccc515fd0c31621",
+      "symbol": {
+        "kind": "function",
+        "name": "rateFor",
+        "path": "src/rates.ts",
+        "endLine": 11,
+        "language": "TypeScript",
+        "container": null,
+        "startLine": 5,
+        "qualifiedName": "rateFor"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "d8b8269a-491b-4fd5-9292-7d33e4ab5395",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:m02@3f50e0cd17d765c35548b14beccc515fd0c31621",
+    "title": "Commit 3f50e0cd17: Show prices in local currency",
+    "summary": "Committed 2026-12-23T11:00:00+00:00 (70 minutes before the incident start) by Lee Builder. Changed 1 file(s): src/page.ts. Changes lines inside pricePage, named by stack frames in the logs.",
+    "occurredAt": "2026-12-23T11:00:00+00:00",
+    "collectedAt": "2026-12-29T14:52:25.540122+00:00",
+    "excerpt": "diff --git a/src/page.ts b/src/page.ts\nindex 297e9be..f0038c8 100644\n--- a/src/page.ts\n+++ b/src/page.ts\n@@ -6,6 +6,7 @@ export interface Item {\n }\n \n export async function pricePage(api: RatesApi, items: Item[], currency: string): Promise<string[]> {\n-  const rate = await rateFor(api, currency);\n-  return items.map((item) => `${item.name}: ${item.euros.toFixed(2)} EUR (rate ${rate})`);\n+  return Promise.all(\n+    items.map(async (item) => `${item.name}: ${(item.euros * (await rateFor(api, currency))).toFixed(2)} ${currency}`),\n+  );\n }\n",
+    "metadata": {
+      "rank": 4,
+      "author": "Lee Builder",
+      "commit": "3f50e0cd17d765c35548b14beccc515fd0c31621",
+      "parents": [
+        "ab292c83d6ebea863b1507aef438ed8b3db7cd2b"
+      ],
+      "committedAt": "2026-12-23T11:00:00+00:00",
+      "filesChanged": [
+        "src/page.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [
+        "pricePage"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ee88d567-db35-4cac-aea1-62886e1ff339",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:m02@ab292c83d6ebea863b1507aef438ed8b3db7cd2b",
+    "title": "Commit ab292c83d6: Say since when the shop exists",
+    "summary": "Committed 2026-12-23T10:15:00+00:00 (115 minutes before the incident start) by Dana Ops. Changed 1 file(s): src/footer.ts.",
+    "occurredAt": "2026-12-23T10:15:00+00:00",
+    "collectedAt": "2026-12-29T14:52:25.540122+00:00",
+    "excerpt": "diff --git a/src/footer.ts b/src/footer.ts\nindex 274cd39..452fdf9 100644\n--- a/src/footer.ts\n+++ b/src/footer.ts\n@@ -1,3 +1,3 @@\n export function footer(year: number): string {\n-  return `Shop ${year}`;\n+  return `Shop, since 2019. ${year}`;\n }\n",
+    "metadata": {
+      "rank": 5,
+      "author": "Dana Ops",
+      "commit": "ab292c83d6ebea863b1507aef438ed8b3db7cd2b",
+      "parents": [
+        "104b7d7bb5266c37fb0273034ee395fbea5c9c79"
+      ],
+      "committedAt": "2026-12-23T10:15:00+00:00",
+      "filesChanged": [
+        "src/footer.ts"
+      ],
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ec26304a-7334-4b61-bdd2-c14d36dcc8c7",
+    "investigationId": "092c616e-c662-4fb4-a6dd-d992ed328798",
+    "type": "Log",
+    "provider": "analyst_critic",
+    "sourceRef": null,
+    "title": "0 matching error record(s) from prices in the 24 hours before commit 3f50e0cd17",
+    "summary": "480 records from prices exist between 2026-12-22T11:00:00+00:00 and 2026-12-23T11:00:00+00:00; 0 match the error pattern \"Error: exchange rate service answered <n> Too Many Requests at rateFor (/srv/app/src/rates.ts:<n>:<n>) at process.processTicksAndRejections (node:internal/process/task_queues:<n>:<n>) at async pricePa\".",
+    "occurredAt": "2026-12-23T11:00:00+00:00",
+    "collectedAt": "2026-12-29T14:52:31.07972+00:00",
+    "excerpt": null,
+    "metadata": {
+      "rank": 0,
+      "commit": "3f50e0cd17d765c35548b14beccc515fd0c31621",
+      "pattern": "Error: exchange rate service answered <n> Too Many Requests at rateFor (/srv/app/src/rates.ts:<n>:<n>) at process.processTicksAndRejections (node:internal/process/task_queues:<n>:<n>) at async pricePage (/srv/app/src/page.ts:<n>:<n>)",
+      "service": "prices",
+      "windowEnd": "2026-12-23T11:00:00+00:00",
+      "windowStart": "2026-12-22T11:00:00+00:00",
+      "recordsInWindow": 480,
+      "matchingRecordIds": []
+    },
+    "reliability": 0.6,
+    "reliabilityNotes": "Targeted log query by the analyst. Absence of matches is weaker evidence than a match. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

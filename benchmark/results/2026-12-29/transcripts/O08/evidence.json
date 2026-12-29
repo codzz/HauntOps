@@ -1,0 +1,426 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "c668b092-f396-4fe7-9741-514423a2c361",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/42e9fead-4145-463b-8e3a-ad2e7b77ce99",
+    "title": "1020 records from notifications: \"Subscriber rejected Traceback (most recent call last): File <str>, line <n>, in check_address raise ValueError(<str>) V\u2026\"",
+    "summary": "1020 records at level error from notifications between 2026-12-09T09:25:02+00:00 and 2026-12-09T12:14:59+00:00. Message pattern: Subscriber rejected Traceback (most recent call last): File <str>, line <n>, in check_address raise ValueError(<str>) ValueError: address has no @ sign",
+    "occurredAt": "2026-12-09T09:25:02.698+00:00",
+    "collectedAt": "2026-12-29T14:52:58.63194+00:00",
+    "excerpt": "2026-12-09T09:25:02+00:00 ERROR notifications [req-000207] Subscriber rejected\nTraceback (most recent call last):\n  File \"/srv/app/notify/signup.py\", line 3, in check_address\n    raise ValueError(\"address has no @ sign\")\nValueError: address has no @ sign\n2026-12-09T09:25:27+00:00 ERROR notifications [req-000205] Subscriber rejected\nTraceback (most recent call last):\n  File \"/srv/app/notify/signup.py\", line 3, in check_address\n    raise ValueError(\"address has no @ sign\")\nValueError: address has no @ sign\n2026-12-09T09:25:31+00:00 ERROR notifications [req-000203] Subscriber rejected\nTraceback (most recent call last):\n  File \"/srv/app/notify/signup.py\", line 3, in check_address\n    raise ValueError(\"address has no @ sign\")\nValueError: address has no @ sign\n2026-12-09T09:25:33+00:00 ERROR notifications [req-000208] Subscriber rejected\nTraceback (most recent call last):\n  File \"/srv/app/notify/signup.py\", line 3, in check_address\n    raise ValueError(\"address has no @ sign\")\nValueError: address has no @ sign\n... 1015 more records ...\n2026-12-09T12:14:59+00:00 ERROR notifications [req-001559] Subscriber rejected\nTraceback (most recent call last):\n  File \"/srv/app/notify/signup.py\", line 3, in check_address\n    raise ValueError(\"address has no @ sign\")\nValueError: address has no @ sign",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Subscriber rejected Traceback (most recent call last): File <str>, line <n>, in check_address raise ValueError(<str>) ValueError: address has no @ sign",
+      "service": "notifications",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-09T12:14:59+00:00",
+      "firstSeen": "2026-12-09T09:25:02+00:00",
+      "recordIds": [
+        "42e9fead-4145-463b-8e3a-ad2e7b77ce99",
+        "5597c367-f95b-4104-a596-cb32df5bce54",
+        "2fbc89c3-99fd-4382-b02b-1ce6f21b9153",
+        "9a034be0-f1e9-41fc-9d2e-6f0fd39f30b7",
+        "3c05f868-ae23-49ed-a2f3-de0154497e63",
+        "57d23d3d-ae79-444b-a63c-a80d7c903de8",
+        "a67c32b0-bafb-43bc-b4f7-55fc076ab72e",
+        "8641b3c6-6ae4-484d-b053-268514937ab0",
+        "8f848d71-43a0-405e-a2b3-aef3b33b43a5",
+        "0ee52c1a-6727-4c70-8abd-f83e29f4af76",
+        "994bfc61-0535-4883-a6cf-b1c6ff387ed5",
+        "4b9eacca-c6d4-4078-bb01-7d1937aca137",
+        "c7e41851-788d-4d91-937b-3a75c3dfc0ea",
+        "082ef26e-5e5d-42f3-b3f1-4a4a10727aa7",
+        "2a833031-1b7f-4587-a06a-a3b8b007472a",
+        "c5412a5d-5595-4963-9a97-332e22422d94",
+        "257f6ea4-9164-40cd-addd-4efa1a3a13df",
+        "1bc5ca63-a33c-4f00-a67c-53decaa3f641",
+        "85ef18a7-3dfa-47c4-900e-7c451b6cdbba",
+        "d8d63f7c-12ba-4dd9-9dc7-e321b6d9aade"
+      ],
+      "requestIds": [
+        "req-000203",
+        "req-000204",
+        "req-000205",
+        "req-000206",
+        "req-000207",
+        "req-000208",
+        "req-000211",
+        "req-000212",
+        "req-000213",
+        "req-000214"
+      ],
+      "recordCount": 1020,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "53b1134f-3fd6-4a4d-a31e-3d43191a54c8",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/58db608e-df32-4219-9d59-a5977b3be313",
+    "title": "102 records from notifications: \"Sending failed Traceback (most recent call last): File <str>, line <n>, in send_mail with smtplib.SMTP(host, <n>, timeo\u2026\"",
+    "summary": "102 records at level error from notifications between 2026-12-09T11:24:49+00:00 and 2026-12-09T12:14:37+00:00. Message pattern: Sending failed Traceback (most recent call last): File <str>, line <n>, in send_mail with smtplib.SMTP(host, <n>, timeout=<n>) as smtp: File <str>, line <n>, in __init__ (code, msg) = self.connect(host, port) File <str>, line <n>, in getaddrinfo for res in _socket.getaddrinfo(host, port, family, ty\u2026",
+    "occurredAt": "2026-12-09T11:24:49.074+00:00",
+    "collectedAt": "2026-12-29T14:52:58.63194+00:00",
+    "excerpt": "2026-12-09T11:24:49+00:00 ERROR notifications [req-001153] Sending failed\nTraceback (most recent call last):\n  File \"/srv/app/notify/mailer.py\", line 5, in send_mail\n    with smtplib.SMTP(host, 25, timeout=10) as smtp:\n  File \"/usr/local/lib/python3.12/smtplib.py\", line 255, in __init__\n    (code, msg) = self.connect(host, port)\n  File \"/usr/local/lib/python3.12/socket.py\", line 978, in getaddrinfo\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\nsocket.gaierror: [Err\u2026\n2026-12-09T11:24:51+00:00 ERROR notifications [req-001154] Sending failed\nTraceback (most recent call last):\n  File \"/srv/app/notify/mailer.py\", line 5, in send_mail\n    with smtplib.SMTP(host, 25, timeout=10) as smtp:\n  File \"/usr/local/lib/python3.12/smtplib.py\", line 255, in __init__\n    (code, msg) = self.connect(host, port)\n  File \"/usr/local/lib/python3.12/socket.py\", line 978, in getaddrinfo\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\nsocket.gaierror: [Err\u2026\n2026-12-09T11:25:04+00:00 ERROR notifications [req-001162] Sending failed\nTraceback (most recent call last):\n  File \"/srv/app/notify/mailer.py\", line 5, in send_mail\n    with smtplib.SMTP(host, 25, timeout=10) as smtp:\n  File \"/usr/local/lib/python3.12/smtplib.py\", line 255, in __init__\n    (code, msg) = self.connect(host, port)\n  File \"/usr/local/lib/python3.12/socket.py\", line 978, in getaddrinfo\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\nsocket.gaierror: [Err\u2026\n2026-12-09T11:25:15+00:00 ERROR notifications [req-001161] Sending failed\nTraceback (most recent call last):\n  File \"/srv/app/notify/mailer.py\", line 5, in send_mail\n    with smtplib.SMTP(host, 25, timeout=10) as smtp:\n  File \"/usr/local/lib/python3.12/smtplib.py\", line 255, in __init__\n    (code, msg) = self.connect(host, port)\n  File \"/usr/local/lib/python3.12/socket.py\", line 978, in getaddrinfo\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\nsocket.gaierror: [Err\u2026\n... 97 more records ...\n2026-12-09T12:14:37+00:00 ERROR notifications [req-001553] Sending failed\nTraceback (most recent call last):\n  File \"/srv/app/notify/mailer.py\", line 5, in send_mail\n    with smtplib.SMTP(host, 25, timeout=10) as smtp:\n  File \"/usr/local/lib/python3.12/smtplib.py\", line 255, in __init__\n    (code, msg) = self.connect(host, port)\n  File \"/usr/local/lib/python3.12/socket.py\", line 978, in getaddrinfo\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\nsocket.gaierror: [Err\u2026",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "Sending failed Traceback (most recent call last): File <str>, line <n>, in send_mail with smtplib.SMTP(host, <n>, timeout=<n>) as smtp: File <str>, line <n>, in __init__ (code, msg) = self.connect(host, port) File <str>, line <n>, in getaddrinfo for res in _socket.getaddrinfo(host, port, family, ty\u2026",
+      "service": "notifications",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-09T12:14:37+00:00",
+      "firstSeen": "2026-12-09T11:24:49+00:00",
+      "recordIds": [
+        "58db608e-df32-4219-9d59-a5977b3be313",
+        "1aa4eb82-6a71-44dc-94f6-8ca636a910e3",
+        "f5b1b054-5e0f-4a11-b8b5-a911016356ad",
+        "faf6cc53-5b78-4a3c-a7fc-d248d2741423",
+        "331873ed-fc62-4979-84aa-6dab5be565de",
+        "3e61adae-4bbb-4033-9e71-cad3b31de422",
+        "45e7192a-9870-48e0-8677-c1b53b15a13c",
+        "526c788d-bee0-4f46-93c2-a8d778838acc",
+        "518e1371-726b-41aa-a523-ddb3fabe7152",
+        "1f95b5c2-fb7a-4b2c-a4a0-ec9f84c1bf12",
+        "fc725187-cf35-4462-a415-0b5f9458d99d",
+        "08eeeeb2-3fdc-4a81-9038-0f01334b9836",
+        "2517d442-bba4-4a72-b433-2f209a598af2",
+        "26fd1c22-c293-4a31-b532-f77b91bfa408",
+        "e92d5d41-5478-444d-8e3e-0a5df8762075",
+        "f8cfef1c-8394-4807-8a1b-b8e1525ccce4",
+        "8e96aafa-c085-49ef-8577-c7b554fd6a3e",
+        "0d23f2fd-b3bf-4a92-a364-0e1dbb01a5e7",
+        "b9e29872-0524-41ab-9c18-1513010585c9",
+        "27c4a7f8-5664-49ad-9ce1-c3af223d008e"
+      ],
+      "requestIds": [
+        "req-001153",
+        "req-001154",
+        "req-001161",
+        "req-001162",
+        "req-001169",
+        "req-001170",
+        "req-001177",
+        "req-001178",
+        "req-001185",
+        "req-001186"
+      ],
+      "recordCount": 102,
+      "outsideFailure": {
+        "what": "a host name could not be resolved",
+        "quote": "socket.gaierror: [Errno -3] Temporary failure in name resolution"
+      },
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "136a8e9a-00f9-44d5-ae7a-710b7e34f198",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/ef894a8b-c01d-408d-8e5a-0b5d853cf1dd",
+    "title": "102 records from notifications: \"POST /emails <n> <n>ms\"",
+    "summary": "102 records at level error from notifications between 2026-12-09T11:24:49+00:00 and 2026-12-09T12:14:37+00:00. Message pattern: POST /emails <n> <n>ms",
+    "occurredAt": "2026-12-09T11:24:49.107+00:00",
+    "collectedAt": "2026-12-29T14:52:58.63194+00:00",
+    "excerpt": "2026-12-09T11:24:49+00:00 ERROR notifications [req-001153] POST /emails 500 33ms\n2026-12-09T11:24:51+00:00 ERROR notifications [req-001154] POST /emails 500 15ms\n2026-12-09T11:25:05+00:00 ERROR notifications [req-001162] POST /emails 500 40ms\n2026-12-09T11:25:15+00:00 ERROR notifications [req-001161] POST /emails 500 34ms\n... 97 more records ...\n2026-12-09T12:14:37+00:00 ERROR notifications [req-001553] POST /emails 500 40ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 2,
+      "pattern": "POST /emails <n> <n>ms",
+      "service": "notifications",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-09T12:14:37+00:00",
+      "firstSeen": "2026-12-09T11:24:49+00:00",
+      "recordIds": [
+        "ef894a8b-c01d-408d-8e5a-0b5d853cf1dd",
+        "1ba55f61-d4ae-4366-a741-11703a838655",
+        "55ee7a22-b530-413d-9d23-4893847d3c16",
+        "d3005924-b57a-42d1-b78d-b5ec76feeed7",
+        "1dcafac5-5e4c-4fd1-ac36-1b321e070725",
+        "2c47d5fc-3ed3-45e2-94fb-81d9e33b7f03",
+        "cdf50a9c-5895-48fb-beaf-b39d1fc929bf",
+        "6be7f7b4-6350-4e59-92dc-338f3be7cf63",
+        "c3a6d4a4-59ea-4c7c-b7cd-5ce5434712a7",
+        "dad1eccb-0620-48bc-b57e-d5fc8239d35d",
+        "511176a2-f108-403c-b592-ccade195ed0a",
+        "ad9291ab-4a11-4082-9898-c81ad537b44e",
+        "66188373-7d84-44c2-8d6e-bfe1f80561a8",
+        "54551f61-b1e6-4906-955e-69fd6d6d8077",
+        "62ef5aad-2cc7-4539-aff7-ab47bc1b2ba1",
+        "278071bf-8ba0-4f92-878f-1ef36c3fb04c",
+        "3024e09b-1824-4edd-b64b-518b566b8536",
+        "76080380-a52c-48af-a09a-91fe3bf7fae5",
+        "6a3340cf-5ebd-4f6a-835c-065201225153",
+        "d52bfca3-4efe-4376-aa66-5198a837b17c"
+      ],
+      "requestIds": [
+        "req-001153",
+        "req-001154",
+        "req-001161",
+        "req-001162",
+        "req-001169",
+        "req-001170",
+        "req-001177",
+        "req-001178",
+        "req-001185",
+        "req-001186"
+      ],
+      "recordCount": 102,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "4a3fa13a-0c18-4b3c-be20-93fbfadb7f3f",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:o08@a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5:notify/signup.py#L1-L4",
+    "title": "Stack frame maps to notify.signup.check_address (notify/signup.py:1)",
+    "summary": "Line 3 of notify/signup.py is inside notify.signup.check_address. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:58.689921+00:00",
+    "excerpt": "File \"/srv/app/notify/signup.py\", line 3, in check_address",
+    "metadata": {
+      "rank": 0,
+      "commit": "a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 3 of notify/signup.py is inside notify.signup.check_address.",
+        "frame": {
+          "raw": "File \"/srv/app/notify/signup.py\", line 3, in check_address",
+          "line": 3,
+          "path": "/srv/app/notify/signup.py",
+          "symbol": "check_address",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "check_address",
+          "path": "notify/signup.py",
+          "endLine": 4,
+          "language": "Python",
+          "container": "notify.signup",
+          "startLine": 1,
+          "qualifiedName": "notify.signup.check_address"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "c668b092-f396-4fe7-9741-514423a2c361"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "9e1070ab-f415-437d-909e-df3669c73189",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:o08@a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5:notify/signup.py#L1-L4",
+    "title": "Source of notify.signup.check_address at a37b4a6bf6",
+    "summary": "function notify.signup.check_address in notify/signup.py, lines 1-4.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:58.689921+00:00",
+    "excerpt": "    1  def check_address(address: str) -> str:\n    2      if \"@\" not in address:\n    3          raise ValueError(\"address has no @ sign\")\n    4      return address.strip().lower()",
+    "metadata": {
+      "rank": 1,
+      "commit": "a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5",
+      "symbol": {
+        "kind": "function",
+        "name": "check_address",
+        "path": "notify/signup.py",
+        "endLine": 4,
+        "language": "Python",
+        "container": "notify.signup",
+        "startLine": 1,
+        "qualifiedName": "notify.signup.check_address"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "0285c020-9cbb-473f-87e1-1a1a6f500ae7",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:o08@a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5:notify/mailer.py#L4-L6",
+    "title": "Stack frame maps to notify.mailer.send_mail (notify/mailer.py:4)",
+    "summary": "Line 5 of notify/mailer.py is inside notify.mailer.send_mail. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:58.689921+00:00",
+    "excerpt": "File \"/srv/app/notify/mailer.py\", line 5, in send_mail",
+    "metadata": {
+      "rank": 2,
+      "commit": "a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 5 of notify/mailer.py is inside notify.mailer.send_mail.",
+        "frame": {
+          "raw": "File \"/srv/app/notify/mailer.py\", line 5, in send_mail",
+          "line": 5,
+          "path": "/srv/app/notify/mailer.py",
+          "symbol": "send_mail",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "send_mail",
+          "path": "notify/mailer.py",
+          "endLine": 6,
+          "language": "Python",
+          "container": "notify.mailer",
+          "startLine": 4,
+          "qualifiedName": "notify.mailer.send_mail"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "53b1134f-3fd6-4a4d-a31e-3d43191a54c8"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "ca4d5bd3-dec5-49b6-8b74-3ebd3b1bde72",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:o08@a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5:notify/mailer.py#L4-L6",
+    "title": "Source of notify.mailer.send_mail at a37b4a6bf6",
+    "summary": "function notify.mailer.send_mail in notify/mailer.py, lines 4-6.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:58.689921+00:00",
+    "excerpt": "    4  def send_mail(host: str, sender: str, to: str, body: str) -> None:\n    5      with smtplib.SMTP(host, 25, timeout=10) as smtp:\n    6          smtp.sendmail(sender, [to], body)",
+    "metadata": {
+      "rank": 3,
+      "commit": "a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5",
+      "symbol": {
+        "kind": "function",
+        "name": "send_mail",
+        "path": "notify/mailer.py",
+        "endLine": 6,
+        "language": "Python",
+        "container": "notify.mailer",
+        "startLine": 4,
+        "qualifiedName": "notify.mailer.send_mail"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "7d9d3cf3-dca8-4b86-a831-3638f87f5918",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:o08@a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5:tests/test_notify.py#L11-L12",
+    "title": "Stack frame maps to tests.test_notify.test_mail_goes_to_the_recipient.FakeSmtp.__init__ (tests/test_notify.py:11)",
+    "summary": "__init__ is declared at tests/test_notify.py:11. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:58.689921+00:00",
+    "excerpt": "File \"/usr/local/lib/python3.12/smtplib.py\", line 255, in __init__",
+    "metadata": {
+      "rank": 4,
+      "commit": "a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "__init__ is declared at tests/test_notify.py:11.",
+        "frame": {
+          "raw": "File \"/usr/local/lib/python3.12/smtplib.py\", line 255, in __init__",
+          "line": 255,
+          "path": "/usr/local/lib/python3.12/smtplib.py",
+          "symbol": "__init__",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "method",
+          "name": "__init__",
+          "path": "tests/test_notify.py",
+          "endLine": 12,
+          "language": "Python",
+          "container": "tests.test_notify.test_mail_goes_to_the_recipient.FakeSmtp",
+          "startLine": 11,
+          "qualifiedName": "tests.test_notify.test_mail_goes_to_the_recipient.FakeSmtp.__init__"
+        },
+        "matchedBy": "qualified_name",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "53b1134f-3fd6-4a4d-a31e-3d43191a54c8"
+      ]
+    },
+    "reliability": 0.75,
+    "reliabilityNotes": "The frame names this declaration by its full name; the file is not in the frame. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "83bba976-9c93-48ca-b46f-117eabb9e2ea",
+    "investigationId": "c8fe8d63-1934-4e2e-be30-92206e4a70bd",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:o08@a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5:tests/test_notify.py#L11-L12",
+    "title": "Source of tests.test_notify.test_mail_goes_to_the_recipient.FakeSmtp.__init__ at a37b4a6bf6",
+    "summary": "method tests.test_notify.test_mail_goes_to_the_recipient.FakeSmtp.__init__ in tests/test_notify.py, lines 11-12.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-29T14:52:58.689921+00:00",
+    "excerpt": "   11          def __init__(self, host, port, timeout):\n   12              pass",
+    "metadata": {
+      "rank": 5,
+      "commit": "a37b4a6bf6670be2bf6c8d8ee362a83c2d7b83f5",
+      "symbol": {
+        "kind": "method",
+        "name": "__init__",
+        "path": "tests/test_notify.py",
+        "endLine": 12,
+        "language": "Python",
+        "container": "tests.test_notify.test_mail_goes_to_the_recipient.FakeSmtp",
+        "startLine": 11,
+        "qualifiedName": "tests.test_notify.test_mail_goes_to_the_recipient.FakeSmtp.__init__"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]
