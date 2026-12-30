@@ -51,7 +51,7 @@ These rules apply to every stage, every tool and every future feature.
 | 6 | Report | Deterministic templating | Hypotheses + evidence | Markdown report with citations, timeline, unknowns |
 | 7 | Proposed actions | Human-gated | Report | Jira issue or Slack message waiting for approval |
 
-Languages with code analysis: C#, TypeScript, Python. For any other language, the gap is reported as a limitation.
+Languages with code analysis: C#, Python, TypeScript, JavaScript, Go, Java. For any other language, the gap is reported as a limitation.
 
 ---
 
@@ -71,11 +71,11 @@ What similar tools do, and what HauntOps should adopt.
 | Memory of past incidents ("seen this before") | incident.io, Resolve.ai-style tools | None | Adopt with Postgres full-text search | P1 |
 | Follow-up questions about an investigation | HolmesGPT CLI, Slack-native AI SRE | None | Adopt, read-only, evidence-bound | P1 |
 | Service dependency map / topology | Commercial AI SRE tools | None | Adopt a lightweight version from traces and config | P2 |
-| Auto-investigate on alert with budgets | Most commercial tools | Manual click (issue #2) | Adopt per project, opt-in | P1 |
+| Auto-investigate on alert with budgets | Most commercial tools | Per project, opt-in (0.3.0), with a limit on how many run at once (0.6.0); no cost budgets | Done; add cost budgets | P1 |
 | Remediation suggestions (rollback, revert PR, scale) | Commercial AI SRE tools | None | Adopt as *proposals* only | P2 |
 | Evaluation harness on recorded incidents | HolmesGPT | Unit tests, record/replay | Adopt | P0 |
 | MCP server support for tools | HolmesGPT, newer agents | None | Adopt as a toolset type | P2 |
-| Feedback on hypotheses (correct / wrong) | Commercial AI SRE tools | None | Adopt, feeds memory and evals | P1 |
+| Feedback on hypotheses (correct / wrong) | Commercial AI SRE tools | Verdicts and an accuracy widget (0.3.0) | Done; feed memory and evals | P1 |
 | Postmortem draft | incident.io, commercial tools | Report only | Extend the report | P2 |
 | Confidence percentages | Many commercial tools | Deliberately absent | **Reject** (breaks Non-negotiable 2) | n/a |
 | Autonomous remediation | Some commercial tools | Absent | **Reject** (breaks Non-negotiables 3 and 4) | n/a |
@@ -293,7 +293,7 @@ No agent change merges without passing the evals.
 |---|---|---|
 | v0.2 (P0) | Toolset Registry, Prometheus toolset, native Alertmanager and Grafana receivers, change collector (commits + GitHub deployments), eval harness with 10 cases | Plugs into a typical Prometheus/Grafana stack with no relay script |
 | v0.3 (P1) | Investigator Loop, Kubernetes and Loki/Tempo toolsets, runbooks, incident memory, follow-up Q&A in the UI, opt-in auto-investigation, hypothesis feedback, 30 eval cases | Comparable investigation depth to HolmesGPT, with evidence-first scoring |
-| v0.4 (P2) | MCP toolsets, feature-flag changes, service map, remediation proposals (revert PR), postmortem draft, Slack follow-up bot, Go and Java code analysis, Helm chart | Covers the full on-call loop, with every action still human-gated |
+| v0.4 (P2) | MCP toolsets, feature-flag changes, service map, remediation proposals (revert PR), postmortem draft, Slack follow-up bot, Helm chart | Covers the full on-call loop, with every action still human-gated |
 
 ---
 

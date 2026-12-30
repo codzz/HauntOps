@@ -6,7 +6,7 @@
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  // The stack is six containers; the test sandbox alone may use 2 CPUs and 4 GB.
+  // The stack is five containers; the test sandbox alone may use 2 CPUs and 4 GB.
   "hostRequirements": {
     "cpus": 4,
     "memory": "16gb",

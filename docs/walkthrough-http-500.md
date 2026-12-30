@@ -46,7 +46,7 @@ This is the step that can prove the guess wrong. HauntOps runs the repository's 
 | Parent of `0c2c170d7c` | pass |
 | `0c2c170d7c` | fail |
 
-Running only the suspect commit would not be enough, because a test that fails there might have been failing for months. If the tests already fail at the parent, that counts *against* the code-change hypothesis.
+Running only the suspect commit would not be enough, because a test that fails there might have been failing for months. If the tests already fail at the parent, the run shows nothing about the commit and is not counted. It counts *against* the code-change hypothesis only when a test there fails with the incident's own error, in the code the commit changed.
 
 The method has limits. It only helps if the project has a test that covers the behaviour; here, one already checked the store-pickup fallback. HauntOps writes no tests. If none covers the fault, both runs pass, and the report lists a reproducing test as missing evidence. A reproduction also shows that the commit changed the tested behaviour, not that nothing else went wrong in production.
 
@@ -76,7 +76,7 @@ The report is assembled from stored records. Each line under *What is known* cit
 
 Only triage, the first stage. Log grouping, code mapping, test runs, scoring, the critic and the report are deterministic.
 
-The demo makes no model calls. It replays recorded runs, and when no recording matches, triage says it could not use a model and the investigation carries on. You can see that in the timeline.
+The demo makes no model calls. It can replay recorded runs, but none are included, so triage says it could not use a model and the investigation carries on. You can see that in the timeline.
 
 ## What is still unproven
 

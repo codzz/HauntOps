@@ -82,7 +82,7 @@ The log investigator reads only the project's records inside the triage time win
 3. Follows request ids across services for the largest groups.
 4. Flags records that mention a deployment or release. This is a keyword match and is reported as one.
 
-Each group, request chain and keyword match becomes an evidence row with the original record ids, a redacted excerpt, and a reliability weight with notes (0.9 for structured records, 0.8 for request-id correlation, 0.5 for keyword matches). The weights feed the investigative score in Task 8. They are not probabilities.
+Each group, request chain and keyword match becomes an evidence row with the original record ids, a redacted excerpt, and a reliability weight with notes (0.9 for structured records, 0.8 for request-id correlation, 0.7 for repeated warnings, 0.5 for keyword matches). The weights feed the [investigative score](hypotheses.md#investigative-score). They are not probabilities.
 
 Records are stored as received. Secret-like values are redacted when evidence and prompts are built from them, not at ingestion.
 
