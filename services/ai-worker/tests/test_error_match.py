@@ -169,3 +169,13 @@ def test_the_stored_error_is_redacted() -> None:
     error = "ConfigError: password=hunter2secret"
     found = py(PY_LOG.replace("KeyError: 'rate'", error), output=PYTEST.replace(E_LINE, f"E       {error}"))
     assert found and "hunter2secret" not in str(found)
+
+
+@pytest.mark.parametrize(("output", "runner", "failed"), [
+    (PYTEST.replace("invoice.py:12:", f"invoice.py:{'9' * 5000}:"), "pytest", PY_FAILED),
+    (JEST.replace("mail.ts:4:", f"mail.js:{'9' * 5000}:"), "jest", ["mail › sends"]),
+    (DOTNET.replace("line 12", f"line {'9' * 5000}"), "dotnet-test", ["Shop.Tests.Totals"]),
+])
+def test_an_impossible_line_number_is_no_frame(output: str, runner: str, failed: list[str]) -> None:
+    errors = errors_of_failed_tests(output, runner, "", failed)
+    assert all(frame.line < 10**9 for error in errors for frame in error.frames)

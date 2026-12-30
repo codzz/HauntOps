@@ -35,7 +35,7 @@ class RaisedError:
 _ERROR = re.compile(r"(?:[\w$]+[.+])*(?P<type>[A-Za-z_$][\w$]*)\s*:\s+(?P<message>\S.*)")
 _PYTEST_HEADER = re.compile(r"_+ (?P<name>(?!_).+) _+$")
 _PYTEST_END = re.compile(r"_+ (?!_).+ _+$|={3,} |-{3,} Captured ")
-_PYTEST_FRAME = re.compile(r"(?P<path>\S.*?\.py):(?P<line>\d+):(?: in (?P<function>\w+)$| \w|$)")
+_PYTEST_FRAME = re.compile(r"(?P<path>\S.*?\.py):(?P<line>\d{1,9}):(?: in (?P<function>\w+)$| \w|$)")
 _PYTEST_DEF = re.compile(r"[> ] +(?:async )?def (?P<name>\w+)")
 _DOTNET_HEADER = re.compile(r"[ \t]+Failed (?P<name>.+) \[[^\[\]]+\]$")
 _DOTNET_END = re.compile(r"  (?:Passed|Failed|Skipped) |\S")

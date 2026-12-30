@@ -30,7 +30,8 @@ They contradict a `code_change` only when a test that failed at the parent raise
 In every other case the test run is not counted, and the critic says that tests that already failed show nothing about the change. This includes real matches that cannot be proven:
 
 - Only the output of pytest, `dotnet test` and Jest is read, and only its last part.
-- Chained errors and messages of more than one line are not compared.
+- A test that ended in chained errors, or in a message of more than one line, is not compared. In the log, the message must be complete up to the end of its line, so text on the next line is not read, and an error that was the cause of another one can match.
+- A log whose stack frames have no line numbers never matches, which is common in .NET release builds without debug symbols. The failing test then counts neither way, even when it shows the same error.
 - An edit above the failing line moves it, so the line numbers no longer agree.
 
 A match is strong evidence but not certain. The sandbox can lack a setting or a file that production also lacked, and then the same error has two causes.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from hauntops_worker.analyzers import comments
 from hauntops_worker.analyzers.equivalence import same_code
 
 
@@ -115,3 +116,22 @@ def test_comments_and_layout_are_ignored(path: str, before: str, after: str) -> 
 ])
 def test_anything_that_may_matter_is_a_change(path: str, before: str, after: str) -> None:
     assert not same_code(path, before, after) and not same_code(path, after, before)
+
+
+@pytest.mark.parametrize("directive", ["css_ref System.Data", "css_inc helpers", "css_nuget Dapper"])
+def test_script_directives_of_csharp_are_a_change(directive: str) -> None:
+    assert not same_code("a.cs", f"//{directive}\nclass A {{ }}\n", "class A { }\n")
+
+
+@pytest.mark.parametrize("comment", ["// " + "a-" * 60_000, "// a" + " " * 100_000 + "b", "// one two " + "aB " * 30_000])
+def test_a_very_long_comment_line_is_not_searched(comment: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    def searched(line: str) -> bool:
+        raise AssertionError(f"searched {len(line)} characters")
+    monkeypatch.setattr(comments, "_reads_like_a_setting", searched)
+    assert not same_code("a.js", f"{comment}\nf(1);", "f(1);")
+
+
+def test_script_blocks_are_found_in_one_pass() -> None:
+    assert comments.fixed_lines("# /// x\n" * 30_000) == []
+    block = "# /// script\n# a = 1\n# ///"
+    assert comments.fixed_lines(f"x = 1\n{block}\ny = 2\n{block}\n# /// open\n") == [block, block]

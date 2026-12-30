@@ -79,8 +79,8 @@ def _all_failed_before(suspect: SandboxResult, parent: SandboxResult) -> bool:
 
 def _both_fail_findings(where: str, suspect: SandboxResult, parent: SandboxResult, newly_failing: list[str]) -> list[str]:
     if _all_failed_before(suspect, parent):
-        return [f"The same tests in {where} fail at both the suspect commit and its parent, so these failures predate the "
-                "suspect commit."]
+        return [f"The same tests in {where} fail at both the suspect commit and its parent. Their names do not show whether they "
+                "fail for the same reason."]
     findings = [(f"Tests in {where} fail at both the suspect commit and its parent, so the comparison does not show what the "
                  "suspect commit changed.")]
     if newly_failing:

@@ -201,9 +201,10 @@ def compare(monkeypatch: Any, suspect: tuple[list[str], int, int], parent: tuple
     return data, evidence[0]
 
 
-def test_the_same_failing_tests_at_both_commits_predate_the_suspect(monkeypatch: Any) -> None:
+def test_the_same_failing_tests_at_both_commits_are_not_said_to_fail_alike(monkeypatch: Any) -> None:
     data, evidence = compare(monkeypatch, (["t_old"], 1, 5), (["t_old"], 1, 5))
-    assert "these failures predate the suspect commit" in data["findings"][0]
+    assert "Their names do not show whether they fail for the same reason" in data["findings"][0]
+    assert not any("predate" in f for f in data["findings"])
     assert evidence.metadata["outcome"] == "both_fail" and evidence.metadata["newlyFailing"] == []
     assert evidence.metadata["incidentAtParent"] == []
 
