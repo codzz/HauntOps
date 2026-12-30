@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.3 (2026-12-30)
 
 - **Security: a model's API key could be sent to the wrong provider.** This could happen in two ways, and both are fixed. **If either applies to you, replace that key at its provider.**
   - The model was set up in `.env` with `HAUNTOPS_MODEL_PROVIDER` set to `anthropic`, `bedrock`, `vertex` or another service's name, and `HAUNTOPS_MODEL_ENDPOINT` empty. The key was then sent to OpenAI. Each provider now uses its own address, and a provider without a known one is not called until you set it.
