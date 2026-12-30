@@ -67,6 +67,18 @@ public class ModelProfileTests(PostgresFixture fixture)
         Assert.Equal(HttpStatusCode.NotFound, (await admin.DeleteAsync($"/api/v1/admin/model/profiles/{id}")).StatusCode);
     }
 
+    [Theory]
+    [MemberData(nameof(ModelSettingsTests.EndpointChanges), MemberType = typeof(ModelSettingsTests))]
+    public async Task A_profiles_key_stays_only_when_the_model_stays_on_the_same_server(string from, string fromEndpoint, string to, string toEndpoint, bool kept)
+    {
+        var admin = await AdminAsync();
+        var name = Unique("Moved");
+        var id = await CreateAsync(admin, new { name, provider = from, model = "m", endpoint = fromEndpoint, apiKey = Key });
+        var changed = await admin.PutAsJsonAsync($"/api/v1/admin/model/profiles/{id}", new { name, provider = to, model = "m", endpoint = toEndpoint });
+        if (!kept && to == "bedrock") Assert.Equal(HttpStatusCode.BadRequest, changed.StatusCode);
+        else Assert.Equal(kept, (await Ok(changed)).GetProperty("keyConfigured").GetBoolean());
+    }
+
     [Fact]
     public async Task Profiles_are_validated()
     {

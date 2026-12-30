@@ -61,6 +61,19 @@ export function presetOf(provider: string, endpoint: string | null): Preset {
 /** The endpoint to send: an empty string clears a stored one, so providers with a default endpoint use it. */
 export const endpointToSend = (preset: Preset, endpoint: string): string => (preset.endpointEditable || preset.endpoint ? endpoint : "");
 
+const DEFAULT_ENDPOINTS: Record<string, string> = { "openai-compatible": "https://api.openai.com/v1", anthropic: "https://api.anthropic.com" };
+
+/** The server a model's key is sent to. Bedrock and Vertex regions are one service. */
+function serverOf(provider: string, endpoint: string): string {
+  const address = endpoint.trim() || DEFAULT_ENDPOINTS[provider] || "";
+  const url = URL.canParse(address) ? new URL(address) : null;
+  return `${provider} ${url ? `${url.protocol}//${url.host}` : provider === "bedrock" || provider === "vertex" ? "" : address}`;
+}
+
+/** A stored key is only kept for the server it was entered for (the API checks this too). */
+export const keepsKey = (stored: { provider: string; endpoint: string | null }, preset: Preset, endpoint: string): boolean =>
+  serverOf(stored.provider, stored.endpoint ?? "") === serverOf(preset.provider, endpointToSend(preset, endpoint));
+
 /** "" means not set (the cost stays unknown). */
 export function parsePrice(text: string): number | null {
   const t = text.trim();

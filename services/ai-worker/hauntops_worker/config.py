@@ -21,7 +21,8 @@ class Settings(BaseModel):
 
     live_provider: str = "openai-compatible"
     live_model: str = ""
-    live_endpoint: str = "https://api.openai.com/v1"
+    # None means the provider's own address. Never fill in one provider's address here: the key would go to it.
+    live_endpoint: str | None = None
     live_api_key: SecretStr | None = None
 
     worker_id: str = Field(default_factory=lambda: f"{socket.gethostname()}-{os.getpid()}")
@@ -69,9 +70,9 @@ class Settings(BaseModel):
             "database_url": url,
             "model_mode": env.get("HAUNTOPS_MODEL_MODE", "replay").strip().lower(),
             "record_runs": env.get("HAUNTOPS_RECORD_RUNS", "false").strip().lower() == "true",
-            "live_provider": env.get("HAUNTOPS_MODEL_PROVIDER") or "openai-compatible",
+            "live_provider": env.get("HAUNTOPS_MODEL_PROVIDER", "").strip() or "openai-compatible",
             "live_model": env.get("HAUNTOPS_MODEL_NAME", ""),
-            "live_endpoint": env.get("HAUNTOPS_MODEL_ENDPOINT") or "https://api.openai.com/v1",
+            "live_endpoint": env.get("HAUNTOPS_MODEL_ENDPOINT", "").strip() or None,
             "live_api_key": env.get("HAUNTOPS_MODEL_API_KEY") or None,
         }
         if env.get("HAUNTOPS_RECORDINGS_DIR"):

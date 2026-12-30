@@ -128,9 +128,9 @@ public static class ModelProfileEndpoints
         var endpoint = request.Endpoint is null ? p.Endpoint : ModelEndpoints.Clean(request.Endpoint)?.TrimEnd('/');
         var apiVersion = request.ApiVersion is null ? p.ApiVersion : ModelEndpoints.Clean(request.ApiVersion);
         var newKey = provider == ModelRequests.Vertex ? (string.IsNullOrWhiteSpace(request.ApiKey) ? null : request.ApiKey.Trim()) : ModelEndpoints.Clean(request.ApiKey);
-        // A stored key belongs to its provider: after a provider change it is never sent to the new one (a Vertex service
-        // account would otherwise go out as a bearer token). A new key is needed, or none for a keyless server.
-        var dropKey = !isNew && newKey is null && provider != p.Provider;
+        // A stored key belongs to the server it was entered for: after a change it is never sent to the new one (a Vertex
+        // service account would otherwise go out as a bearer token). A new key is needed, or none for a keyless server.
+        var dropKey = !isNew && newKey is null && !ModelRequests.SameServer(p, provider, endpoint);
         var keyAfterSave = newKey is not null || (!dropKey && p.SecretCiphertext is not null);
 
         var errors = ModelEndpoints.Validate("live", provider, model, endpoint, apiVersion, newKey, keyAfterSave);

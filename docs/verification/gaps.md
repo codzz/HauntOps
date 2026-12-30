@@ -4,7 +4,7 @@ A review of the code, the specs and the docs, looking for what a real user would
 
 Priority: **P1** blocks or misleads a normal user, **P2** a real gap with a workaround, **P3** polish.
 
-## Status after the fixes (2026-12-06)
+## Status after the fixes (2026-12-06, updated 2026-12-30)
 
 What was done about every finding below. **Fixed** means changed and covered by tests (API, worker or browser) unless the row says otherwise. **Partly** says what is still missing. **Not done** gives the reason.
 
@@ -25,7 +25,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | B15 GitHub API address | **Fixed** (passed to API and worker). |
 | M1, M2 model provider in the UI | **Fixed** for OpenAI, Anthropic (Messages API), Azure OpenAI, Amazon Bedrock (Bedrock API key, Converse API), Google Vertex AI (service account) and OpenAI-compatible servers (Gemini, OpenRouter, Ollama, vLLM, LM Studio). Bedrock with IAM access keys (SigV4) is not supported; Bedrock and Vertex are tested against fakes only. |
 | M2a per-project model, fallback, cost | **Fixed.** Model profiles, up to five ordered fallbacks, a model per project, and tokens and cost per live call with reports (docs/models.md). No budgets or cost alerts, and no per-agent models. |
-| M2b replay by default | **Partly.** Settings and System status show the mode; the incident page still only lists it as a limitation. |
+| M2b replay by default | **Partly.** Settings, System status and the incident page show the mode. Nothing on the incident page tells people to set up a model. |
 | M3 edit and delete projects | **Fixed.** |
 | M4 public repositories without a token | **Fixed** (0.3.0). Checked against `octocat/Hello-World` without a token. |
 | M5 other repository hosts | **Fixed** (Phase 1): GitLab (gitlab.com and self-hosted), Azure DevOps and GitHub Enterprise Server per project, with connection tests and a private-address guard. Tested against fake APIs; not yet checked against real accounts. Bitbucket is still not supported. |
@@ -44,22 +44,22 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M18 save and test | **Fixed.** |
 | M19 more action targets | **Not done.** |
 | M20, R1 data retention | **Fixed** (logs after `HAUNTOPS_LOG_RETENTION_DAYS`, default 30; published live-update messages after a day; demo data kept). |
-| M21 log browser | **Not done.** |
+| M21 log browser | **Fixed** (0.6.0). |
 | M22 metrics and alerts on failures | **Fixed.** Prometheus metrics at `/metrics` (token required) and notifications to administrators when a job is dead-lettered. |
 | M23 exports and API keys | **Fixed.** Personal API keys (read or read-write, hashed, kept out of account and admin routes), CSV and JSON exports of incidents and audit trails, and report text editing with a revision history (docs/api.md). No project-scoped keys or OAuth clients. |
 | M24 audit coverage | **Fixed.** Projects, members, services, incidents, investigations, discovery, job retries, users, sign-ins, model settings and key rotation are recorded; administrators read the installation trail. |
 | M25 incident history | **Fixed.** |
-| M26 second approver | **Not done.** |
-| M27 edit the outgoing text | **Not done.** |
+| M26 second approver | **Fixed** (0.7.0), optional per project (docs/approvals.md). |
+| M27 edit the outgoing text | **Partly** (0.7.0). The text can be edited before approval; a Jira issue's assignee, labels and priority cannot be set. |
 | M28 retry a failed action | **Fixed** (0.3.0). |
 | M29 hypothesis feedback | **Fixed** (0.3.0): verdicts and an accuracy widget. |
 | M30 report formats, postmortem | **Fixed** (0.3.0 and Phase 7). A printable postmortem page (print or save as PDF), Markdown download, and report text that project members edit with every version kept (docs/api.md). The structured report (hypotheses, timeline) is not editable. |
 | M31 compare investigations | **Not done.** |
-| M32 new incident extras | **Partly.** A draft is kept across reloads and expired sessions; no attachments, no auto-start. |
+| M32 new incident extras | **Partly.** A draft is kept across reloads and expired sessions; a project can investigate new incidents automatically (0.3.0). No attachments, and no choice per incident. |
 | M33 incident list filters | **Fixed** (0.3.0): source, assignee and creation date. |
 | M34 sandbox dependencies | **Fixed (Phase 4).** Python dependencies install from an offline wheelhouse; Jest, Vitest, Mocha, Go, Maven and Gradle runners use offline caches built into the image. Packages outside those sets are named in the run's limitations (docs/sandbox.md). |
 | M35 OTLP protobuf and gRPC | **Not done.** |
-| M36 search logs | **Not done.** |
+| M36 search logs | **Fixed** (0.6.0). |
 | M37 pull-based log sources | **Fixed** (Phase 2): Grafana Loki, Elastic and Azure Monitor are read at investigation time, and Prometheus metrics have their own stage. Tested against fake APIs; not yet checked against real accounts. CloudWatch is still not supported. |
 | CI/CD deployment records | **Fixed** (Phase 3): GitHub Actions, GitLab CI, Azure Pipelines and Jenkins runs are read at investigation time and weighed by the analyst. Tested against fake APIs; not yet checked against real accounts. |
 | M38 worker concurrency | **Fixed (Phase 4).** Several workers are safe and documented (`--scale worker=2`); the sandbox can run up to `SANDBOX_MAX_CONCURRENT` tests at once (default 1, because concurrent runs share one user and network; docs/sandbox.md explains the trade-off). |
@@ -68,9 +68,9 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | M41 limit project creation | **Not done.** |
 | M42 session list | **Not done** (Sign out everywhere covers the urgent case). |
 | M43 notifications | **Fixed.** Notification bell with browser notifications while the app is open, optional email and per-project Slack. No push to closed browsers. |
-| M44 project list paging, shortcuts, languages | **Not done.** |
+| M44 project list paging, shortcuts, languages | **Partly.** The project list can be filtered and sorted, and Ctrl/Cmd+K opens the search. No paging; English only. |
 | M45 HTTPS | **Fixed.** `docker compose --profile https up -d` (Caddy), checked in CI with a local certificate. A public certificate was not part of the check. |
-| M46 images, releases, Helm | **Not done.** |
+| M46 images, releases, Helm | **Partly.** Published images (0.7.0), an install from one file (0.8.0) and a lighter sandbox (0.8.2). No Helm chart. |
 | M47 CI scanning | **Partly.** Dependabot and CodeQL run on GitHub and pass (checked 2026-12-06); ruff and a type checker are still not in CI. |
 | M48 scheduled backups | **Fixed.** `scripts/backup.sh` and `scripts/restore.sh`, checked in CI by a wipe-and-restore round trip; scheduling examples in `docs/operations.md`. No off-site upload. |
 | M49 OpenAPI | **Fixed.** |
@@ -96,7 +96,7 @@ What was done about every finding below. **Fixed** means changed and covered by 
 | R23 system status | **Fixed.** |
 | R24 version and changelog | **Fixed** (`CHANGELOG.md`, version 0.2.0 in API, worker and web). Migrations still run on start without an automatic backup. |
 | R25 demo shows no AI output | **Not done.** Needs a model key to record runs. |
-| R26 open spec tasks | **Partly.** The GitHub CI run passes (2026-12-06), and reading a real public GitHub repository without a token was checked; Jira, Slack and a private GitHub repository still need real accounts. |
+| R26 open spec tasks | **Partly.** The GitHub CI run passes (2026-12-06), and reading a real public GitHub repository without a token was checked, as was a run against real GitHub and Jira (0.1.0); Slack and a private GitHub repository still need real accounts. |
 | R27 stale versions doc | **Fixed** for .NET. |
 
 ## Bugs

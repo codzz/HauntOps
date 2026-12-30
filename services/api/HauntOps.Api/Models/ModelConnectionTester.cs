@@ -136,6 +136,21 @@ public static class ModelRequests
         _ => string.IsNullOrWhiteSpace(s.Endpoint) ? DefaultOpenAiEndpoint : s.Endpoint
     }).TrimEnd('/');
 
+    /// <summary>
+    /// Whether a stored key may be used after an edit: only for the server it was entered for. Several services share the
+    /// OpenAI-compatible provider, so the provider alone does not tell. Bedrock and Vertex regions are one service.
+    /// </summary>
+    public static bool SameServer(IModelTarget stored, string provider, string? endpoint)
+    {
+        if (stored.Provider != provider) return false;
+        if (provider is Bedrock or Vertex && IsRegionOrDefault(stored.Endpoint) && IsRegionOrDefault(endpoint)) return true;
+        return Uri.TryCreate(EndpointOf(stored), UriKind.Absolute, out var before)
+            && Uri.TryCreate(EndpointOf(new ModelProfile { Provider = provider, Endpoint = endpoint }), UriKind.Absolute, out var after)
+            && before.GetLeftPart(UriPartial.Authority) == after.GetLeftPart(UriPartial.Authority);
+    }
+
+    private static bool IsRegionOrDefault(string? endpoint) => string.IsNullOrWhiteSpace(endpoint) || IsRegion(endpoint);
+
     private static string RegionOf(IModelTarget s) => s.Endpoint is { } e && IsRegion(e) ? e : DefaultVertexRegion;
 
     public static HttpRequestMessage Build(Target target, string system, string user, int maxTokens, Options options)
