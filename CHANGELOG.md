@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-30)
 
 - **Better at telling the faulty commit from a harmless one.** A commit that changed only comments or layout is no longer a suspect, and the report names it. A commit that changed something the failing code calls is no longer marked down because the stack trace points elsewhere. Tests that already failed before a commit count against it only when they provably raise the incident's own error. In the 49 benchmark incidents the real cause is now first in 24 instead of 23: four improved and one got worse. See docs/benchmark.md.
 - **Links to report a bug and star the project.** The overview ends with a short row that opens the public issue list or the repository on GitHub, and the sidebar has a GitHub icon on every page. They are plain links: HauntOps sends nothing to GitHub and works offline as before.

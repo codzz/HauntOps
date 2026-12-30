@@ -41,7 +41,7 @@ The first build takes several minutes: it builds the API, the worker, the web ap
 
 You can download ready-made images for Intel/AMD and ARM instead of building them: see [images.md](images.md).
 
-On published images, a plain `docker compose up` in a copy of the repository builds from source again, unless `COMPOSE_FILE` is set in `.env` as [images.md](images.md#2-create-the-secrets) shows. Without it, use both files in every command on this page: `docker compose -f docker-compose.yml -f docker-compose.images.yml ...`.
+On published images, a plain `docker compose up` in a copy of the repository builds from source again, unless `COMPOSE_FILE` is set in `.env` as [images.md](images.md#install-071-or-070) shows. Without it, use both files in every command on this page: `docker compose -f docker-compose.yml -f docker-compose.images.yml ...`.
 
 ## Configuration
 
