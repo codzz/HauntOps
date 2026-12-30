@@ -11,6 +11,7 @@ import io
 import json
 import tarfile
 import time
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -18,12 +19,17 @@ from typing import Any
 import httpx
 import jsonschema
 import psycopg
+import pytest
 
+from hauntops_worker.agents import test_runner as stage
+from hauntops_worker.agents.code_investigator import LogSource
 from hauntops_worker.config import Settings
 from hauntops_worker.jobs import claim_next
+from hauntops_worker.languages.runners import RunPlan
 from hauntops_worker.models import ReplayProvider
 from hauntops_worker.processor import process_job
-from hauntops_worker.sandbox_client import SandboxClient
+from hauntops_worker.sandbox_client import SandboxClient, SandboxResult
+from hauntops_worker.sandbox_client import TestCounts as Counts
 
 from .conftest import CONTRACTS, FIXTURE_HEADS, one
 from .test_code_investigator import investigate_fixture
@@ -159,3 +165,71 @@ def test_the_suspect_and_parent_runs_never_overlap(
     first, second = requests
     assert second["started"] >= first["finished"], "two copies of one repository's tests ran at the same time"
     assert [r["broken"] for r in requests] == [True, False]  # suspect commit first, then its parent
+
+
+SUSPECT, PARENT = "a" * 40, "b" * 40
+
+
+class TwoCommitRepo:
+    """The suspect commit and its parent; the archive names the commit, so the fake sandbox can tell the runs apart."""
+
+    def commits(self, *_: Any) -> list[Any]:
+        return [type("Commit", (), {"parents": (PARENT,)})()]
+
+    def archive(self, sha: str, _: int) -> bytes:
+        return sha.encode()
+
+
+def compare(monkeypatch: Any, suspect: tuple[list[str], int, int], parent: tuple[list[str], int, int],
+            parent_output: str = "", logs: list[LogSource] | None = None) -> tuple[dict[str, Any], Any]:
+    """Run the stage on failing results given as (failed test names, failed count, total)."""
+    plan = RunPlan(runner="pytest", target="", language="python", reason="test data")
+    monkeypatch.setattr(stage, "discover", lambda *_: None)
+    monkeypatch.setattr(stage, "plan_runs", lambda *_: ([plan], []))
+
+    def sandbox(run_id: uuid.UUID, _runner: str, _target: str, archive: bytes) -> SandboxResult:
+        names, failed, total = suspect if archive.decode() == SUSPECT else parent
+        output = "suspect output" if archive.decode() == SUSPECT else parent_output
+        return SandboxResult(run_id, "failed", 1, 10, Counts(total - failed, failed, 0, total), names, output, [])
+
+    code = {"status": "completed", "suspects": [{"qualifiedName": "billing.invoice.build", "path": "billing/invoice.py",
+                                                 "language": "python", "changedBy": [SUSPECT]}]}
+    output, evidence = stage.investigate(TwoCommitRepo, code_output=code, run_sandbox=sandbox,  # type: ignore[arg-type]
+                                         store_run=lambda *_: None, logs=logs or [], project_origin="Demo")
+    data = output.model_dump(mode="json")
+    jsonschema.validate(data, SCHEMA)
+    return data, evidence[0]
+
+
+def test_the_same_failing_tests_at_both_commits_predate_the_suspect(monkeypatch: Any) -> None:
+    data, evidence = compare(monkeypatch, (["t_old"], 1, 5), (["t_old"], 1, 5))
+    assert "these failures predate the suspect commit" in data["findings"][0]
+    assert evidence.metadata["outcome"] == "both_fail" and evidence.metadata["newlyFailing"] == []
+    assert evidence.metadata["incidentAtParent"] == []
+
+
+@pytest.mark.parametrize(("suspect", "parent"), [
+    ((["t_new", "t_old"], 2, 5), (["t_old"], 1, 5)),  # perhaps skipped at the parent
+    ((["t_new", "t_old"], 2, 6), (["t_old"], 1, 6)),  # perhaps new, with another test deleted
+    ((["t_new"], 1, 5), (["t_old"], 1, 5)),           # perhaps the same test, renamed
+])
+def test_tests_that_fail_only_at_the_suspect_commit_are_named_without_a_conclusion(monkeypatch: Any, suspect: Any, parent: Any) -> None:
+    data, evidence = compare(monkeypatch, suspect, parent)
+    assert evidence.metadata["newlyFailing"] == ["t_new"]
+    assert not any("predate" in f for f in data["findings"])
+    assert "t_new" in data["findings"][1] and "flaky" in data["findings"][1]
+
+
+def test_failures_without_names_are_not_said_to_predate_the_commit(monkeypatch: Any) -> None:
+    data, _ = compare(monkeypatch, (["t_old"], 2, 5), (["t_old"], 1, 5))
+    assert not any("predate" in f for f in data["findings"])
+
+
+def test_the_incident_error_at_the_parent_is_stored(monkeypatch: Any) -> None:
+    output = ("____ t_old ____\n    def build(item):\n>       return item['rate']\nE       KeyError: 'rate'\n\n"
+              "billing/invoice.py:12: KeyError\n")
+    message = "Traceback (most recent call last):\n  File \"/app/billing/invoice.py\", line 12, in build\nKeyError: 'rate'"
+    result = (["tests/t.py::t_old"], 1, 5)
+    _, evidence = compare(monkeypatch, result, result, output, [LogSource("log-1", "Demo", [message])])
+    assert evidence.metadata["incidentAtParent"] == [
+        {"logEvidenceId": "log-1", "symbol": "billing.invoice.build", "error": "KeyError: 'rate'"}]

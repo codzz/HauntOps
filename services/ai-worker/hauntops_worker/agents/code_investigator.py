@@ -7,7 +7,8 @@ every finding comes from git history, source files or the analyzers, and every c
 - Lists commits in a look-back window before the incident (from the repository adapter).
 - Extracts stack frames from the raw log records behind this investigation's log evidence.
 - Maps each frame to a repository symbol with the code analyzers (language-specific parts live in analyzers/).
-- Marks commits whose diff changes lines inside a suspect symbol. That is a correlation, not proof of cause.
+- Marks commits whose diff changes lines inside a suspect symbol, or inside something its source names. That is a
+  correlation, not proof of cause. Commits that change only comments or layout are marked as such instead.
 """
 
 from __future__ import annotations
@@ -18,7 +19,9 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
+from hauntops_worker.agents.commit_facts import CommitChange, called_by_suspects, called_summary, commits_without_code_effect
 from hauntops_worker.analyzers import ANALYZERS, build_index, extract_frames
+from hauntops_worker.analyzers.diffs import added_files, edits
 from hauntops_worker.contracts.generated.code_analysis_schema import FrameMatch, MatchedBy, StackFrame, Symbol
 from hauntops_worker.contracts.generated.code_investigator_output_schema import CodeInvestigatorOutput
 from hauntops_worker.db import Origin
@@ -33,6 +36,7 @@ MAX_FRAMES = 50
 MAX_SUSPECTS = 10
 MAX_DIFF_BYTES = 200_000
 MAX_EXCERPT_CHARS = 4000
+MAX_SOURCE_BYTES = 512_000
 MAX_SOURCE_LINES = 60
 
 RELIABILITY_COMMIT = 0.9
@@ -48,9 +52,6 @@ NOTES_MATCH = {
 AMBIGUOUS_NOTE = " Several declarations match equally well, so the match is ambiguous."
 DEMO_NOTE = " Demo fixture data, not live evidence."
 
-_HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@[^\n]*\n", re.MULTILINE)
-_FILE = re.compile(r"^\+\+\+ b/(.+)$", re.MULTILINE)
-
 
 @dataclass(frozen=True)
 class LogSource:
@@ -59,69 +60,6 @@ class LogSource:
     evidence_id: str
     origin: Origin
     messages: list[str]
-
-
-def changed_lines(diff: str) -> dict[str, list[tuple[int, int]]]:
-    """
-    New-side line ranges each file's edits change, parsed from a unified diff. The unchanged lines a hunk shows
-    around an edit are left out. Where lines were only removed, the range is (n, n - 1): it is empty, and overlaps
-    a symbol only when the symbol has lines on both sides of the gap.
-    """
-    ranges: dict[str, list[tuple[int, int]]] = {}
-    for section in re.split(r"^diff --git ", diff, flags=re.MULTILINE):
-        file = _FILE.search(section)
-        if not file:
-            continue
-        path = file.group(1).strip()
-        spans: list[tuple[int, int]] = []
-        for m in _HUNK.finditer(section):
-            old, start, new = int(m.group(1) or 1), int(m.group(2)), int(m.group(3) or 1)
-            # An empty new side names the line before the gap, not the first line of the hunk.
-            spans += _edits(section[m.end():].split("\n"), old, start if new else start + 1, new, path.endswith(".py"))
-        ranges[path] = spans
-    return ranges
-
-
-def _edits(body: list[str], old: int, line: int, new: int, python: bool) -> list[tuple[int, int]]:
-    """The edits of one hunk. The header's line counts say where it ends, because a changed line can look like a header."""
-    spans: list[tuple[int, int]] = []
-    removed: list[str] = []
-    first = line  # new-side line where the current edit began
-
-    def close() -> None:
-        if line > first:
-            spans.append((first, line - 1))
-        elif removed:
-            # Python functions have no closing line, so an indented line removed right after one belonged to it.
-            tail = python and removed[0][:1].isspace() and bool(removed[0].strip())
-            spans.append((first - 1, first - 1) if tail else (first, first - 1))
-
-    for text in body:
-        if old <= 0 and new <= 0:
-            break
-        if text.startswith("\\"):  # "\ No newline at end of file"
-            continue
-        if text.startswith("-"):
-            removed.append(text[1:])
-            old -= 1
-        elif text.startswith("+"):
-            line, new = line + 1, new - 1
-        else:
-            close()
-            line, old, new = line + 1, old - 1, new - 1
-            first, removed = line, []
-    close()
-    return spans
-
-
-def added_files(diff: str) -> set[str]:
-    """Files a diff creates. Every line of such a file is new, so it says nothing about what changed."""
-    added = set()
-    for section in re.split(r"^diff --git ", diff, flags=re.MULTILINE):
-        file = _FILE.search(section)
-        if file and re.search(r"^new file mode ", section, re.MULTILINE):
-            added.add(file.group(1).strip())
-    return added
 
 
 def _diff_for(diff: str, paths: set[str]) -> str:
@@ -231,26 +169,41 @@ def investigate(
     if commits:
         missing.append("Deployment records are not connected, so it is unknown which of these commits were running at the incident.")
 
-    changed_by: dict[tuple[str, str], list[str]] = {k: [] for k in suspects}
-    commit_drafts: list[tuple[bool, EvidenceDraft]] = []
+    changes: list[CommitChange] = []
     for c in commits:
         diff, cut = repo.diff(c.sha, MAX_DIFF_BYTES)
-        ranges = changed_lines(diff)
-        created = added_files(diff)
+        changes.append(CommitChange(c, diff, cut, edits(diff), frozenset(added_files(diff))))
+    suspect_symbols = [sym for sym, _, _ in suspects.values()]
+    # Everything needed from the head commit is read before older versions: hosted adapters keep only two versions.
+    source_texts = repo.read_files(head, sorted({s.path for s in suspect_symbols}), MAX_SOURCE_BYTES) if suspects else {}
+    called, call_limits = called_by_suspects(repo, index, (f.path for f in tree.files), suspect_symbols, source_texts, changes)
+    without_effect, effect_limits = commits_without_code_effect(repo, changes)
+    limitations += call_limits + effect_limits
+
+    changed_by: dict[tuple[str, str], list[str]] = {k: [] for k in suspects}
+    commit_drafts: list[tuple[int, EvidenceDraft]] = []
+    for change in changes:
+        c, diff, cut, created = change.info, change.diff, change.truncated, change.created
+        no_effect = c.sha in without_effect
+        called_changes = [] if no_effect else called[c.sha]
+        called_names = list(dict.fromkeys(t.name for t in called_changes))
         touched = []
         introduced = [sym.qualifiedName for sym, _, _ in suspects.values() if sym.path in created]
         for key, (sym, _, _) in suspects.items():
-            spans = [] if sym.path in created else ranges.get(sym.path, [])
-            if any(a <= sym.endLine and b >= sym.startLine for a, b in spans):
+            changed = [] if no_effect or sym.path in created else change.edits.get(sym.path, [])
+            if any(e.start <= sym.endLine and e.end >= sym.startLine for e in changed):
                 touched.append(sym)
                 changed_by[key].append(c.sha)
-        touched_files = {s.path for s in touched}
-        excerpt = _diff_for(diff, touched_files) if touched_files else diff
+        relevant_files = {s.path for s in touched} | {t.path for t in called_changes}
+        excerpt = _diff_for(diff, relevant_files) if relevant_files else diff
         when = _before(incident_at, c.committed_at)
         summary = (f"Committed {_ts(c.committed_at)} ({when}) by {c.author_name}. Changed {len(c.files_changed)} file(s): "
                    f"{', '.join(c.files_changed[:10])}{' …' if len(c.files_changed) > 10 else ''}.")
         if touched:
             summary += " Changes lines inside " + ", ".join(s.qualifiedName for s in touched) + ", named by stack frames in the logs."
+        summary += called_summary(called_changes)
+        if no_effect:
+            summary += " Changes only comments or layout, so it cannot have changed what the code does."
         if introduced:
             summary += " Creates the file(s) that declare " + ", ".join(introduced) + "."
         draft = EvidenceDraft(
@@ -262,9 +215,10 @@ def investigate(
             excerpt=truncate(redact(excerpt), MAX_EXCERPT_CHARS),
             metadata={"commit": c.sha, "parents": list(c.parents), "author": c.author_name, "committedAt": _ts(c.committed_at),
                       "filesChanged": list(c.files_changed[:50]), "diffTruncated": cut,
-                      "touchesSuspects": [s.qualifiedName for s in touched], "introducesSuspects": introduced},
+                      "touchesSuspects": [s.qualifiedName for s in touched], "introducesSuspects": introduced,
+                      "noCodeEffect": no_effect, "calledBySuspects": called_names},
         )
-        commit_drafts.append((bool(touched), draft))
+        commit_drafts.append((0 if touched else 1 if called_names else 2, draft))
         if touched:
             findings.append(truncate(
                 f"Commit {c.sha[:10]} \"{redact(c.subject)}\" ({when}) changed {', '.join(s.qualifiedName for s in touched)}. "
@@ -297,7 +251,7 @@ def investigate(
             metadata={"frameMatch": match.model_dump(mode="json"), "logEvidenceIds": sorted(sources), "commit": head,
                       "analyzer": next((f"{a.name} {a.version}" for a in ANALYZERS if a.language == sym.language), None)},
         )
-        text = repo.read_file(head, sym.path, 512_000)
+        text = source_texts.get(sym.path)
         lines = text.splitlines() if text else []
         last = min(sym.endLine, sym.startLine + MAX_SOURCE_LINES - 1)
         source_excerpt = "\n".join(f"{n:>5}  {lines[n - 1]}" for n in range(sym.startLine, min(last, len(lines)) + 1))
@@ -320,8 +274,9 @@ def investigate(
                                          f"(lines {sym.startLine}-{sym.endLine}, matched by {matched_by.value.replace('_', ' ')}).", 1000))
     findings = suspect_findings + findings
 
-    # Display order: suspect mappings and their source, commits that touch suspects, then other commits.
-    evidence = symbol_drafts + [d for t, d in commit_drafts if t] + [d for t, d in commit_drafts if not t]
+    # Display order: suspect mappings and their source, commits that touch suspects, commits that change what suspects
+    # call, then other commits.
+    evidence = symbol_drafts + [d for _, d in sorted(commit_drafts, key=lambda pair: pair[0])]
     for rank, item in enumerate(evidence):
         item.metadata["rank"] = rank
 

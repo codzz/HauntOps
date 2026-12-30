@@ -28,6 +28,7 @@ from hauntops_worker.safety import truncate
 
 AGENT_NAME = "analyst_critic"
 MAX_OTHER_COMMITS = 3
+MAX_NAMED = 5  # commits or symbols named in one sentence
 LOOKBACK_BEFORE_COMMIT = timedelta(hours=24)
 BACKGROUND_LEAD = timedelta(minutes=30)  # errors logged this long before the incident start were there all along
 RECENT_DEPLOYMENT = timedelta(hours=2)
@@ -135,6 +136,59 @@ def _dedupe(rows: list[EvidenceRow]) -> list[EvidenceRow]:
     return [r for r in rows if not (r.id in seen or seen.add(r.id))]  # type: ignore[func-returns-value]
 
 
+def _sha(commit: EvidenceRow) -> str:
+    return str(commit.metadata.get("commit"))[:10]
+
+
+def _name_some(names: list[str]) -> str:
+    more = len(names) - MAX_NAMED
+    return ", ".join(names[:MAX_NAMED]) + (f" and {more} more" if more > 0 else "")
+
+
+def _no_effect_note(idle: list[EvidenceRow], any_left: bool) -> str:
+    return (f"Left out {len(idle)} commit(s) that changed only comments or layout, which cannot have caused the incident: "
+            f"{_name_some(sorted(_sha(c) for c in idle))}."
+            + ("" if any_left else " No other commit was found, so no hypothesis about a commit was formed."))
+
+
+def _choice_key(commit: EvidenceRow) -> tuple[bool, float, str]:
+    """Commits that changed something the failing code calls first, then the most recent, then the lower commit id."""
+    at = commit.occurred_at
+    return (not commit.metadata.get("calledBySuspects"), -at.timestamp() if at else 0.0, str(commit.metadata.get("commit")))
+
+
+def _other_change(c: EvidenceRow, mappings: list[EvidenceRow]) -> Draft:
+    """A commit that changed none of the code in the stack frames. The frames contradict it, unless the failing code calls
+    what it changed: then they say nothing either way, and it still has only its timing for support."""
+    called = [str(name) for name in c.metadata.get("calledBySuspects") or []]
+    opening = f"Commit {_sha(c)} (\"{c.title.split(': ', 1)[-1][:120]}\")"
+    if called:
+        return Draft(kind="other_change", commit=c.metadata.get("commit"), supporting=[c],
+                     explanation=truncate(f"{opening} changed {_name_some(called)}, which the failing code calls. It landed in the "
+                                          "window before the incident and may have caused it.", 2000),
+                     plan=[truncate(f"Check whether the failing requests depend on what {_sha(c)} changed in {_name_some(called)}.", 500)])
+    d = Draft(kind="other_change", commit=c.metadata.get("commit"), supporting=[c], contradicting=list(mappings),
+              explanation=truncate(f"{opening} landed in the window before the incident and may have caused it.", 2000),
+              plan=[f"Check whether code changed by {_sha(c)} runs in the failing requests."])
+    if mappings:
+        d.critique.append("Stack frames from the failing requests point into other code than this commit changed.")
+    return d
+
+
+def _weigh_both_fail(d: Draft, run: EvidenceRow, touched: set[str], groups: list[EvidenceRow]) -> None:
+    """Tests that fail at the commit and at its parent. Only the incident's own error, raised at the parent in the code this
+    commit changed, counts: it was there before. Any other failure leaves the score as it is."""
+    ids = {g.id for g in groups}
+    if any(e.get("logEvidenceId") in ids and e.get("symbol") in touched for e in run.metadata.get("incidentAtParent") or []):
+        d.contradicting.append(run)
+        d.critique.append("The incident's error already occurs in the tests at the parent commit, so the failure predates this change.")
+        return
+    d.critique.append("Tests already failed at the parent commit, so they show nothing about this change.")
+    if run.metadata.get("newlyFailing"):
+        d.critique.append("Some tests are reported as failed only at this commit. One run cannot show that they passed before or "
+                          "exclude a flaky test, so they are not counted.")
+
+
 def analyse(
     evidence: list[EvidenceRow], *, code_output: dict[str, Any], tests_output: dict[str, Any], errors_before: ErrorsBefore | None,
     incident_at: datetime | None = None, deployments_output: dict[str, Any] | None = None,
@@ -154,6 +208,9 @@ def analyse(
     deploy_markers = [e for e in logs if e.metadata.get("kind") == "deploy_keywords"]
     mappings = [e for e in evidence if e.type == "Analyzer"]
     commits = [e for e in evidence if e.type == "Commit"]
+    # A commit that changes only comments or layout cannot have caused the incident and must not take a place from one that can.
+    idle = [c for c in commits if c.metadata.get("noCodeEffect")]
+    candidates = [c for c in commits if not c.metadata.get("noCodeEffect")]
     reproductions = [e for e in evidence if e.type == "Reproduction"]
     deployments = [e for e in evidence if e.type == "Deployment" and e.metadata.get("kind") == "deployment_run"]
     succeeded = [e for e in deployments if e.metadata.get("status") == "succeeded" and e.occurred_at is not None]
@@ -166,6 +223,8 @@ def analyse(
     findings: list[str] = []
     if any(e.origin == "Demo" for e in evidence):
         limitations.append("Some or all evidence is DEMO DATA from the demo fixtures, not live evidence.")
+    if idle:
+        limitations.append(_no_effect_note(idle, any_left=bool(candidates)))
 
     def mapping_symbol(m: EvidenceRow) -> str | None:
         symbol = (m.metadata.get("frameMatch") or {}).get("symbol") or {}
@@ -179,7 +238,7 @@ def analyse(
     cited_logs = {log.id for m in mappings for log in logs_for(m)}
 
     # Analyst 1: commits that changed code named by the stack frames.
-    for c in commits:
+    for c in candidates:
         touched = set(c.metadata.get("touchesSuspects") or [])
         if not touched:
             continue
@@ -203,8 +262,7 @@ def analyse(
             if outcome == "reproduced":
                 d.supporting.append(r)
             elif outcome == "both_fail":
-                d.contradicting.append(r)
-                d.critique.append("The same tests already fail at the parent commit, so the failure predates this change.")
+                _weigh_both_fail(d, r, touched, groups)
             elif outcome == "both_pass":
                 d.critique.append("The repository's tests pass before and after this commit; they do not exercise the failure.")
         # A recorded deployment of exactly this commit, before the incident, shows the change reached production. One run is
@@ -219,16 +277,8 @@ def analyse(
         drafts.append(d)
 
     # Analyst 2: other commits in the window (time correlation only).
-    others = [c for c in commits if not c.metadata.get("touchesSuspects")][:MAX_OTHER_COMMITS]
-    for c in others:
-        d = Draft(kind="other_change", commit=c.metadata.get("commit"),
-                  explanation=truncate(f"Commit {str(c.metadata.get('commit'))[:10]} (\"{c.title.split(': ', 1)[-1][:120]}\") "
-                                       "landed in the window before the incident and may have caused it.", 2000),
-                  supporting=[c], contradicting=list(mappings) if mappings else [],
-                  plan=[f"Check whether code changed by {str(c.metadata.get('commit'))[:10]} runs in the failing requests."])
-        if mappings:
-            d.critique.append("Stack frames from the failing requests point into other code than this commit changed.")
-        drafts.append(d)
+    others = sorted((c for c in candidates if not c.metadata.get("touchesSuspects")), key=_choice_key)
+    drafts += [_other_change(c, mappings) for c in others[:MAX_OTHER_COMMITS]]
 
     # Analyst 3: the release itself (configuration, dependencies, infrastructure). Deployment records from CI/CD come first;
     # a keyword match in log messages is the weaker fallback.

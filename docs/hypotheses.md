@@ -6,10 +6,36 @@ The analyst and critic stage runs after the test runner. It calls no model. It r
 
 | Kind | Built when | Supporting | Contradicting |
 |---|---|---|---|
-| `code_change` | a commit changed a symbol named by stack frames | the commit, the frame-to-symbol mappings, the error groups behind them, a reproducing test run | error groups first seen before the commit; tests that already fail at the parent |
-| `other_change` | other commits in the window (up to 3) | the commit only | frame mappings into other code |
+| `code_change` | a commit changed a symbol named by stack frames | the commit, the frame-to-symbol mappings, the error groups behind them, a reproducing test run | error groups first seen before the commit; the incident's own error in the parent's failed tests |
+| `other_change` | other commits in the window that can have an effect (up to 3) | the commit only | frame mappings into other code, unless the failing code calls what the commit changed |
 | `deployment` | log records mention a deploy or release | those records and the largest error group | a test run that reproduces the failure from a code change alone |
 | `outside_repository` | error groups exist | error groups no stack frame maps into the repository; the error group that reports a failure of another system | frame mappings into the repository |
+
+### Choosing the other commits
+
+- A commit that changes only comments or layout cannot have caused the incident. No hypothesis is formed for it, and the limitations name it. When there are no other commits, the limitations say that no hypothesis about a commit was formed.
+- When the failing code calls something a commit changed, the stack frames do not contradict that commit, and the explanation names what it changed. This adds no points, because harmless changes to called code are common.
+- The three places go first to commits that changed something the failing code calls, then to the most recent, then to the lower commit id.
+- Hypotheses with equal scores are ordered by kind (`code_change`, `deployment`, `other_change`, `outside_repository`), then by the most recent commit, then by the lower commit id. So two commits the failing code calls have the same score, and the later one comes first.
+
+### Tests that fail at the commit and at its parent
+
+They contradict a `code_change` only when a test that failed at the parent raised the incident's own error, because that error was then there before the commit. All of this must hold:
+
+- The error is the one that ended a test the run reports as failed. Errors that tests only log do not count.
+- Its stack trace has a frame in a function that the commit changed and the logs name: the same file and the same function.
+- Every log record read for an error group behind the hypothesis (at most 20) shows the same error type, the same complete message and a frame in that function at the same line. Names, keys and numbers in the message must be equal, so `index 7 out of range` and `index 2 out of range` are different errors. An error without a message never matches.
+- The error is not a failed call to another system, because the sandbox has no network.
+
+In every other case the test run is not counted, and the critic says that tests that already failed show nothing about the change. This includes real matches that cannot be proven:
+
+- Only the output of pytest, `dotnet test` and Jest is read, and only its last part.
+- Chained errors and messages of more than one line are not compared.
+- An edit above the failing line moves it, so the line numbers no longer agree.
+
+A match is strong evidence but not certain. The sandbox can lack a setting or a file that production also lacked, and then the same error has two causes.
+
+Tests reported as failed only at the commit do not count either. The run gives no names of tests that passed, so such a test can be new, renamed or skipped at the parent, and one run cannot exclude a flaky test. The test runner's findings and the critic mention them.
 
 ### Naming an outside cause
 
