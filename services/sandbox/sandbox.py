@@ -627,9 +627,12 @@ def run(body: dict[str, Any]) -> dict[str, Any]:
         except Rejected as ex:
             return result(run_id, "rejected", None, started, None, [], "", [str(ex)])
         # validate() refuses "..", and extract() refuses links; this holds even if one of them misses a case.
-        target_path = (workdir / target).resolve()
-        if not target_path.is_relative_to(workdir.resolve()):
+        # The text is compared before the disk is read; the second check follows links.
+        root = os.path.realpath(workdir)
+        inside = os.path.normpath(os.path.join(root, target))
+        if not inside.startswith(root) or not Path(inside).resolve().is_relative_to(root):
             return result(run_id, "rejected", None, started, None, [], "", [f"Target {target!r} is outside the repository."])
+        target_path = Path(inside)
         if target and not target_path.exists():
             return result(run_id, "rejected", None, started, None, [], "", [f"Target {target!r} does not exist at this commit."])
         runner = RUNNERS[runner_id]
