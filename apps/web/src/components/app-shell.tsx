@@ -17,7 +17,7 @@ import {
   Siren,
   TextSearch,
 } from "lucide-react";
-import { BrandMark, BrandName } from "@/components/brand";
+import { BrandMark, BrandName, GitHubMark } from "@/components/brand";
 import { NotificationBell } from "@/components/notification-bell";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -32,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { api, apiPage, markSigningOut } from "@/lib/api";
+import { EXTERNAL_LINK, REPOSITORY_URL } from "@/lib/links";
 import { readTheme, subscribeTheme, writeTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { AppConfig, Project, User } from "@/lib/types";
@@ -341,6 +342,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {account}
           <span className="hidden min-w-0 flex-1 truncate pl-1.5 text-[13px] font-medium md:block">{me.data?.displayName}</span>
           <NotificationBell side="top" align="start" />
+          <a
+            href={REPOSITORY_URL}
+            {...EXTERNAL_LINK}
+            aria-label="HauntOps on GitHub"
+            className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "text-sidebar-foreground" })}
+          >
+            <GitHubMark />
+          </a>
           {/* Below md, Settings is in the navigation row. */}
           <span className="hidden md:contents">
             <Link

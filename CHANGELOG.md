@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Links to report a bug and star the project.** The overview ends with a short row that opens the public issue list or the repository on GitHub, and the sidebar has a GitHub icon on every page. They are plain links: HauntOps sends nothing to GitHub and works offline as before.
 - **Install from one file.** Each release gets a `docker-compose.yml` that installs HauntOps without a copy of the repository: download it, create three secrets, and run `docker compose up -d --wait`. Docker Compose downloads all the images. The API and worker images now contain the demo data. Installing from a copy of the repository works as before. See docs/images.md.
 - **A guide to the published images:** what each one is, and how to install, upgrade, go back, verify and remove them. See docs/images.md.
 - **Smaller ARM downloads.** The ARM images were published uncompressed, about 3.9 GB instead of roughly 1.4 GB. New ones are compressed.
