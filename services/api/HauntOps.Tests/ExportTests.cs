@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using HauntOps.Domain;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 
 namespace HauntOps.Tests;
 
@@ -55,7 +56,11 @@ public class ExportTests(PostgresFixture fixture)
     {
         var (session, _) = await fixture.CreateSignedInClientAsync(null, false, DataOrigin.Live);
         var project = await ProjectAsync(session);
-        await IncidentAsync(session, project, "Checkout fails, \"badly\"\nsecond line", "High");
+        await IncidentAsync(session, project, "Checkout fails", "High");
+        // New titles are one line; incidents stored by older versions can still hold a line break.
+        await using (var db = fixture.CreateDbContext())
+            await db.Incidents.Where(i => i.ProjectId == Guid.Parse(project))
+                .ExecuteUpdateAsync(u => u.SetProperty(i => i.Title, "Checkout fails, \"badly\"\nsecond line"));
         await IncidentAsync(session, project, "=HYPERLINK(\"http://example.test\")", "High");
         await IncidentAsync(session, project, "Low one", "Low");
         var (other, _) = await fixture.CreateSignedInClientAsync(null, false, DataOrigin.Live);

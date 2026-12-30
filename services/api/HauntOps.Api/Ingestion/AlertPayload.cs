@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using HauntOps.Api.Incidents;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Security;
 
@@ -65,9 +66,9 @@ public static class AlertPayload
     public static string Title(SenderAlert alert)
     {
         var text = new[] { alert.Annotations.GetValueOrDefault("summary"), alert.Labels.GetValueOrDefault("alertname") }
-            .Select(v => v?.Trim()).FirstOrDefault(v => !string.IsNullOrEmpty(v)) ?? "Alert without a name";
+            .FirstOrDefault(v => IncidentTitle.Clean(v).Length > 0) ?? "Alert without a name";
         // Redact the whole text first, so a cut can never leave half a secret behind.
-        return Cut(SecretRedactor.Redact(text), MaxTitle);
+        return Cut(IncidentTitle.Clean(SecretRedactor.Redact(text)), MaxTitle);
     }
 
     public static string Description(SenderAlert alert, string? unknownService)

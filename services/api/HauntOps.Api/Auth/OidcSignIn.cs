@@ -84,10 +84,11 @@ public static class OidcSignIn
 
         var email = AccountRules.NormalizeEmail(identity.Email);
         if (email is null) return (null, "no_email");
+        // Before the lookup, so an address the person does not own gets the same answer with or without an account.
+        if (!identity.EmailVerified) return (null, "email_not_verified");
         var existing = await db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
         if (existing is not null)
         {
-            if (!identity.EmailVerified) return (null, "email_not_verified");
             if (existing.Origin == DataOrigin.Demo) return (null, "no_account");
             if (existing.IsDisabled) return (null, "disabled");
             Link(db, identity, existing.Id);
@@ -96,7 +97,6 @@ public static class OidcSignIn
         }
 
         if (!settings.AutoCreate) return (null, "no_account");
-        if (!identity.EmailVerified) return (null, "email_not_verified");
         var domain = email[(email.IndexOf('@') + 1)..];
         if (settings.AllowedDomains.Count > 0 && !settings.AllowedDomains.Contains(domain)) return (null, "domain_not_allowed");
 

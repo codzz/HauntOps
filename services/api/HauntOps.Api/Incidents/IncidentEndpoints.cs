@@ -70,7 +70,7 @@ public static class IncidentEndpoints
                 Id = Guid.NewGuid(),
                 ProjectId = project.Id,
                 ServiceId = request.ServiceId,
-                Title = request.Title!.Trim(),
+                Title = IncidentTitle.Clean(request.Title),
                 Description = request.Description!.Trim(),
                 Severity = request.Severity!.Value,
                 Status = IncidentStatus.Open,
@@ -125,8 +125,8 @@ public static class IncidentEndpoints
                 if (string.IsNullOrWhiteSpace(request.ResolutionNote)) errors["resolutionNote"] = ["A resolution note is required to resolve an incident."];
                 else if (request.ResolutionNote.Length > MaxResolutionNote) errors["resolutionNote"] = [$"The resolution note must be {MaxResolutionNote} characters or fewer."];
             }
-            if (request.Title is not null && string.IsNullOrWhiteSpace(request.Title)) errors["title"] = ["Title is required."];
-            else if (request.Title is { } newTitle && newTitle.Trim().Length > 300) errors["title"] = ["Title must be 300 characters or fewer."];
+            if (request.Title is not null && IncidentTitle.Clean(request.Title).Length == 0) errors["title"] = ["Title is required."];
+            else if (request.Title is { } newTitle && IncidentTitle.Clean(newTitle).Length > 300) errors["title"] = ["Title must be 300 characters or fewer."];
             if (request.Description is not null && string.IsNullOrWhiteSpace(request.Description)) errors["description"] = ["Description is required."];
             else if (request.Description is { Length: > 20000 }) errors["description"] = ["Description must be 20000 characters or fewer."];
             if (request.AssigneeId is { } assignee &&
@@ -140,7 +140,7 @@ public static class IncidentEndpoints
 
             var now = DateTimeOffset.UtcNow;
             if (request.Severity is { } severity) incident.Severity = severity;
-            if (request.Title is not null) incident.Title = request.Title.Trim();
+            if (request.Title is not null) incident.Title = IncidentTitle.Clean(request.Title);
             var previousAssignee = incident.AssigneeId;
             if (request.ClearAssignee) incident.AssigneeId = null;
             else if (request.AssigneeId is { } newAssignee) incident.AssigneeId = newAssignee;
@@ -416,8 +416,8 @@ public static class IncidentEndpoints
     {
         var errors = new Dictionary<string, string[]>();
         if (r.ProjectId is null || r.ProjectId == Guid.Empty) errors["projectId"] = ["Project is required."];
-        if (string.IsNullOrWhiteSpace(r.Title)) errors["title"] = ["Title is required."];
-        else if (r.Title.Trim().Length > 300) errors["title"] = ["Title must be 300 characters or fewer."];
+        if (IncidentTitle.Clean(r.Title).Length == 0) errors["title"] = ["Title is required."];
+        else if (IncidentTitle.Clean(r.Title).Length > 300) errors["title"] = ["Title must be 300 characters or fewer."];
         if (string.IsNullOrWhiteSpace(r.Description)) errors["description"] = ["Description is required."];
         else if (r.Description.Length > 20000) errors["description"] = ["Description must be 20000 characters or fewer."];
         if (r.Severity is null || !Enum.IsDefined(r.Severity.Value)) errors["severity"] = ["Severity must be Low, Medium, High or Critical."];

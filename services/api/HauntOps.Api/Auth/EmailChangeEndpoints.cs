@@ -70,7 +70,7 @@ public static class EmailChangeEndpoints
             Audit.Record(db, principal, null, "user.email_change_requested", "user", user.Id, new { to = newEmail });
             await db.SaveChangesAsync(ct);
             var link = AccountLinks.Build(email.PublicUrl, ConfirmPath, raw);
-            await RecoveryEndpoints.TrySendAsync(sender, logger, new EmailMessage(newEmail, "Confirm your new HauntOps email",
+            await RecoveryEndpoints.TrySendAsync(sender, email, logger, "email change confirmation", user.Id, new EmailMessage(newEmail, "Confirm your new HauntOps email",
                 $"""
                 Hello {user.DisplayName},
 
@@ -80,7 +80,7 @@ public static class EmailChangeEndpoints
 
                 If you did not ask for this, ignore this email.
                 """), ct);
-            await RecoveryEndpoints.TrySendAsync(sender, logger, new EmailMessage(user.Email, "Your HauntOps email is being changed",
+            await RecoveryEndpoints.TrySendAsync(sender, email, logger, "email change notice", user.Id, new EmailMessage(user.Email, "Your HauntOps email is being changed",
                 $"""
                 Hello {user.DisplayName},
 

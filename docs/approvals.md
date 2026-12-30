@@ -1,6 +1,6 @@
 # Approvals and audit
 
-HauntOps never changes anything outside itself on its own. Anything that leaves the installation (a Jira issue, a Slack message) is a proposed action that a project owner must approve, or two owners if the project [requires it](#two-approvers). Running tests in the sandbox stays inside the installation and needs no approval.
+HauntOps never creates a Jira issue or posts an investigation's findings to Slack on its own. Each one is a proposed action that a project owner must approve, or two owners if the project [requires it](#two-approvers). [Slack and email notifications](operations.md#notifications) are different: once someone turns them on, they are sent without an approval for each message, and carry only the incident title, the project, a short text and a link. Everything HauntOps sends is listed in [security.md](security.md#what-leaves-the-host). Running tests in the sandbox stays inside the installation and needs no approval.
 
 ## Flow
 

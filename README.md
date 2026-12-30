@@ -39,7 +39,7 @@
 
 - **Evidence behind every claim.** Each claim in the report links to a stored piece of evidence. When evidence is missing, the report says so.
 - **Checked against your code.** Your own test suite runs at the suspect commit and at its parent, in a sandbox with no internet access and no credentials. A hypothesis the tests contradict loses score.
-- **People stay in control.** HauntOps never touches production, and it sends nothing to Jira or Slack until a person approves the exact text.
+- **People stay in control.** HauntOps never touches production, and it creates Jira issues and posts findings to Slack only after a person approves the exact text.
 
 An alert from your monitoring tool opens an incident, or you open one by hand, and one click starts the investigation. Only triage uses a model; every other stage is deterministic, so an investigation still finishes with no model at all.
 
@@ -71,7 +71,7 @@ If HauntOps is useful to you, a star helps other people find it. Questions and i
 - **One-click investigation.** It reads the incident window's logs and metrics, maps stack frames to source and to the commits that changed them, and writes a report with competing hypotheses, each one challenged by a critic stage.
 - **Your own tests in a sandbox.** .NET, pytest, Jest, Vitest, Mocha, Go, Maven or Gradle tests run at the suspect commit and at its parent, in a locked-down container with no internet and no credentials.
 - **Evidence for every claim.** The report cites stored evidence (E1, E2, …), lists what is still unknown, and ranks hypotheses by a score that is arithmetic over that evidence, never a probability.
-- **A person approves every outside action.** Jira issues and Slack messages show the exact text before approval, and every step goes to an append-only audit trail.
+- **A person approves every proposed action.** Jira issues and Slack messages show the exact text before approval, and every step goes to an append-only audit trail. Short notifications, such as "investigation finished", are sent without approval once you turn them on.
 - **Self-hosted, any model or none.** Docker Compose with PostgreSQL as the only infrastructure. Pick OpenAI, Anthropic, Azure OpenAI, Bedrock, Vertex AI, Gemini, OpenRouter, Ollama or any OpenAI-compatible server, or run with no model.
 
 Alert receivers, log and metric sources, CI/CD records, teamwork, single sign-on and the rest are listed in [docs/features.md](docs/features.md).
@@ -213,7 +213,7 @@ These screenshots come from the demo profile. All the data in them is simulated;
   <tr>
     <td width="50%">
       <img src="docs/assets/screenshots/approval.png" alt="Approval screen showing exactly what will be sent to Slack">
-      <p><b>Humans approve every external action.</b> You see exactly what would be sent before you approve it. If Slack is not configured, the result is recorded as "not executed: integration not configured" and never shown as a fake success. A failed action can be tried again. Every step goes to an append-only audit trail.</p>
+      <p><b>Humans approve every proposed action.</b> You see exactly what would be sent before you approve it. If Slack is not configured, the result is recorded as "not executed: integration not configured" and never shown as a fake success. A failed action can be tried again. Every step goes to an append-only audit trail.</p>
     </td>
     <td width="50%">
       <img src="docs/assets/screenshots/teamwork.png" alt="Incident comments and history, including the assignment">

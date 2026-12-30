@@ -25,6 +25,18 @@ public sealed class RecordingEmailSender : IEmailSender
     public IReadOnlyList<EmailMessage> To(string address) =>
         _sent.Where(m => string.Equals(m.To, address, StringComparison.OrdinalIgnoreCase)).ToList();
 
+    /// <summary>Waits until this address has this many messages. For emails sent in the background, after the request was answered.</summary>
+    public async Task<IReadOnlyList<EmailMessage>> WaitForAsync(string address, int count = 1)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (To(address).Count < count)
+        {
+            if (DateTime.UtcNow > deadline) throw new TimeoutException($"Expected {count} email(s); got {To(address).Count}.");
+            await Task.Delay(20);
+        }
+        return To(address);
+    }
+
     /// <summary>The token from the link in the latest message to this address.</summary>
     public string? LatestToken(string address)
     {

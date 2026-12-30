@@ -626,10 +626,17 @@ def run(body: dict[str, Any]) -> dict[str, Any]:
             extract(archive, workdir)
         except Rejected as ex:
             return result(run_id, "rejected", None, started, None, [], "", [str(ex)])
-        if target and not (workdir / target).exists():
+        # validate() refuses "..", and extract() refuses links; this holds even if one of them misses a case.
+        # The text is compared before the disk is read; the second check follows links.
+        root = os.path.realpath(workdir)
+        inside = os.path.normpath(os.path.join(root, target))
+        if not inside.startswith(root) or not Path(inside).resolve().is_relative_to(root):
+            return result(run_id, "rejected", None, started, None, [], "", [f"Target {target!r} is outside the repository."])
+        target_path = Path(inside)
+        if target and not target_path.exists():
             return result(run_id, "rejected", None, started, None, [], "", [f"Target {target!r} does not exist at this commit."])
         runner = RUNNERS[runner_id]
-        if target and runner.in_project and not (workdir / target).is_dir():
+        if target and runner.in_project and not target_path.is_dir():
             return result(run_id, "rejected", None, started, None, [], "", [f"Target {target!r} must be a folder for {runner_id}."])
         home = workdir / ".sandbox-home"
         (home / "tmp").mkdir(parents=True, exist_ok=True)

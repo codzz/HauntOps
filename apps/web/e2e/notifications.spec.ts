@@ -30,7 +30,7 @@ test("a finished investigation appears in the notification bell and can be marke
   await bell.click();
   const list = page.getByRole("list", { name: "Notifications" });
   const item = list.getByRole("listitem").filter({ hasText: title });
-  await expect(item.getByRole("link", { name: new RegExp(`Investigation (finished|failed): ${title.replace(/[()]/g, "\\$&")}`) }))
+  await expect(item.getByRole("link", { name: new RegExp(`Investigation (finished|failed): ${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) }))
     .toHaveAttribute("href", `/incidents/${incident.id}`);
   await item.getByRole("button", { name: /^Mark read/ }).click();
   await expect(item.getByRole("button", { name: /^Mark read/ })).toHaveCount(0);

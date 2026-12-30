@@ -145,6 +145,38 @@ def test_a_missing_target_is_rejected() -> None:
     assert result["status"] == "rejected" and "does not exist" in result["limitations"][0]
 
 
+@pytest.mark.parametrize("runner", ["pytest", "jest"])
+def test_a_target_that_leads_out_of_the_work_folder_is_rejected(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, runner: str) -> None:
+    # extract() refuses links, so plant one behind its back: the target check must hold on its own.
+    outside = tmp_path / "outside"
+    outside.mkdir()
+
+    def plant_link(data: bytes, dest: Path) -> int:
+        try:
+            (dest / "out").symlink_to(outside, target_is_directory=True)
+        except OSError:
+            pytest.skip("this user may not create symbolic links")
+        return 0
+
+    monkeypatch.setattr(sandbox, "extract", plant_link)
+    monkeypatch.setattr(sandbox, "execute", lambda *_: pytest.fail("the run must not start"))
+    result = sandbox.run(request(runner=runner, target="out"))
+    assert result["status"] == "rejected" and "outside the repository" in result["limitations"][0]
+
+
+@pytest.mark.parametrize("target", ["", "tests", "tests/", "./tests", "tests/a b.py"])
+def test_a_target_inside_the_work_folder_reaches_the_runner_unchanged(monkeypatch: pytest.MonkeyPatch, target: str) -> None:
+    seen: list[str] = []
+
+    def record(runner: object, ctx: sandbox.Context) -> tuple[int, bool, str, list[str]]:
+        seen.append(ctx.target)
+        return 0, False, "1 passed in 0.01s", []
+
+    monkeypatch.setattr(sandbox, "execute", record)
+    sandbox.run(request(target=target, data=archive({"tests/a b.py": "x"})))
+    assert seen == [target]
+
+
 def test_the_run_time_limit_starts_after_waiting_for_a_slot(monkeypatch: pytest.MonkeyPatch) -> None:
     import threading
 

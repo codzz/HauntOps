@@ -73,18 +73,58 @@ public class InputSafetyTests(PostgresFixture fixture)
             """{"source":"t","records":[{"timestamp":"2026-12-01T00:00:00Z","level":"error","service":"s","message":"m\u0000"}]}"""));
         Assert.Equal(HttpStatusCode.BadRequest, logs.StatusCode);
 
-        var secret = (await (await owner.PostAsync($"/api/v1/projects/{projectId}/webhook-secret", null))
-            .Content.ReadFromJsonAsync<JsonElement>()).GetProperty("value").GetString()!;
-        var body = """{"title":"a\u0000b","severity":"Low"}""";
-        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/webhooks/alerts/{projectId}") { Content = Json(body) };
-        request.Headers.Add("X-HauntOps-Timestamp", ts);
-        request.Headers.Add("X-HauntOps-Signature", AlertWebhookEndpoints.Sign(secret, ts, Encoding.UTF8.GetBytes(body)));
-        Assert.Equal(HttpStatusCode.BadRequest, (await fixture.CreateClient().SendAsync(request)).StatusCode);
+        var alert = await SignedAlertAsync(owner, projectId, """{"title":"a\u0000b","severity":"Low"}""");
+        Assert.Equal(HttpStatusCode.BadRequest, alert.StatusCode);
 
         await using var db = fixture.CreateDbContext();
         Assert.Equal(0, await db.LogRecords.CountAsync(l => l.ProjectId == projectId));
         Assert.Equal(0, await db.Incidents.CountAsync(i => i.ProjectId == projectId));
+    }
+
+    [Fact]
+    public async Task Line_breaks_and_control_characters_in_an_incident_title_become_spaces()
+    {
+        var (owner, _) = await fixture.CreateSignedInClientAsync();
+        var projectId = await ProjectAsync(owner);
+        var created = await owner.PostAsJsonAsync("/api/v1/incidents", new { projectId, title = "one\r\ntwo\u001b[31m\u2028x", description = "a\nb", severity = "Low" });
+        var incident = await created.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("one  two [31m x", incident.GetProperty("title").GetString());
+        Assert.Equal("a\nb", incident.GetProperty("description").GetString()); // descriptions keep their lines
+
+        var path = $"/api/v1/incidents/{incident.GetProperty("id").GetGuid()}";
+        var edited = await (await owner.PatchAsJsonAsync(path, new { title = "three\nfour" })).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("three four", edited.GetProperty("title").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PatchAsJsonAsync(path, new { title = "\u0001\u0002" })).StatusCode);
+
+        var signed = await SignedAlertAsync(owner, projectId, """{"title":"five\nsix","severity":"Low"}""");
+        Assert.Equal(HttpStatusCode.Created, signed.StatusCode);
+        await using var db = fixture.CreateDbContext();
+        Assert.True(await db.Incidents.AnyAsync(i => i.ProjectId == projectId && i.Title == "five six"));
+
+        var labels = new Dictionary<string, string>();
+        var alert = new SenderAlert(true, "f", "", null, labels, new Dictionary<string, string> { ["summary"] = "seven\neight" });
+        Assert.Equal("seven eight", AlertPayload.Title(alert));
+    }
+
+    [Theory]
+    [InlineData("invoice\u202Egnp.exe", "invoice gnp.exe")] // right-to-left override
+    [InlineData("a\u202Ab\u202Bc\u202Cd\u202De", "a b c d e")]
+    [InlineData("a\u2066b\u2067c\u2068d\u2069e", "a b c d e")]
+    [InlineData("\u202E\u2069", "")]
+    [InlineData("\U0001F469\u200D\U0001F4BB on call", "\U0001F469\u200D\U0001F4BB on call")] // an emoji made of two, joined
+    [InlineData("\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645\u200F", "\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645\u200F")] // Persian, with a non-joiner
+    public void A_title_loses_text_direction_overrides_but_keeps_joiners(string title, string expected) =>
+        Assert.Equal(expected, HauntOps.Api.Incidents.IncidentTitle.Clean(title));
+
+    private async Task<HttpResponseMessage> SignedAlertAsync(HttpClient owner, Guid projectId, string body)
+    {
+        var secret = (await (await owner.PostAsync($"/api/v1/projects/{projectId}/webhook-secret", null))
+            .Content.ReadFromJsonAsync<JsonElement>()).GetProperty("value").GetString()!;
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/webhooks/alerts/{projectId}") { Content = Json(body) };
+        request.Headers.Add("X-HauntOps-Timestamp", ts);
+        request.Headers.Add("X-HauntOps-Signature", AlertWebhookEndpoints.Sign(secret, ts, Encoding.UTF8.GetBytes(body)));
+        return await fixture.CreateClient().SendAsync(request);
     }
 
     [Theory]

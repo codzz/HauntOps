@@ -404,7 +404,7 @@ test.describe("Part B fix checks (B2 start time)", () => {
   test("the time parser accepts H:MM, HH:MM, HMM and HHMM within 0-23 and 0-59", async ({ page }) => {
     await page.goto("/login");
     const cases = ["0:00", "9:05", "09:05", "905", "2359", "24:00", "12:60", "ab"];
-    const parsed = await page.evaluate(inPage(`return ${JSON.stringify(cases)}.map((c) => parseTime(c));`));
+    const parsed = await Promise.all(cases.map((c) => page.evaluate(parseTime, c)));
     expect(parsed).toEqual(["00:00", "09:05", "09:05", "09:05", "23:59", null, null, null]);
     const wrong = await page.evaluate(inPage(`
       const wrong = [];
