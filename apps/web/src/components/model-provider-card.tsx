@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ApiError, api, fieldError } from "@/lib/api";
-import { PRESETS, type PriceErrors, checkPrices, endpointToSend, parsePrice, presetById, presetOf, priceText } from "@/lib/model-presets";
+import { PRESETS, type PriceErrors, checkPrices, endpointToSend, keepsKey, parsePrice, presetById, presetOf, priceText } from "@/lib/model-presets";
 import type { ModelProfile, ModelSettings } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -244,7 +244,7 @@ function Form({ settings, profiles, onChanged }: FormProps) {
             </div>
           )}
           <KeyField id="model-key" preset={preset} value={apiKey} onChange={setApiKey} error={field("apiKey")}
-                    storedHint={settings.keyConfigured && stored && preset.provider === settings.provider ? settings.keyHint : null} />
+                    storedHint={settings.keyConfigured && stored && keepsKey(settings, preset, endpoint) ? settings.keyHint : null} />
           <PriceFields idPrefix="model" input={inputPrice} output={outputPrice} onInput={setInputPrice} onOutput={setOutputPrice}
                        inputError={priceErrors.inputPricePerMillion ?? field("inputPricePerMillion")}
                        outputError={priceErrors.outputPricePerMillion ?? field("outputPricePerMillion")} />

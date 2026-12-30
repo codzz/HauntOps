@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Security: a model's API key could be sent to the wrong provider.** This could happen in two ways, and both are fixed. **If either applies to you, replace that key at its provider.**
+  - The model was set up in `.env` with `HAUNTOPS_MODEL_PROVIDER` set to `anthropic`, `bedrock`, `vertex` or another service's name, and `HAUNTOPS_MODEL_ENDPOINT` empty. The key was then sent to OpenAI. Each provider now uses its own address, and a provider without a known one is not called until you set it.
+  - On the Settings page, a saved model was changed to another OpenAI-compatible service (such as from Gemini to OpenAI) with the key field left empty. The old key was then sent to the new service. HauntOps now keeps a saved key only for the server it was entered for, and otherwise asks for the new one.
 - **Harmless C# renames are no longer suspects.** A commit that only renames local variables in C# methods, besides comments and layout, cannot have caused an incident, so it no longer takes a place among the suspects. The report names it. When HauntOps is not certain, the commit stays a suspect. See docs/hypotheses.md#choosing-the-other-commits.
 - **Docs:** how to get line numbers in the stack traces of .NET services in production. Without them, HauntOps cannot tell whether a test failed with the incident's own error. See docs/hypotheses.md#line-numbers-in-net-stack-traces.
 - **Docs:** the guides, screenshots and demo GIF match the current version again. **If you use Alertmanager, set `send_resolved: true`** as docs/ingestion.md now shows: with the earlier example, HauntOps never heard that an alert was over, so its incident stayed open.

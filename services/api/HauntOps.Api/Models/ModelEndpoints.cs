@@ -58,8 +58,8 @@ public static partial class ModelEndpoints
             var endpoint = request.Endpoint is null ? s.Endpoint : Clean(request.Endpoint)?.TrimEnd('/');
             var apiVersion = request.ApiVersion is null ? s.ApiVersion : Clean(request.ApiVersion);
             var newKey = Clean(request.ApiKey);
-            // A stored key belongs to its provider: after a provider change it is not sent to the new one.
-            var dropKey = request.ClearKey || (existing is not null && newKey is null && provider != s.Provider);
+            // A stored key belongs to the server it was entered for: after a change it is not sent to the new one.
+            var dropKey = request.ClearKey || (existing is not null && newKey is null && !ModelRequests.SameServer(s, provider, endpoint));
             var keyAfterSave = newKey is not null || (!dropKey && s.SecretCiphertext is not null);
 
             var errors = Validate(mode, provider, model, endpoint, apiVersion, newKey, keyAfterSave);

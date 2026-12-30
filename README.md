@@ -309,7 +309,7 @@ To use a model, choose it under **Settings → AI model provider** (administrato
 HAUNTOPS_MODEL_MODE=live
 HAUNTOPS_MODEL_NAME=gpt-4o-mini                 # any model your endpoint serves
 HAUNTOPS_MODEL_API_KEY=sk-...
-HAUNTOPS_MODEL_ENDPOINT=                        # empty means https://api.openai.com/v1
+HAUNTOPS_MODEL_ENDPOINT=                        # empty means the provider's own address
 HAUNTOPS_RECORD_RUNS=true                       # optional: save runs so they replay later without a key
 ```
 

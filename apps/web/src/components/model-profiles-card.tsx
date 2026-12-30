@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ApiError, api, fieldError } from "@/lib/api";
-import { PRESETS, type PriceErrors, checkPrices, endpointToSend, formatCost, parsePrice, presetById, presetOf, priceText } from "@/lib/model-presets";
+import { PRESETS, type PriceErrors, checkPrices, endpointToSend, formatCost, keepsKey, parsePrice, presetById, presetOf, priceText } from "@/lib/model-presets";
 import type { ModelProfile } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -106,7 +106,7 @@ function ProfileForm({ profile, onDone, onCancel }: ProfileFormProps) {
           </div>
         )}
         <KeyField id="profile-key" preset={preset} value={apiKey} onChange={setApiKey} error={field("apiKey")}
-                  storedHint={profile?.keyConfigured && preset.provider === profile.provider ? profile.keyHint : null} />
+                  storedHint={profile?.keyConfigured && keepsKey(profile, preset, endpoint) ? profile.keyHint : null} />
         <PriceFields idPrefix="profile" input={inputPrice} output={outputPrice} onInput={setInputPrice} onOutput={setOutputPrice}
                      inputError={priceErrors.inputPricePerMillion ?? field("inputPricePerMillion")}
                      outputError={priceErrors.outputPricePerMillion ?? field("outputPricePerMillion")} />
