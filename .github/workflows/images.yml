@@ -1,7 +1,8 @@
 name: Images
 
-# Builds the four images for Intel/AMD and ARM and tests them as a running stack. For a version tag it then publishes
-# exactly those tested images to GitHub's container registry, but only while the repository variable PUBLISH_IMAGES is "true".
+# Builds the four images, and the light sandbox, for Intel/AMD and ARM and tests them as a running stack. For a
+# version tag it then publishes exactly those tested images to GitHub's container registry, but only while the repository
+# variable PUBLISH_IMAGES is "true".
 # It also makes and tests the single install file (docs/images.md), which install-file.yml attaches to the release.
 on:
   push:
@@ -16,6 +17,7 @@ on:
       - deploy/Caddyfile
       - demo/**
       - docs/images.md
+      - scripts/check-images.py
       - scripts/check-install.sh
       - scripts/make-install-file.py
       - scripts/smoke-compose.ps1
@@ -73,8 +75,9 @@ jobs:
           fi
       - name: Build
         run: |
+          # The fourth argument, if any, is a build target. It is published as a tag of the same package: <version>-<target>.
           build() {
-            docker build -t "$PREFIX-$1:$HAUNTOPS_VERSION" --build-context demo=demo \
+            docker build -t "$PREFIX-$1:$HAUNTOPS_VERSION${4:+-$4}" ${4:+--target "$4"} --build-context demo=demo \
               --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
               --label "org.opencontainers.image.revision=$GITHUB_SHA" \
               --label "org.opencontainers.image.version=$HAUNTOPS_VERSION" \
@@ -87,19 +90,32 @@ jobs:
           build api services/api "The HauntOps API: accounts, projects, incidents and the database schema. $together"
           build worker services/ai-worker "The HauntOps worker, which runs the investigations. $together"
           build sandbox services/sandbox "The HauntOps test sandbox, which runs a repository's own tests without network access. $together"
+          # It shares the layers of the full sandbox, so it needs almost no extra disk here.
+          build sandbox services/sandbox "The light HauntOps test sandbox, for .NET and Python projects only. $together" light
           build web apps/web "The HauntOps web app. $together"
           docker image ls
       - name: Sandbox tests, without network and with the limits of docker-compose.yml
-        run: >-
-          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true
-          --tmpfs /work:exec,mode=1777,size=2g --tmpfs /tmp:exec,mode=1777,size=1g --memory 4g --pids-limit 1024
-          "$PREFIX-sandbox:$HAUNTOPS_VERSION" python3 -m pytest /app/tests -q -p no:cacheprovider -rs
+        run: |
+          for tag in "$HAUNTOPS_VERSION" "$HAUNTOPS_VERSION-light"; do
+            echo "sandbox:$tag"
+            docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+              --tmpfs /work:exec,mode=1777,size=2g --tmpfs /tmp:exec,mode=1777,size=1g --memory 4g --pids-limit 1024 \
+              "$PREFIX-sandbox:$tag" python3 -m pytest /app/tests -q -p no:cacheprovider -rs
+          done
       - name: Start the stack from the images
         run: pwsh -File scripts/smoke-compose.ps1
         env:
           COMPOSE_FILE: docker-compose.yml:docker-compose.images.yml
       - name: Investigate a demo incident on it
         run: python3 scripts/check-images.py
+      - name: Change to the light sandbox and investigate again
+        run: |
+          docker compose up -d --wait
+          docker compose ps sandbox --format '{{.Image}}' | grep -Fx "$PREFIX-sandbox:$HAUNTOPS_VERSION-light"
+          python3 scripts/check-images.py
+        env:
+          COMPOSE_FILE: docker-compose.yml:docker-compose.images.yml
+          HAUNTOPS_SANDBOX: light
       - name: Install again from the single file, in an empty folder
         run: |
           docker compose -f docker-compose.yml -f docker-compose.images.yml down -v
@@ -117,7 +133,7 @@ jobs:
       - name: Keep the tested images for publishing
         if: env.PUBLISH == 'true'
         shell: bash # with pipefail, so a failed save stops the job
-        run: docker save "$PREFIX"-{api,worker,sandbox,web}:"$HAUNTOPS_VERSION" | zstd -T0 -3 -o images.tar.zst
+        run: docker save "$PREFIX"-{api,worker,sandbox,web}:"$HAUNTOPS_VERSION" "$PREFIX-sandbox:$HAUNTOPS_VERSION-light" | zstd -T0 -3 -o images.tar.zst
       - if: env.PUBLISH == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -143,31 +159,32 @@ jobs:
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
+          images=("api:$version" "worker:$version" "sandbox:$version" "sandbox:$version-light" "web:$version")
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for image in api worker sandbox web; do
-            if docker buildx imagetools inspect "$PREFIX-$image:$version" >/dev/null 2>&1; then
-              echo "::error::$PREFIX-$image:$version is already published. A published version is never replaced."; exit 1
+          for image in "${images[@]}"; do
+            if docker buildx imagetools inspect "$PREFIX-$image" >/dev/null 2>&1; then
+              echo "::error::$PREFIX-$image is already published. A published version is never replaced."; exit 1
             fi
           done
           for arch in amd64 arm64; do
             zstd -dc "images-$arch/images.tar.zst" | docker load
-            for image in api worker sandbox web; do
-              docker tag "$PREFIX-$image:$version" "$PREFIX-$image:$version-$arch"
-              docker push -q "$PREFIX-$image:$version-$arch"
-              docker rmi "$PREFIX-$image:$version" "$PREFIX-$image:$version-$arch"
+            for image in "${images[@]}"; do
+              docker tag "$PREFIX-$image" "$PREFIX-$image-$arch"
+              docker push -q "$PREFIX-$image-$arch"
+              docker rmi "$PREFIX-$image" "$PREFIX-$image-$arch"
             done
             rm "images-$arch/images.tar.zst"
           done
           # Last, so a version appears only when every image was pushed.
-          for image in api worker sandbox web; do
+          for image in "${images[@]}"; do
             # GitHub shows these on the package page. For more than one architecture it reads them from the joined image.
             annotations=()
             for key in source description documentation licenses; do
-              value="$(docker buildx imagetools inspect "$PREFIX-$image:$version-amd64" --format "{{index .Image.Config.Labels \"org.opencontainers.image.$key\"}}")"
+              value="$(docker buildx imagetools inspect "$PREFIX-$image-amd64" --format "{{index .Image.Config.Labels \"org.opencontainers.image.$key\"}}")"
               annotations+=(--annotation "index:org.opencontainers.image.$key=$value")
             done
-            docker buildx imagetools create "${annotations[@]}" -t "$PREFIX-$image:$version" "$PREFIX-$image:$version-amd64" "$PREFIX-$image:$version-arm64"
-            docker buildx imagetools inspect "$PREFIX-$image:$version"
+            docker buildx imagetools create "${annotations[@]}" -t "$PREFIX-$image" "$PREFIX-$image-amd64" "$PREFIX-$image-arm64"
+            docker buildx imagetools inspect "$PREFIX-$image"
           done
 
   # The release is usually created by hand after this; install-file.yml then runs by itself. This covers the other order.

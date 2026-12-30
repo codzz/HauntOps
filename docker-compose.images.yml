@@ -9,9 +9,11 @@ services:
   worker:
     image: ${HAUNTOPS_IMAGE_PREFIX:-ghcr.io/codzz/hauntops}-worker:${HAUNTOPS_VERSION:?Set HAUNTOPS_VERSION in .env to the release you checked out}
     build: !reset null
+  # HAUNTOPS_SANDBOX=light uses the smaller sandbox image, a tag of the same package (docs/images.md).
   sandbox:
-    image: ${HAUNTOPS_IMAGE_PREFIX:-ghcr.io/codzz/hauntops}-sandbox:${HAUNTOPS_VERSION:?Set HAUNTOPS_VERSION in .env to the release you checked out}
+    image: ${HAUNTOPS_IMAGE_PREFIX:-ghcr.io/codzz/hauntops}-sandbox:${HAUNTOPS_VERSION:?Set HAUNTOPS_VERSION in .env to the release you checked out}${HAUNTOPS_SANDBOX:+-${HAUNTOPS_SANDBOX}}
     build: !reset null
+    pull_policy: !reset null
   web:
     image: ${HAUNTOPS_IMAGE_PREFIX:-ghcr.io/codzz/hauntops}-web:${HAUNTOPS_VERSION:?Set HAUNTOPS_VERSION in .env to the release you checked out}
     build: !reset null

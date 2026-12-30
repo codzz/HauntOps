@@ -176,7 +176,8 @@ def render_markdown(incident: IncidentInfo, report: IncidentReport) -> str:
     if data["testRuns"]:
         lines += ["", "## Test runs", ""]
         lines += [f"- {r['role']} {r['commit'][:10]}: {r['runner']} {r['status']}"
-                  + (f" ({r['passed']} passed, {r['failed']} failed)" if r["passed"] is not None else "") for r in data["testRuns"]]
+                  + (f" ({r['passed']} passed, {r['failed']} failed)" if r["passed"] is not None else "")
+                  + (" (the tests did not run)" if r["status"] == "Rejected" else "") for r in data["testRuns"]]
     lines += ["", "## Next steps", ""] + [f"- {_one_line(s, 500)}" for s in data["nextSteps"]]
     if data["similarIncidents"]:
         lines += ["", "## Similar resolved incidents (hints, not evidence)", ""]

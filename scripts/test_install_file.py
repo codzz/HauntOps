@@ -54,20 +54,30 @@ class InstallFile(unittest.TestCase):
         made = run(sys.executable, str(ROOT / "scripts" / "make-install-file.py"), VERSION, str(self.file), cwd=self.folder)
         self.assertEqual(made.returncode, 0, made.stderr)
 
-    def config(self, *files: str, cwd: Path, **env: str) -> dict:
+    def compose(self, *command: str, files: tuple[str, ...], cwd: Path, project: str | None = "same", **env: str) -> str:
         args = [part for name in files for part in ("-f", name)]
         # An empty env file, so an .env in the repository is never read.
         empty = self.folder / "empty.env"
         empty.touch()
-        result = run("docker", "compose", "--env-file", str(empty), "-p", "same", "--profile", "*", *args,
-                     "config", "--format", "json", cwd=cwd, env=clean_env(**SECRETS, **env))
+        name = ["-p", project] if project else []
+        result = run("docker", "compose", "--env-file", str(empty), *name, "--profile", "*", *args, *command,
+                     cwd=cwd, env=clean_env(**SECRETS, **env))
         self.assertEqual(result.returncode, 0, result.stderr)
-        return json.loads(result.stdout)
+        return result.stdout
+
+    def config(self, *files: str, cwd: Path, project: str | None = "same", **env: str) -> dict:
+        return json.loads(self.compose("config", "--format", "json", files=files, cwd=cwd, project=project, **env))
 
     def test_runs_the_same_stack_as_the_repository(self):
+        for sandbox in ("", "light"):
+            with self.subTest(sandbox=sandbox):
+                self.check_same_stack(sandbox)
+
+    def check_same_stack(self, sandbox: str):
         """Every option (limits, networks, health checks, ports, settings) matches, apart from mounts of repository files."""
-        ours = self.config(cwd=self.folder)
-        theirs = self.config("docker-compose.yml", "docker-compose.images.yml", cwd=ROOT, HAUNTOPS_VERSION=VERSION)
+        ours = self.config(cwd=self.folder, HAUNTOPS_SANDBOX=sandbox)
+        theirs = self.config("docker-compose.yml", "docker-compose.images.yml", cwd=ROOT, HAUNTOPS_VERSION=VERSION,
+                             HAUNTOPS_SANDBOX=sandbox)
         for service in theirs["services"].values():
             kept = [v for v in service.get("volumes", []) if v["type"] != "bind"]
             removed = {v["target"] for v in service.get("volumes", []) if v["type"] == "bind"}
@@ -80,6 +90,69 @@ class InstallFile(unittest.TestCase):
         # `config` prints a literal $ as $$, so that its output can be used as a Compose file.
         self.assertEqual(caddyfile.replace("$$", "$"), (ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8"))
         self.assertEqual(ours, theirs)
+
+    def ways_to_run(self) -> dict[str, tuple[tuple[str, ...], Path, dict[str, str]]]:
+        return {
+            "source": (("docker-compose.yml",), ROOT, {}),
+            "images": (("docker-compose.yml", "docker-compose.images.yml"), ROOT, {"HAUNTOPS_VERSION": VERSION}),
+            "install file": (("docker-compose.yml",), self.folder, {}),
+        }
+
+    def test_one_setting_chooses_the_sandbox_everywhere(self):
+        for way, (files, cwd, env) in self.ways_to_run().items():
+            for setting, light in ((None, False), ("", False), ("light", True)):
+                with self.subTest(way=way, setting=setting):
+                    chosen = env if setting is None else {**env, "HAUNTOPS_SANDBOX": setting}
+                    services = self.config(*files, cwd=cwd, **chosen)["services"]
+                    self.assertEqual(set(services), {"postgres", "api", "worker", "sandbox", "web", "caddy"})
+                    sandbox = services["sandbox"]
+                    if way == "source":
+                        self.assertEqual(sandbox["build"]["target"], "light" if light else "full")
+                        self.assertEqual(sandbox["image"], "same-sandbox" + ("-light" if light else ""))
+                        # The image exists only on this machine: Compose must not look for its name in a registry.
+                        self.assertEqual(sandbox["pull_policy"], "never")
+                    else:
+                        self.assertEqual(sandbox["image"], f"ghcr.io/codzz/hauntops-sandbox:{VERSION}" + ("-light" if light else ""))
+                        self.assertNotIn("build", sandbox)
+                        self.assertNotIn("pull_policy", sandbox)
+                    self.check_isolation(sandbox)
+
+    def check_isolation(self, sandbox: dict):
+        """The choice changes the image only."""
+        self.assertEqual(list(sandbox["networks"]), ["sandbox-isolated"])
+        self.assertNotIn("ports", sandbox)
+        self.assertNotIn("volumes", sandbox)
+        self.assertIs(sandbox["read_only"], True)
+        self.assertEqual(sandbox["cap_drop"], ["ALL"])
+        self.assertEqual(sandbox["security_opt"], ["no-new-privileges:true"])
+        self.assertEqual(sandbox["pids_limit"], 1024)
+        self.assertEqual(int(sandbox["mem_limit"]), 4 * 1024**3)
+        self.assertEqual(sandbox["cpus"], 2)
+        self.assertEqual(sandbox["tmpfs"], ["/work:exec,mode=1777,size=2g", "/tmp:exec,mode=1777,size=1g"])
+
+    def test_the_default_sandbox_image_keeps_the_name_compose_gave_it(self):
+        """<project>-sandbox, also when only the folder names the project, so an upgrade leaves no second image behind."""
+        for project in ("other", None):
+            with self.subTest(project=project):
+                config = self.config("docker-compose.yml", cwd=ROOT, project=project)
+                self.assertEqual(config["services"]["sandbox"]["image"], f"{config['name']}-sandbox")
+
+    def test_changing_the_setting_replaces_the_sandbox_container(self):
+        """Compose replaces a container only when the hash of its settings changes."""
+        for way, (files, cwd, env) in self.ways_to_run().items():
+            with self.subTest(way=way):
+                hashes = {self.compose("config", "--hash", "sandbox", files=files, cwd=cwd, **env, HAUNTOPS_SANDBOX=choice)
+                          for choice in ("", "light")}
+                self.assertEqual(len(hashes), 2, hashes)
+
+    def test_an_override_file_may_set_the_number_of_sandboxes(self):
+        for way, (files, cwd, env) in self.ways_to_run().items():
+            for replicas in (0, 2):
+                with self.subTest(way=way, replicas=replicas):
+                    override = self.folder / "override.yml"
+                    override.write_text(f"services: {{sandbox: {{deploy: {{replicas: {replicas}}}}}}}\n", encoding="utf-8")
+                    sandbox = self.config(*files, str(override), cwd=cwd, **env)["services"]["sandbox"]
+                    self.assertEqual(sandbox["deploy"]["replicas"], replicas)
 
     def test_needs_nothing_from_the_repository(self):
         text = self.file.read_text(encoding="utf-8")

@@ -135,6 +135,48 @@ def test_an_unreachable_sandbox_is_recorded_and_no_result_is_invented(
     assert one(conn, "SELECT status FROM investigations WHERE id = %s", result["ids"]["investigation"])["status"] == "Completed"
 
 
+NO_JAVA = "This sandbox has no Java. Tests for Java projects need the full sandbox: see docs/sandbox.md."
+
+
+def refusing_sandbox(reason: str) -> httpx.MockTransport:
+    """A sandbox that answers every request with "rejected", as the light one does for a missing toolchain."""
+    def handler(request: httpx.Request) -> httpx.Response:
+        result = {"schemaVersion": 1, "runId": json.loads(request.content)["runId"], "status": "rejected", "exitCode": None,
+                  "durationMs": 0, "tests": None, "failedTests": [], "outputTail": "", "limitations": [reason]}
+        jsonschema.validate(result, RESULT_SCHEMA)
+        return httpx.Response(200, json=result)
+
+    return httpx.MockTransport(handler)
+
+
+def test_refused_runs_are_no_evidence_and_the_report_says_why_no_tests_ran(
+    conn: psycopg.Connection[Any], settings: Settings, repos_root: Path, monkeypatch: Any,
+) -> None:
+    configured = with_sandbox(settings, monkeypatch, refusing_sandbox(NO_JAVA))
+    result = investigate_fixture(conn, configured, repos_root, "inventory-service", datetime(2026, 2, 6, 14, 30, tzinfo=UTC),
+                                 "2026-02-06T14:00:00", "2026-02-06T15:00:00")
+    investigation = result["ids"]["investigation"]
+    run = one(conn, "SELECT status, output FROM agent_runs WHERE investigation_id = %s AND agent_name = 'test_runner'", investigation)
+    output = run["output"]
+    jsonschema.validate(output, SCHEMA)
+    assert run["status"] == "Unavailable" and output["evidenceIds"] == [] and output["errors"] == []
+    assert output["summary"].startswith("No tests were run") and NO_JAVA in output["summary"]
+    assert output["findings"] == ["No tests were run, so they say nothing for or against the suspect commit."]
+    assert output["limitations"].count(NO_JAVA) == 1
+    assert [r["status"] for r in output["runs"]] == ["rejected", "rejected"]
+    assert one(conn, "SELECT count(*) AS n FROM evidence WHERE investigation_id = %s AND type = 'Reproduction'", investigation)["n"] == 0
+
+    report = one(conn, "SELECT content, markdown FROM incident_reports WHERE investigation_id = %s", investigation)
+    assert any(NO_JAVA in lim for lim in report["content"]["limitations"]) and NO_JAVA in report["markdown"]
+    assert report["markdown"].count("pytest Rejected (the tests did not run)") == 2
+    # Exactly the hypotheses and scores of an installation that has no sandbox at all.
+    without = investigate_fixture(conn, settings, repos_root, "inventory-service", datetime(2026, 2, 6, 14, 30, tzinfo=UTC),
+                                  "2026-02-06T14:00:00", "2026-02-06T15:00:00")
+    scores = [one(conn, """SELECT json_agg(json_build_array(kind, status, investigative_score) ORDER BY rank) AS s
+                           FROM hypotheses WHERE investigation_id = %s""", i)["s"] for i in (investigation, without["ids"]["investigation"])]
+    assert scores[0] and scores[0] == scores[1]
+
+
 def test_a_retry_does_not_run_the_tests_again(
     conn: psycopg.Connection[Any], settings: Settings, repos_root: Path, monkeypatch: Any,
 ) -> None:

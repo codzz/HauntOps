@@ -1,7 +1,7 @@
 """
 .NET, Node, Go and Java runners: the offline dependency steps (with a fake process runner), and real runs of tiny
 projects. The real runs need the toolchains and the offline caches of the sandbox image, so they are skipped
-elsewhere; CI runs them inside the image with no network.
+elsewhere (image.py); CI runs them inside both images with no network.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sandbox  # noqa: E402
 import parsers  # noqa: E402
+from image import in_image  # noqa: E402
 
 
 def make_ctx(tmp_path: Path, files: dict[str, str], target: str = "") -> sandbox.Context:
@@ -154,10 +155,6 @@ def run(runner: str, files: dict[str, str], target: str = "") -> dict[str, objec
     return sandbox.run({"schemaVersion": 1, "runId": str(uuid.uuid4()), "runner": runner, "target": target, "archive": archive(files)})
 
 
-def in_image(*paths: str) -> pytest.MarkDecorator:
-    return pytest.mark.skipif(not all(Path(p).exists() for p in paths), reason="needs the sandbox image's toolchains and caches")
-
-
 def csproj(packages: dict[str, str], framework: str = "net10.0") -> str:
     references = "".join(f'<PackageReference Include="{name}" Version="{version}" />' for name, version in packages.items())
     return ('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>'
@@ -200,7 +197,7 @@ NUNIT_NAMES = ["Adds(1,1,3)", "AddsNegative"]
 MSTEST_NAMES = ["Adds (1,1,3)", "AddsNegative"]
 
 
-@in_image("/opt/nuget/xunit")
+@in_image(".NET", "/opt/nuget/xunit")
 @pytest.mark.parametrize(("packages", "framework", "code", "passed", "names"), [
     # What `dotnet new` writes in the .NET 10 SDK.
     pytest.param({"coverlet.collector": "6.0.4", "Microsoft.NET.Test.Sdk": "17.14.1", "xunit": "2.9.3", "xunit.runner.visualstudio": "3.1.4"},
@@ -229,7 +226,7 @@ def test_dotnet_project_from_the_offline_packages(packages: dict[str, str], fram
     assert result["failedTests"] == names
 
 
-@in_image("/opt/nuget/xunit")
+@in_image(".NET", "/opt/nuget/xunit")
 def test_a_net8_project_runs_on_the_images_net10_runtime() -> None:
     packages = {"Microsoft.NET.Test.Sdk": "17.12.0", "xunit": "2.9.2", "xunit.runner.visualstudio": "2.8.2"}
     code = "using Xunit;\npublic class RuntimeTests { [Fact] public void RollsForward() => Assert.Equal(10, Environment.Version.Major); }\n"
@@ -245,7 +242,7 @@ JEST_TEST = ("const { add } = require('./sum');\n"
              "test('adds negative', () => { expect(add(-1, 1)).toBe(1); });\n")
 
 
-@in_image("/opt/node-tools/node_modules/.bin/jest", "/opt/npm-cache")
+@in_image("Node", "/opt/node-tools/node_modules/.bin/jest", "/opt/npm-cache")
 def test_jest_project_whose_dependencies_are_in_the_offline_cache() -> None:
     files = {"package.json": '{"name":"t","version":"1.0.0","devDependencies":{"jest":"*"}}', "sum.js": SUM_JS, "sum.test.js": JEST_TEST}
     result = run("jest", files)
@@ -254,7 +251,7 @@ def test_jest_project_whose_dependencies_are_in_the_offline_cache() -> None:
     assert INSTALLED in result["limitations"]  # type: ignore[operator]
 
 
-@in_image("/opt/node-tools/node_modules/.bin/jest", "/opt/npm-cache")
+@in_image("Node", "/opt/node-tools/node_modules/.bin/jest", "/opt/npm-cache")
 @pytest.mark.parametrize("version", ["*", "^29"])
 def test_a_typescript_project_with_jest_types(version: str) -> None:
     packages = {"jest": version, "ts-jest": version, "@types/jest": version, "typescript": "*"}
@@ -269,7 +266,7 @@ def test_a_typescript_project_with_jest_types(version: str) -> None:
     assert INSTALLED in result["limitations"]  # type: ignore[operator]
 
 
-@in_image("/opt/node-tools/node_modules/.bin/vitest")
+@in_image("Node", "/opt/node-tools/node_modules/.bin/vitest")
 def test_vitest_project() -> None:
     files = {"package.json": '{"name":"t","version":"1.0.0","type":"module","devDependencies":{"vitest":"*"}}',
              "sum.test.js": "import { test, expect } from 'vitest';\ntest('adds', () => { expect(1 + 2).toBe(3); });\n"}
@@ -279,7 +276,7 @@ def test_vitest_project() -> None:
     assert result["tests"] == {"passed": 1, "failed": 0, "skipped": 0, "total": 1}
 
 
-@in_image("/opt/node-tools/node_modules/.bin/mocha")
+@in_image("Node", "/opt/node-tools/node_modules/.bin/mocha")
 def test_mocha_project_with_a_package_missing_from_the_cache_falls_back() -> None:
     files = {"package.json": '{"name":"t","version":"1.0.0","dependencies":{"surely-not-cached-pkg":"1.0.0"},"devDependencies":{"mocha":"*"}}',
              "test/sum.test.js": "const assert = require('assert');\nit('adds', () => assert.strictEqual(1 + 2, 3));\n"}
@@ -288,7 +285,7 @@ def test_mocha_project_with_a_package_missing_from_the_cache_falls_back() -> Non
     assert any("could not be installed offline" in str(lim) for lim in result["limitations"])  # type: ignore[union-attr]
 
 
-@in_image("/opt/gomod/github.com/stretchr")
+@in_image("Go", "/opt/gomod/github.com/stretchr")
 def test_go_project_using_testify_from_the_offline_cache() -> None:
     files = {"go.mod": "module example.com/calc\n\ngo 1.22\n\nrequire github.com/stretchr/testify v1.10.0\n",
              "calc.go": "package calc\n\nfunc Add(a, b int) int { return a + b }\n",
@@ -316,7 +313,7 @@ CALC_TEST = ("package com.shop;\n\nimport static org.junit.jupiter.api.Assertion
              "    @Test void addsNegative() { assertEquals(1, Calc.add(-1, 1)); }\n}\n")
 
 
-@in_image("/opt/m2/org/junit")
+@in_image("Java", "/opt/m2/org/junit")
 def test_maven_project_with_junit5_from_the_offline_repository() -> None:
     files = {"pom.xml": POM, "src/main/java/com/shop/Calc.java": CALC, "src/test/java/com/shop/CalcTest.java": CALC_TEST}
     result = run("maven-test", files)
@@ -335,7 +332,7 @@ test { useJUnitPlatform() }
 """
 
 
-@in_image("/opt/gradle-ro/modules-2")
+@in_image("Java", "/opt/gradle-ro/modules-2")
 def test_gradle_project_with_junit5_from_the_offline_cache() -> None:
     files = {"settings.gradle": "rootProject.name = 'calc'\n", "build.gradle": GRADLE_BUILD,
              "src/main/java/com/shop/Calc.java": CALC, "src/test/java/com/shop/CalcTest.java": CALC_TEST}
@@ -362,7 +359,7 @@ def gradle_with_testng(version: str) -> str:
             f"dependencies {{ testImplementation 'org.testng:testng:{version}' }}\ntest {{ useTestNG() }}\n")
 
 
-@in_image("/opt/m2/org/junit")
+@in_image("Java", "/opt/m2/org/junit")
 @pytest.mark.parametrize("version", ["7.10.2", "7.12.0"])
 @pytest.mark.parametrize("pinned_surefire", [False, True])
 def test_maven_project_with_testng_from_the_offline_repository(version: str, pinned_surefire: bool) -> None:
@@ -373,7 +370,7 @@ def test_maven_project_with_testng_from_the_offline_repository(version: str, pin
     assert result["failedTests"] == ["CalcTest.addsNegative"]
 
 
-@in_image("/opt/gradle-ro/modules-2")
+@in_image("Java", "/opt/gradle-ro/modules-2")
 @pytest.mark.parametrize("version", ["7.10.2", "7.12.0"])
 def test_gradle_project_with_testng_from_the_offline_cache(version: str) -> None:
     result = run("gradle-test", {"settings.gradle": "rootProject.name = 'calc'\n", "build.gradle": gradle_with_testng(version), **JAVA_TESTNG})
@@ -382,15 +379,18 @@ def test_gradle_project_with_testng_from_the_offline_cache(version: str) -> None
     assert result["failedTests"] == ["com.shop.CalcTest.addsNegative"]
 
 
-@in_image("/opt/nuget/xunit", "/opt/m2/org/junit", "/opt/gradle-ro/modules-2", "/opt/gomod/github.com/stretchr")
 @pytest.mark.parametrize(("runner", "files", "missing"), [
-    ("dotnet-test", {"Shop.csproj": csproj({"NUnit": "99.0.0"}), "Calc.cs": CALC_CS}, "NuGet packages: NUnit (>= 99.0.0)."),
-    ("maven-test", {"pom.xml": pom_with_testng("7.0.0"), **JAVA_TESTNG}, "Maven repository: org.testng:testng:jar:7.0.0."),
-    ("gradle-test", {"settings.gradle": "", "build.gradle": gradle_with_testng("7.0.0"), **JAVA_TESTNG}, "Gradle cache: org.testng:testng:7.0.0."),
-    ("go-test", {"go.mod": "module x\n\ngo 1.22\n\nrequire github.com/google/uuid v1.6.0\n",
-                 "x_test.go": 'package x\n\nimport (\n\t"testing"\n\n\t"github.com/google/uuid"\n)\n\nfunc TestX(t *testing.T) { uuid.New() }\n'},
-     "Go module cache: github.com/google/uuid@v1.6.0."),
-], ids=["dotnet", "maven", "gradle", "go"])
+    pytest.param("dotnet-test", {"Shop.csproj": csproj({"NUnit": "99.0.0"}), "Calc.cs": CALC_CS}, "NuGet packages: NUnit (>= 99.0.0).",
+                 id="dotnet", marks=in_image(".NET", "/opt/nuget/xunit")),
+    pytest.param("maven-test", {"pom.xml": pom_with_testng("7.0.0"), **JAVA_TESTNG}, "Maven repository: org.testng:testng:jar:7.0.0.",
+                 id="maven", marks=in_image("Java", "/opt/m2/org/junit")),
+    pytest.param("gradle-test", {"settings.gradle": "", "build.gradle": gradle_with_testng("7.0.0"), **JAVA_TESTNG}, "Gradle cache: org.testng:testng:7.0.0.",
+                 id="gradle", marks=in_image("Java", "/opt/gradle-ro/modules-2")),
+    pytest.param("go-test", {"go.mod": "module x\n\ngo 1.22\n\nrequire github.com/google/uuid v1.6.0\n",
+                             "x_test.go": 'package x\n\nimport (\n\t"testing"\n\n\t"github.com/google/uuid"\n)\n\nfunc TestX(t *testing.T) { uuid.New() }\n'},
+                 "Go module cache: github.com/google/uuid@v1.6.0.",
+                 id="go", marks=in_image("Go", "/opt/gomod/github.com/stretchr")),
+])
 def test_a_package_missing_from_the_image_is_named(runner: str, files: dict[str, str], missing: str) -> None:
     result = run(runner, files)
     assert result["status"] == "error"

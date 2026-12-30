@@ -158,6 +158,7 @@ def test_a_target_that_leads_out_of_the_work_folder_is_rejected(monkeypatch: pyt
             pytest.skip("this user may not create symbolic links")
         return 0
 
+    monkeypatch.setattr(sandbox, "missing_tool", lambda _: None)  # Node may not be installed here
     monkeypatch.setattr(sandbox, "extract", plant_link)
     monkeypatch.setattr(sandbox, "execute", lambda *_: pytest.fail("the run must not start"))
     result = sandbox.run(request(runner=runner, target="out"))
@@ -190,7 +191,8 @@ def test_the_run_time_limit_starts_after_waiting_for_a_slot(monkeypatch: pytest.
     assert result["status"] == "passed", result["limitations"]
 
 
-def test_a_target_that_is_a_file_is_rejected_for_runners_that_run_in_a_folder() -> None:
+def test_a_target_that_is_a_file_is_rejected_for_runners_that_run_in_a_folder(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sandbox, "missing_tool", lambda _: None)  # Node may not be installed here
     result = sandbox.run(request(runner="jest", target="package.json", data=archive({"package.json": "{}"})))
     assert result["status"] == "rejected" and "folder" in result["limitations"][0]
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **A lighter install, if you want it.** `HAUNTOPS_SANDBOX=light` in `.env` uses a test sandbox with .NET and Python only: 580 MB to download instead of 1.1 GB, and about half the disk space. The full sandbox stays the default, and existing installations do not change. See docs/images.md#choose-the-sandbox.
+- **Clearer reports when tests cannot run.** When the sandbox refuses a run, for example because it lacks the toolchain, the report now says "No tests were run" and why. Such a run was never evidence, and still is not.
+- **Docs:** the memory figures are now measured ones. The 4 GB in earlier versions is the sandbox's limit while it runs tests, not what HauntOps needs all the time.
+
 ## 0.8.1 (2026-12-30)
 
 - **Security: the API's log held Slack webhook addresses.** A Slack webhook's address is its secret, and the API logged it in full each time it sent a message to Slack. It no longer logs the addresses it calls. **If you use Slack and other people or a log collector could read the API's logs, create a new webhook in Slack, save it on the Integrations page and remove the old one. Delete the old logs too.** The worker's log had a smaller version of this: GitHub's download links for private repositories, each with a temporary token, and a user name and password if you put them in a model's endpoint address. Those are no longer logged either; if you used such an endpoint, change that password.

@@ -30,6 +30,8 @@ HEADER = """\
 # POSTGRES_PASSWORD, HAUNTOPS_SETUP_TOKEN and HAUNTOPS_ENCRYPTION_KEY. All other settings are optional:
 # https://github.com/codzz/HauntOps/blob/{ref}/.env.example
 #
+# HAUNTOPS_SANDBOX=light in .env downloads a smaller test sandbox, for .NET and Python projects only.
+#
 # Made by scripts/make-install-file.py.
 """
 

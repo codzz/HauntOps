@@ -151,8 +151,13 @@ services:
   sandbox:
     # Runs repository tests for the worker. No published ports, no internet (internal network), no credentials,
     # read-only image, all capabilities dropped, and limits on memory, CPU and processes. See docs/sandbox.md.
+    # HAUNTOPS_SANDBOX=light builds the smaller sandbox, with .NET and Python only. It has a name of its own, so changing
+    # the setting replaces the container. Not set, the name is the one Compose always gave it.
+    image: ${COMPOSE_PROJECT_NAME}-sandbox${HAUNTOPS_SANDBOX:+-${HAUNTOPS_SANDBOX}}
+    pull_policy: never # it exists only on this machine: build it, and do not look for it in a registry
     build:
       context: ./services/sandbox
+      target: ${HAUNTOPS_SANDBOX:-full}
     restart: unless-stopped
     networks:
       - sandbox-isolated

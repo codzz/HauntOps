@@ -4,7 +4,7 @@
 #
 # Usage: scripts/check-install.sh <docker-compose.yml made by scripts/make-install-file.py>
 # Next to another stack, choose a project name and ports first: COMPOSE_PROJECT_NAME, WEB_PORT, API_PORT, POSTGRES_PORT,
-# HTTP_PORT and HTTPS_PORT.
+# HTTP_PORT and HTTPS_PORT. HAUNTOPS_SANDBOX=light checks the installation with the light sandbox.
 set -euo pipefail
 file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 scripts="$(cd "$(dirname "$0")" && pwd)"
