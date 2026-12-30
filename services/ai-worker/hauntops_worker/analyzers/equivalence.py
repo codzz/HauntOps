@@ -1,5 +1,6 @@
 """
-Whether two versions of a source file are the same code once comments and layout are ignored.
+Whether two versions of a source file are the same code once comments and layout, and in C# the names of local variables,
+are ignored.
 
 The answer is True only when that is certain. Text the parser cannot read, a language without a rule here, and any
 change to a comment that a tool may act on all count as different code.
@@ -14,6 +15,7 @@ import tokenize
 from typing import Any
 
 from hauntops_worker.analyzers.comments import fixed_lines, is_notebook, may_be_read_by_a_tool
+from hauntops_worker.analyzers.csharp_renames import only_locals_renamed
 from hauntops_worker.analyzers.syntax import CSHARP, PYTHON, family, parse, text_of
 
 LAYOUT_TOKENS = frozenset({tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER})
@@ -35,7 +37,7 @@ _UNUSUAL_BREAK = re.compile("\r(?!\n)|[\x0b\x0c\x85\u2028\u2029]")
 
 
 def same_code(path: str, before: str, after: str) -> bool:
-    """True when both versions of a file parse and differ only in comments and layout."""
+    """True when both versions of a file parse and differ only in comments, layout and the names of C# local variables."""
     language = family(path)
     if language is None or _UNUSUAL_BREAK.search(before) or _UNUSUAL_BREAK.search(after) or fixed_lines(before) != fixed_lines(after):
         return False
@@ -44,10 +46,17 @@ def same_code(path: str, before: str, after: str) -> bool:
     try:
         if language == PYTHON:
             return _python_code(before) == _python_code(after)
-        first, second = _tree_code(path, before), _tree_code(path, after)
+        trees = parse(path, before), parse(path, after)
+        first, second = (_tree_code(tree, text, language == CSHARP) for tree, text in zip(trees, (before, after), strict=True))
+        if first is None or second is None:
+            return False
+        return first == second or (language == CSHARP and _without_names(first) == _without_names(second) and only_locals_renamed(*trees))
     except (SyntaxError, ValueError, RecursionError, MemoryError, tokenize.TokenError):
         return False  # one version cannot be read, so nothing is known about it
-    return first is not None and first == second
+
+
+def _without_names(code: list[object]) -> list[object]:
+    return ["identifier" if isinstance(part, tuple) and part[0] == "identifier" else part for part in code]
 
 
 def _python_code(text: str) -> tuple[str, list[tuple[int, str]]]:
@@ -64,12 +73,10 @@ def _python_code(text: str) -> tuple[str, list[tuple[int, str]]]:
     return ast.dump(ast.parse(text)), pragmas
 
 
-def _tree_code(path: str, text: str) -> list[object] | None:
+def _tree_code(root: Any, text: str, csharp: bool) -> list[object] | None:
     """The nested structure and leaf tokens of a file, C# preprocessor lines included, or None when it has syntax errors."""
-    root = parse(path, text)
     if root.has_error:
         return None
-    csharp = family(path) == CSHARP
     code: list[object] = []
     source = text.encode("utf-8")
     end = 0  # end of the last token or comment

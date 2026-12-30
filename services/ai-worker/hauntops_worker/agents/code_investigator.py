@@ -8,7 +8,8 @@ every finding comes from git history, source files or the analyzers, and every c
 - Extracts stack frames from the raw log records behind this investigation's log evidence.
 - Maps each frame to a repository symbol with the code analyzers (language-specific parts live in analyzers/).
 - Marks commits whose diff changes lines inside a suspect symbol, or inside something its source names. That is a
-  correlation, not proof of cause. Commits that change only comments or layout are marked as such instead.
+  correlation, not proof of cause. Commits that change only comments, layout or the names of local variables are marked
+  as such instead.
 """
 
 from __future__ import annotations
@@ -203,7 +204,7 @@ def investigate(
             summary += " Changes lines inside " + ", ".join(s.qualifiedName for s in touched) + ", named by stack frames in the logs."
         summary += called_summary(called_changes)
         if no_effect:
-            summary += " Changes only comments or layout, so it cannot have changed what the code does."
+            summary += " Changes only comments, layout or the names of local variables, so it cannot have changed what the code does."
         if introduced:
             summary += " Creates the file(s) that declare " + ", ".join(introduced) + "."
         draft = EvidenceDraft(

@@ -41,6 +41,8 @@ Content-Type: application/json
 | `requestId`, `traceId` | no | Up to 200 characters. Used to follow one request across services |
 | `attributes` | no | JSON object, at most 50 properties and 8000 characters |
 
+Tip for .NET services: stack traces with line numbers let HauntOps compare errors more exactly. See [how to get them in production](hypotheses.md#line-numbers-in-net-stack-traces).
+
 Response: `200 {"accepted": 10, "duplicates": 2}`. Invalid batches return `400` with problem details naming each failing field (for example `records[3].message`), and nothing from the batch is stored.
 
 ## Access

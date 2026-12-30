@@ -142,7 +142,7 @@ def test_a_commit_of_comments_and_layout_is_not_blamed(history: History, path: s
     assert commit["noCodeEffect"] is True
     assert commit["touchesSuspects"] == [] and commit["calledBySuspects"] == []
     assert output["suspects"][0]["changedBy"] == []
-    assert "Changes only comments or layout" in commit["summary"] and "Changes lines inside" not in commit["summary"]
+    assert "Changes only comments, layout or the names of local variables" in commit["summary"] and "Changes lines inside" not in commit["summary"]
     assert not any("Explain" in f for f in output["findings"])
 
 
@@ -157,7 +157,7 @@ def test_a_commit_that_changes_code_is_still_reported(history: History, path: st
     output, commits = history.investigate(log)
     assert commits["Change"]["noCodeEffect"] is False and commits["Change"]["touchesSuspects"]
     assert output["suspects"][0]["changedBy"] == [sha]
-    assert "comments or layout" not in commits["Change"]["summary"]
+    assert "names of local variables" not in commits["Change"]["summary"]
 
 
 COMMENTED = PY.replace("LIMIT = 3", "# Highest count.\nLIMIT = 3")

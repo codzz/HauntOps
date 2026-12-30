@@ -7,7 +7,7 @@ is never reported, on a guess.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from tokenize import TokenError
 
@@ -33,6 +33,9 @@ _UNREADABLE = (SyntaxError, ValueError, RecursionError, MemoryError, TokenError)
 _RUNS = frozenset({Kind.function, Kind.method, Kind.constructor, Kind.property})
 _HEADER_LINE = re.compile(r"^(?:index [0-9a-f]+\.\.[0-9a-f]+(?: \d+)?|--- a/.+|\+\+\+ b/.+|)$")
 _IGNORED_TEXT = re.compile(r"[\s,;()'\"\\]+")
+_WORD = re.compile(r"[^\W\d]\w*")
+_TOKEN = re.compile(r"\w+|[^\w\s]")
+_LAYOUT, _RENAME = 0, 1  # what a commit may be limited to, in the order in which commits are compared
 
 
 @dataclass(frozen=True)
@@ -59,11 +62,14 @@ class CalledChange:
 
 
 def commits_without_code_effect(repo: RepositoryAdapter, changes: list[CommitChange]) -> tuple[frozenset[str], list[str]]:
-    """Commits that change only comments and layout, and what kept others from being compared."""
-    candidates = [c for c in changes if _may_be_layout_only(c)]
+    """Commits that change only comments, layout and the names of C# local variables, and what kept others from being compared."""
+    kinds = [(kind, c) for c in changes if (kind := _may_be_limited_to(c)) is not None]
+    candidates = [c for wanted in (_LAYOUT, _RENAME) for kind, c in kinds if kind == wanted]
     limitations: list[str] = []
     if len(candidates) > MAX_COMPARED_COMMITS:
-        limitations.append(f"{len(candidates)} commits may change only comments or layout; the {MAX_COMPARED_COMMITS} most recent were compared.")
+        chosen = (f"{MAX_COMPARED_COMMITS} were compared, first those without renamed variables and then the most recent."
+                  if any(kind == _RENAME for kind, _ in kinds) else f"the {MAX_COMPARED_COMMITS} most recent were compared.")
+        limitations.append(f"{len(candidates)} commits may change only comments, layout or the names of local variables; {chosen}")
     found: set[str] = set()
     for change in candidates[:MAX_COMPARED_COMMITS]:
         try:
@@ -81,17 +87,22 @@ def _same_code(repo: RepositoryAdapter, change: CommitChange) -> bool:
     return all((new := after[p]) is not None and (old := before_text(s, new)) is not None and same_code(p, old, new) for p, s in parts.items())
 
 
-def _may_be_layout_only(change: CommitChange) -> bool:
+def _may_be_limited_to(change: CommitChange) -> int | None:
     """
-    Whether reading the files is worth it. The diff rules out most commits: those with more than one parent, with files
-    added, deleted, renamed or in another language, and those whose changed lines hold different code.
+    Whether reading the files is worth it, and for what. The diff rules out most commits: those with more than one
+    parent, with files added, deleted, renamed or in another language, and those whose changed lines hold different code.
     """
     files = set(change.info.files_changed)
     if change.truncated or len(change.info.parents) != 1 or not 0 < len(files) <= MAX_COMPARED_FILES:
-        return False
+        return None
     parts = sections(change.diff)
     edited = {path for s in parts if (path := _edited_file(s)) is not None}
-    return edited == files and len(parts) == len(files) and all(map(_hunks_may_match, parts))
+    if edited != files or len(parts) != len(files):
+        return None
+    changed = [part for part in parts if not _hunks_may_match(part)]
+    if not changed:
+        return _LAYOUT
+    return _RENAME if all(map(_may_rename_locals, changed)) else None
 
 
 def _edited_file(section: str) -> str | None:
@@ -106,12 +117,40 @@ def _edited_file(section: str) -> str | None:
 
 def _hunks_may_match(section: str) -> bool:
     python = section.partition("\n")[0].endswith(".py")
+    return all(_code_text(old, python) == _code_text(new, python) for old, new in _hunk_sides(section))
+
+
+def _hunk_sides(section: str) -> Iterator[tuple[str, str]]:
+    """The lines of each hunk before and after the change."""
     for hunk in re.split(r"^@@ [^\n]*\n", section, flags=re.MULTILINE)[1:]:
         lines = hunk.split("\n")
         old, new = ("\n".join(line[1:] for line in lines if line[:1] in (" ", sign)) for sign in "-+")
-        if _code_text(old, python) != _code_text(new, python):
+        yield old, new
+
+
+def _may_rename_locals(section: str) -> bool:
+    """
+    Whether a C# file may differ only in the names of local variables: in each hunk a replaced word is always replaced, and
+    by the same other word, and each replaced word stands somewhere in the hunks where a declaration has its name.
+    """
+    if family(section.partition("\n")[0]) != CSHARP:
+        return False
+    renamed: set[str] = set()
+    declared: set[str] = set()
+    for old, new in _hunk_sides(section):
+        before, after = (_TOKEN.findall(_without_comments(text)) for text in (old, new))
+        if len(before) != len(after):
             return False
-    return True
+        pairs = set(zip(before, after, strict=True))
+        replaced = {pair for pair in pairs if pair[0] != pair[1]}
+        if not all(_WORD.fullmatch(word) for pair in replaced for word in pair):
+            return False
+        if not len(pairs) == len({a for a, _ in pairs}) == len({b for _, b in pairs}):
+            return False
+        renamed |= {a for a, _ in replaced}
+        declared |= {name for left, name, right in zip(before, before[1:], before[2:], strict=False)
+                     if right in "=;,)" and (left in ">]?," or _WORD.fullmatch(left))}
+    return renamed <= declared
 
 
 def _code_text(text: str, python: bool) -> str:
@@ -123,11 +162,16 @@ def _code_text(text: str, python: bool) -> str:
     if python:
         text = re.sub(r"#.*", "", text)
     else:
-        closed, opened = text.find("*/"), text.find("/*")
-        if closed >= 0 and (opened < 0 or closed < opened):
-            text = text[closed + 2:]
-        text = re.sub(r"/\*.*?(?:\*/|\Z)|//[^\n]*|^\s*\*[^\n]*", "", text, flags=re.DOTALL | re.MULTILINE)
+        text = _without_comments(text)
     return _IGNORED_TEXT.sub("", text)
+
+
+def _without_comments(text: str) -> str:
+    """One side of a C#, TypeScript or JavaScript hunk without its comments."""
+    closed, opened = text.find("*/"), text.find("/*")
+    if closed >= 0 and (opened < 0 or closed < opened):
+        text = text[closed + 2:]
+    return re.sub(r"/\*.*?(?:\*/|\Z)|//[^\n]*|^[^\S\n]*\*[^\n]*", "", text, flags=re.DOTALL | re.MULTILINE)
 
 
 # ---- called by the failing code -------------------------------------------------------------------------------------

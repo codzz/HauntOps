@@ -146,7 +146,8 @@ def _name_some(names: list[str]) -> str:
 
 
 def _no_effect_note(idle: list[EvidenceRow], any_left: bool) -> str:
-    return (f"Left out {len(idle)} commit(s) that changed only comments or layout, which cannot have caused the incident: "
+    return (f"Left out {len(idle)} commit(s) that changed only comments, layout or the names of local variables, "
+            "which cannot have caused the incident: "
             f"{_name_some(sorted(_sha(c) for c in idle))}."
             + ("" if any_left else " No other commit was found, so no hypothesis about a commit was formed."))
 
@@ -208,7 +209,7 @@ def analyse(
     deploy_markers = [e for e in logs if e.metadata.get("kind") == "deploy_keywords"]
     mappings = [e for e in evidence if e.type == "Analyzer"]
     commits = [e for e in evidence if e.type == "Commit"]
-    # A commit that changes only comments or layout cannot have caused the incident and must not take a place from one that can.
+    # A commit that changes only comments, layout or the names of local variables cannot have caused the incident, so it takes no place.
     idle = [c for c in commits if c.metadata.get("noCodeEffect")]
     candidates = [c for c in commits if not c.metadata.get("noCodeEffect")]
     reproductions = [e for e in evidence if e.type == "Reproduction"]

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Harmless C# renames are no longer suspects.** A commit that only renames local variables in C# methods, besides comments and layout, cannot have caused an incident, so it no longer takes a place among the suspects. The report names it. When HauntOps is not certain, the commit stays a suspect. See docs/hypotheses.md#choosing-the-other-commits.
+- **Docs:** how to get line numbers in the stack traces of .NET services in production. Without them, HauntOps cannot tell whether a test failed with the incident's own error. See docs/hypotheses.md#line-numbers-in-net-stack-traces.
+
 ## 0.8.2 (2026-12-30)
 
 - **A lighter install, if you want it.** `HAUNTOPS_SANDBOX=light` in `.env` uses a test sandbox with .NET and Python only: 580 MB to download instead of 1.1 GB, and about half the disk space. The full sandbox stays the default, and existing installations do not change. See docs/images.md#choose-the-sandbox.

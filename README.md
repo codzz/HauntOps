@@ -317,7 +317,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 842 tests, the worker 911 and the sandbox 122 (31 of them, mostly the .NET, Node, Go and Java runs, need the sandbox image; CI runs them inside it). There are also 138 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 842 tests, the worker 1,030 and the sandbox 122 (31 of them, mostly the .NET, Node, Go and Java runs, need the sandbox image; CI runs them inside it). There are also 138 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test
