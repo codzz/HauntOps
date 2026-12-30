@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 (2026-12-30)
 
 - **Security: the test sandbox could reach services on the Docker host.** Its network blocked the internet but not services listening on the host, so tests from an investigated repository could connect to them. Both are now blocked. The normal upgrade applies the fix. **Needs Docker Engine 28 or later:** version 27 refuses to start the stack, and with older versions the sandbox can still reach the host. See docs/operations.md#sandbox-network.
 - **Fixed: changing the encryption key missed some secrets.** `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` now also moves model profile keys and two-step sign-in secrets to the new key. Before, authenticator codes and model profiles stopped working once the old key was removed. If that happened to you, set the old key as `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` again and restart once. A damaged stored credential no longer stops the API from starting during a key change. See docs/operations.md.
