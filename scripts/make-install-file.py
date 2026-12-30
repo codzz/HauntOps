@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SECRETS = ("POSTGRES_PASSWORD", "HAUNTOPS_SETUP_TOKEN", "HAUNTOPS_ENCRYPTION_KEY")
+REQUIRED_SETTINGS = ("POSTGRES_PASSWORD", "HAUNTOPS_SETUP_TOKEN", "HAUNTOPS_ENCRYPTION_KEY")
 IN_THE_IMAGES = {"/demo", "/app/recordings"}
 CADDYFILE = "/etc/caddy/Caddyfile"
 
@@ -51,7 +51,7 @@ def read_stack() -> dict:
 def fix_text(text: str, version: str, docs: str) -> str:
     """Fixes the version and makes the secrets required."""
     text = re.sub(r"\$\{HAUNTOPS_VERSION[^}]*\}", version, text)
-    for name in SECRETS:
+    for name in REQUIRED_SETTINGS:
         text = re.sub(rf"\$\{{{name}(:[-?][^}}]*)?\}}", f"${{{name}:?Set {name} in .env, see {docs}}}", text)
     return text
 
