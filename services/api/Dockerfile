@@ -1,3 +1,7 @@
+# The demo data (DEMO DATA) lives outside this folder. docker-compose.yml passes it as the build context "demo", which takes
+# the place of this empty stage: docker build --build-context demo=demo services/api
+FROM scratch AS demo
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY HauntOps.sln ./
@@ -19,6 +23,7 @@ WORKDIR /app
 # curl is used by the container health check.
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app ./
+COPY --from=demo / /demo/
 # Keys that sign session cookies. Compose mounts a volume here so sessions survive container recreation (upgrades).
 # Created in the image so the volume starts owned by the app user.
 RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chown -R "$APP_UID" /home/app/.aspnet

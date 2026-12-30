@@ -1,3 +1,7 @@
+# The demo data (DEMO DATA) lives outside this folder. docker-compose.yml passes it as the build context "demo", which takes
+# the place of this empty stage: docker build --build-context demo=demo services/ai-worker
+FROM scratch AS demo
+
 FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /bin/uv
 
@@ -18,6 +22,7 @@ RUN useradd --system --uid 10001 --home /app worker \
     && mkdir -p /app/recordings /app/repos \
     && chown -R worker /app/recordings /app/repos
 COPY --chown=worker recordings ./recordings
+COPY --from=demo / /demo/
 
 ENV PATH="/app/.venv/bin:$PATH" \
     HAUNTOPS_RECORDINGS_DIR=/app/recordings \

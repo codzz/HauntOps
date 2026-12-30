@@ -39,26 +39,9 @@ The first build takes several minutes: it builds the API, the worker, the web ap
 
 ### Use the published images
 
-Releases after 0.6.0 can come with ready-made images for Intel/AMD and ARM, so nothing is built on your machine. The [packages page](https://github.com/codzz?tab=packages&repo_name=HauntOps) lists the versions that exist. If it lists none, build from source as above.
+You can download ready-made images for Intel/AMD and ARM instead of building them: see [images.md](images.md).
 
-You still need the repository, because the Compose files and the demo data come from it. This needs Docker Compose 2.24 or later. The images are about 1.4 GB to download, and 1 GB of that is the test sandbox.
-
-1. Check out a release that has images, for example `git checkout v0.7.1`, and create `.env` as in step 1 above.
-2. Add the same version, without the `v`, to `.env`:
-
-   ```
-   HAUNTOPS_VERSION=0.7.1
-   ```
-
-3. Start the stack:
-
-   ```bash
-   docker compose -f docker-compose.yml -f docker-compose.images.yml up -d --wait
-   ```
-
-Use both `-f` options in every later `docker compose` command. A plain `docker compose up` builds from source again. To avoid typing them, add `COMPOSE_FILE=docker-compose.yml:docker-compose.images.yml` to `.env`. On Windows, separate the two names with `;` instead of `:`.
-
-There is no `latest` tag: a version always means the same images. Without the test sandbox you save 1 GB: set `HAUNTOPS_SANDBOX_URL=` (empty) in `.env` and add `--scale sandbox=0`. Investigations then run no tests.
+On published images, a plain `docker compose up` in a copy of the repository builds from source again, unless `COMPOSE_FILE` is set in `.env` as [images.md](images.md#2-create-the-secrets) shows. Without it, use both files in every command on this page: `docker compose -f docker-compose.yml -f docker-compose.images.yml ...`.
 
 ## Configuration
 
@@ -139,7 +122,9 @@ These commands were checked by dumping a running installation and restoring into
 1. Back up the database and `.env` (see above).
 2. Get the new version: `git pull`.
 3. Compare `.env.example` with your `.env` and add any new settings. Missing settings use the defaults in `docker-compose.yml`.
-4. Rebuild and restart: `docker compose up -d --build --wait`. With the [published images](#use-the-published-images), check out the new release instead of step 2, set `HAUNTOPS_VERSION` to it, and start the stack as described there.
+4. Rebuild and restart: `docker compose up -d --build --wait`.
+
+On published images, follow [images.md](images.md#upgrade) instead of steps 2 to 4.
 
 The API applies database migrations when it starts. The worker waits for the API to be healthy, so it never sees an old schema. Migrations only move forward. To go back to an older version, check out that version and restore the backup you made before upgrading.
 
@@ -159,7 +144,11 @@ If you started the stack on version 26 or earlier, recreate it after upgrading D
 
 To check a running stack (bash; Git Bash on Windows): `./scripts/sandbox-network-check.sh`. It opens a port on the host for a few seconds and confirms that the sandbox cannot connect to it over IPv4.
 
-Up to 0.7.0, the network was called `sandbox` and let the sandbox reach the host. The normal [upgrade](#upgrade) moves the worker and the sandbox to the new network, `sandbox-isolated`. The old one stays behind, unused. To remove it, find its name with `docker network ls --filter label=com.docker.compose.network=sandbox` and run `docker network rm <name>`.
+Up to 0.7.0, the network was called `sandbox` and let the sandbox reach the host. The normal [upgrade](#upgrade) moves the worker and the sandbox to the new network, `sandbox-isolated`. The old one stays behind, unused. To remove it:
+
+1. Run `docker network ls --filter label=com.docker.compose.network=sandbox`. It lists the networks of every Compose project on the machine that has one called `sandbox`.
+2. Pick the one that starts with your project's name, for example `hauntops_sandbox`. `docker compose ls` shows the name.
+3. Run `docker network rm <that network>`. Docker refuses while a container still uses it.
 
 ## Changing the database password
 
@@ -295,14 +284,16 @@ To replace `HAUNTOPS_ENCRYPTION_KEY` (for example after it may have leaked) with
 
 1. Back up the database and `.env`.
 2. In `.env`, move the current value to `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS=` and put a new key (`openssl rand -base64 32`) in `HAUNTOPS_ENCRYPTION_KEY=`.
-3. Run `docker compose up -d`. When the API starts it re-encrypts every stored credential (integration credentials, webhook signing secrets, the model API key, model profile keys and two-step sign-in secrets) with the new key, and logs how many it moved. The installation audit trail records it as `encryption_key.rotated`.
-4. Remove `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` from `.env` and run `docker compose up -d` again.
+3. Run `docker compose up -d`. On published images in a copy of the repository, run `docker compose -f docker-compose.yml -f docker-compose.images.yml up -d`, or the plain command builds from source ([why](#use-the-published-images)). When the API starts it re-encrypts every stored credential (integration credentials, webhook signing secrets, the model API key, model profile keys and two-step sign-in secrets) with the new key, and logs how many it moved. The installation audit trail records it as `encryption_key.rotated`.
+4. Remove `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` from `.env` and run the same command again.
 
 Credentials that neither key can read are left as they are and counted in the log; save those again on the Integrations or Settings page. If a two-step sign-in secret cannot be read, that person signs in with a recovery code, turns two-step sign-in off with another one and sets it up again. Without recovery codes, an administrator can turn it off for them ([accounts.md](accounts.md#two-step-sign-in-totp)).
 
 ## Remove HauntOps
 
 `docker compose down` stops and removes the containers and keeps all data. `docker compose down -v` also deletes the database and session-key volumes, which permanently deletes all HauntOps data. Back up first.
+
+If you upgraded from 0.7.0 or earlier, the old `sandbox` network stays behind. [Sandbox network](#sandbox-network) shows how to remove it.
 
 ## Troubleshooting
 
