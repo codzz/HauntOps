@@ -1,0 +1,54 @@
+name: Install file
+
+# Attaches the single Compose file (docs/images.md) to a release, exactly as the Images workflow made and tested it for the
+# tag. Runs when a release is published, and when the Images workflow has published the images. Whichever comes second does
+# the work. To try again, run it by hand on the version tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: install-file-${{ github.ref }}
+
+jobs:
+  # Runs no code from the repository.
+  attach:
+    name: Attach the install file
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && vars.PUBLISH_IMAGES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read # to download the file from the Images run
+      contents: write # to add it to the release
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if ! assets="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>error.txt)"; then
+            grep -q "release not found" error.txt || { cat error.txt; exit 1; }
+            echo "::notice::There is no release for $TAG yet. This runs again when you publish it."; exit 0
+          fi
+          if grep -qx docker-compose.yml <<<"$assets"; then
+            echo "::notice::The release already has docker-compose.yml. It is never replaced."; exit 0
+          fi
+          # Without a login, so this also checks that anyone can download the images.
+          for image in api worker sandbox web; do
+            if ! docker buildx imagetools inspect "ghcr.io/codzz/hauntops-$image:${TAG#v}" >/dev/null; then
+              echo "::notice::The images of $TAG are not published yet. The Images workflow starts this again when they are."; exit 0
+            fi
+          done
+          # A pull request from a fork can upload an artifact with any name, so take only one made here for this tag.
+          id="$(gh api "repos/$GH_REPO/actions/artifacts?name=install-file&per_page=100" --jq '[.artifacts[]
+            | select((.expired | not) and .workflow_run.head_branch == env.TAG and .workflow_run.head_sha == env.GITHUB_SHA
+              and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].id // empty')"
+          [ -n "$id" ] || { echo "::error::No install file was kept for $TAG. Run the Images workflow on the tag again to make one."; exit 1; }
+          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > install-file.zip
+          unzip install-file.zip docker-compose.yml
+          grep -q "hauntops}-api:${TAG#v}\"" docker-compose.yml
+          gh release upload "$TAG" docker-compose.yml

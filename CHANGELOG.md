@@ -1,9 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Links to report a bug and star the project.** The overview ends with a short row that opens the public issue list or the repository on GitHub, and the sidebar has a GitHub icon on every page. They are plain links: HauntOps sends nothing to GitHub and works offline as before.
+- **Install from one file.** Each release gets a `docker-compose.yml` that installs HauntOps without a copy of the repository: download it, create three secrets, and run `docker compose up -d --wait`. Docker Compose downloads all the images. The API and worker images now contain the demo data. Installing from a copy of the repository works as before. See docs/images.md.
+- **A guide to the published images:** what each one is, and how to install, upgrade, go back, verify and remove them. See docs/images.md.
+- **Smaller ARM downloads.** The ARM images were published uncompressed, about 3.9 GB instead of roughly 1.4 GB. New ones are compressed.
+- The packages page on GitHub now describes each image.
+- **Docs:** changing the encryption key on published images no longer builds from source by accident, and removing the old `sandbox` network is explained for machines with several Compose projects. Backups made by `scripts/backup.sh` are now ignored by Git.
+
 ## 0.7.1 (2026-12-30)
 
 - **Security: the test sandbox could reach services on the Docker host.** Its network blocked the internet but not services listening on the host, so tests from an investigated repository could connect to them. Both are now blocked. The normal upgrade applies the fix. **Needs Docker Engine 28 or later:** version 27 refuses to start the stack, and with older versions the sandbox can still reach the host. See docs/operations.md#sandbox-network.
-- **Fixed: changing the encryption key missed some secrets.** `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` now also moves model profile keys and two-step sign-in secrets to the new key. Before, authenticator codes and model profiles stopped working once the old key was removed. If that happened to you, set the old key as `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` again and restart once. A damaged stored credential no longer stops the API from starting during a key change. See docs/operations.md.
+- **Fixed: changing the encryption key missed some secrets.** `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` now also moves model profile keys and two-step sign-in secrets to the new key. Before, authenticator codes and model profiles stopped working as soon as the key was changed. If that happened to you, set the old key as `HAUNTOPS_ENCRYPTION_KEY_PREVIOUS` again and restart once. A damaged stored credential no longer stops the API from starting during a key change. See docs/operations.md.
 - **Fixed: NUnit, MSTest, TestNG and .NET 8 and 9 projects now run in the test sandbox.** The docs said they did, but their packages or runtime setting were missing. Projects made from the default .NET xUnit template also failed. A run now names the .NET package or Go module that is missing, and says when it used another .NET package version than the project asked for. Rebuild the sandbox image to get the fix; it is about 280 MB larger. See docs/sandbox.md.
 - **Fixed: Node packages were never installed in the test sandbox.** npm could not use the read-only package cache, so every Jest, Vitest and Mocha run fell back to the sandbox's own tools. Plain JavaScript tests usually still ran; TypeScript tests that use Jest's types did not run at all. Rebuild the sandbox image to get the fix. See docs/sandbox.md.
 - **More outside failures are named.** An investigation now also recognises refused access, reached limits, cluster servers that cannot accept a request, database copies that are behind and web pages in place of data. Errors that were logged long before the incident no longer hide a new failure, and without any errors a repeated warning can name the cause. See docs/hypotheses.md.

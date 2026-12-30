@@ -24,6 +24,8 @@ services:
   api:
     build:
       context: ./services/api
+      additional_contexts:
+        demo: ./demo
     restart: unless-stopped
     cap_drop:
       - ALL
@@ -74,7 +76,8 @@ services:
       HAUNTOPS_OIDC_AUTO_CREATE: ${HAUNTOPS_OIDC_AUTO_CREATE:-false}
       HAUNTOPS_OIDC_ALLOWED_DOMAINS: ${HAUNTOPS_OIDC_ALLOWED_DOMAINS:-}
     volumes:
-      # Demo fixtures (DEMO DATA). Read-only; only used by the demo profile seeder.
+      # Demo fixtures (DEMO DATA). Read-only; only used by the demo profile seeder. The image has a copy, so this mount
+      # only matters when you change them.
       - ./demo:/demo:ro
       # Keys that sign session cookies, so upgrades do not sign everyone out. Back them up with the database.
       - hauntops_api_keys:/home/app/.aspnet/DataProtection-Keys
@@ -94,6 +97,8 @@ services:
   worker:
     build:
       context: ./services/ai-worker
+      additional_contexts:
+        demo: ./demo
     restart: unless-stopped
     cap_drop:
       - ALL

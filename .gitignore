@@ -30,6 +30,7 @@ pgdata/
 *.log
 # Database backups contain all incident data (see docs/operations.md)
 *.dump
+*.sql.gz
 # Benchmark run output (benchmark/run.py); published results go in docs/benchmark.md
 benchmark-results/
 
