@@ -205,7 +205,7 @@ Don't use `docker compose down --rmi all`: it also removes the PostgreSQL image,
 Anyone can look at an image without downloading it:
 
 ```
-docker buildx imagetools inspect ghcr.io/codzz/hauntops-api:0.8.0
+docker buildx imagetools inspect ghcr.io/codzz/hauntops-api:0.8.1
 ```
 
 This prints a digest that names exactly these contents, and the platforms (`linux/amd64` and `linux/arm64`). After the download, `docker image ls --digests` shows the same digest. The images are not signed. `docker image inspect` shows the commit an image was built from as `org.opencontainers.image.revision`.
