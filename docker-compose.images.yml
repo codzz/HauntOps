@@ -1,6 +1,6 @@
 # Runs the published images of a release instead of building from source (docs/images.md):
 #   docker compose -f docker-compose.yml -f docker-compose.images.yml up -d --wait
-# Set HAUNTOPS_VERSION in .env to the release you checked out, for example 0.8.0, so this folder and the images match.
+# Set HAUNTOPS_VERSION in .env to the release you checked out, for example 0.8.1, so this folder and the images match.
 # Needs Docker Compose 2.24 or later (for !reset).
 services:
   api:
