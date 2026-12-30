@@ -2,6 +2,7 @@ name: Images
 
 # Builds the four images for Intel/AMD and ARM and tests them as a running stack. For a version tag it then publishes
 # exactly those tested images to GitHub's container registry, but only while the repository variable PUBLISH_IMAGES is "true".
+# It also makes and tests the single install file (docs/images.md), which install-file.yml attaches to the release.
 on:
   push:
     tags: ["v*"]
@@ -12,7 +13,13 @@ on:
       - "**/Dockerfile"
       - "**/.dockerignore"
       - docker-compose*.yml
+      - deploy/Caddyfile
+      - demo/**
+      - docs/images.md
+      - scripts/check-install.sh
+      - scripts/make-install-file.py
       - scripts/smoke-compose.ps1
+      - scripts/test_install_file.py
       - services/sandbox/**
       - .github/workflows/images.yml
 
@@ -51,19 +58,36 @@ jobs:
           # Pull requests use a version that is never published, so a missing local image cannot be pulled instead.
           [ "$GITHUB_REF_TYPE" = tag ] || version="test"
           echo "HAUNTOPS_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Test the install file and the commands in docs/images.md
+        run: python3 scripts/test_install_file.py
+      # Without it (the ARM runners' default) docker save writes uncompressed layers, which are published as they are and
+      # make the download almost three times as large.
+      - name: Keep image layers compressed
+        run: |
+          store='io.containerd.snapshotter.v1'
+          if ! docker info --format '{{.DriverStatus}}' | grep -q "$store"; then
+            settings="$( (sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}') | jq '.features["containerd-snapshotter"] = true')"
+            echo "$settings" | sudo tee /etc/docker/daemon.json >/dev/null
+            sudo systemctl restart docker
+            docker info --format '{{.DriverStatus}}' | grep "$store"
+          fi
       - name: Build
         run: |
           build() {
-            docker build -t "$PREFIX-$1:$HAUNTOPS_VERSION" \
+            docker build -t "$PREFIX-$1:$HAUNTOPS_VERSION" --build-context demo=demo \
               --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
               --label "org.opencontainers.image.revision=$GITHUB_SHA" \
               --label "org.opencontainers.image.version=$HAUNTOPS_VERSION" \
-              --label "org.opencontainers.image.title=HauntOps $1" "$2"
+              --label "org.opencontainers.image.title=HauntOps $1" \
+              --label "org.opencontainers.image.description=$3" \
+              --label "org.opencontainers.image.documentation=https://github.com/$GITHUB_REPOSITORY/blob/main/docs/images.md" \
+              --label "org.opencontainers.image.licenses=MIT" "$2"
           }
-          build api services/api
-          build worker services/ai-worker
-          build sandbox services/sandbox
-          build web apps/web
+          together="One of the four HauntOps images. Docker Compose downloads and runs them together: see docs/images.md in the repository."
+          build api services/api "The HauntOps API: accounts, projects, incidents and the database schema. $together"
+          build worker services/ai-worker "The HauntOps worker, which runs the investigations. $together"
+          build sandbox services/sandbox "The HauntOps test sandbox, which runs a repository's own tests without network access. $together"
+          build web apps/web "The HauntOps web app. $together"
           docker image ls
       - name: Sandbox tests, without network and with the limits of docker-compose.yml
         run: >-
@@ -76,8 +100,20 @@ jobs:
           COMPOSE_FILE: docker-compose.yml:docker-compose.images.yml
       - name: Investigate a demo incident on it
         run: python3 scripts/check-images.py
+      - name: Install again from the single file, in an empty folder
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.images.yml down -v
+          python3 scripts/make-install-file.py "$HAUNTOPS_VERSION" "$RUNNER_TEMP/docker-compose.yml"
+          bash scripts/check-install.sh "$RUNNER_TEMP/docker-compose.yml"
+      # The checkout folder's name and the install file both give the project the name hauntops.
       - if: failure()
-        run: docker compose logs --tail 200
+        run: docker compose -p hauntops --profile https logs --tail 200
+      - name: Keep the tested install file for the release
+        if: github.ref_type == 'tag' && matrix.arch == 'amd64'
+        uses: actions/upload-artifact@v7
+        with:
+          name: install-file
+          path: ${{ runner.temp }}/docker-compose.yml
       - name: Keep the tested images for publishing
         if: env.PUBLISH == 'true'
         shell: bash # with pipefail, so a failed save stops the job
@@ -124,6 +160,25 @@ jobs:
           done
           # Last, so a version appears only when every image was pushed.
           for image in api worker sandbox web; do
-            docker buildx imagetools create -t "$PREFIX-$image:$version" "$PREFIX-$image:$version-amd64" "$PREFIX-$image:$version-arm64"
+            # GitHub shows these on the package page. For more than one architecture it reads them from the joined image.
+            annotations=()
+            for key in source description documentation licenses; do
+              value="$(docker buildx imagetools inspect "$PREFIX-$image:$version-amd64" --format "{{index .Image.Config.Labels \"org.opencontainers.image.$key\"}}")"
+              annotations+=(--annotation "index:org.opencontainers.image.$key=$value")
+            done
+            docker buildx imagetools create "${annotations[@]}" -t "$PREFIX-$image:$version" "$PREFIX-$image:$version-amd64" "$PREFIX-$image:$version-arm64"
             docker buildx imagetools inspect "$PREFIX-$image:$version"
           done
+
+  # The release is usually created by hand after this; install-file.yml then runs by itself. This covers the other order.
+  release:
+    name: Ask for the install file on the release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # to start install-file.yml, the only job that can change a release
+    steps:
+      - run: gh workflow run install-file.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
