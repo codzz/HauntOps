@@ -51,7 +51,7 @@ An alert from your monitoring tool opens an incident, or you open one by hand, a
 git clone https://github.com/codzz/HauntOps.git && cd HauntOps && ./scripts/quickstart.sh
 ```
 
-Then open http://127.0.0.1:3000 and click **Explore the demo**. On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/smoke-compose.ps1` instead of the script. [Step-by-step walkthrough](#try-it-in-five-minutes).
+Then open http://127.0.0.1:3000 and click **Explore the demo**. On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/smoke-compose.ps1` instead of the script. [Step-by-step walkthrough](#try-it-in-five-minutes). To download ready-made images instead of building them, see [docs/images.md](docs/images.md).
 
 If HauntOps is useful to you, a star helps other people find it. Questions and ideas are welcome in [Discussions](https://github.com/codzz/HauntOps/discussions), and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to help.
 
@@ -293,6 +293,7 @@ powershell -ExecutionPolicy Bypass -File scripts/security-probe.ps1             
 - **HTTPS:** set `HAUNTOPS_DOMAIN`, `HAUNTOPS_SECURE_COOKIES=true` and `HAUNTOPS_PUBLIC_URL=https://<domain>` in `.env`, then run `docker compose --profile https up -d`. Caddy obtains the certificate. See [docs/operations.md](docs/operations.md#serve-over-https).
 - **Backups:** `scripts/backup.sh ./backups` makes a compressed dump and keeps the newest 14; `scripts/restore.sh <file>` puts one back. Keep a copy of `.env` with them.
 - **Monitoring:** set `HAUNTOPS_METRICS_TOKEN` to get Prometheus metrics at `/metrics` on the API port. Turn on email or Slack notifications in Settings and on each project page.
+- **Published images:** what each of the four images is, and how to install, upgrade and remove them. See [docs/images.md](docs/images.md).
 - **Upgrades and troubleshooting:** see [docs/operations.md](docs/operations.md).
 
 ## Repository layout
