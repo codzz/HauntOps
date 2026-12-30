@@ -165,7 +165,9 @@ public class NotificationTests(PostgresFixture fixture)
         while (fixture.Email.To(s.OwnerEmail).Count < 2 && DateTime.UtcNow < deadline) await RunDispatcherAsync();
         Assert.Equal(2, fixture.Email.To(s.OwnerEmail).Count);
         await using var db = fixture.CreateDbContext();
-        Assert.True(await db.NotificationDeliveries.AnyAsync(d => d.ToAddress == broken.OwnerEmail && d.LastError != null && d.SentAt == null));
+        var failed = await db.NotificationDeliveries.SingleAsync(d => d.ToAddress == broken.OwnerEmail && d.LastError != null && d.SentAt == null);
+        Assert.Contains("SmtpException", failed.LastError);
+        Assert.DoesNotContain("unavailable", failed.LastError); // the mail server's own text is neither stored nor logged
     }
 
     [Fact]

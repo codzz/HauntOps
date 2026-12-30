@@ -45,10 +45,9 @@ Response: `200 {"accepted": 10, "duplicates": 2}`. Invalid batches return `400` 
 
 ## Access
 
-- The caller must be signed in and a member of the project. Other projects return `404`.
-- The endpoint is rate limited per user (60 requests per minute by default, `RateLimit__IngestPerMinute`).
+- The caller sends the project's ingestion token, or is signed in and a member of the project ([ingestion.md](ingestion.md)).
+- The endpoint is rate limited per project and client address (60 requests per minute by default, `RateLimit__IngestPerMinute`).
 - Logs sent to a demo project are stored as demo data.
-- API tokens for machine senders and webhook signatures are planned for Milestone 4. Until then, ingestion uses a signed-in session.
 
 ## Search stored records
 

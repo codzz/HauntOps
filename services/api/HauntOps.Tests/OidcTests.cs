@@ -81,6 +81,10 @@ public class OidcTests(PostgresFixture fixture)
         var (user, refusal) = await ResolveAsync(new OidcIdentity(Issuer, Guid.NewGuid().ToString("N"), email, false, "X"));
         Assert.Null(user);
         Assert.Equal("email_not_verified", refusal);
+
+        // The same answer without an account, so an unverified address cannot be used to find out who has one.
+        (_, refusal) = await ResolveAsync(new OidcIdentity(Issuer, Guid.NewGuid().ToString("N"), Unique("nobody"), false, "X"));
+        Assert.Equal("email_not_verified", refusal);
     }
 
     [Fact]

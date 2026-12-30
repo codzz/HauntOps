@@ -57,7 +57,8 @@ public sealed class EmailSettings
     }
 }
 
-public sealed class SmtpEmailSender(EmailSettings settings, ILogger<SmtpEmailSender> logger) : IEmailSender
+/// <summary>Sends through the configured SMTP server. Does not log: the caller logs a failure, once.</summary>
+public sealed class SmtpEmailSender(EmailSettings settings) : IEmailSender
 {
     public async Task SendAsync(EmailMessage message, CancellationToken ct)
     {
@@ -69,20 +70,11 @@ public sealed class SmtpEmailSender(EmailSettings settings, ILogger<SmtpEmailSen
         mime.Body = new TextPart("plain") { Text = message.Body };
 
         using var client = new SmtpClient { Timeout = 10_000 };
-        try
-        {
-            await client.ConnectAsync(settings.Host, settings.Port,
-                settings.ImplicitTls ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls, ct);
-            if (!string.IsNullOrEmpty(settings.Username))
-                await client.AuthenticateAsync(settings.Username, settings.Password ?? "", ct);
-            await ((MailKit.IMailTransport)client).SendAsync(new MailKit.SendRequest(mime), ct);
-            await client.DisconnectAsync(true, ct);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // The recipient and subject are enough to find the message; the body holds a link and is never logged.
-            logger.LogWarning("Email to {To} ({Subject}) was not sent: {Error}", message.To, message.Subject, ex.Message);
-            throw;
-        }
+        await client.ConnectAsync(settings.Host, settings.Port,
+            settings.ImplicitTls ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls, ct);
+        if (!string.IsNullOrEmpty(settings.Username))
+            await client.AuthenticateAsync(settings.Username, settings.Password ?? "", ct);
+        await ((MailKit.IMailTransport)client).SendAsync(new MailKit.SendRequest(mime), ct);
+        await client.DisconnectAsync(true, ct);
     }
 }

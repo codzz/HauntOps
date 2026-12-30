@@ -238,8 +238,16 @@ def run(settings: Settings, stop: threading.Event) -> None:
             stop.wait(5)
 
 
-def main() -> None:
+def configure_logging() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    # httpx logs the full address of every request at INFO. Some hold a credential: GitHub's download link for a private
+    # repository carries a temporary token, and a model endpoint can hold a login. Failures are reported by the callers.
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
+def main() -> None:
+    configure_logging()
     settings = Settings.from_env()
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())

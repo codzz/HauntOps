@@ -93,7 +93,7 @@ public static class AlertWebhookEndpoints
                 stored.LastUsedAt = now;
                 var incident = new Incident
                 {
-                    Id = Guid.NewGuid(), ProjectId = projectId, ServiceId = service?.Id, Title = request.Title.Trim(),
+                    Id = Guid.NewGuid(), ProjectId = projectId, ServiceId = service?.Id, Title = Incidents.IncidentTitle.Clean(request.Title),
                     Description = description.Trim().Length == 0 ? "(no description in the alert)" : description.Trim(),
                     Severity = (IncidentSeverity)(int)request.Severity, Status = IncidentStatus.Open,
                     Source = string.IsNullOrWhiteSpace(request.Source) ? "webhook" : $"webhook:{request.Source.Trim()}",
@@ -127,7 +127,7 @@ public static class AlertWebhookEndpoints
             if (doc.RootElement.ValueKind != JsonValueKind.Object) return (null, new() { ["body"] = ["The body must be a JSON object."] });
             foreach (var p in doc.RootElement.EnumerateObject().Where(p => !Allowed.Contains(p.Name)))
                 errors[p.Name] = ["Unknown field."];
-            if (!doc.RootElement.TryGetProperty("title", out var title) || title.ValueKind != JsonValueKind.String || title.GetString()!.Trim().Length is 0 or > 300)
+            if (!doc.RootElement.TryGetProperty("title", out var title) || title.ValueKind != JsonValueKind.String || Incidents.IncidentTitle.Clean(title.GetString()).Length is 0 or > 300)
                 errors["title"] = ["Title is required (1 to 300 characters)."];
             if (!doc.RootElement.TryGetProperty("severity", out var severity) || severity.ValueKind != JsonValueKind.String ||
                 severity.GetString() is not ("Low" or "Medium" or "High" or "Critical"))

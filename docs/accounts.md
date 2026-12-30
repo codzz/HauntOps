@@ -25,7 +25,7 @@ HAUNTOPS_SMTP_FROM=hauntops@example.com
 
 TLS is required. With email configured, HauntOps sends:
 
-- **Password reset links** from "Forgot password?" on the sign-in page. The answer is the same whether or not the address has an account. A link works once, within an hour, and stops working if the password changes another way.
+- **Password reset links** from "Forgot password?" on the sign-in page. The answer, and the work done before answering, are the same whether or not the address has an account. Signing in works the same way. The email is sent in the background from a queue in memory: one asked for just before the API restarts can be lost, so ask again if it does not arrive. [One limit](security.md#known-limits): emails are sent one after another, so when yours arrives can hint at whether another one was sent just before it. A link works once, within an hour, and stops working if the password changes another way.
 - **Invitations**, valid for 7 days.
 - **Email change confirmations** to the new address, valid for 24 hours, and a notice to the old address. Only the newest link works. A password change or sign-out everywhere voids it, and confirming ends the sessions signed in under the old address.
 

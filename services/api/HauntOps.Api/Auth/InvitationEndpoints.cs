@@ -52,7 +52,7 @@ public static class InvitationEndpoints
 
             var link = AccountLinks.Build(email.PublicUrl, InvitePath, raw);
             var inviter = principal.FindFirstValue(ClaimTypes.Name) ?? "An administrator";
-            var emailed = email.IsConfigured && await RecoveryEndpoints.TrySendAsync(sender, logger, new EmailMessage(address,
+            var emailed = email.IsConfigured && await RecoveryEndpoints.TrySendAsync(sender, email, logger, "invitation", token.Id, new EmailMessage(address,
                 "You are invited to HauntOps",
                 $"""
                 {inviter} invited you to HauntOps{(projectName is null ? "" : $", in the project {projectName}")}.

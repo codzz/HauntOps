@@ -35,6 +35,7 @@ var profile = (builder.Configuration["HAUNTOPS_PROFILE"] ?? "standard").Trim().T
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddSingleton<DummyPassword>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton<HauntOps.Api.Realtime.ConnectionRegistry>();
 builder.Services.AddHostedService<HauntOps.Api.Investigations.AutoInvestigator>();
@@ -62,12 +63,15 @@ builder.Services.AddHttpClient(HauntOps.Api.Models.ModelConnectionTester.HttpCli
         c.Timeout = TimeSpan.FromSeconds(60);
         c.DefaultRequestHeaders.UserAgent.ParseAdd("HauntOps/0.1 (+self-hosted)");
     })
-    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false })
+    .RemoveAllLoggers(); // see the integrations client below
 builder.Services.AddScoped<ActionExecutor>();
 // Account emails (reset, invitation, email change), only when SMTP is configured (see .env.example).
 var emailSettings = HauntOps.Api.Email.EmailSettings.FromConfiguration(builder.Configuration);
 builder.Services.AddSingleton(emailSettings);
 builder.Services.AddSingleton<HauntOps.Api.Email.IEmailSender, HauntOps.Api.Email.SmtpEmailSender>();
+builder.Services.AddSingleton<PasswordResetQueue>();
+builder.Services.AddHostedService<PasswordResetSender>();
 // Outbound calls to integrations: short timeout and no redirects, so a provider cannot bounce a request elsewhere.
 builder.Services.AddHttpClient(ConnectionTester.HttpClientName, c =>
     {
@@ -76,7 +80,10 @@ builder.Services.AddHttpClient(ConnectionTester.HttpClientName, c =>
     })
     // Connection tests reach hosts that owners type in; every connection is checked against private addresses.
     .ConfigurePrimaryHttpMessageHandler(sp => HauntOps.Api.Security.OutboundGuard.CreateGuardedHandler(
-        sp.GetRequiredService<HauntOps.Api.Security.OutboundGuard>().AllowsPrivate));
+        sp.GetRequiredService<HauntOps.Api.Security.OutboundGuard>().AllowsPrivate))
+    // The built-in request log writes every address, and a Slack webhook's address is its secret. Removed here and not
+    // with a log level, so no setting can turn it back on. Callers log their own failures.
+    .RemoveAllLoggers();
 
 // Endpoints that accept larger bodies (log ingestion, OTLP) raise this with their own RequestSizeLimit metadata.
 builder.WebHost.ConfigureKestrel(o =>

@@ -53,7 +53,7 @@ Everything is set in `.env`; `.env.example` documents each value. The important 
 | `HAUNTOPS_SETUP_TOKEN` | One-time token for `/setup` | Unused once an administrator exists. |
 | `HAUNTOPS_ENCRYPTION_KEY` | Encrypts stored integration credentials, webhook secrets, model API keys and two-step sign-in secrets | 32 random bytes, base64. Back it up with the database. Changing it makes stored credentials unreadable, unless you follow [Changing the encryption key](#changing-the-encryption-key). |
 | `HAUNTOPS_PROFILE` | `demo` or `standard` | |
-| `HAUNTOPS_MODEL_MODE` | `replay` (default, sends nothing) or `live` | Live mode also needs `HAUNTOPS_MODEL_NAME` and, except for a local server, `HAUNTOPS_MODEL_API_KEY`. A model chosen on the Settings page replaces these (see [Choosing the model](#choosing-the-model)). |
+| `HAUNTOPS_MODEL_MODE` | `replay` (default, calls no model) or `live` | Live mode also needs `HAUNTOPS_MODEL_NAME` and, except for a local server, `HAUNTOPS_MODEL_API_KEY`. A model chosen on the Settings page replaces these (see [Choosing the model](#choosing-the-model)). |
 | `HAUNTOPS_LOG_RETENTION_DAYS` | Days before stored log records are deleted | Default 30; `0` keeps them forever. See [Data retention](#data-retention). |
 | `HAUNTOPS_SANDBOX_URL` | Where the worker runs repository tests | Set it to an empty value to never run tests. |
 | `SANDBOX_MAX_CONCURRENT` | Test runs the sandbox executes at once | 1 to 8, default 1. Concurrent runs share one user and network; raise the sandbox's memory limit with it ([sandbox.md](sandbox.md#running-several-at-once)). |
@@ -219,7 +219,7 @@ Everyone sees the bell at the top of the page:
 The bell checks every 30 seconds. **Show browser notifications** in the bell also raises a browser notification while HauntOps is open in a tab. HauntOps does not send push notifications to closed browsers.
 
 - **Email:** each person can turn on **Settings → Notifications → Also send them to me by email**. This needs SMTP (`HAUNTOPS_SMTP_*`).
-- **Slack:** a project owner can turn on **Slack notifications** on the project page. They go to the project's Slack integration and carry the incident title, the project and a link, never logs or findings.
+- **Slack:** a project owner can turn on **Slack notifications** on the project page. They are then sent when an investigation finishes or fails, without an approval for each one. They go to the project's Slack integration and carry the incident title, the project and a link, never logs or findings.
 - **Links:** emails and Slack messages link to `HAUNTOPS_PUBLIC_URL`.
 - **Who gets notified:** only people who are still active members of the project when the event is processed.
 - **Delivery:** email and Slack normally go out once, even with several API instances. A crash in the middle of sending can send one again. A failed send is tried again later (up to five times) without holding up the bell. Slack messages are escaped, so an incident title cannot ping a channel or hide a link.
@@ -245,11 +245,11 @@ Workers claim investigations, discovery runs and log detection with `FOR UPDATE 
 docker compose up -d --scale worker=2
 ```
 
-The test sandbox runs one test run at a time. When two investigations reach their test stage together, the second one records "the sandbox is busy" as a limitation instead of waiting.
+The test sandbox runs one test run at a time. When two investigations reach their test stage together, the second one waits up to 5 minutes for its turn. After that it records "The sandbox is busy with other runs" as a limitation.
 
 ## Serve over HTTPS
 
-HauntOps publishes plain HTTP on `127.0.0.1`. The `https` profile adds [Caddy](https://caddyserver.com) in front of the web container. Caddy obtains and renews certificates itself. The web container forwards `/api/*` (webhooks, log ingestion, OTLP) to the API, so one name is enough.
+HauntOps publishes plain HTTP on `127.0.0.1`. The `https` profile adds [Caddy](https://caddyserver.com) in front of the web container. Caddy obtains and renews certificates itself. Its ports 80 and 443 are open on every network interface; the other ports stay on `127.0.0.1`. The web container forwards `/api/*` (webhooks, log ingestion, OTLP) to the API, so one name is enough.
 
 1. In `.env`, set:
    ```

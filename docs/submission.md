@@ -110,7 +110,7 @@ Recent runs: https://github.com/codzz/HauntOps/actions
 
 ## Honest limits
 
-- **No recorded model runs yet.** Replay mode is the default and sends nothing anywhere, but no runs have been recorded, so triage reports "Triage could not use a model" and lists the facts it can derive. The other stages do not use a model. Recording needs a model API key.
+- **No recorded model runs yet.** Replay mode is the default and calls no model, but no runs have been recorded, so triage reports "Triage could not use a model" and lists the facts it can derive. The other stages do not use a model. Recording needs a model API key.
 - **Integrations are tested against fake HTTP handlers only.** GitHub, Jira and Slack have not been called with real accounts yet. Those checks are listed as open tasks in the specs.
 - **One browser test is timing-sensitive.** The list-filter keyboard test in `apps/web/e2e/controls.spec.ts` sometimes catches an earlier list request instead of the filtered one. It failed once in CI and passed on rerun.
 - **Code analysis covers C#, TypeScript and Python.** Other languages are reported as unsupported limitations. Java, Go and GitLab are out of scope.

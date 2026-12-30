@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using HauntOps.Api.Email;
 using HauntOps.Api.Integrations;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Persistence;
@@ -18,7 +19,7 @@ public record ExecutionOutcome(ApprovalStatus Status, string Result, string? Ext
 /// Runs approved actions against Jira and Slack with the project's stored credentials. Sends exactly the payload that
 /// was shown when the action was proposed. Without a configured integration nothing is sent and the outcome says so.
 /// </summary>
-public sealed class ActionExecutor(HauntOpsDbContext db, SecretProtector protector, IHttpClientFactory httpFactory)
+public sealed class ActionExecutor(HauntOpsDbContext db, SecretProtector protector, IHttpClientFactory httpFactory, ILogger<ActionExecutor> logger)
 {
     public const string JiraIssue = "jira.create_issue";
     public const string SlackMessage = "slack.notify";
@@ -52,12 +53,16 @@ public sealed class ActionExecutor(HauntOpsDbContext db, SecretProtector protect
         using var payload = JsonDocument.Parse(approval.Payload);
         try
         {
-            return kind == IntegrationKind.Jira
+            var (outcome, status) = kind == IntegrationKind.Jira
                 ? await JiraAsync(integration, secret, payload.RootElement, ct)
                 : await SlackAsync(secret, payload.RootElement, ct);
+            if (outcome.Status == ApprovalStatus.ExecutionFailed)
+                logger.LogWarning("Approved action {ApprovalId} failed: {Kind} answered HTTP {Status}.", approval.Id, kind, (int)status);
+            return outcome;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
+            logger.LogWarning("Approved action {ApprovalId} failed: {Kind} could not be reached: {Error}", approval.Id, kind, FailureText.Describe(ex));
             // The request may or may not have reached the provider; say so instead of guessing.
             return new ExecutionOutcome(ApprovalStatus.ExecutionFailed,
                 $"{kind} could not be reached ({(ex is TaskCanceledException ? "timed out" : ex.GetType().Name)}). It is unknown whether the action took effect; check {kind} before retrying.", null);
@@ -96,7 +101,7 @@ public sealed class ActionExecutor(HauntOpsDbContext db, SecretProtector protect
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(address)));
     }
 
-    private async Task<ExecutionOutcome> JiraAsync(Integration integration, string token, JsonElement payload, CancellationToken ct)
+    private async Task<(ExecutionOutcome Outcome, HttpStatusCode Status)> JiraAsync(Integration integration, string token, JsonElement payload, CancellationToken ct)
     {
         using var config = JsonDocument.Parse(integration.Config);
         var site = config.RootElement.GetProperty("siteUrl").GetString()!.TrimEnd('/');
@@ -122,12 +127,12 @@ public sealed class ActionExecutor(HauntOpsDbContext db, SecretProtector protect
         {
             using var created = JsonDocument.Parse(text);
             var issue = created.RootElement.GetProperty("key").GetString();
-            return new ExecutionOutcome(ApprovalStatus.Executed, $"Jira issue {issue} created in project {key}.", $"{site}/browse/{issue}");
+            return (new ExecutionOutcome(ApprovalStatus.Executed, $"Jira issue {issue} created in project {key}.", $"{site}/browse/{issue}"), response.StatusCode);
         }
-        return new ExecutionOutcome(ApprovalStatus.ExecutionFailed, $"Jira refused the issue (HTTP {(int)response.StatusCode}){JiraErrors(text)}.", null);
+        return (new ExecutionOutcome(ApprovalStatus.ExecutionFailed, $"Jira refused the issue (HTTP {(int)response.StatusCode}){JiraErrors(text)}.", null), response.StatusCode);
     }
 
-    private async Task<ExecutionOutcome> SlackAsync(string webhook, JsonElement payload, CancellationToken ct)
+    private async Task<(ExecutionOutcome Outcome, HttpStatusCode Status)> SlackAsync(string webhook, JsonElement payload, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, webhook)
         {
@@ -135,10 +140,11 @@ public sealed class ActionExecutor(HauntOpsDbContext db, SecretProtector protect
         };
         using var response = await httpFactory.CreateClient(ConnectionTester.HttpClientName).SendAsync(request, ct);
         var text = (await response.Content.ReadAsStringAsync(ct)).Trim();
-        return response.StatusCode == HttpStatusCode.OK
+        var outcome = response.StatusCode == HttpStatusCode.OK
             ? new ExecutionOutcome(ApprovalStatus.Executed, "Slack accepted the message.", null)
             : new ExecutionOutcome(ApprovalStatus.ExecutionFailed,
                 $"Slack refused the message (HTTP {(int)response.StatusCode}{(text.Length is > 0 and < 100 ? ": " + text : "")}).", null);
+        return (outcome, response.StatusCode);
     }
 
     /// <summary>Jira's own error messages for fields, without echoing the request.</summary>

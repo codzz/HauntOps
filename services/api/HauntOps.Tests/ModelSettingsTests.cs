@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using HauntOps.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace HauntOps.Tests;
@@ -36,6 +37,32 @@ public class ModelSettingsTests(PostgresFixture fixture)
 
     private static string OpenAiReply(string content) =>
         JsonSerializer.Serialize(new { choices = new[] { new { message = new { role = "assistant", content } } } });
+
+    [Theory]
+    [InlineData("us-east-1", true)]
+    [InlineData("us-gov-west-1", true)]
+    [InlineData("europe-west4", true)]
+    [InlineData("northamerica-northeast1", true)]
+    [InlineData("", false)]
+    [InlineData("us", false)]
+    [InlineData("u-east-1", false)]
+    [InlineData("US-EAST-1", false)]
+    [InlineData("us-east-", false)]
+    [InlineData("us--east", false)]
+    [InlineData("us-east-1\n", false)]
+    [InlineData("us-east-1.example.com", false)]
+    [InlineData("us-east-1/path", false)]
+    [InlineData("https://us-east-1", false)]
+    public void A_region_code_is_told_apart_from_an_address(string value, bool expected) =>
+        Assert.Equal(expected, ModelRequests.IsRegion(value));
+
+    [Fact]
+    public void A_region_code_has_a_length_limit_and_long_input_is_refused_quickly()
+    {
+        Assert.True(ModelRequests.IsRegion("us-" + new string('a', 60)));
+        Assert.False(ModelRequests.IsRegion("us-" + new string('a', 61)));
+        Assert.False(ModelRequests.IsRegion("us" + string.Concat(Enumerable.Repeat("-a", 500_000)) + "!"));
+    }
 
     [Fact]
     public async Task Only_administrators_can_read_or_change_model_settings()

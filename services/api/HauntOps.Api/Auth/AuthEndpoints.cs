@@ -39,7 +39,7 @@ public static class AuthEndpoints
         var auth = group.MapGroup("/auth").RequireRateLimiting("auth");
 
         auth.MapPost("/login", async (LoginRequest request, HttpContext http, HauntOpsDbContext db,
-            IPasswordHasher<User> hasher, LoginThrottle throttle, CancellationToken ct) =>
+            IPasswordHasher<User> hasher, DummyPassword dummy, LoginThrottle throttle, CancellationToken ct) =>
         {
             var email = request.Email?.Trim().ToLowerInvariant();
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(request.Password) || email.Length > 320 || request.Password.Length > 1000)
@@ -54,10 +54,11 @@ public static class AuthEndpoints
             }
 
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
-            // Always run the hasher so unknown emails and wrong passwords take similar time.
-            var hash = user?.PasswordHash ?? hasher.HashPassword(new User(), Guid.NewGuid().ToString("N"));
+            // One password check in every case, so an unknown email, an account without a password (single sign-on) and a
+            // wrong password take the same time.
+            var hash = string.IsNullOrEmpty(user?.PasswordHash) ? dummy.Hash : user.PasswordHash;
             var result = hasher.VerifyHashedPassword(user ?? new User(), hash, request.Password);
-            if (user is null || result == PasswordVerificationResult.Failed)
+            if (user is null || string.IsNullOrEmpty(user.PasswordHash) || result == PasswordVerificationResult.Failed)
             {
                 throttle.Failed(email);
                 // Installation-wide audit (no project). The email is recorded as typed; the password never is.

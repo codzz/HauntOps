@@ -23,6 +23,14 @@ public class PasswordResetTests(PostgresFixture fixture)
     private Task<HttpResponseMessage> ForgotAsync(string email) =>
         fixture.CreateClient().PostAsJsonAsync("/api/v1/auth/forgot-password", new { email });
 
+    /// <summary>Asks for a reset email, waits for it and returns the token in its link.</summary>
+    private async Task<string?> ForgotTokenAsync(string email)
+    {
+        Assert.Equal(HttpStatusCode.Accepted, (await ForgotAsync(email)).StatusCode);
+        await fixture.Email.WaitForAsync(email);
+        return fixture.Email.LatestToken(email);
+    }
+
     private Task<HttpResponseMessage> ResetAsync(string? token, string password = NewPassword) =>
         fixture.CreateClient().PostAsJsonAsync("/api/v1/auth/reset-password", new { token, password });
 
@@ -35,9 +43,10 @@ public class PasswordResetTests(PostgresFixture fixture)
         var (_, _, email) = await UserAsync();
         var unknown = $"nobody-{Guid.NewGuid():N}@example.test";
 
-        Assert.Equal(HttpStatusCode.Accepted, (await ForgotAsync(email)).StatusCode);
         Assert.Equal(HttpStatusCode.Accepted, (await ForgotAsync(unknown)).StatusCode);
-        Assert.Single(fixture.Email.To(email));
+        Assert.Equal(HttpStatusCode.Accepted, (await ForgotAsync(email)).StatusCode);
+        // Requests are handled in order, so once this email arrives the unknown address has been handled too.
+        Assert.Single(await fixture.Email.WaitForAsync(email));
         Assert.Empty(fixture.Email.To(unknown));
         Assert.Contains($"{PostgresFixture.PublicUrl}/reset-password#token=", fixture.Email.To(email)[0].Body);
     }
@@ -46,9 +55,9 @@ public class PasswordResetTests(PostgresFixture fixture)
     public async Task The_link_sets_a_new_password_and_ends_old_sessions()
     {
         var (oldSession, _, email) = await UserAsync();
-        await ForgotAsync(email);
+        var token = await ForgotTokenAsync(email);
 
-        Assert.Equal(HttpStatusCode.NoContent, (await ResetAsync(fixture.Email.LatestToken(email))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await ResetAsync(token)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await oldSession.GetAsync("/api/v1/auth/me")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await LoginAsync(email, NewPassword)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(email, PostgresFixture.TestPassword)).StatusCode);
@@ -58,8 +67,7 @@ public class PasswordResetTests(PostgresFixture fixture)
     public async Task A_link_works_once()
     {
         var (_, _, email) = await UserAsync();
-        await ForgotAsync(email);
-        var token = fixture.Email.LatestToken(email);
+        var token = await ForgotTokenAsync(email);
         await ResetAsync(token);
         var again = await ResetAsync(token, "yet-another-password-9");
         Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
@@ -70,8 +78,7 @@ public class PasswordResetTests(PostgresFixture fixture)
     public async Task A_link_stops_working_after_the_password_changes_another_way()
     {
         var (client, _, email) = await UserAsync();
-        await ForgotAsync(email);
-        var token = fixture.Email.LatestToken(email);
+        var token = await ForgotTokenAsync(email);
         var changed = await client.PostAsJsonAsync("/api/v1/auth/password",
             new { currentPassword = PostgresFixture.TestPassword, newPassword = "changed-the-usual-way-1" });
         Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
@@ -82,18 +89,17 @@ public class PasswordResetTests(PostgresFixture fixture)
     public async Task An_expired_link_fails()
     {
         var (_, id, email) = await UserAsync();
-        await ForgotAsync(email);
+        var token = await ForgotTokenAsync(email);
         await using (var db = fixture.CreateDbContext())
             await db.AccountTokens.Where(t => t.UserId == id).ExecuteUpdateAsync(s => s.SetProperty(t => t.ExpiresAt, DateTimeOffset.UtcNow.AddMinutes(-1)));
-        Assert.Equal(HttpStatusCode.BadRequest, (await ResetAsync(fixture.Email.LatestToken(email))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await ResetAsync(token)).StatusCode);
     }
 
     [Fact]
     public async Task A_weak_new_password_is_refused_and_the_link_stays_usable()
     {
         var (_, _, email) = await UserAsync();
-        await ForgotAsync(email);
-        var token = fixture.Email.LatestToken(email);
+        var token = await ForgotTokenAsync(email);
         Assert.Equal(HttpStatusCode.BadRequest, (await ResetAsync(token, "short")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await ResetAsync(token)).StatusCode);
     }
@@ -105,9 +111,11 @@ public class PasswordResetTests(PostgresFixture fixture)
         var (_, disabledId, disabledEmail) = await UserAsync();
         await admin.PatchAsJsonAsync($"/api/v1/users/{disabledId}", new { disabled = true });
         var (_, _, demoEmail) = await UserAsync(origin: DataOrigin.Demo);
+        var (_, _, activeEmail) = await UserAsync();
 
         Assert.Equal(HttpStatusCode.Accepted, (await ForgotAsync(disabledEmail)).StatusCode);
         Assert.Equal(HttpStatusCode.Accepted, (await ForgotAsync(demoEmail)).StatusCode);
+        await ForgotTokenAsync(activeEmail); // handled after the two above
         Assert.Empty(fixture.Email.To(disabledEmail));
         Assert.Empty(fixture.Email.To(demoEmail));
     }
@@ -166,8 +174,7 @@ public class PasswordResetTests(PostgresFixture fixture)
     public async Task A_link_used_twice_at_the_same_time_works_once()
     {
         var (_, _, email) = await UserAsync();
-        await ForgotAsync(email);
-        var token = fixture.Email.LatestToken(email);
+        var token = await ForgotTokenAsync(email);
         var results = await Task.WhenAll(Enumerable.Range(0, 6).Select(i => ResetAsync(token, $"concurrent-password-{i}-xyz")));
         Assert.Single(results, r => r.StatusCode == HttpStatusCode.NoContent);
     }

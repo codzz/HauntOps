@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Security: the API's log held Slack webhook addresses.** A Slack webhook's address is its secret, and the API logged it in full each time it sent a message to Slack. It no longer logs the addresses it calls. **If you use Slack and other people or a log collector could read the API's logs, create a new webhook in Slack, save it on the Integrations page and remove the old one. Delete the old logs too.** The worker's log had a smaller version of this: GitHub's download links for private repositories, each with a temporary token, and a user name and password if you put them in a model's endpoint address. Those are no longer logged either; if you used such an endpoint, change that password.
+- **Security: response times could reveal who has an account.** With email set up, "Forgot password" answered later for an address that had an account. Signing in also took a different time for an unknown address or an account without a password, and single sign-on gave a different message to someone with an unverified email. All of them now answer the same way for every address. Reset emails are sent in the background, so one asked for just before a restart must be asked for again.
+- **Security: email addresses and mail server text no longer reach the logs** when an email fails. The log names the kind of email, the error type, your mail server settings (host, port and security) and what to check instead. Line breaks and characters that reverse the text direction in incident titles become spaces.
+- **Docs:** the security guide now lists every connection HauntOps can make to other servers, and says that Slack and email notifications are sent without approval once turned on. See docs/security.md.
+
 ## 0.8.0 (2026-12-30)
 
 - **Better at telling the faulty commit from a harmless one.** A commit that changed only comments or layout is no longer a suspect, and the report names it. A commit that changed something the failing code calls is no longer marked down because the stack trace points elsewhere. Tests that already failed before a commit count against it only when they provably raise the incident's own error. In the 49 benchmark incidents the real cause is now first in 24 instead of 23: four improved and one got worse. See docs/benchmark.md.

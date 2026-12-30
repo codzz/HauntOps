@@ -45,7 +45,8 @@ test("after the session ends, signing in again returns to the same page", async 
   await page.goto("/incidents?status=Open");
   await expect(page.getByRole("heading", { name: "Incidents" })).toBeVisible();
   await context.clearCookies();
-  await page.reload();
+  // A background request can notice first and open the sign-in page, which cancels this reload.
+  await page.reload().catch((error: Error) => expect(error.message).toContain("ERR_ABORTED"));
   await expect(page).toHaveURL(/\/login\?next=%2Fincidents%3Fstatus%3DOpen/);
   await page.getByRole("button", { name: "Explore the demo" }).click();
   await expect(page).toHaveURL(/\/incidents\?status=Open$/);

@@ -232,7 +232,8 @@ public class NotificationDispatcher(IServiceScopeFactory scopes, IConfiguration 
             {
                 d.Attempts++;
                 d.NextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(Math.Min(30 * Math.Pow(2, d.Attempts), 3600));
-                d.LastError = Trim($"{ex.GetType().Name}: {ex.Message}", 500);
+                d.LastError = Trim(d.Channel == "email"
+                    ? FailureText.DescribeEmail(ex, scope.ServiceProvider.GetRequiredService<EmailSettings>()) : FailureText.Describe(ex), 500);
                 logger.LogWarning("Notification {Channel} delivery {Id} failed (attempt {Attempt}): {Error}", d.Channel, d.Id, d.Attempts, d.LastError);
             }
             d.ClaimedUntil = null;
@@ -246,16 +247,16 @@ public class NotificationDispatcher(IServiceScopeFactory scopes, IConfiguration 
 
     private static async Task SendEmailAsync(IServiceProvider services, NotificationDelivery d, CancellationToken ct)
     {
-        if (!services.GetRequiredService<EmailSettings>().IsConfigured) throw new InvalidOperationException("Email is no longer configured.");
+        if (!services.GetRequiredService<EmailSettings>().IsConfigured) throw new DeliveryException("Email is no longer configured.");
         await services.GetRequiredService<IEmailSender>().SendAsync(new EmailMessage(d.ToAddress!, d.Subject, d.Text), ct);
     }
 
     private static async Task SendSlackAsync(IServiceProvider services, HauntOpsDbContext db, NotificationDelivery d, CancellationToken ct)
     {
         var integration = await db.Integrations.AsNoTracking().FirstOrDefaultAsync(i => i.ProjectId == d.ProjectId && i.Kind == IntegrationKind.Slack, ct)
-            ?? throw new InvalidOperationException("The project has no Slack integration any more.");
+            ?? throw new DeliveryException("The project has no Slack integration any more.");
         var protector = services.GetRequiredService<SecretProtector>();
-        if (integration.SecretCiphertext is null || !protector.IsConfigured) throw new InvalidOperationException("The Slack webhook cannot be read.");
+        if (integration.SecretCiphertext is null || !protector.IsConfigured) throw new DeliveryException("The Slack webhook cannot be read.");
         string webhook;
         try
         {
@@ -263,11 +264,11 @@ public class NotificationDispatcher(IServiceScopeFactory scopes, IConfiguration 
         }
         catch (CryptographicException)
         {
-            throw new InvalidOperationException("The stored Slack webhook cannot be decrypted with the current key.");
+            throw new DeliveryException("The stored Slack webhook cannot be decrypted with the current key.");
         }
         using var response = await services.GetRequiredService<IHttpClientFactory>().CreateClient(ConnectionTester.HttpClientName)
             .PostAsJsonAsync(webhook, new { text = d.Text }, ct);
-        if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException($"Slack answered HTTP {(int)response.StatusCode}.");
+        if (response.StatusCode != HttpStatusCode.OK) throw new DeliveryException($"Slack answered HTTP {(int)response.StatusCode}.");
     }
 
     private static string Trim(string s, int max) => s.Length <= max ? s : s[..max];

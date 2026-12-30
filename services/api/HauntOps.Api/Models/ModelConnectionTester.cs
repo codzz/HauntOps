@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using HauntOps.Domain;
 using HauntOps.Infrastructure.Security;
 
@@ -102,7 +103,13 @@ public static class ModelRequests
     public static bool RetriesOptions(string provider) => provider is OpenAiCompatible or AzureOpenAi;
 
     /// <summary>Bedrock and Vertex endpoints are a region code (eu-west-1, europe-west4) or a full https address.</summary>
-    public static bool IsRegion(string value) => System.Text.RegularExpressions.Regex.IsMatch(value, "^[a-z]{2,}(-[a-z0-9]+)+$");
+    public static bool IsRegion(string value) => value.Length <= MaxRegionLength && Region.IsMatch(value);
+
+    // A region becomes part of a host name, where one label has at most 63 characters.
+    private const int MaxRegionLength = 63;
+    // An administrator types the value, so matching takes linear time whatever it is.
+    private static readonly Regex Region = new(@"^[a-z]{2,}(-[a-z0-9]+)+\z", RegexOptions.NonBacktracking | RegexOptions.CultureInvariant);
+
     public const string DefaultOpenAiEndpoint = "https://api.openai.com/v1";
     public const string DefaultAnthropicEndpoint = "https://api.anthropic.com";
 

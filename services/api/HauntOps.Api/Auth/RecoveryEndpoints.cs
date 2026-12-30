@@ -23,20 +23,12 @@ public static class RecoveryEndpoints
     {
         var auth = app.MapGroup("/api/v1/auth").RequireRateLimiting("auth");
 
-        // Always 202, whether or not the email has an account, so the answer reveals nothing. Its own rate limit, so
-        // requests for reset emails never use up the sign-in budget.
-        app.MapPost("/api/v1/auth/forgot-password", async (ForgotPasswordRequest request, HauntOpsDbContext db, EmailSettings email,
-            IEmailSender sender, ILogger<ForgotPasswordRequest> logger, CancellationToken ct) =>
+        // Always 202, whether or not the email has an account, and the account is looked up only after the answer, so
+        // neither the answer nor its timing reveals anything. Its own rate limit, so requests for reset emails never use
+        // up the sign-in budget.
+        app.MapPost("/api/v1/auth/forgot-password", (ForgotPasswordRequest request, EmailSettings email, PasswordResetQueue queue) =>
         {
-            var address = AccountRules.NormalizeEmail(request.Email);
-            if (address is null || !email.IsConfigured) return Results.Accepted();
-            var user = await db.Users.FirstOrDefaultAsync(u => u.Email == address, ct);
-            if (user is null || !CanReset(user)) return Results.Accepted();
-
-            var (_, raw) = IssueReset(db, user, createdBy: null);
-            Audit.Record(db, null, null, "user.password_reset_requested", "user", user.Id, new { user.Email });
-            await db.SaveChangesAsync(ct);
-            await TrySendAsync(sender, logger, ResetMessage(user, AccountLinks.Build(email.PublicUrl, ResetPath, raw)), ct);
+            if (email.IsConfigured && AccountRules.NormalizeEmail(request.Email) is { } address) queue.Add(address);
             return Results.Accepted();
         }).RequireRateLimiting("recovery");
 
@@ -75,9 +67,22 @@ public static class RecoveryEndpoints
             var link = AccountLinks.Build(email.PublicUrl, ResetPath, raw);
             Audit.Record(db, principal, null, "user.reset_link_created", "user", user.Id, new { user.Email });
             await db.SaveChangesAsync(ct);
-            var emailed = email.IsConfigured && !user.IsDisabled && await TrySendAsync(sender, logger, ResetMessage(user, link), ct);
+            var emailed = email.IsConfigured && !user.IsDisabled && await TrySendAsync(sender, email, logger, "password reset", user.Id, ResetMessage(user, link), ct);
             return Results.Ok(new ResetLinkDto(link, token.ExpiresAt, emailed));
         }).RequireAdmin().RequireRateLimiting("actions");
+    }
+
+    /// <summary>Stores a reset token and emails its link when the address has an account that can be reset; otherwise does nothing.</summary>
+    internal static async Task SendResetAsync(HauntOpsDbContext db, EmailSettings email, IEmailSender sender, ILogger logger, string address,
+        CancellationToken ct)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == address, ct);
+        if (user is null || !CanReset(user)) return;
+
+        var (_, raw) = IssueReset(db, user, createdBy: null);
+        Audit.Record(db, null, null, "user.password_reset_requested", "user", user.Id, new { user.Email });
+        await db.SaveChangesAsync(ct);
+        await TrySendAsync(sender, email, logger, "password reset", user.Id, ResetMessage(user, AccountLinks.Build(email.PublicUrl, ResetPath, raw)), ct);
     }
 
     private static bool CanReset(User user) =>
@@ -98,17 +103,21 @@ public static class RecoveryEndpoints
         If you did not ask for this, ignore this email; your password stays the same.
         """);
 
-    /// <summary>Sends and reports whether it worked. A failure is logged; the caller still answers normally.</summary>
-    public static async Task<bool> TrySendAsync(IEmailSender sender, ILogger logger, EmailMessage message, CancellationToken ct)
+    /// <summary>
+    /// Sends and reports whether it worked. A failure is logged with the user or invitation it was for, never the
+    /// address; the caller still answers normally.
+    /// </summary>
+    public static async Task<bool> TrySendAsync(IEmailSender sender, EmailSettings settings, ILogger logger, string kind, Guid targetId,
+        EmailMessage message, CancellationToken ct)
     {
         try
         {
             await sender.SendAsync(message, ct);
             return true;
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
-            logger.LogWarning("Account email to {To} failed: {Error}", message.To, ex.Message);
+            logger.LogWarning("Account email ({Kind}) for {TargetId} was not sent: {Error}", kind, targetId, FailureText.DescribeEmail(ex, settings));
             return false;
         }
     }
