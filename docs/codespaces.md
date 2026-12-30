@@ -13,7 +13,7 @@ A codespace stops after it has been idle for 30 minutes (you can change this in 
 ## Start it
 
 1. Click the button above and then **Create codespace**. Keep the 4-core machine type.
-2. Wait for the terminal to print `HauntOps is running at https://...`. The first start builds six containers and takes about ten minutes. Later starts of the same codespace take a minute or two.
+2. Wait for the terminal to print `HauntOps is running at https://...`. The first start builds four images, starts five containers and takes about ten minutes. Later starts of the same codespace take a minute or two.
 3. The address opens in your browser. Click **Explore the demo** on the sign-in page.
 
 Then follow the steps in [Try it in five minutes](../README.md#try-it-in-five-minutes) from step 2.

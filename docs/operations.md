@@ -6,7 +6,7 @@ All commands run from the repository root. They work in bash, zsh and PowerShell
 
 ## Install
 
-Requirements: Docker Engine 28 or later ([why](#sandbox-network)) with Compose v2 (Docker Desktop on Windows and macOS), and about 6 GB of free disk for images and build cache. Nothing else is installed on the host. For memory, see [Memory](#memory).
+Requirements: Docker Engine 28 or later ([why](#sandbox-network)) with Compose 2.24 or later (Docker Desktop on Windows and macOS), and about 7 GB of free disk for images and build cache. Nothing else is installed on the host. For memory, see [Memory](#memory).
 
 1. Create `.env` from the template and replace every `CHANGE_ME` value.
 
@@ -252,7 +252,7 @@ Workers claim investigations, discovery runs and log detection with `FOR UPDATE 
 docker compose up -d --scale worker=2
 ```
 
-The test sandbox runs one test run at a time. When two investigations reach their test stage together, the second one waits up to 5 minutes for its turn. After that it records "The sandbox is busy with other runs" as a limitation.
+By default the test sandbox runs one test run at a time (`SANDBOX_MAX_CONCURRENT`). When two investigations reach their test stage together, the second one waits up to 5 minutes for its turn. After that it records "The sandbox is busy with other runs" as a limitation.
 
 ## Serve over HTTPS
 

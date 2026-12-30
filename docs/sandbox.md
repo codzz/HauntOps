@@ -69,7 +69,7 @@ The sandbox is its own container (`services/sandbox`), defined in `docker-compos
 - **Container:** read-only image, all Linux capabilities dropped, `no-new-privileges`, non-root user, at most 4 GB memory and 2 CPUs, 1,024 processes.
 - **Scratch space:** `/work` (2 GB) and `/tmp` (1 GB) are tmpfs mounts. Each run unpacks into its own directory and has its own home folder (package installs, Go build cache, Maven and Gradle caches, npm cache index and logs), which is deleted afterwards.
 - **Archive checks:** at most 50 MB compressed, 300 MB and 20,000 files unpacked. Absolute paths, `..`, links and special files are rejected.
-- **Limits per run:** a 240-second wall-clock timeout (`SANDBOX_RUN_TIMEOUT_SECONDS`) covers installing dependencies and running the tests. After it, the whole process group is killed. 2 MB of output is kept: the first 1.5 MB and the last 512 KB, because result summaries come at the end. Java build tools get `-Xmx768m`.
+- **Limits per run:** a 240-second wall-clock timeout (`SANDBOX_RUN_TIMEOUT_SECONDS`; to change it, add it to the sandbox service's `environment` in the Compose file) covers installing dependencies and running the tests. After it, the whole process group is killed. 2 MB of output is kept: the first 1.5 MB and the last 512 KB, because result summaries come at the end. Java build tools get `-Xmx768m`.
 - **.NET versions:** the image has the .NET 10 SDK and runtime only. Projects that target `net8.0` or `net9.0` still build, because their reference packs are in the image, and their tests run on the .NET 10 runtime (`DOTNET_ROLL_FORWARD=Major`). Both versions are out of support, so a test that depends on behaviour specific to them may differ.
 - **Image size:** the full image is about 2.9 GB unpacked and 1.1 GB to download, because it holds six toolchains and their caches. The light image is about 1.5 GB unpacked and 580 MB to download. Docker Desktop can show about 4 GB and 2.1 GB, because it counts both.
 
@@ -107,4 +107,4 @@ Running tests in the sandbox has no effect outside it, so it needs no approval. 
 ## Known limits
 
 - **Checked only against small test projects.** Each runner is tested inside the image, with no network, on a small project. None has been tried on a large real repository yet.
-- Kotlin, Scala and Groovy sources are not read, so their stack traces do not lead to a test run.
+- Kotlin, Scala, Groovy, F# and Visual Basic sources are not read, so their stack traces do not lead to a test run.

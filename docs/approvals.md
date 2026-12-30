@@ -56,6 +56,6 @@ No outcome is ever simulated. Each step writes an event to the incident timeline
 
 ## Audit trail
 
-`audit_events` records approvals, decisions and outcomes, integration changes and tests, ingestion token creation and revocation, and webhook secret rotation, with the actor's id and email at that time. Credentials are never recorded.
+`audit_events` records approvals, decisions and outcomes, and many other changes ([security.md](security.md#audit)), with the actor's id and email at that time. Credentials are never recorded.
 
 The table is append-only: a database trigger rejects `UPDATE`, `DELETE` and `TRUNCATE`, so entries cannot be changed even by the application. It has no foreign keys, so deleting a user or project does not rewrite history. Owners read it on the project page or with `GET /api/v1/projects/{id}/audit?beforeId=` (newest first, 100 per page).

@@ -6,16 +6,17 @@ The analyst and critic stage runs after the test runner. It calls no model. It r
 
 | Kind | Built when | Supporting | Contradicting |
 |---|---|---|---|
-| `code_change` | a commit changed a symbol named by stack frames | the commit, the frame-to-symbol mappings, the error groups behind them, a reproducing test run | error groups first seen before the commit; the incident's own error in the parent's failed tests |
+| `code_change` | a commit changed a symbol named by stack frames | the commit, the frame-to-symbol mappings, the error groups behind them, a reproducing test run, a CI/CD run that shipped the commit | error groups first seen before the commit; the incident's own error in the parent's failed tests |
 | `other_change` | other commits in the window that can have an effect (up to 3) | the commit only | frame mappings into other code, unless the failing code calls what the commit changed |
-| `deployment` | log records mention a deploy or release | those records and the largest error group | a test run that reproduces the failure from a code change alone |
-| `outside_repository` | error groups exist | error groups no stack frame maps into the repository; the error group that reports a failure of another system | frame mappings into the repository |
+| `deployment` | a CI/CD run succeeded in the 2 hours before the start, or else log records mention a deploy or release | that run or those records, and the largest error group | a test run that reproduces the failure from a code change alone; for a log mention, no successful run in the 24 hours before the start, when every CI/CD source could be read in full |
+| `outside_repository` | error groups exist, or, without errors, a repeated warning reports a failure of another system | error groups no stack frame maps into the repository; the error group that reports a failure of another system | frame mappings into the repository |
 
 ### Choosing the other commits
 
 - A commit that changes only comments, layout or, in C#, the names of local variables cannot have caused the incident. No hypothesis is formed for it, and the limitations name it. When there are no other commits, the limitations say that no hypothesis about a commit was formed.
   - A rename counts only when it is certain that nothing else changed. A commit stays a suspect when it renames a parameter, a field or a method, or when a renamed variable is passed to a method (other than common ones of `Math`), is followed by a dot, or is used in a lambda, a tuple or an interpolated string. The name can then have an effect on the running program.
 - When the failing code calls something a commit changed, the stack frames do not contradict that commit, and the explanation names what it changed. This adds no points, because harmless changes to called code are common.
+- Both checks work for C#, Python, TypeScript and JavaScript. The first one compares at most 3 commits per investigation.
 - The three places go first to commits that changed something the failing code calls, then to the most recent, then to the lower commit id.
 - Hypotheses with equal scores are ordered by kind (`code_change`, `deployment`, `other_change`, `outside_repository`), then by the most recent commit, then by the lower commit id. So two commits the failing code calls have the same score, and the later one comes first.
 

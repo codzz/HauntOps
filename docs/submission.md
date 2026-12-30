@@ -1,5 +1,7 @@
 # Kiroween submission: HauntOps
 
+> This page describes HauntOps as it was submitted, and is kept as it was. HauntOps has grown since: for example, it now also reads Go, Java and JavaScript code, runs Node, Go and Java tests, and connects to GitLab and Azure DevOps. The [README](../README.md) and the [changelog](../CHANGELOG.md) describe the current version.
+
 **Category:** Frankenstein.
 
 **One line:** when production breaks, HauntOps investigates. It gathers evidence from logs, source code, commit history and the repository's own tests, ranks competing root-cause hypotheses, and writes a report where every claim points to a stored piece of evidence. It never changes production. External actions wait for a person to approve the exact text.

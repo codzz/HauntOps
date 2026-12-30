@@ -4,6 +4,7 @@
 
 - **Harmless C# renames are no longer suspects.** A commit that only renames local variables in C# methods, besides comments and layout, cannot have caused an incident, so it no longer takes a place among the suspects. The report names it. When HauntOps is not certain, the commit stays a suspect. See docs/hypotheses.md#choosing-the-other-commits.
 - **Docs:** how to get line numbers in the stack traces of .NET services in production. Without them, HauntOps cannot tell whether a test failed with the incident's own error. See docs/hypotheses.md#line-numbers-in-net-stack-traces.
+- **Docs:** the guides, screenshots and demo GIF match the current version again. **If you use Alertmanager, set `send_resolved: true`** as docs/ingestion.md now shows: with the earlier example, HauntOps never heard that an alert was over, so its incident stayed open.
 
 ## 0.8.2 (2026-12-30)
 

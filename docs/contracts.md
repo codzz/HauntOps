@@ -2,6 +2,8 @@
 
 The JSON Schema files in `contracts/` are the source of truth for data that crosses a process boundary (API, worker, browser). C# and Pydantic types are generated from them. Do not edit generated files.
 
+These are the main schemas; the folder holds the rest, such as the ones for reports, hypotheses, code analysis and sandbox runs.
+
 | Schema | Used for |
 |---|---|
 | `investigation-job-payload.schema.json` | `investigation_jobs.payload` (API writes, worker reads) |
@@ -11,7 +13,7 @@ The JSON Schema files in `contracts/` are the source of truth for data that cros
 | `log-investigator-output.schema.json` | `agent_runs.output` for the log investigator |
 | `evidence-item.schema.json` | Items returned by `GET /api/v1/incidents/{id}/evidence` |
 
-Evidence, hypothesis and report schemas are added in the tasks that first produce them. Keep only `*.schema.json` files in `contracts/`; the Python generator reads every file in the folder.
+Keep only `*.schema.json` files in `contracts/`; the Python generator reads every file in the folder.
 
 ## Regenerate
 
@@ -28,12 +30,12 @@ The staleness check compares file contents with normalized line endings, so Git'
 
 ## Events and the outbox
 
-Event `type` values are dotted lower-case names.
+Event `type` values are dotted lower-case names. These are the main ones:
 
 | Type | Written by | Payload |
 |---|---|---|
 | `investigation.queued` | API | `investigationId`, `jobId` |
-| `incident.resolved` | API | `resolvedBy`, `note` (no investigation id) |
+| `incident.resolved` | API | `resolvedBy`, `note` (no investigation id); `source` instead of a person when an alert resolved it |
 | `incident.reopened` | API | `reopenedBy` (no investigation id) |
 | `investigation.started` | worker | `attempt`, `maxAttempts`, `modelMode` |
 | `agent.started` | worker | `agent`, `agentRunId`, `attempt` |

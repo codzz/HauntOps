@@ -28,7 +28,7 @@
 
 <p align="center">
   <img src="docs/assets/demo.gif" alt="Demo with simulated data: opening a checkout incident, starting the investigation, the live timeline filling in, the stack frame mapped to a commit, the tests failing at that commit and passing at its parent, the ranked hypotheses, and the report" width="900">
-  <br><sub>The demo project, with simulated data, in real time. A first run on your own machine takes two or three minutes.</sub>
+  <br><sub>The demo project, with simulated data. Only the wait for the tests is sped up. A first run on your own machine takes two or three minutes.</sub>
 </p>
 
 <p align="center">
@@ -179,7 +179,7 @@ Everything in the demo is simulated and labelled **DEMO DATA** in the UI and in 
 
 ## What you will see
 
-These screenshots come from the demo profile. All the data in them is simulated; the demo projects and their incidents are labelled DEMO DATA.
+These screenshots come from the demo profile. All the data in them is simulated; the demo projects and their incidents are labelled DEMO DATA. The incident history in the overview was added for the picture.
 
 <table>
   <tr>
@@ -240,7 +240,7 @@ The agent's rules, current pipeline and roadmap are in [AGENT.md](AGENT.md).
 
 ```mermaid
 flowchart LR
-    I[Incident<br/>manual or alert webhook] --> T[Triage]
+    I[Incident<br/>manual, alert or<br/>burst of log errors] --> T[Triage]
     T --> L[Log investigator<br/>pushed logs plus Loki, Elastic or<br/>Azure Monitor; groups errors]
     L --> M[Metrics investigator<br/>your Prometheus queries,<br/>before and after the start]
     M --> D[Deployment investigator<br/>CI/CD runs from the day<br/>before the incident]
@@ -282,7 +282,7 @@ The demo is a starting point. To investigate a real service:
 3. **Let alerts open incidents.** Each signed request to the alert webhook becomes an incident. The request uses a small JSON body (title, severity, service) and an HMAC-SHA256 signature, and [docs/ingestion.md](docs/ingestion.md#alert-webhook) has a curl example. Alertmanager and Grafana need no relay script: [their own receivers](docs/ingestion.md#alertmanager-and-grafana) take their payloads, authenticated with a per-project alert token. You can also create incidents by hand, or let a project open them from its stored logs when one service logs a burst of matching errors. Log detection is off by default and a project owner turns it on. It then also looks back over the logs already stored, and it calls no model. See [docs/detection.md](docs/detection.md). Starting the investigation takes one click. By default it doesn't start automatically, because in `live` mode an investigation sends incident details to your model provider, and each one runs your test suite twice. A project owner can turn on **Investigate new incidents automatically** in the project settings.
 4. **Connect Jira and Slack** if you want approved actions to reach them. Credentials are encrypted with AES-256-GCM and never shown again. See [docs/integrations.md](docs/integrations.md).
 
-Code analysis currently covers **C#, TypeScript and Python**. For other languages, the report lists the missing analysis as a limitation and does not guess.
+HauntOps maps stack traces to code in **C#, Python, TypeScript, JavaScript, Go and Java**. For all of these except Go and Java, it also checks whether a commit changed something the failing code calls. For other languages, the report lists the missing analysis as a limitation and does not guess.
 
 ## Integrations
 
@@ -298,10 +298,10 @@ Every integration is optional and set up per project. Project owners configure s
 | **Jira** | Creates an issue from the investigation report after a project owner approves the exact text. The link to the new issue is recorded with the approval. | Atlassian Cloud site, account email, API token and project key | [integrations.md](docs/integrations.md) |
 | **Slack** | Posts the investigation summary to a channel after a project owner approves the exact text. | Incoming webhook URL | [integrations.md](docs/integrations.md) |
 | **Grafana Loki, Elastic, Azure Monitor** | Reads the incident's time window at investigation time, so logs need not be pushed first. Pulled records are analysed like pushed ones and never trigger detection. | Server address and optional credential (Loki, Elastic); an app registration with Log Analytics Reader (Azure Monitor) | [observability.md](docs/observability.md) |
-| **GitHub Actions, GitLab CI, Azure Pipelines, Jenkins** | Reads deployment and pipeline runs from the day before an incident; the analyst weighs a release just before it, and links a run that shipped the suspect commit. | Nothing extra for the repository host's own CI (it uses that token); a server, jobs and `user:token` for Jenkins | [deployments.md](docs/deployments.md) |
+| **GitHub Actions, GitLab CI, Azure Pipelines, Jenkins** | Reads deployment and pipeline runs from the day before an incident; the analyst weighs a release just before it, and links a run that shipped the suspect commit. | The repository token, with read access to CI runs; for Jenkins, a server, jobs and `user:token` | [deployments.md](docs/deployments.md) |
 | **Prometheus** | Runs your PromQL queries over the window and reports series that rose after the incident started, as Metric evidence. | Server address, optional credential, 1 to 10 queries | [observability.md](docs/observability.md#prometheus) |
 | **OpenTelemetry** | Accepts logs over OTLP/HTTP (JSON) from the OpenTelemetry Collector or an SDK. | A project ingestion token | [ingestion.md](docs/ingestion.md) |
-| **Monitoring alerts** | Turns Alertmanager, Grafana and HMAC-signed alert webhooks into incidents. Repeated deliveries create no duplicates, and a person still decides when to investigate. | A per-project alert token or webhook secret | [ingestion.md](docs/ingestion.md#alertmanager-and-grafana) |
+| **Monitoring alerts** | Turns Alertmanager, Grafana and HMAC-signed alert webhooks into incidents. Repeated deliveries create no duplicates, and a person starts the investigation unless the project investigates new incidents automatically. | A per-project alert token or webhook secret | [ingestion.md](docs/ingestion.md#alertmanager-and-grafana) |
 
 To use a model, choose it under **Settings → AI model provider** (administrators). Or, to keep the key out of the database, add these lines to `.env` and run `docker compose up -d`:
 
