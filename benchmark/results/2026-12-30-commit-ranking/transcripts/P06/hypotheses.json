@@ -1,0 +1,118 @@
+[
+  {
+    "id": "b2bd4ab1-dafb-40e6-a9bb-d74d0f0a0c7d",
+    "investigationId": "339c6e0b-7bc7-4001-897c-e1e8ae1e9191",
+    "rank": 1,
+    "kind": "deployment",
+    "explanation": "A deployment or release shortly before the errors changed something besides application code (configuration, dependency versions or infrastructure).",
+    "investigativeScore": 1.4,
+    "scoreRationale": "Supporting: 0.50 (Log) + 0.90 (Log). Contradicting: 0. Score = 1.40.",
+    "status": "Proposed",
+    "affectedServices": [
+      "tracking"
+    ],
+    "verificationPlan": [
+      "Compare configuration and dependency versions between the previous and the current release.",
+      "Connect deployment records (CI/CD) so release contents can be checked."
+    ],
+    "critique": [
+      "Based on a keyword match in log messages, not on deployment records."
+    ],
+    "missingEvidence": [
+      "Deployment records listing what the release contained."
+    ],
+    "supportingEvidenceIds": [
+      "8461a759-1610-44d8-8c4b-fa5d14c5e443",
+      "50bc8718-62b8-4bf4-ba86-d785c6a7b6a2"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "fb4608d6-349b-4d38-95dc-eaefecbd02ca",
+    "investigationId": "339c6e0b-7bc7-4001-897c-e1e8ae1e9191",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 8aea4f2cd1 (\"Update vendored date parser\") changed vendor.isodate_lite.parse, which the failing code calls. It landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether the failing requests depend on what 8aea4f2cd1 changed in vendor.isodate_lite.parse."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "032e8af2-0611-49d0-9a5e-fbfdde6feae1"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "b24a1e78-6ddc-4fc5-a73a-97673b15c915",
+    "investigationId": "339c6e0b-7bc7-4001-897c-e1e8ae1e9191",
+    "rank": 3,
+    "kind": "other_change",
+    "explanation": "Commit 2cc64afa68 (\"Read the event name\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.05,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.85 (Analyzer). Score = 0.05.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 2cc64afa68 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "a237803d-e794-46a2-b66b-250ccdad3cbf"
+    ],
+    "contradictingEvidenceIds": [
+      "f7bb4855-24cf-4ff0-b3bc-61597c1f38f7"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "fd476ca4-858f-4e76-89f4-fd4b49aae2f7",
+    "investigationId": "339c6e0b-7bc7-4001-897c-e1e8ae1e9191",
+    "rank": 4,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: in a dependency, the runtime, the database or another service.",
+    "investigativeScore": -0.85,
+    "scoreRationale": "Supporting: 0. Contradicting: 0.85 (Analyzer). Score = -0.85.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code.",
+      "Every error group with stack frames is explained by repository code.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [],
+    "contradictingEvidenceIds": [
+      "f7bb4855-24cf-4ff0-b3bc-61597c1f38f7"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

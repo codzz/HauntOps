@@ -1,0 +1,59 @@
+[
+  {
+    "id": "d860925e-7ba4-4afc-acb1-f962d207cd45",
+    "investigationId": "e5c8e296-f497-4ecb-bbb2-b7ceb07f8341",
+    "rank": 1,
+    "kind": "other_change",
+    "explanation": "Commit 88d7ff3bfb (\"Group exports by year\") changed Exports.ExportNames.For, which the failing code calls. It landed in the window before the incident and may have caused it.",
+    "investigativeScore": 0.9,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0. Score = 0.90.",
+    "status": "Challenged",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether the failing requests depend on what 88d7ff3bfb changed in Exports.ExportNames.For."
+    ],
+    "critique": [
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "9f21c947-353a-489c-87b4-6e8216008ee3"
+    ],
+    "contradictingEvidenceIds": [],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "f4537b76-0572-4ebf-b717-e4025c8962b2",
+    "investigationId": "e5c8e296-f497-4ecb-bbb2-b7ceb07f8341",
+    "rank": 2,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: another system refused access. The log says: \"Unhandled exception while handling POST /exports: Amazon.S3.AmazonS3Exception: Access Denied (Service: S3, Status: 403, Error code: AccessDenied)\".",
+    "investigativeScore": 0.3,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer) + 0.75 (Analyzer). Score = 0.30.",
+    "status": "Challenged",
+    "affectedServices": [
+      "exports"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "1bc62de8-5f56-4d50-8e2f-c1950840513e",
+      "0893c3c3-05e9-47f3-b9b6-997802a5ac6b"
+    ],
+    "contradictingEvidenceIds": [
+      "976a3ade-07c8-4674-8a81-eb02ba1d3355",
+      "d5b91345-c78d-44fd-a583-146ef4187f3b"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

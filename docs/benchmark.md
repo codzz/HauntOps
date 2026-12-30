@@ -82,13 +82,44 @@ Languages: 8 C# (.NET, xUnit), 9 Python (pytest), 6 TypeScript (Jest), and 2 whe
 
 ## Results
 
+### 2026-12-30: all three sets after the commit-ranking fix
+
+HauntOps commit 9a3e3e1 (pull request branch), replay mode, no model. All 49 investigations completed. The incidents and the grading did not change.
+
+| | Before: first, top 3, missed | Now: first, top 3, missed |
+|---|---|---|
+| First set (25) | 13, 12, 0 | 12, 13, 0 |
+| Second set (12) | 7, 5, 0 | 7, 5, 0 |
+| Third set (12) | 3, 2, 7 | 5, 0, 7 |
+| **All (49)** | **23, 19, 7** | **24, 18, 7** |
+
+"Before" is a run of the main branch the same day, with the same ranks as the results published on 2026-12-29.
+
+What changed in HauntOps (see [hypotheses.md](hypotheses.md)): a commit that changed only comments or layout is no longer a suspect. A commit that changed something the failing code calls is no longer contradicted by the stack trace. Tests that fail both at a commit and before it count against the commit only when they provably raise the incident's own error.
+
+Five incidents moved:
+
+| Incident | Before | Now |
+|---|---|---|
+| M03 (a commit changed the export folder) | third | first |
+| M04 (a commit changed a service address) | second | first |
+| L02 (a commit streams large reports) | third | second |
+| P06 (a commit replaced a vendored parser) | third | second |
+| B08 (shipping quoted per item) | first | second |
+
+**B08 got worse because of this change.** A test already failed before the harmless rename commit, with the error of the incident. That used to count against the rename, and now it does not: the logs have no line numbers, so nothing proves it is the same error in the same place. The rename is now first and the real cause second. The old rule also counted unrelated failures against a commit, which can clear the guilty one, so it was not kept. Logs without line numbers are common in .NET release builds, so real incidents can be affected in the same way.
+
+**Read the improvement with care.** All 49 incidents were known when the fix was planned, so this run says nothing about unseen ones. The seven outside failures that were missed before are still missed.
+
+Results, and the transcripts of the five incidents that moved: [benchmark/results/2026-12-30-commit-ranking](../benchmark/results/2026-12-30-commit-ranking/).
+
 ### 2026-12-27: HauntOps commit 60d1019 (pull request branch), replay mode, no model
 
 | First | Top 3 (second or third) | Missed |
 |---|---|---|
 | 13 of 25 | 12 of 25 | 0 of 25 |
 
-The rank and result of each incident are in the table above. All 25 investigations completed.
+The rank and result of each incident in this run are in the table above. All 25 investigations completed.
 
 What changed since 2026-12-20: the outside-the-repository hypothesis now names the failure the logs report and quotes the log line (see [hypotheses.md](hypotheses.md#naming-an-outside-cause)). The incidents and the grading did not change. Five incidents moved:
 
