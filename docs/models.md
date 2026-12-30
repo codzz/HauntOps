@@ -14,7 +14,7 @@ Only triage uses a model. This page covers the providers HauntOps can call, mode
 
 HauntOps calls Bedrock and Vertex over HTTPS without their SDKs. For Vertex it signs a token request with the service account's key and caches the access token until a minute before it expires. Bedrock with IAM access keys (SigV4 signing) is not supported yet; use a Bedrock API key.
 
-Keys are encrypted with `HAUNTOPS_ENCRYPTION_KEY` before they are stored and are never shown again. Only the last four characters are displayed, or "service account" for a Vertex key. A stored key belongs to its provider: after you change a model's provider, enter the new provider's key (a keyless local server needs none, and the old key is deleted).
+Keys are encrypted with `HAUNTOPS_ENCRYPTION_KEY` before they are stored and are never shown again. Only the last four characters are displayed, or "service account" for a Vertex key. A stored key belongs to the server it was entered for: after you change a model's provider or the server in its address, enter the new server's key (a keyless local server needs none, and the old key is deleted).
 
 ## Model profiles
 
