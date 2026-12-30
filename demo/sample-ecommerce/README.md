@@ -25,4 +25,4 @@ What the logs show (2026-01-15, UTC):
 
 The demo incident's start time is 2026-01-15 10:00 UTC, so its investigation window (08:00-11:00) covers these records.
 
-The code fixture that matches these logs (with real git history) is added in Task 7.
+The code that matches these logs, with real git history, is in `history/`.

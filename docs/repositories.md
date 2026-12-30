@@ -78,7 +78,10 @@ Analyzers parse source files into symbols (types, functions, methods, constructo
 |---|---|---|
 | C# | Tree-sitter (`tree-sitter-c-sharp`) | `at Namespace.Type.Method(args)`, optionally `in path:line N` |
 | TypeScript | Tree-sitter (`tree-sitter-typescript`, also `.tsx`) | `at fn (path.ts:line:col)` and `at path.ts:line:col` |
+| JavaScript | Tree-sitter (`tree-sitter-typescript`; `.js`, `.jsx`, `.mjs`, `.cjs`) | the same, with a JavaScript file |
 | Python | standard library `ast` | `File "path", line N, in fn` |
+| Go | Tree-sitter (`tree-sitter-go`) | `package.fn(args)`, then `path.go:line` on the next line |
+| Java | Tree-sitter (`tree-sitter-java`) | `at package.Class.method(File.java:line)` |
 
 A frame maps to a symbol in this order: file and line (the deployed path may carry a prefix, so files are ranked by shared trailing path segments), then qualified name, then name only (marked as a weak match). Ambiguous paths, frames from libraries or the runtime, files over 256 KB, files that fail to parse, and languages without an analyzer are all reported as limitations instead of guessed. Analyzer modules live in `services/ai-worker/hauntops_worker/analyzers/`; the index and matcher there never name a language.
 

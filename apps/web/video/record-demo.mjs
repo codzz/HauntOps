@@ -2,7 +2,8 @@
 // Needs ffmpeg on PATH. Start the demo first, then from apps/web:
 //   node video/record-demo.mjs                 (E2E_BASE_URL overrides http://127.0.0.1:3000)
 // Run one investigation first: it warms the test sandbox, so the recorded one takes seconds instead of minutes.
-// Everything shown is the real app in real time. Only the pointer and the captions are drawn on top.
+// Everything shown is the real app. Only the pointer and the captions are drawn on top. It plays in real time, except while the
+// tests run: nothing on the page changes then, so that wait plays faster, and the caption says so.
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -15,6 +16,7 @@ const { chromium } = createRequire(path.join(process.cwd(), "package.json"))("@p
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000";
 const INCIDENT = "Checkout returns HTTP 500 after latest deploy (DEMO DATA)";
 const SIZE = { width: 1280, height: 720 };
+const WAIT_SPEED = 5;
 const MAX_GIF_BYTES = 10 * 1024 * 1024; // GitHub's limit for README images
 const here = path.dirname(fileURLToPath(import.meta.url));
 const assets = path.resolve(process.env.DEMO_OUT_DIR ?? path.join(here, "../../../docs/assets"));
@@ -85,6 +87,7 @@ function ffmpeg(args) {
 async function record() {
   const browser = await chromium.launch();
   const frames = [];
+  const wait = { from: Infinity, to: Infinity };
   try {
     const page = await browser.newPage({ viewport: SIZE, colorScheme: "light", timezoneId: "UTC" });
     await page.addInitScript(overlay);
@@ -121,9 +124,14 @@ async function record() {
     const deadline = now() + 480;
     while (!(await done.isVisible())) {
       if (now() > deadline) throw new Error("The investigation did not complete within 8 minutes.");
+      if (wait.from === Infinity && (await timeline.getByText("Test runner started", { exact: true }).isVisible())) {
+        await say(page, `Your tests run at the commit and at its parent (shown ${WAIT_SPEED}× faster)`);
+        wait.from = now();
+      }
       await timeline.getByRole("listitem").last().evaluate((el) => el.scrollIntoView({ block: "end", behavior: "smooth" }));
       await page.waitForTimeout(400);
     }
+    wait.to = now();
     await page.waitForTimeout(1000);
 
     await page.locator("main").evaluate((m) => { m.scrollTop = 0; });
@@ -157,14 +165,17 @@ async function record() {
   } finally {
     await browser.close();
   }
-  return frames;
+  return frames.map((f, i) => ({ file: f.file, seconds: played(f.at, frames[i + 1]?.at ?? f.at, wait) }));
+}
+
+/** How long a frame is shown: the part inside the wait counts for less. */
+function played(start, end, wait) {
+  const waited = Math.max(0, Math.min(end, wait.to) - Math.max(start, wait.from));
+  return Math.max(0.001, end - start - waited + waited / WAIT_SPEED);
 }
 
 function encode(frames) {
-  const list = frames.slice(0, -1).flatMap((f, i) => {
-    const seconds = Math.max(0.001, frames[i + 1].at - f.at);
-    return [`file '${f.file.replaceAll("\\", "/")}'`, `duration ${seconds.toFixed(4)}`];
-  });
+  const list = frames.slice(0, -1).flatMap((f) => [`file '${f.file.replaceAll("\\", "/")}'`, `duration ${f.seconds.toFixed(4)}`]);
   const concat = path.join(frameDir, "frames.txt");
   writeFileSync(concat, [...list, `file '${frames.at(-1).file.replaceAll("\\", "/")}'`].join("\n"));
 
@@ -175,7 +186,7 @@ function encode(frames) {
     "fps=10,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", gif]);
   ffmpeg([...input, "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart",
     path.join(frameDir, "demo.mp4")]);
-  return { gif, mp4: path.join(frameDir, "demo.mp4"), seconds: frames.at(-1).at - frames[0].at };
+  return { gif, mp4: path.join(frameDir, "demo.mp4"), seconds: frames.reduce((sum, f) => sum + f.seconds, 0) };
 }
 
 const result = encode(await record());

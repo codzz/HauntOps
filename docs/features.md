@@ -9,7 +9,7 @@ Everything HauntOps does today. The [README](../README.md) has the short version
 - **Your own tests in a sandbox.** .NET, pytest, Jest, Vitest, Mocha, Go, Maven or Gradle tests run at the suspect commit and at its parent, in a locked-down container with no internet and no credentials. Dependencies come from offline caches built into the image.
 - **Evidence for every claim.** The report cites stored evidence (E1, E2, …) and lists what is still unknown. You can download it as Markdown or open a printable postmortem to print or save as PDF.
 - **Verdicts on hypotheses.** People mark which hypothesis was the real cause. The Overview tracks the investigator's accuracy: how often the cause was ranked first or in the top three.
-- **Works with no model.** Only triage uses a model, and the other stages are deterministic. The offline demo replays recorded runs.
+- **Works with no model.** Only triage uses a model, and the other stages are deterministic. The demo calls no model: triage says so, and the investigation carries on.
 
 ## Incidents
 - **Many ways in.** Open incidents by hand, from HMAC-signed webhooks, or from Alertmanager and Grafana receivers. Optional detection opens them from bursts of errors in stored logs. Repeated alert deliveries are de-duplicated, and a resolved alert resolves its incident.

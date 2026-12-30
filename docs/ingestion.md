@@ -50,7 +50,7 @@ receivers:
   - name: hauntops
     webhook_configs:
       - url: http://hauntops-api:8080/api/v1/webhooks/alerts/<project-id>/alertmanager
-        send_resolved: false
+        send_resolved: true
         http_config:
           authorization:
             type: Bearer
@@ -59,13 +59,13 @@ receivers:
 
 In Grafana, add a **Webhook** contact point with the URL `.../api/v1/webhooks/alerts/<project-id>/grafana`, set the authorization header scheme to `Bearer` and paste the token as its credentials.
 
-- **Incidents:** each firing alert opens one incident, with source `webhook:alertmanager` or `webhook:grafana`. Resolved alerts open nothing and close nothing.
+- **Incidents:** each firing alert opens one incident, with source `webhook:alertmanager` or `webhook:grafana`. Resolved alerts open nothing. They resolve the incident that the same alert opened.
 - **Repeats:** the same alert with the same start time opens no second incident. The same alert firing again later does.
 - **Title:** the `summary` annotation, else the `alertname` label.
 - **Severity:** from the `severity` label. `critical`, `page`, `p1` are Critical; `error`, `high`, `p2` are High; `info`, `low`, `none`, `p4` are Low; anything else is Medium.
 - **Service:** the `service` label, else `job`, linked only when it exactly matches a registered service's name or one of its previous names (kept when a service is renamed).
 - **Text:** secret-like values are redacted before the incident is stored.
-- **Response:** `200` with `created`, `duplicates`, `ignored` and `incidentIds`. A wrong or missing token and an unknown project all get 401.
+- **Response:** `200` with `created`, `duplicates`, `resolved`, `ignored` and `incidentIds`. A wrong or missing token and an unknown project all get 401.
 - **Limits:** 256 KB and 100 alerts per request; the same rate limit as the alert webhook.
 - **Network:** the token is a bearer credential, so use TLS when the sender is on another host.
 
