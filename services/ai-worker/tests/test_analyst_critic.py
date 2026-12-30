@@ -114,7 +114,7 @@ def test_a_commit_without_code_effect_takes_no_place_and_is_named() -> None:
         c.metadata["noCodeEffect"] = True
     data, _ = run([*idle, *s["rows"]])
     assert [h["explanation"][7:8] for h in data["hypotheses"] if h["kind"] == "other_change"] == ["b"]
-    note = next(lim for lim in data["limitations"] if "only comments or layout" in lim)
+    note = next(lim for lim in data["limitations"] if "only comments, layout or the names of local variables" in lim)
     assert all(c * 10 in note for c in "123") and "b" * 10 not in note
 
 

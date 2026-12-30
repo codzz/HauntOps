@@ -82,6 +82,25 @@ Languages: 8 C# (.NET, xUnit), 9 Python (pytest), 6 TypeScript (Jest), and 2 whe
 
 ## Results
 
+### 2026-12-30: all three sets after the local-rename fix
+
+HauntOps commit 0558f8e (pull request branch), replay mode, no model. All 49 investigations completed. The incidents and the grading did not change.
+
+| | Before: first, top 3, missed | Now: first, top 3, missed |
+|---|---|---|
+| First set (25) | 12, 13, 0 | 13, 12, 0 |
+| Second set (12) | 7, 5, 0 | 7, 5, 0 |
+| Third set (12) | 5, 0, 7 | 5, 0, 7 |
+| **All (49)** | **24, 18, 7** | **25, 17, 7** |
+
+"Before" is a run of version 0.8.2 the same day, with the same ranks as the run below.
+
+What changed in HauntOps (see [hypotheses.md](hypotheses.md#choosing-the-other-commits)): a C# commit that changed only the names of local variables, besides comments and layout, is no longer a suspect.
+
+One incident moved: **B08** (shipping quoted per item), from second to first. The run below made it worse, and this fix was written for it. So the result shows that the fix works for this incident and changes no other rank. It does not show how often it helps with real incidents. Logs without line numbers are still a limit: when the later commit does more than rename local variables, the real cause can still come second.
+
+Results, and the transcript of B08: [benchmark/results/2026-12-30-local-renames](../benchmark/results/2026-12-30-local-renames/).
+
 ### 2026-12-30: all three sets after the commit-ranking fix
 
 HauntOps commit 9a3e3e1 (pull request branch), replay mode, no model. All 49 investigations completed. The incidents and the grading did not change.

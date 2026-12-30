@@ -13,7 +13,8 @@ The analyst and critic stage runs after the test runner. It calls no model. It r
 
 ### Choosing the other commits
 
-- A commit that changes only comments or layout cannot have caused the incident. No hypothesis is formed for it, and the limitations name it. When there are no other commits, the limitations say that no hypothesis about a commit was formed.
+- A commit that changes only comments, layout or, in C#, the names of local variables cannot have caused the incident. No hypothesis is formed for it, and the limitations name it. When there are no other commits, the limitations say that no hypothesis about a commit was formed.
+  - A rename counts only when it is certain that nothing else changed. A commit stays a suspect when it renames a parameter, a field or a method, or when a renamed variable is passed to a method (other than common ones of `Math`), is followed by a dot, or is used in a lambda, a tuple or an interpolated string. The name can then have an effect on the running program.
 - When the failing code calls something a commit changed, the stack frames do not contradict that commit, and the explanation names what it changed. This adds no points, because harmless changes to called code are common.
 - The three places go first to commits that changed something the failing code calls, then to the most recent, then to the lower commit id.
 - Hypotheses with equal scores are ordered by kind (`code_change`, `deployment`, `other_change`, `outside_repository`), then by the most recent commit, then by the lower commit id. So two commits the failing code calls have the same score, and the later one comes first.
@@ -31,12 +32,28 @@ In every other case the test run is not counted, and the critic says that tests 
 
 - Only the output of pytest, `dotnet test` and Jest is read, and only its last part.
 - A test that ended in chained errors, or in a message of more than one line, is not compared. In the log, the message must be complete up to the end of its line, so text on the next line is not read, and an error that was the cause of another one can match.
-- A log whose stack frames have no line numbers never matches, which is common in .NET release builds without debug symbols. The failing test then counts neither way, even when it shows the same error.
+- A log whose stack frames have no line numbers never matches, which is common for .NET services that are deployed without their debug symbols ([how to get them](#line-numbers-in-net-stack-traces)). The failing test then counts neither way, even when it shows the same error.
 - An edit above the failing line moves it, so the line numbers no longer agree.
 
 A match is strong evidence but not certain. The sandbox can lack a setting or a file that production also lacked, and then the same error has two causes.
 
 Tests reported as failed only at the commit do not count either. The run gives no names of tests that passed, so such a test can be new, renamed or skipped at the parent, and one run cannot exclude a flaky test. The test runner's findings and the critic mention them.
+
+### Line numbers in .NET stack traces
+
+.NET reads line numbers from the debug symbols (`.pdb` files). A release build makes them by default, but they are often not deployed. Do one of these:
+
+- Put the symbols inside the assemblies, with this in the project file or in `Directory.Build.props`:
+
+  ```xml
+  <PropertyGroup>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  ```
+
+- Deploy the `.pdb` files next to the `.dll` files, and check that the project does not set `DebugType` to `none`.
+
+The build stays an optimised release build, so a line number can now and then be slightly off. See [DebugType](https://learn.microsoft.com/dotnet/csharp/language-reference/compiler-options/code-generation#debugtype) in Microsoft's documentation.
 
 ### Naming an outside cause
 

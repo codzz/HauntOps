@@ -28,6 +28,6 @@ def test_commit_facts_reach_the_hypotheses(history: History) -> None:  # noqa: F
     changes = {d.commit: d for d in ranked if d.kind == "other_change"}
     limitations = result.model_dump(mode="json")["limitations"]
     assert comment not in {d.commit for d in ranked}
-    assert any("only comments or layout" in lim and comment[:10] in lim for lim in limitations)
+    assert any("only comments, layout or the names of local variables" in lim and comment[:10] in lim for lim in limitations)
     assert changes[called].contradicting == [] and "lookup, which the failing code calls" in changes[called].explanation
     assert changes[unrelated].contradicting and changes[unrelated].score < changes[called].score == 0.9
