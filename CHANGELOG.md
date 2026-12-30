@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.1 (2026-12-30)
 
 - **Security: the API's log held Slack webhook addresses.** A Slack webhook's address is its secret, and the API logged it in full each time it sent a message to Slack. It no longer logs the addresses it calls. **If you use Slack and other people or a log collector could read the API's logs, create a new webhook in Slack, save it on the Integrations page and remove the old one. Delete the old logs too.** The worker's log had a smaller version of this: GitHub's download links for private repositories, each with a temporary token, and a user name and password if you put them in a model's endpoint address. Those are no longer logged either; if you used such an endpoint, change that password.
 - **Security: response times could reveal who has an account.** With email set up, "Forgot password" answered later for an address that had an account. Signing in also took a different time for an unknown address or an account without a password, and single sign-on gave a different message to someone with an unverified email. All of them now answer the same way for every address. Reset emails are sent in the background, so one asked for just before a restart must be asked for again.
