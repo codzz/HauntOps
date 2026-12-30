@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Links to report a bug and star the project.** The overview ends with a short row that opens the public issue list or the repository on GitHub, and the sidebar has a GitHub icon on every page. They are plain links: HauntOps sends nothing to GitHub and works offline as before.
+
 ## 0.7.1 (2026-12-30)
 
 - **Security: the test sandbox could reach services on the Docker host.** Its network blocked the internet but not services listening on the host, so tests from an investigated repository could connect to them. Both are now blocked. The normal upgrade applies the fix. **Needs Docker Engine 28 or later:** version 27 refuses to start the stack, and with older versions the sandbox can still reach the host. See docs/operations.md#sandbox-network.

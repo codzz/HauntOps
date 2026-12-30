@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Eye, Plus } from "lucide-react";
+import { FeedbackNote } from "@/components/feedback-note";
 import { IncidentTrend, ProjectBreakdown, RANGES, SeverityBreakdown, type Range } from "@/components/home-charts";
 import { Page } from "@/components/page";
 import { SegmentedControl } from "@/components/segmented";
@@ -147,6 +148,9 @@ export default function OverviewPage() {
             </BoardSection>
           </>
         )}
+
+        {/* Last, and only once the page has settled, so it never shows above incidents or moves while they load. */}
+        {(data || dashboard.error) && <FeedbackNote />}
       </div>
     </Page>
   );
