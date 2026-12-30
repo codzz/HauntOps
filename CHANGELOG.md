@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.2 (2026-12-30)
 
 - **A lighter install, if you want it.** `HAUNTOPS_SANDBOX=light` in `.env` uses a test sandbox with .NET and Python only: 580 MB to download instead of 1.1 GB, and about half the disk space. The full sandbox stays the default, and existing installations do not change. See docs/images.md#choose-the-sandbox.
 - **Clearer reports when tests cannot run.** When the sandbox refuses a run, for example because it lacks the toolchain, the report now says "No tests were run" and why. Such a run was never evidence, and still is not.
