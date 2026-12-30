@@ -7,7 +7,7 @@ HauntOps is published as four images. **You need all four, but you never downloa
 | `ghcr.io/codzz/hauntops-web` | The web app you open in the browser | 87 MB | 3000 | No |
 | `ghcr.io/codzz/hauntops-api` | Accounts, projects, incidents, and the database schema | 105 MB | 8080 | No |
 | `ghcr.io/codzz/hauntops-worker` | Runs the investigations | 158 MB | none | No |
-| `ghcr.io/codzz/hauntops-sandbox` | Runs your repository's tests, without network access. [Optional](#leave-out-the-test-sandbox) | 1.1 GB | none | No |
+| `ghcr.io/codzz/hauntops-sandbox` | Runs your repository's tests, without network access. [Optional](#leave-out-the-test-sandbox) | 1.1 GB, or 580 MB for the [light one](#choose-the-sandbox) | none | No |
 | `postgres:17-alpine` | The database (the official PostgreSQL image) | 120 MB | 5432 | |
 
 That is about 1.6 GB, measured with 0.7.1. **On ARM, 0.7.1 and earlier are about 4 GB to download**, because their ARM images were published uncompressed. Ports are open to your own machine only.
@@ -18,7 +18,8 @@ The images depend on each other: the web app needs the API, the API needs the da
 
 - **Docker Engine 28 or later.** Check with `docker version --format "{{.Server.Version}}"`. Older versions can start HauntOps **without a warning, while tests in the sandbox can reach services on your machine** ([why](operations.md#sandbox-network)).
 - Docker Compose 2.24 or later. Check with `docker compose version`.
-- About 7 GB of free disk and 4 GB of memory for Docker.
+- About 7 GB of free disk, or about 5 GB with the [light sandbox](#choose-the-sandbox).
+- Memory: on the demo (4 virtual CPUs), all five services together used about 0.4 GB while idle and about 0.7 GB at the peak of the C# investigation. While it runs tests, the sandbox may use up to 4 GB, and large projects need more than the demo.
 
 You need no GitHub account and no `docker login`: the images are public.
 
@@ -82,7 +83,7 @@ Keep `.env` private, and keep a copy with your backups. Without the encryption k
 docker compose up -d --wait
 ```
 
-The first time, this downloads the images. When it returns, everything is running. `docker compose ps` shows each service as "healthy".
+The first time, this downloads the images. For a smaller download, [choose the light sandbox](#choose-the-sandbox) first. When it returns, everything is running. `docker compose ps` shows each service as "healthy".
 
 ## First sign-in
 
@@ -101,6 +102,7 @@ Add settings to `.env`, one per line, then run `docker compose up -d --wait` aga
 |---|---|
 | `WEB_PORT`, `API_PORT`, `POSTGRES_PORT` | Another port, when 3000, 8080 or 5432 is taken |
 | `HAUNTOPS_PROFILE=standard` | No demo account or demo data |
+| `HAUNTOPS_SANDBOX=light` | A smaller [test sandbox](#choose-the-sandbox), for .NET and Python projects only. From 0.8.2 on |
 | `HAUNTOPS_PUBLIC_URL` | The address people use, for links in emails |
 
 [.env.example](../.env.example) lists every setting, and [operations.md](operations.md#configuration) explains the important ones. The model is chosen in the web app under **Settings**.
@@ -148,9 +150,30 @@ Your data stays. The database is updated when the API starts.
 
 An older version cannot use a database that a newer one has updated. Put the old `docker-compose.yml` back (or check out the old version and set `HAUNTOPS_VERSION`), then [restore the backup](operations.md#restore-the-database) you made before the upgrade.
 
+## Choose the sandbox
+
+The sandbox runs your repository's tests. There are two:
+
+| | Runs tests for | Download (Intel/AMD) | On disk, as Docker shows it |
+|---|---|---|---|
+| **Full** (the default) | .NET, Python, Node, Go and Java | 1.1 GB | 4.0 GB |
+| **Light** | .NET and Python | 580 MB | 2.1 GB |
+
+If all your projects are .NET or Python, use the light one. It exists from version 0.8.2 on; earlier versions ignore the setting. Add this line to `.env`, then run `docker compose up -d --wait`:
+
+```
+HAUNTOPS_SANDBOX=light
+```
+
+- **To go back to the full sandbox,** remove the line and run the same command.
+- **The full image stays on disk** after you change to the light one. `docker image ls` shows it, and `docker image rm` removes it.
+- **With the light sandbox, Node, Go and Java projects still get an investigation, but their tests do not run.** The report says so, and the missing run counts neither for nor against a commit.
+
+The light sandbox is a tag of the same package, for example `hauntops-sandbox:<version>-light`.
+
 ## Leave out the test sandbox
 
-This saves 1.1 GB. Investigations then run no tests, so hypotheses are not checked against your code. Add this line to `.env`:
+This saves 1.1 GB, or 580 MB with the light sandbox. Investigations then run no tests, so hypotheses are not checked against your code. Add this line to `.env`:
 
 ```
 HAUNTOPS_SANDBOX_URL=
@@ -194,6 +217,7 @@ This prints a digest that names exactly these contents, and the platforms (`linu
 | "Set POSTGRES_PASSWORD in .env" (or another secret) | `.env` is missing, is in another folder, or lacks that line. Do [step 2](#2-create-the-secrets) in the folder of `docker-compose.yml`. |
 | The download of `docker-compose.yml` fails with 404 | That release has no single file. 0.7.1 and earlier have none: [install them](#install-071-or-070) from a copy of the repository. |
 | "manifest unknown" or "not found" | That version has no images. Check `HAUNTOPS_VERSION`: no `v` in front. Images exist from 0.7.0 on. |
+| "failed to resolve reference ... hauntops-sandbox:...: not found" | `HAUNTOPS_SANDBOX` has a wrong value, or the version is older than 0.8.2. Use `light`, in small letters, or remove the line. |
 | "denied" or "unauthorized" | An old login is in the way. Run `docker logout ghcr.io` and try again. |
 | "unknown gateway mode isolated" | Docker Engine is too old. Upgrade to 28 or later. |
 | It builds from source instead of downloading | The images file is not used. Add the [three lines for a copy of the repository](#install-071-or-070). |

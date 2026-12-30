@@ -38,8 +38,9 @@ jobs:
             echo "::notice::The release already has docker-compose.yml. It is never replaced."; exit 0
           fi
           # Without a login, so this also checks that anyone can download the images.
-          for image in api worker sandbox web; do
-            if ! docker buildx imagetools inspect "ghcr.io/codzz/hauntops-$image:${TAG#v}" >/dev/null; then
+          version="${TAG#v}"
+          for image in "api:$version" "worker:$version" "sandbox:$version" "sandbox:$version-light" "web:$version"; do
+            if ! docker buildx imagetools inspect "ghcr.io/codzz/hauntops-$image" >/dev/null; then
               echo "::notice::The images of $TAG are not published yet. The Images workflow starts this again when they are."; exit 0
             fi
           done

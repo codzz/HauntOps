@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import deps  # noqa: E402
+from image import in_image  # noqa: E402
 
 PYPROJECT = """
 [project]
@@ -141,7 +142,7 @@ def test_a_real_run_installs_dependencies_from_the_wheelhouse(tmp_path: Path, mo
     assert "tinylib (pinned ==0.9)" in note and "not available offline: leftpad" in note
 
 
-@pytest.mark.skipif(not Path("/opt/wheels").is_dir(), reason="needs the sandbox image's wheelhouse")
+@in_image("Python", "/opt/wheels")
 def test_a_project_that_needs_httpx_runs_from_the_images_own_wheelhouse() -> None:
     code = ("import httpx\n\n\ndef test_get():\n"
             "    client = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(204)))\n"

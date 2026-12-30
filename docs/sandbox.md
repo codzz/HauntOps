@@ -21,6 +21,21 @@ Tests run only when the code investigator has mapped a stack frame to code. Haun
 
 The suspect and parent runs go one after the other, so two copies of the same tests never compete for a port or a temporary file.
 
+## Full or light
+
+There are two sandbox images. `HAUNTOPS_SANDBOX` in `.env` chooses one:
+
+| `HAUNTOPS_SANDBOX` | Toolchains |
+|---|---|
+| not set, or empty: the full sandbox | .NET, Python, Node, Go and Java |
+| `light` (from version 0.8.2 on) | .NET and Python |
+
+After you change it, run `docker compose up -d --wait`. This replaces the sandbox, both with the published images and when you build from source. The two images have different names, so the one you no longer use stays on disk until you remove it.
+
+The isolation, the limits and the .NET and Python packages are the same in both. When a project needs a toolchain that is not in the image, the sandbox refuses the run at once: "This sandbox has no Java. Tests for Java projects need the full sandbox: see docs/sandbox.md." The investigation continues without tests. The report gives this reason under its limitations and shows the runs as `Rejected`. They are no evidence for or against a commit.
+
+[images.md](images.md#choose-the-sandbox) compares the download sizes.
+
 ## Dependencies without network
 
 The sandbox cannot download anything at run time. Each toolchain's dependencies are cached in the image while it is built, and at run time those caches are read-only. A dependency outside them is named in the run's limitations.
@@ -51,12 +66,12 @@ The sandbox is its own container (`services/sandbox`), defined in `docker-compos
 
 - **Network:** only on the `sandbox-isolated` network, with no published ports. The network is `internal: true`, so it has no route to the internet, and uses the gateway mode `isolated`, so the Docker host has no address on it and its services cannot be reached. This needs Docker Engine 28 or later ([Sandbox network](operations.md#sandbox-network)). The only other container on the network is the worker, which listens on no port.
 - **No credentials:** nothing is mounted and no secrets are set. The worker sends a `git archive` of one commit, not the repository.
-- **Container:** read-only image, all Linux capabilities dropped, `no-new-privileges`, non-root user, 4 GB memory, 2 CPUs, 1,024 processes.
+- **Container:** read-only image, all Linux capabilities dropped, `no-new-privileges`, non-root user, at most 4 GB memory and 2 CPUs, 1,024 processes.
 - **Scratch space:** `/work` (2 GB) and `/tmp` (1 GB) are tmpfs mounts. Each run unpacks into its own directory and has its own home folder (package installs, Go build cache, Maven and Gradle caches, npm cache index and logs), which is deleted afterwards.
 - **Archive checks:** at most 50 MB compressed, 300 MB and 20,000 files unpacked. Absolute paths, `..`, links and special files are rejected.
 - **Limits per run:** a 240-second wall-clock timeout (`SANDBOX_RUN_TIMEOUT_SECONDS`) covers installing dependencies and running the tests. After it, the whole process group is killed. 2 MB of output is kept: the first 1.5 MB and the last 512 KB, because result summaries come at the end. Java build tools get `-Xmx768m`.
 - **.NET versions:** the image has the .NET 10 SDK and runtime only. Projects that target `net8.0` or `net9.0` still build, because their reference packs are in the image, and their tests run on the .NET 10 runtime (`DOTNET_ROLL_FORWARD=Major`). Both versions are out of support, so a test that depends on behaviour specific to them may differ.
-- **Image size:** about 2.9 GB unpacked and 1.1 GB to download, because it holds six toolchains and their caches. Docker Desktop can show about 4 GB, because it counts both.
+- **Image size:** the full image is about 2.9 GB unpacked and 1.1 GB to download, because it holds six toolchains and their caches. The light image is about 1.5 GB unpacked and 580 MB to download. Docker Desktop can show about 4 GB and 2.1 GB, because it counts both.
 
 ## Running several at once
 
@@ -71,7 +86,7 @@ Keep the default if the sandbox runs tests from repositories you do not trust. A
 
 ## Records
 
-Every execution is stored in `test_runs` (commit, role, runner, target, status, counts, failed test names, redacted output tail), including runs where the sandbox could not be reached (`Unreachable`). `GET /api/v1/investigations/{id}/test-runs` lists them for project members. The stage's evidence is one `Reproduction` item:
+Every execution is stored in `test_runs` (commit, role, runner, target, status, counts, failed test names, redacted output tail), including runs where the sandbox could not be reached (`Unreachable`) or refused the request (`Rejected`). `GET /api/v1/investigations/{id}/test-runs` lists them for project members. The stage's evidence is one `Reproduction` item:
 
 | Outcome | Reliability | Meaning |
 |---|---|---|

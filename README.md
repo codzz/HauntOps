@@ -104,7 +104,7 @@ If the page says the sandbox is offline or cooling down, the free machine has re
 
 ## Try it in five minutes
 
-You need [Docker](https://docs.docker.com/get-started/get-docker/) (Engine 28 or later, with Compose 2.24 or later), about 7 GB of disk and 4 GB of memory for Docker. You don't need an account, an API key or a model. The demo is fully offline.
+You need [Docker](https://docs.docker.com/get-started/get-docker/) (Engine 28 or later, with Compose 2.24 or later) and about 7 GB of disk. The demo used less than 1 GB of memory; tests of large projects need more ([details](docs/operations.md#memory)). You don't need an account, an API key or a model. The demo is fully offline.
 
 ### Install with Docker
 
@@ -141,6 +141,8 @@ $hex = [BitConverter]::ToString($bytes, 0, 56).Replace("-", "").ToLower()
 ) | Out-File .env -Encoding ascii -NoClobber
 docker compose up -d --wait
 ```
+
+Only .NET and Python projects? From version 0.8.2 on, add `HAUNTOPS_SANDBOX=light` to `.env` before the last command and download about 1.1 GB instead of 1.6 GB ([details](docs/images.md#choose-the-sandbox)).
 
 [docs/images.md](docs/images.md) covers settings, upgrades and removal.
 
@@ -315,7 +317,7 @@ Before the incident reaches the model, HauntOps redacts secret-like values and w
 
 ## Running the tests
 
-The API has 805 tests, the worker 907 and the sandbox 104 (30 of them, mostly the .NET, Node, Go and Java runs, need the sandbox image; CI runs them inside it). There are also 138 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
+The API has 842 tests, the worker 911 and the sandbox 122 (31 of them, mostly the .NET, Node, Go and Java runs, need the sandbox image; CI runs them inside it). There are also 138 browser tests, which `scripts/e2e-fresh-install.ps1` runs on a throwaway stack built from your working tree. Integration tests use real PostgreSQL through Testcontainers, so they need Docker.
 
 ```bash
 cd services/api && dotnet test

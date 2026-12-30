@@ -6,6 +6,7 @@ internal network with no internet access, so tests cannot download anything or c
 
 Rules enforced here (contracts/sandbox-run-request.schema.json and docs/sandbox.md):
 - Only allowlisted runners. The runner id selects a fixed argument list; callers never send a command line.
+- A runner whose toolchain is not in this image is refused, with the reason (the light image has only .NET and Python).
 - The archive is a gzip tar of one commit. Absolute paths, '..', links and special files are rejected.
 - SANDBOX_MAX_CONCURRENT runs at a time (default 1), a wall-clock timeout that kills the whole process group, capped archive and output sizes.
 - The child gets a minimal environment with no credentials (there are none in this container).
@@ -113,6 +114,8 @@ class Runner:
     argv: Callable[[Context], list[str]]
     parse: Callable[[str], parsers.Parsed]
     limitation: str
+    language: str
+    tools: tuple[str, ...]  # every program it needs; without them (the light image) the run is refused (docs/sandbox.md)
     prepare: Callable[[Context], list[str]] | None = None
     in_project: bool = False  # run in the target directory instead of the repository root
 
@@ -269,6 +272,7 @@ def _gradle_argv(ctx: Context) -> list[str]:
 
 
 NODE_LIMITATION = ("Node packages come only from the sandbox's offline npm cache (docs/sandbox.md); the sandbox has no network.")
+NODE_TOOLS = ("node", "npm")
 
 
 RUNNERS: dict[str, Runner] = {
@@ -276,35 +280,47 @@ RUNNERS: dict[str, Runner] = {
         id="dotnet-test",
         argv=lambda ctx: ["dotnet", "test", *([ctx.target] if ctx.target else []), "--nologo",
                           "--logger", "console;verbosity=normal", "-p:TreatWarningsAsErrors=false"],
-        parse=parsers.dotnet, prepare=_prepare_dotnet,
+        parse=parsers.dotnet, prepare=_prepare_dotnet, language=".NET", tools=("dotnet",),
         limitation="Only packages pre-restored in the sandbox image are available; the sandbox has no network.",
     ),
     "pytest": Runner(
         id="pytest",
         argv=lambda ctx: [sys.executable, "-m", "pytest", "-q", "-rf", "-p", "no:cacheprovider", *([ctx.target] if ctx.target else [])],
-        parse=parsers.pytest, prepare=_prepare_pytest,
+        parse=parsers.pytest, prepare=_prepare_pytest, language="Python", tools=(),  # this server runs on the same Python
         limitation="Python packages come only from the sandbox's offline package set (docs/sandbox.md); the sandbox has no network.",
     ),
     "jest": Runner(id="jest", argv=lambda ctx: [_node_bin(ctx, "jest"), "--ci", "--watchAll=false"], parse=parsers.jest,
-                   prepare=_prepare_node, in_project=True, limitation=NODE_LIMITATION),
+                   prepare=_prepare_node, in_project=True, language="Node", tools=NODE_TOOLS, limitation=NODE_LIMITATION),
     "vitest": Runner(id="vitest", argv=lambda ctx: [_node_bin(ctx, "vitest"), "run"], parse=parsers.vitest,
-                     prepare=_prepare_node, in_project=True, limitation=NODE_LIMITATION),
+                     prepare=_prepare_node, in_project=True, language="Node", tools=NODE_TOOLS, limitation=NODE_LIMITATION),
     "mocha": Runner(id="mocha", argv=lambda ctx: [_node_bin(ctx, "mocha")], parse=parsers.mocha,
-                    prepare=_prepare_node, in_project=True, limitation=NODE_LIMITATION),
+                    prepare=_prepare_node, in_project=True, language="Node", tools=NODE_TOOLS, limitation=NODE_LIMITATION),
     "go-test": Runner(
         id="go-test", argv=lambda ctx: ["go", "test", "-v", "-count=1", "./..."], parse=parsers.go, prepare=_prepare_go,
-        in_project=True,
+        in_project=True, language="Go", tools=("go",),
         limitation="Go modules come only from the repository's vendor folder or the sandbox's offline module cache; the sandbox has no network.",
     ),
     "maven-test": Runner(
-        id="maven-test", argv=_maven_argv, parse=parsers.maven, prepare=_prepare_maven, in_project=True,
+        id="maven-test", argv=_maven_argv, parse=parsers.maven, prepare=_prepare_maven, in_project=True, language="Java", tools=("java", "mvn"),
         limitation="Maven runs offline: artifacts come only from the sandbox's pre-filled repository; the sandbox has no network.",
     ),
     "gradle-test": Runner(
-        id="gradle-test", argv=_gradle_argv, parse=parsers.gradle, prepare=_prepare_gradle, in_project=True,
+        id="gradle-test", argv=_gradle_argv, parse=parsers.gradle, prepare=_prepare_gradle, in_project=True, language="Java", tools=("java", "gradle"),
         limitation="Gradle runs offline: dependencies come only from the sandbox's pre-filled cache; the sandbox has no network.",
     ),
 }
+
+
+def missing_tool(runner: Runner) -> str | None:
+    """Why this image cannot run the runner's tests, or None when everything it needs is installed."""
+    if all(shutil.which(tool) for tool in runner.tools):
+        return None
+    return (f"This sandbox has no {runner.language}. Tests for {runner.language} projects need the full sandbox: "
+            "see docs/sandbox.md.")
+
+
+def available_runners() -> list[str]:
+    return sorted(runner.id for runner in RUNNERS.values() if missing_tool(runner) is None)
 
 
 class Rejected(Exception):
@@ -612,6 +628,8 @@ def run(body: dict[str, Any]) -> dict[str, Any]:
     run_id = str(body.get("runId", "")) if isinstance(body, dict) else ""
     try:
         run_id, runner_id, target, archive = validate(body)
+        if (missing := missing_tool(RUNNERS[runner_id])) is not None:
+            raise Rejected(missing)
     except Rejected as ex:
         return result(run_id or "00000000-0000-0000-0000-000000000000", "rejected", None, started, None, [], "", [str(ex)])
     if not _LOCK.acquire(timeout=QUEUE_WAIT_SECONDS):
@@ -684,7 +702,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         if self.path == "/health":
-            self._send(200, {"status": "ok", "runners": sorted(RUNNERS)})
+            self._send(200, {"status": "ok", "runners": available_runners()})
         else:
             self._send(404, {"error": "not found"})
 
@@ -723,7 +741,7 @@ def main() -> None:
     _not_dumpable()
     WORK_ROOT.mkdir(parents=True, exist_ok=True)
     port = int(os.environ.get("SANDBOX_PORT", "8090"))
-    print(f"HauntOps sandbox listening on :{port}; runners: {', '.join(sorted(RUNNERS))}", flush=True)
+    print(f"HauntOps sandbox listening on :{port}; runners: {', '.join(available_runners())}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()  # noqa: S104 - internal network only
 
 

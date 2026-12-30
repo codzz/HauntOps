@@ -1,43 +1,17 @@
-# HauntOps test sandbox: runs a repository's own tests for one commit, without network access.
-# Toolchains: .NET SDK 10, Python 3, Node 22, Go, OpenJDK 21 with Maven and Gradle. Each toolchain's dependencies are
-# pre-cached here while the build still has network access; at run time the caches are read-only and the container
-# has no network. See docs/sandbox.md for the cached sets and how to add to them.
-FROM mcr.microsoft.com/dotnet/sdk:10.0
+# HauntOps test sandbox: runs a repository's own tests for one commit, without network access. Two images come from it:
+#   full (the default, and the last stage)  .NET SDK 10, Python 3, Node 22, Go, OpenJDK 21 with Maven and Gradle
+#   light (--target light)                  .NET SDK 10 and Python 3 only, for a much smaller download
+# Each toolchain's dependencies are pre-cached here while the build still has network access; at run time the caches are
+# read-only and the container has no network. See docs/sandbox.md for the cached sets and how to add to them.
 
-ARG NODE_MAJOR=22
-ARG GO_VERSION=1.26.0
-ARG MAVEN_VERSION=3.9.9
-ARG GRADLE_VERSION=8.14.3
+# ---- what both images share, so a machine that has one of them downloads only the difference for the other ----
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS base
 
-# jmods is only for building custom Java runtimes (jlink); compiling and testing do not read it.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-pytest python3-pip openjdk-21-jdk-headless unzip xz-utils ca-certificates curl \
-    && rm -rf /var/lib/apt/lists/* /usr/lib/jvm/*/jmods
+    && apt-get install -y --no-install-recommends python3 python3-pytest python3-pip ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
-# Node, Go, Maven and Gradle come from their official downloads, each checked against its published checksum.
-# A dropped connection is tried again. Maven comes from Maven Central, because Apache's archive server is often unreachable.
-# Node's C headers and Go's own test suite are left out: nothing here compiles native Node modules or Go itself.
-RUN set -eu; arch="$(dpkg --print-architecture)"; \
-    case "$arch" in amd64) node_arch=x64; go_arch=amd64 ;; arm64) node_arch=arm64; go_arch=arm64 ;; *) echo "unsupported $arch"; exit 1 ;; esac; \
-    get() { curl -fsSL --connect-timeout 20 --retry 5 --retry-all-errors "$@"; }; \
-    cd /tmp; \
-    base="https://nodejs.org/dist/latest-v${NODE_MAJOR}.x"; \
-    file="$(get "$base/SHASUMS256.txt" | grep -E " node-v[0-9.]+-linux-${node_arch}\.tar\.xz$" | awk '{print $2}')"; \
-    get -O "$base/$file"; get "$base/SHASUMS256.txt" | grep " $file\$" | sha256sum -c -; \
-    tar -xJf "$file" -C /usr/local --strip-components=1 --exclude='*/CHANGELOG.md' --exclude='*/README.md' --exclude='node-*/include'; rm "$file"; \
-    go_file="go${GO_VERSION}.linux-${go_arch}.tar.gz"; \
-    get -O "https://dl.google.com/go/$go_file"; echo "$(get "https://dl.google.com/go/$go_file.sha256")  $go_file" | sha256sum -c -; \
-    tar -xzf "$go_file" -C /usr/local --exclude=go/test --exclude=go/api; rm "$go_file"; \
-    mvn_file="apache-maven-${MAVEN_VERSION}-bin.tar.gz"; mvn_url="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/$mvn_file"; \
-    get -O "$mvn_url"; echo "$(get "$mvn_url.sha512")  $mvn_file" | sha512sum -c -; \
-    tar -xzf "$mvn_file" -C /opt; mv "/opt/apache-maven-${MAVEN_VERSION}" /opt/maven; rm "$mvn_file"; \
-    gradle_file="gradle-${GRADLE_VERSION}-bin.zip"; \
-    get -O "https://services.gradle.org/distributions/$gradle_file"; \
-    echo "$(get "https://services.gradle.org/distributions/$gradle_file.sha256")  $gradle_file" | sha256sum -c -; \
-    unzip -q "$gradle_file" -d /opt; mv "/opt/gradle-${GRADLE_VERSION}" /opt/gradle; rm "$gradle_file"
-
-ENV PATH=/usr/local/go/bin:/opt/maven/bin:/opt/gradle/bin:$PATH \
-    NUGET_PACKAGES=/opt/nuget \
+ENV NUGET_PACKAGES=/opt/nuget \
     DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1 \
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
@@ -66,6 +40,62 @@ RUN PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip download --no-cache-dir --only-bi
         -r /tmp/warm/python-requirements.txt \
     && chmod -R a+rX /opt/wheels \
     && rm -rf /tmp/warm
+
+RUN useradd --system --uid 10002 --home /work sandbox \
+    && mkdir -p /work \
+    && chown sandbox /work
+
+ENV SANDBOX_WORK_DIR=/work \
+    SANDBOX_PORT=8090 \
+    SANDBOX_CLEANUP=1
+EXPOSE 8090
+CMD ["python3", "/app/sandbox.py"]
+
+# ---- light ------------------------------------------------------------------------------------------------------
+FROM base AS light
+
+COPY *.py /app/
+COPY tests/ /app/tests/
+# Only the tests in /app/tests read this. The sandbox itself looks for the programs.
+ENV SANDBOX_IMAGE=light
+USER sandbox
+
+# ---- full: keep it last, so a build without --target makes it -----------------------------------------------------
+FROM base AS full
+
+ARG NODE_MAJOR=22
+ARG GO_VERSION=1.26.0
+ARG MAVEN_VERSION=3.9.9
+ARG GRADLE_VERSION=8.14.3
+
+# jmods is only for building custom Java runtimes (jlink); compiling and testing do not read it.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-21-jdk-headless unzip xz-utils curl \
+    && rm -rf /var/lib/apt/lists/* /usr/lib/jvm/*/jmods
+
+# Node, Go, Maven and Gradle come from their official downloads, each checked against its published checksum.
+# A dropped connection is tried again. Maven comes from Maven Central, because Apache's archive server is often unreachable.
+# Node's C headers and Go's own test suite are left out: nothing here compiles native Node modules or Go itself.
+RUN set -eu; arch="$(dpkg --print-architecture)"; \
+    case "$arch" in amd64) node_arch=x64; go_arch=amd64 ;; arm64) node_arch=arm64; go_arch=arm64 ;; *) echo "unsupported $arch"; exit 1 ;; esac; \
+    get() { curl -fsSL --connect-timeout 20 --retry 5 --retry-all-errors "$@"; }; \
+    cd /tmp; \
+    base="https://nodejs.org/dist/latest-v${NODE_MAJOR}.x"; \
+    file="$(get "$base/SHASUMS256.txt" | grep -E " node-v[0-9.]+-linux-${node_arch}\.tar\.xz$" | awk '{print $2}')"; \
+    get -O "$base/$file"; get "$base/SHASUMS256.txt" | grep " $file\$" | sha256sum -c -; \
+    tar -xJf "$file" -C /usr/local --strip-components=1 --exclude='*/CHANGELOG.md' --exclude='*/README.md' --exclude='node-*/include'; rm "$file"; \
+    go_file="go${GO_VERSION}.linux-${go_arch}.tar.gz"; \
+    get -O "https://dl.google.com/go/$go_file"; echo "$(get "https://dl.google.com/go/$go_file.sha256")  $go_file" | sha256sum -c -; \
+    tar -xzf "$go_file" -C /usr/local --exclude=go/test --exclude=go/api; rm "$go_file"; \
+    mvn_file="apache-maven-${MAVEN_VERSION}-bin.tar.gz"; mvn_url="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/$mvn_file"; \
+    get -O "$mvn_url"; echo "$(get "$mvn_url.sha512")  $mvn_file" | sha512sum -c -; \
+    tar -xzf "$mvn_file" -C /opt; mv "/opt/apache-maven-${MAVEN_VERSION}" /opt/maven; rm "$mvn_file"; \
+    gradle_file="gradle-${GRADLE_VERSION}-bin.zip"; \
+    get -O "https://services.gradle.org/distributions/$gradle_file"; \
+    echo "$(get "https://services.gradle.org/distributions/$gradle_file.sha256")  $gradle_file" | sha256sum -c -; \
+    unzip -q "$gradle_file" -d /opt; mv "/opt/gradle-${GRADLE_VERSION}" /opt/gradle; rm "$gradle_file"
+
+ENV PATH=/usr/local/go/bin:/opt/maven/bin:/opt/gradle/bin:$PATH
 
 # Node: test tools in /opt/node-tools, and every package they and the older majors need in /opt/npm-cache.
 COPY warm/node/ /opt/node-tools/
@@ -97,15 +127,7 @@ RUN for p in junit5 junit4 pinned testng testng-pinned; do \
     && chmod -R a+rX /opt/m2 /opt/gradle-ro /opt/hauntops \
     && rm -rf /tmp/warm /tmp/gradle-home /root/.m2 /root/.gradle
 
-RUN useradd --system --uid 10002 --home /work sandbox \
-    && mkdir -p /work \
-    && chown sandbox /work
 COPY *.py /app/
 COPY tests/ /app/tests/
-
-ENV SANDBOX_WORK_DIR=/work \
-    SANDBOX_PORT=8090 \
-    SANDBOX_CLEANUP=1
+ENV SANDBOX_IMAGE=full
 USER sandbox
-EXPOSE 8090
-CMD ["python3", "/app/sandbox.py"]

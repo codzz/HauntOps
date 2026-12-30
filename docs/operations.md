@@ -6,7 +6,7 @@ All commands run from the repository root. They work in bash, zsh and PowerShell
 
 ## Install
 
-Requirements: Docker Engine 28 or later ([why](#sandbox-network)) with Compose v2 (Docker Desktop on Windows and macOS), about 6 GB of free disk for images and build cache, and 4 GB of memory for Docker. Nothing else is installed on the host.
+Requirements: Docker Engine 28 or later ([why](#sandbox-network)) with Compose v2 (Docker Desktop on Windows and macOS), and about 6 GB of free disk for images and build cache. Nothing else is installed on the host. For memory, see [Memory](#memory).
 
 1. Create `.env` from the template and replace every `CHANGE_ME` value.
 
@@ -43,6 +43,12 @@ You can download ready-made images for Intel/AMD and ARM instead of building the
 
 On published images, a plain `docker compose up` in a copy of the repository builds from source again, unless `COMPOSE_FILE` is set in `.env` as [images.md](images.md#install-071-or-070) shows. Without it, use both files in every command on this page: `docker compose -f docker-compose.yml -f docker-compose.images.yml ...`.
 
+### Memory
+
+On the demo (4 virtual CPUs), all five services together used about 0.4 GB while idle and about 0.7 GB at the peak of the C# investigation. While it runs tests, the sandbox may use up to 4 GB, and large projects need more than the demo. The 4 GB is a limit, not memory that is set aside: `mem_limit` of the `sandbox` service in `docker-compose.yml`.
+
+No smallest machine has been tested, so there is no minimum to give you. `docker stats` shows what your installation uses.
+
 ## Configuration
 
 Everything is set in `.env`; `.env.example` documents each value. The important ones:
@@ -55,6 +61,7 @@ Everything is set in `.env`; `.env.example` documents each value. The important 
 | `HAUNTOPS_PROFILE` | `demo` or `standard` | |
 | `HAUNTOPS_MODEL_MODE` | `replay` (default, calls no model) or `live` | Live mode also needs `HAUNTOPS_MODEL_NAME` and, except for a local server, `HAUNTOPS_MODEL_API_KEY`. A model chosen on the Settings page replaces these (see [Choosing the model](#choosing-the-model)). |
 | `HAUNTOPS_LOG_RETENTION_DAYS` | Days before stored log records are deleted | Default 30; `0` keeps them forever. See [Data retention](#data-retention). |
+| `HAUNTOPS_SANDBOX` | A smaller test sandbox | Set it to `light` for .NET and Python tests only, or leave it empty for the full sandbox ([sandbox.md](sandbox.md#full-or-light)). |
 | `HAUNTOPS_SANDBOX_URL` | Where the worker runs repository tests | Set it to an empty value to never run tests. |
 | `SANDBOX_MAX_CONCURRENT` | Test runs the sandbox executes at once | 1 to 8, default 1. Concurrent runs share one user and network; raise the sandbox's memory limit with it ([sandbox.md](sandbox.md#running-several-at-once)). |
 | `HAUNTOPS_SECURE_COOKIES` | Mark the session cookie `Secure` | Set to `true` behind HTTPS. |
@@ -308,6 +315,8 @@ If you upgraded from 0.7.0 or earlier, the old `sandbox` network stays behind. [
 | A connection test or approved action says the stored credential "cannot be decrypted with the current key" | The encryption key changed. Restore the old key, or save the credential again. Webhook alerts signed with a secret stored under the old key are refused with 401 until you create a new secret. |
 | The API answers 429 | A rate limit was reached. Wait a minute. A sign-in for one account answers 429 for 15 minutes after 10 wrong passwords. Limits are listed in [security.md](security.md#rate-limits). |
 | Triage says no recorded model run matches | Replay mode only replays recorded runs. This is expected without recordings. The other stages still work. See `services/ai-worker/recordings/README.md`. |
+| `target stage "..." could not be found` while building, or `hauntops-sandbox:...: not found` while downloading | `HAUNTOPS_SANDBOX` in `.env` has a wrong value. Use `light`, in small letters, or remove the line. |
+| The report says "This sandbox has no Java" (or Node, or Go) | The light sandbox is in use. Remove `HAUNTOPS_SANDBOX` from `.env` and start again ([sandbox.md](sandbox.md#full-or-light)). |
 | The test runner stage takes minutes | The first .NET test run in the sandbox builds the repository from scratch. Later runs are faster. Set `HAUNTOPS_SANDBOX_URL=` (empty) to skip tests. |
 | Builds fail with `ENOSPC`, "no space left on device", or a read-only file system, or images are corrupted (for example `ERR_INVALID_PACKAGE_CONFIG`) | Docker's disk is full. Free space with `docker builder prune -f --keep-storage 3gb` and `docker image prune -f`, then rebuild with `docker compose build --no-cache`. Docker Desktop on Windows keeps its disk in a `.vhdx` file on the system drive, which needs free space on that drive too. |
 | Docker Desktop on Windows hangs ("Docker Desktop is unable to start") | Quit Docker Desktop, run `wsl --shutdown`, then start Docker Desktop again. A full system drive is a common cause (see the row above). |

@@ -33,6 +33,6 @@ Do not open a public issue. Report it privately through the repository's Securit
 
 ## Publishing images (maintainers)
 
-`.github/workflows/images.yml` builds and tests the four images on every pull request that touches them, and never publishes from one. It publishes to `ghcr.io/codzz/hauntops-*` only for a version tag, and only while the repository variable `PUBLISH_IMAGES` is `true`. A version that is already published is never replaced.
+`.github/workflows/images.yml` builds and tests the four images, and the light sandbox (`hauntops-sandbox:<version>-light`), on every pull request that touches them, and never publishes from one. It publishes to `ghcr.io/codzz/hauntops-*` only for a version tag, and only while the repository variable `PUBLISH_IMAGES` is `true`. A version that is already published is never replaced.
 
 GitHub creates each new package as private. After the first publish, set the four packages to public once, in each package's settings.

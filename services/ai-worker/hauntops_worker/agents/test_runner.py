@@ -164,6 +164,13 @@ def investigate(
     runs = [{"testRunId": r.id, "commit": r.commit, "runner": r.plan.runner, "target": r.plan.target, "status": r.status,
              "passed": r.result.tests.passed if r.result and r.result.tests else None,
              "failed": r.result.tests.failed if r.result and r.result.tests else None} for r in records]
+    if all(r.result is not None and r.status == "rejected" for r in records):  # for example a toolchain the sandbox lacks
+        reasons = list(dict.fromkeys(lim for r in records if r.result for lim in r.result.limitations))
+        return TestRunnerOutput.model_validate({
+            **_base("unavailable", truncate(f"No tests were run: the sandbox refused {plan.runner}. " + " ".join(reasons), 2000),
+                    limitations=limitations[:20], suspect=suspect_sha, parent=parent),
+            "findings": ["No tests were run, so they say nothing for or against the suspect commit."], "runs": runs}), []
+
     findings: list[str] = []
     evidence: list[EvidenceDraft] = []
     by_role = {r.role: r for r in records}
