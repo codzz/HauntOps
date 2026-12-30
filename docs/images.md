@@ -10,7 +10,7 @@ HauntOps is published as four images. **You need all four, but you never downloa
 | `ghcr.io/codzz/hauntops-sandbox` | Runs your repository's tests, without network access. [Optional](#leave-out-the-test-sandbox) | 1.1 GB | none | No |
 | `postgres:17-alpine` | The database (the official PostgreSQL image) | 120 MB | 5432 | |
 
-That is about 1.6 GB. Sizes are for 0.7.1. **On ARM, 0.7.1 is about 4 GB to download**, because its ARM images were published uncompressed. Ports are open to your own machine only.
+That is about 1.6 GB, measured with 0.7.1. **On ARM, 0.7.1 and earlier are about 4 GB to download**, because their ARM images were published uncompressed. Ports are open to your own machine only.
 
 The images depend on each other: the web app needs the API, the API needs the database, and the worker needs all of them. Started alone with `docker run`, they stop or do nothing useful.
 
@@ -18,7 +18,7 @@ The images depend on each other: the web app needs the API, the API needs the da
 
 - **Docker Engine 28 or later.** Check with `docker version --format "{{.Server.Version}}"`. Older versions can start HauntOps **without a warning, while tests in the sandbox can reach services on your machine** ([why](operations.md#sandbox-network)).
 - Docker Compose 2.24 or later. Check with `docker compose version`.
-- About 7 GB of free disk (more for 0.7.1 on ARM) and 4 GB of memory for Docker.
+- About 7 GB of free disk and 4 GB of memory for Docker.
 
 You need no GitHub account and no `docker login`: the images are public.
 
@@ -26,16 +26,9 @@ You need no GitHub account and no `docker login`: the images are public.
 
 Use bash on Linux, macOS or Git Bash, and PowerShell on Windows.
 
-### 1. Get the files
+### 1. Get the file
 
-**Version 0.7.1** needs a copy of the repository, because the Compose files and the demo data come from it:
-
-```
-git clone --branch v0.7.1 https://github.com/codzz/HauntOps.git hauntops
-cd hauntops
-```
-
-**From the next release on, one file is enough. This does not work for 0.7.1**, whose release has no such file. Create an empty folder and download `docker-compose.yml` from the [latest release](https://github.com/codzz/HauntOps/releases/latest) into it.
+One file is enough. Create an empty folder and download `docker-compose.yml` from the [latest release](https://github.com/codzz/HauntOps/releases/latest) into it. This works from 0.8.0 on; for an older version, see [Install 0.7.1 or 0.7.0](#install-071-or-070).
 
 bash:
 
@@ -83,14 +76,6 @@ $hex = [BitConverter]::ToString($bytes, 0, 56).Replace("-", "").ToLower()
 
 Keep `.env` private, and keep a copy with your backups. Without the encryption key, stored credentials cannot be read again.
 
-**Only for 0.7.1**, also add these lines to `.env`. They choose the version and make every `docker compose` command use the images instead of building from source:
-
-```
-HAUNTOPS_VERSION=0.7.1
-COMPOSE_PATH_SEPARATOR=:
-COMPOSE_FILE=docker-compose.yml:docker-compose.images.yml
-```
-
 ### 3. Start it
 
 ```
@@ -127,6 +112,25 @@ Add settings to `.env`, one per line, then run `docker compose up -d --wait` aga
 The [releases page](https://github.com/codzz/HauntOps/releases) lists the versions. A version always means the same images. There is no `latest` tag, so an upgrade only happens when you ask for one.
 
 The single file is made for one version. To get a certain one, download `docker-compose.yml` from that release instead of the latest.
+
+### Install 0.7.1 or 0.7.0
+
+These releases have no single file. They need a copy of the repository, because the Compose files and the demo data come from it:
+
+```
+git clone --branch v0.7.1 https://github.com/codzz/HauntOps.git hauntops
+cd hauntops
+```
+
+[Create the secrets](#2-create-the-secrets), then also add these lines to `.env`. They choose the version and make every `docker compose` command use the images instead of building from source:
+
+```
+HAUNTOPS_VERSION=0.7.1
+COMPOSE_PATH_SEPARATOR=:
+COMPOSE_FILE=docker-compose.yml:docker-compose.images.yml
+```
+
+Then [start it](#3-start-it). The same three lines work in a copy of the repository at any later version.
 
 ## Upgrade
 
@@ -178,7 +182,7 @@ Don't use `docker compose down --rmi all`: it also removes the PostgreSQL image,
 Anyone can look at an image without downloading it:
 
 ```
-docker buildx imagetools inspect ghcr.io/codzz/hauntops-api:0.7.1
+docker buildx imagetools inspect ghcr.io/codzz/hauntops-api:0.8.0
 ```
 
 This prints a digest that names exactly these contents, and the platforms (`linux/amd64` and `linux/arm64`). After the download, `docker image ls --digests` shows the same digest. The images are not signed. `docker image inspect` shows the commit an image was built from as `org.opencontainers.image.revision`.
@@ -188,11 +192,11 @@ This prints a digest that names exactly these contents, and the platforms (`linu
 | Symptom | Fix |
 |---|---|
 | "Set POSTGRES_PASSWORD in .env" (or another secret) | `.env` is missing, is in another folder, or lacks that line. Do [step 2](#2-create-the-secrets) in the folder of `docker-compose.yml`. |
-| The download of `docker-compose.yml` fails with 404 | That release has no single file. 0.7.1 and earlier have none. |
+| The download of `docker-compose.yml` fails with 404 | That release has no single file. 0.7.1 and earlier have none: [install them](#install-071-or-070) from a copy of the repository. |
 | "manifest unknown" or "not found" | That version has no images. Check `HAUNTOPS_VERSION`: no `v` in front. Images exist from 0.7.0 on. |
 | "denied" or "unauthorized" | An old login is in the way. Run `docker logout ghcr.io` and try again. |
 | "unknown gateway mode isolated" | Docker Engine is too old. Upgrade to 28 or later. |
-| It builds from source instead of downloading | The images file is not used. Add the three lines for 0.7.1 in [step 2](#2-create-the-secrets). |
+| It builds from source instead of downloading | The images file is not used. Add the [three lines for a copy of the repository](#install-071-or-070). |
 | The API logs `password authentication failed` | `.env` was created again, but the database still has the old password. Put the old `.env` back. If there is nothing to keep, start over with `docker compose down -v`, which deletes all HauntOps data. |
 
 More in [operations.md](operations.md#troubleshooting).
