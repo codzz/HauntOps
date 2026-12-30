@@ -6,7 +6,8 @@ symbol named by the stack frames) and at its parent. HauntOps writes no tests an
 what the repository already contains. Every run is stored in test_runs, including runs that could not start.
 
 The comparison is reported for what it is: if tests that pass at the parent fail at the suspect commit, that
-commit changed the tested behaviour. It still does not prove the commit caused the production incident.
+commit changed the tested behaviour. It still does not prove the commit caused the production incident. When tests
+fail at both commits, the evidence says whether a failed test at the parent raised the incident's own error.
 """
 
 from __future__ import annotations
@@ -16,9 +17,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from hauntops_worker.agents.code_investigator import LogSource
 from hauntops_worker.contracts.generated.test_runner_output_schema import TestRunnerOutput
 from hauntops_worker.db import Origin
 from hauntops_worker.discovery import discover
+from hauntops_worker.error_match import errors_of_failed_tests, incident_errors
 from hauntops_worker.evidence import EvidenceDraft
 from hauntops_worker.languages.runners import RunPlan, plan_runs
 from hauntops_worker.repos import RepositoryAdapter, RepositoryUnavailable
@@ -68,9 +71,38 @@ def _counts(r: RunRecord) -> str:
     return f"{t.passed} passed, {t.failed} failed, {t.skipped} skipped"
 
 
+def _all_failed_before(suspect: SandboxResult, parent: SandboxResult) -> bool:
+    """Every failure at the suspect commit has a name, and the parent fails the same tests."""
+    return (suspect.tests is not None and len(set(suspect.failed_tests)) == suspect.tests.failed
+            and set(suspect.failed_tests) <= set(parent.failed_tests))
+
+
+def _both_fail_findings(where: str, suspect: SandboxResult, parent: SandboxResult, newly_failing: list[str]) -> list[str]:
+    if _all_failed_before(suspect, parent):
+        return [f"The same tests in {where} fail at both the suspect commit and its parent. Their names do not show whether they "
+                "fail for the same reason."]
+    findings = [(f"Tests in {where} fail at both the suspect commit and its parent, so the comparison does not show what the "
+                 "suspect commit changed.")]
+    if newly_failing:
+        findings.append(truncate("One run of each commit cannot show whether these tests passed before; they can be new, renamed, "
+                                 "skipped at the parent or flaky. Reported as failed only at the suspect commit: "
+                                 + ", ".join(newly_failing[:10]) + ".", 1000))
+    return findings
+
+
+def _incident_at_parent(code_output: dict[str, Any], suspect_sha: str, parent: RunRecord, logs: list[LogSource]) -> list[dict[str, Any]]:
+    """The log evidence whose error a failed test at the parent already raised, in code the suspect commit changed."""
+    if parent.result is None:
+        return []
+    changed = [(str(s["qualifiedName"]), str(s["path"])) for s in code_output.get("suspects") or []
+               if suspect_sha in (s.get("changedBy") or [])]
+    errors = errors_of_failed_tests(parent.result.output_tail, parent.plan.runner, parent.plan.target, parent.result.failed_tests)
+    return incident_errors(errors, [(source.evidence_id, source.messages) for source in logs], changed)
+
+
 def investigate(
     open_repo: Callable[[], RepositoryAdapter], *, code_output: dict[str, Any], run_sandbox: RunSandbox | None,
-    store_run: StoreRun, project_origin: Origin,
+    store_run: StoreRun, logs: list[LogSource], project_origin: Origin,
 ) -> tuple[TestRunnerOutput, list[EvidenceDraft]]:
     suspects = [s for s in code_output.get("suspects") or [] if s.get("changedBy")]
     if code_output.get("status") != "completed" or not suspects:
@@ -151,9 +183,8 @@ def investigate(
         if newly_failing:
             findings.append(truncate("Tests that fail only at the suspect commit: " + ", ".join(newly_failing[:10]) + ".", 1000))
     elif outcome == "both_fail":
-        findings.append(f"Tests in {where} fail at both the suspect commit and its parent, so these failures predate the suspect commit.")
-        if newly_failing:
-            findings.append(truncate("Tests that newly fail at the suspect commit: " + ", ".join(newly_failing[:10]) + ".", 1000))
+        assert s is not None and s.result is not None and p is not None and p.result is not None
+        findings += _both_fail_findings(where, s.result, p.result, newly_failing)
     elif outcome == "both_pass":
         findings.append(f"Tests in {where} pass at both the suspect commit and its parent. The existing tests do not cover the failure.")
     elif s and s.status == "failed" and p is None:
@@ -175,7 +206,9 @@ def investigate(
             excerpt=truncate(redact(s.result.output_tail[-EXCERPT_CHARS:]), EXCERPT_CHARS) or None,
             metadata={"outcome": outcome or "suspect_only", "runner": plan.runner, "target": plan.target, "plan": plan.reason,
                       "suspectCommit": suspect_sha, "parentCommit": parent, "testRunIds": [str(r.id) for r in records],
-                      "failedAtSuspect": s.result.failed_tests[:20], "newlyFailing": newly_failing[:20], "rank": 0},
+                      "failedAtSuspect": s.result.failed_tests[:20], "newlyFailing": newly_failing[:20],
+                      "incidentAtParent": _incident_at_parent(code_output, suspect_sha, p, logs) if p and outcome == "both_fail" else [],
+                      "rank": 0},
         ))
 
     executed = [r for r in records if r.result is not None and r.status not in ("rejected",)]

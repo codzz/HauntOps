@@ -10,7 +10,7 @@ from hauntops_worker.analyzers.base import frame
 from hauntops_worker.contracts.generated.code_analysis_schema import Kind, StackFrame, Symbol
 
 # File "/app/pkg/module.py", line 22, in reserve
-_FRAME = re.compile(r'File "(?P<path>[^"\n]+\.py)", line (?P<line>\d+), in (?P<symbol>[\w<>.]+)')
+_FRAME = re.compile(r'File "(?P<path>[^"\n]+\.py)", line (?P<line>\d{1,9})(?!\d), in (?P<symbol>[\w<>.]+)')
 
 
 def _module_name(path: str) -> str:

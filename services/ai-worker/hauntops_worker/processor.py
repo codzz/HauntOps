@@ -573,7 +573,8 @@ def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProv
                                         credentials_for(conn, ctx.project_id, key), settings.github_api_base,
                                         settings.allow_private_hosts, config_for(conn, ctx.project_id)),
                 code_output=state.get("code_output") or {}, run_sandbox=sandbox.run if sandbox else None,
-                store_run=lambda record, origin: store_test_run(conn, ctx, record, origin), project_origin=project["origin"])
+                store_run=lambda record, origin: store_test_run(conn, ctx, record, origin), logs=load_log_sources(conn, ctx),
+                project_origin=project["origin"])
             demo = any(e.origin == "Demo" for e in evidence)
             return StageResult(output, evidence, origin="Demo" if demo else "Live")
 

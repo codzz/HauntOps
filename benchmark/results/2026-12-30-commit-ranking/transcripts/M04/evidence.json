@@ -1,0 +1,274 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "80612a2b-cf8d-4202-bc24-7c3d2a774320",
+    "investigationId": "88005b4c-f262-4b87-b626-83f0d4a77ec5",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/a44f7bf5-1d6c-4b46-8979-d26608ba98cc",
+    "title": "112 records from stock-levels: \"Stock refresh failed Traceback (most recent call last): File <str>, line <n>, in stock_level return int(response.json()\u2026\"",
+    "summary": "112 records at level error from stock-levels between 2026-12-26T08:04:16+00:00 and 2026-12-26T08:59:37+00:00. Message pattern: Stock refresh failed Traceback (most recent call last): File <str>, line <n>, in stock_level return int(response.json()[<str>]) File <str>, line <n>, in json return jsonlib.loads(self.content, **kwargs) File <str>, line <n>, in raw_decode raise JSONDecodeError(<str>, s, err.value) from None json.de\u2026",
+    "occurredAt": "2026-12-26T08:04:16.517+00:00",
+    "collectedAt": "2026-12-30T04:39:07.858454+00:00",
+    "excerpt": "2026-12-26T08:04:16+00:00 ERROR stock-levels [req-000290] Stock refresh failed\nTraceback (most recent call last):\n  File \"/srv/app/stocklevels/stock.py\", line 8, in stock_level\n    return int(response.json()[\"level\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_models.py\", line 832, in json\n    return jsonlib.loads(self.content, **kwargs)\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 356, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njs\u2026\n2026-12-26T08:04:45+00:00 ERROR stock-levels [req-000289] Stock refresh failed\nTraceback (most recent call last):\n  File \"/srv/app/stocklevels/stock.py\", line 8, in stock_level\n    return int(response.json()[\"level\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_models.py\", line 832, in json\n    return jsonlib.loads(self.content, **kwargs)\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 356, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njs\u2026\n2026-12-26T08:05:29+00:00 ERROR stock-levels [req-000292] Stock refresh failed\nTraceback (most recent call last):\n  File \"/srv/app/stocklevels/stock.py\", line 8, in stock_level\n    return int(response.json()[\"level\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_models.py\", line 832, in json\n    return jsonlib.loads(self.content, **kwargs)\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 356, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njs\u2026\n2026-12-26T08:05:31+00:00 ERROR stock-levels [req-000291] Stock refresh failed\nTraceback (most recent call last):\n  File \"/srv/app/stocklevels/stock.py\", line 8, in stock_level\n    return int(response.json()[\"level\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_models.py\", line 832, in json\n    return jsonlib.loads(self.content, **kwargs)\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 356, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njs\u2026\n... 107 more records ...\n2026-12-26T08:59:37+00:00 ERROR stock-levels [req-000399] Stock refresh failed\nTraceback (most recent call last):\n  File \"/srv/app/stocklevels/stock.py\", line 8, in stock_level\n    return int(response.json()[\"level\"])\n  File \"/usr/local/lib/python3.12/site-packages/httpx/_models.py\", line 832, in json\n    return jsonlib.loads(self.content, **kwargs)\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 356, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njs\u2026",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 0,
+      "pattern": "Stock refresh failed Traceback (most recent call last): File <str>, line <n>, in stock_level return int(response.json()[<str>]) File <str>, line <n>, in json return jsonlib.loads(self.content, **kwargs) File <str>, line <n>, in raw_decode raise JSONDecodeError(<str>, s, err.value) from None json.de\u2026",
+      "service": "stock-levels",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-26T08:59:37+00:00",
+      "firstSeen": "2026-12-26T08:04:16+00:00",
+      "recordIds": [
+        "a44f7bf5-1d6c-4b46-8979-d26608ba98cc",
+        "59b4b981-208b-4779-9fb5-8def4783cf7b",
+        "2c6f166d-f328-43be-b39b-36c62c92656b",
+        "33ac3eb8-4f7f-444a-8009-501708b7ea2c",
+        "31e84399-1d79-435a-b60c-a92920cffdec",
+        "aa0361b2-6a00-4ddb-afd8-040140cf0e50",
+        "6d6f5e7e-26b1-4129-b1e6-b606e853efc2",
+        "fc827469-946c-4d1e-a03c-94be627f06e3",
+        "9688ba44-96ce-4d40-844b-cfe62712529a",
+        "8afdfd2b-59b4-46dc-8bce-f0608521798d",
+        "08ae6872-4168-4070-bd94-6a6f9e2e695a",
+        "986f345c-3d61-4808-b801-cdf9ecbf4878",
+        "c4629816-3c6a-46ab-a870-2d5489a2d55e",
+        "c977f304-26bd-44a1-a7fc-ceddcb5064e5",
+        "9b94bddb-60d3-4987-8542-5e846d5f2d28",
+        "7ae5a881-d37c-431a-b6ad-9b53f5f4a536",
+        "8dc9aac0-b289-424f-a5c6-f1151e790ece",
+        "a2195063-a5a6-4846-b6c4-cabf0c9124f4",
+        "1058e0f5-f9e4-437a-8b3c-94d9fc474c82",
+        "027716b4-dd79-49e2-ad05-3a8fb2acdca4"
+      ],
+      "requestIds": [
+        "req-000289",
+        "req-000290",
+        "req-000291",
+        "req-000292",
+        "req-000293",
+        "req-000294",
+        "req-000295",
+        "req-000296",
+        "req-000297",
+        "req-000298"
+      ],
+      "recordCount": 112,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "8ae73238-779e-482b-8680-3c854d1e527e",
+    "investigationId": "88005b4c-f262-4b87-b626-83f0d4a77ec5",
+    "type": "Log",
+    "provider": "log_investigator",
+    "sourceRef": "log_records/9fd5a1b2-391d-4fe3-b362-530f7b252849",
+    "title": "112 records from stock-levels: \"POST /refresh <n> <n>ms\"",
+    "summary": "112 records at level error from stock-levels between 2026-12-26T08:04:16+00:00 and 2026-12-26T08:59:37+00:00. Message pattern: POST /refresh <n> <n>ms",
+    "occurredAt": "2026-12-26T08:04:16.55+00:00",
+    "collectedAt": "2026-12-30T04:39:07.858454+00:00",
+    "excerpt": "2026-12-26T08:04:16+00:00 ERROR stock-levels [req-000290] POST /refresh 500 33ms\n2026-12-26T08:04:45+00:00 ERROR stock-levels [req-000289] POST /refresh 500 55ms\n2026-12-26T08:05:29+00:00 ERROR stock-levels [req-000292] POST /refresh 500 40ms\n2026-12-26T08:05:31+00:00 ERROR stock-levels [req-000291] POST /refresh 500 47ms\n... 107 more records ...\n2026-12-26T08:59:37+00:00 ERROR stock-levels [req-000399] POST /refresh 500 20ms",
+    "metadata": {
+      "kind": "error_group",
+      "rank": 1,
+      "pattern": "POST /refresh <n> <n>ms",
+      "service": "stock-levels",
+      "sources": [
+        "app.jsonl"
+      ],
+      "lastSeen": "2026-12-26T08:59:37+00:00",
+      "firstSeen": "2026-12-26T08:04:16+00:00",
+      "recordIds": [
+        "9fd5a1b2-391d-4fe3-b362-530f7b252849",
+        "3cfa0d28-b369-4ec2-a03c-02cb4ce25216",
+        "064df686-4cd3-43af-8fd0-e494adfa03d3",
+        "258744ac-2406-44ca-aba4-07effc96e710",
+        "edc10b09-fbdf-4432-a392-d873efa1fea3",
+        "9ee985e0-bb00-4c46-8641-4432deb60274",
+        "900a64fa-b4b0-4e12-825e-d2e36d7d4486",
+        "78c1e17b-0ba0-4b37-b071-89ef888559a2",
+        "4a2926ff-388d-4391-b789-913ba01c3513",
+        "087b9e24-9c9d-44e1-84cf-6d3ce8e654eb",
+        "571737d4-8759-4a47-8677-fa86bb1ea4f4",
+        "d304e01e-914e-4273-8f51-d00beee0c8da",
+        "9eef2970-33ab-462a-805f-4eb47c807341",
+        "3136e3cb-812d-4e50-aee1-a8d921d35dda",
+        "fcc5c670-5c82-4ec7-9865-072328b5338c",
+        "6e917388-2b6f-4a14-b7ba-0462e9f74874",
+        "68dfe545-8d1f-41fc-be02-56fae9a52f1e",
+        "5e58102c-3c44-4475-9237-e52b652f9e79",
+        "926a5a82-c646-4a75-b2c0-061c8bb79cb4",
+        "15e3123b-470d-4ecb-b2fd-7ff79ab22d45"
+      ],
+      "requestIds": [
+        "req-000289",
+        "req-000290",
+        "req-000291",
+        "req-000292",
+        "req-000293",
+        "req-000294",
+        "req-000295",
+        "req-000296",
+        "req-000297",
+        "req-000298"
+      ],
+      "recordCount": 112,
+      "sourceRecordIds": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Structured log records ingested through the HauntOps log API. Timestamps are as reported by the emitting service. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a5d31748-e03c-4f04-8239-f839382e02f3",
+    "investigationId": "88005b4c-f262-4b87-b626-83f0d4a77ec5",
+    "type": "Analyzer",
+    "provider": "code_investigator",
+    "sourceRef": "local:m04@5e5caf5102be49d3b471298c66c544a9751710be:stocklevels/stock.py#L6-L8",
+    "title": "Stack frame maps to stocklevels.stock.stock_level (stocklevels/stock.py:6)",
+    "summary": "Line 8 of stocklevels/stock.py is inside stocklevels.stock.stock_level. Seen in 1 log evidence item(s).",
+    "occurredAt": null,
+    "collectedAt": "2026-12-30T04:39:07.914445+00:00",
+    "excerpt": "File \"/srv/app/stocklevels/stock.py\", line 8, in stock_level",
+    "metadata": {
+      "rank": 0,
+      "commit": "5e5caf5102be49d3b471298c66c544a9751710be",
+      "analyzer": "python-ast 3.12.16",
+      "frameMatch": {
+        "note": "Line 8 of stocklevels/stock.py is inside stocklevels.stock.stock_level.",
+        "frame": {
+          "raw": "File \"/srv/app/stocklevels/stock.py\", line 8, in stock_level",
+          "line": 8,
+          "path": "/srv/app/stocklevels/stock.py",
+          "symbol": "stock_level",
+          "language": "Python"
+        },
+        "symbol": {
+          "kind": "function",
+          "name": "stock_level",
+          "path": "stocklevels/stock.py",
+          "endLine": 8,
+          "language": "Python",
+          "container": "stocklevels.stock",
+          "startLine": 6,
+          "qualifiedName": "stocklevels.stock.stock_level"
+        },
+        "matchedBy": "file_and_line",
+        "candidates": 1
+      },
+      "logEvidenceIds": [
+        "80612a2b-cf8d-4202-bc24-7c3d2a774320"
+      ]
+    },
+    "reliability": 0.85,
+    "reliabilityNotes": "The frame names a file and line inside this declaration. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "a4301dd6-6f9e-4d54-a6ec-5c36c8559a15",
+    "investigationId": "88005b4c-f262-4b87-b626-83f0d4a77ec5",
+    "type": "SourceFile",
+    "provider": "code_investigator",
+    "sourceRef": "local:m04@5e5caf5102be49d3b471298c66c544a9751710be:stocklevels/stock.py#L6-L8",
+    "title": "Source of stocklevels.stock.stock_level at 5e5caf5102",
+    "summary": "function stocklevels.stock.stock_level in stocklevels/stock.py, lines 6-8.",
+    "occurredAt": null,
+    "collectedAt": "2026-12-30T04:39:07.914445+00:00",
+    "excerpt": "    6  def stock_level(sku: str) -> int:\n    7      response = httpx.get(f\"{address_of('supplier')}levels/{sku}\", timeout=10)\n    8      return int(response.json()[\"level\"])",
+    "metadata": {
+      "rank": 1,
+      "commit": "5e5caf5102be49d3b471298c66c544a9751710be",
+      "symbol": {
+        "kind": "function",
+        "name": "stock_level",
+        "path": "stocklevels/stock.py",
+        "endLine": 8,
+        "language": "Python",
+        "container": "stocklevels.stock",
+        "startLine": 6,
+        "qualifiedName": "stocklevels.stock.stock_level"
+      },
+      "changedBy": []
+    },
+    "reliability": 0.95,
+    "reliabilityNotes": "Source as committed at the head of the default branch. It may differ from what was deployed. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "5ecfdb09-0896-4d70-9a7a-d8739569840e",
+    "investigationId": "88005b4c-f262-4b87-b626-83f0d4a77ec5",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:m04@4332925446d3c4127ebef542243f3dd1d76a9c3a",
+    "title": "Commit 4332925446: Tidy service addresses",
+    "summary": "Committed 2026-12-26T06:20:00+00:00 (105 minutes before the incident start) by Lee Builder. Changed 1 file(s): stocklevels/addresses.py. Changes stocklevels.addresses.address_of, which the failing code calls. Changes stocklevels.addresses.HOSTS, read by stocklevels.addresses.address_of, which the failing code calls.",
+    "occurredAt": "2026-12-26T06:20:00+00:00",
+    "collectedAt": "2026-12-30T04:39:07.914445+00:00",
+    "excerpt": "diff --git a/stocklevels/addresses.py b/stocklevels/addresses.py\nindex 746ed6c..d09f0d6 100644\n--- a/stocklevels/addresses.py\n+++ b/stocklevels/addresses.py\n@@ -1,8 +1,5 @@\n-ADDRESSES = {\n-    \"supplier\": \"https://supplier.test/api/v2/\",\n-    \"warehouse\": \"https://warehouse.test/api/\",\n-}\n+HOSTS = {\"supplier\": \"supplier.test\", \"warehouse\": \"warehouse.test/api\"}\n \n \n def address_of(service: str) -> str:\n-    return ADDRESSES[service]\n+    return f\"https://{HOSTS[service]}/\"\n",
+    "metadata": {
+      "rank": 2,
+      "author": "Lee Builder",
+      "commit": "4332925446d3c4127ebef542243f3dd1d76a9c3a",
+      "parents": [
+        "9de294e0eb8e834db70e336788e9f5729839b57a"
+      ],
+      "committedAt": "2026-12-26T06:20:00+00:00",
+      "filesChanged": [
+        "stocklevels/addresses.py"
+      ],
+      "noCodeEffect": false,
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "calledBySuspects": [
+        "stocklevels.addresses.HOSTS",
+        "stocklevels.addresses.address_of"
+      ],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "2d6a2472-ba1c-4fab-bdfd-76340b8cea7e",
+    "investigationId": "88005b4c-f262-4b87-b626-83f0d4a77ec5",
+    "type": "Commit",
+    "provider": "code_investigator",
+    "sourceRef": "local:m04@5e5caf5102be49d3b471298c66c544a9751710be",
+    "title": "Commit 5e5caf5102: Say when few are left",
+    "summary": "Committed 2026-12-26T07:10:00+00:00 (55 minutes before the incident start) by Dana Ops. Changed 1 file(s): stocklevels/labels.py.",
+    "occurredAt": "2026-12-26T07:10:00+00:00",
+    "collectedAt": "2026-12-30T04:39:07.914445+00:00",
+    "excerpt": "diff --git a/stocklevels/labels.py b/stocklevels/labels.py\nindex 399919a..afe636e 100644\n--- a/stocklevels/labels.py\n+++ b/stocklevels/labels.py\n@@ -1,2 +1,2 @@\n def stock_label(level: int) -> str:\n-    return \"in stock\" if level > 0 else \"sold out\"\n+    return \"in stock\" if level > 5 else \"few left\" if level > 0 else \"sold out\"\n",
+    "metadata": {
+      "rank": 3,
+      "author": "Dana Ops",
+      "commit": "5e5caf5102be49d3b471298c66c544a9751710be",
+      "parents": [
+        "4332925446d3c4127ebef542243f3dd1d76a9c3a"
+      ],
+      "committedAt": "2026-12-26T07:10:00+00:00",
+      "filesChanged": [
+        "stocklevels/labels.py"
+      ],
+      "noCodeEffect": false,
+      "diffTruncated": false,
+      "touchesSuspects": [],
+      "calledBySuspects": [],
+      "introducesSuspects": []
+    },
+    "reliability": 0.9,
+    "reliabilityNotes": "Read from the repository's git history. A commit close to the incident is a time correlation, not proof of cause. Demo fixture data, not live evidence.",
+    "origin": "Demo"
+  }
+]

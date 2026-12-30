@@ -78,11 +78,73 @@ def test_errors_that_predate_the_commit_challenge_the_code_change() -> None:
     assert any("already logged before this commit" in c for c in code["critique"])
 
 
-def test_tests_failing_before_the_commit_contradict_it() -> None:
+def both_fail(symbol: str | None = None, **metadata: Any) -> tuple[dict[str, Any], str]:
+    """The code_change hypothesis when tests fail at the suspect commit and its parent, and the id of that evidence.
+    With a symbol, the parent's tests raised the error of the hypothesis's log group in it."""
     s = scenario(outcome="both_fail")
+    s["repro"].metadata.update(metadata)
+    if symbol:
+        s["repro"].metadata["incidentAtParent"] = [{"logEvidenceId": s["group"].id, "symbol": symbol, "error": "KeyError: 'rate'"}]
     data, _ = run(s["rows"])
-    code = next(h for h in data["hypotheses"] if h["kind"] == "code_change")
-    assert s["repro"].id in code["contradictingEvidenceIds"] and code["status"] == "Challenged"
+    return next(h for h in data["hypotheses"] if h["kind"] == "code_change"), s["repro"].id
+
+
+def test_the_incident_error_in_the_parent_tests_contradicts_the_commit() -> None:
+    code, repro = both_fail("billing.invoice.build", newlyFailing=["test_other"])
+    assert repro in code["contradictingEvidenceIds"] and code["status"] == "Challenged"
+    assert code["investigativeScore"] == round(0.9 + 0.85 + 0.9 - 0.8, 3)
+    assert any("already occurs in the tests at the parent" in c for c in code["critique"])
+
+
+def test_other_tests_that_fail_at_both_commits_are_not_counted() -> None:
+    other_group = [{"logEvidenceId": str(uuid.uuid4()), "symbol": "billing.invoice.build", "error": "x"}]
+    results = [both_fail(), both_fail("other.place"), both_fail(incidentAtParent=other_group), both_fail(newlyFailing=["test_total"])]
+    for code, repro in results:
+        assert repro not in code["contradictingEvidenceIds"] + code["supportingEvidenceIds"]
+        assert code["investigativeScore"] == round(0.9 + 0.85 + 0.9, 3) and code["status"] == "Proposed"
+        assert any("test run that shows the failure" in m for m in code["missingEvidence"])
+    assert all(any("show nothing about this change" in c for c in code["critique"]) for code, _ in results[:3])
+    assert any("flaky" in c for c in results[3][0]["critique"])
+
+
+def test_a_commit_without_code_effect_takes_no_place_and_is_named() -> None:
+    s = scenario()
+    idle = [other_commit(c, 50) for c in "123"]
+    for c in idle:
+        c.metadata["noCodeEffect"] = True
+    data, _ = run([*idle, *s["rows"]])
+    assert [h["explanation"][7:8] for h in data["hypotheses"] if h["kind"] == "other_change"] == ["b"]
+    note = next(lim for lim in data["limitations"] if "only comments or layout" in lim)
+    assert all(c * 10 in note for c in "123") and "b" * 10 not in note
+
+
+def test_only_commits_without_code_effect_form_no_commit_hypothesis_and_the_output_says_why() -> None:
+    s = scenario(outcome=None)
+    s["other"].metadata["noCodeEffect"] = True
+    data, _ = run([s["group"], s["mapping"], s["other"]])
+    assert {h["kind"] for h in data["hypotheses"]} == {"outside_repository"}
+    assert any("no hypothesis about a commit was formed" in lim for lim in data["limitations"])
+
+
+def test_a_commit_the_failing_code_calls_loses_the_penalty_and_gains_nothing() -> None:
+    s = scenario()
+    s["other"].metadata["calledBySuspects"] = ["billing.rates.lookup"]
+    data, _ = run(s["rows"])
+    other = next(h for h in data["hypotheses"] if h["kind"] == "other_change")
+    assert other["supportingEvidenceIds"] == [s["other"].id] and other["contradictingEvidenceIds"] == []
+    assert other["investigativeScore"] == 0.9 and other["status"] == "Challenged"
+    assert "changed billing.rates.lookup, which the failing code calls" in other["explanation"]
+    assert not any("other code" in c for c in other["critique"])
+    assert data["hypotheses"][0]["kind"] == "code_change"
+
+
+def test_commits_the_failing_code_calls_are_chosen_first_then_the_most_recent() -> None:
+    called = other_commit("1", 1)
+    called.metadata["calledBySuspects"] = ["billing.rates.lookup"]
+    rows = [other_commit("2", 10), other_commit("3", 20), other_commit("4", 30), called]
+    mapping = scenario()["mapping"]
+    for order in (rows, rows[::-1]):
+        assert other_change_order([mapping, *order]) == ["1", "4", "3"]
 
 
 def test_without_a_test_run_the_gap_is_named() -> None:

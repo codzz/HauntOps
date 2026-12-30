@@ -14,7 +14,7 @@ from typing import Any
 import jsonschema
 import psycopg
 
-from hauntops_worker.agents.code_investigator import added_files, changed_lines
+from hauntops_worker.analyzers.diffs import added_files, changed_lines
 from hauntops_worker.config import Settings
 from hauntops_worker.jobs import claim_next
 from hauntops_worker.models import ReplayProvider

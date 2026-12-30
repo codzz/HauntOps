@@ -1,0 +1,63 @@
+[
+  {
+    "id": "8dc2b047-6c55-4dee-8b6b-b6bfcf1a6f8a",
+    "investigationId": "45cf4b76-21d0-4452-8955-42b4adf79663",
+    "rank": 1,
+    "kind": "outside_repository",
+    "explanation": "The errors originate outside this repository: the database was unavailable or did not answer. The log says: \"Unhandled exception while handling GET /orders/{id}: Npgsql.PostgresException (0x80004005): 53300: remaining connection slots are reserved for roles with the SUPERUSER attribute\".",
+    "investigativeScore": 0.8,
+    "scoreRationale": "Supporting: 0.90 (Log) + 0.90 (Log). Contradicting: 0.75 (Analyzer) + 0.25 (Analyzer). Score = 0.80.",
+    "status": "Challenged",
+    "affectedServices": [
+      "reporting"
+    ],
+    "verificationPlan": [
+      "Check the health and recent changes of the services and dependencies the failing requests call."
+    ],
+    "critique": [
+      "Stack frames map into this repository's own code."
+    ],
+    "missingEvidence": [],
+    "supportingEvidenceIds": [
+      "4301fc52-9441-404f-837d-2ff043f67a61",
+      "ba93a60c-9cc0-40c6-a285-38fb73a23655"
+    ],
+    "contradictingEvidenceIds": [
+      "c4852c59-1186-4674-96e8-e026363603ac",
+      "ddf9f9b7-b038-4d9a-98cc-b2d89fde4b30"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  },
+  {
+    "id": "88e5b0d2-7222-410c-9ba8-575aad07cdaf",
+    "investigationId": "45cf4b76-21d0-4452-8955-42b4adf79663",
+    "rank": 2,
+    "kind": "other_change",
+    "explanation": "Commit 1a360157a7 (\"Stream large reports\") landed in the window before the incident and may have caused it.",
+    "investigativeScore": -0.1,
+    "scoreRationale": "Supporting: 0.90 (Commit). Contradicting: 0.75 (Analyzer) + 0.25 (Analyzer). Score = -0.10.",
+    "status": "Rejected",
+    "affectedServices": [],
+    "verificationPlan": [
+      "Check whether code changed by 1a360157a7 runs in the failing requests."
+    ],
+    "critique": [
+      "Stack frames from the failing requests point into other code than this commit changed.",
+      "Supported by a single piece of evidence.",
+      "Only a time correlation: the commit is close to the incident."
+    ],
+    "missingEvidence": [
+      "Which services are affected (no error group names one)."
+    ],
+    "supportingEvidenceIds": [
+      "8f712aff-be12-4c91-933e-2b1899c561ff"
+    ],
+    "contradictingEvidenceIds": [
+      "c4852c59-1186-4674-96e8-e026363603ac",
+      "ddf9f9b7-b038-4d9a-98cc-b2d89fde4b30"
+    ],
+    "origin": "Demo",
+    "feedback": null
+  }
+]

@@ -35,13 +35,13 @@ _TS_FUNCTION_VALUES = {"arrow_function", "function_expression", "function"}
 
 # at Billing.Invoices.InvoiceBuilder.Build(Invoice invoice) in /src/Billing/InvoiceBuilder.cs:line 23
 _CSHARP_FRAME = re.compile(
-    r"\bat\s+(?P<symbol>[A-Za-z_][\w.`<>\[\],]*?)\((?P<args>[^()\n]*)\)(?:\s+in\s+(?P<path>[^\n]+?\.cs):line\s+(?P<line>\d+))?")
+    r"\bat\s+(?P<symbol>[A-Za-z_][\w.`<>\[\],]*?)\((?P<args>[^()\n]*)\)(?:\s+in\s+(?P<path>[^\n]+?\.cs):line\s+(?P<line>\d{1,9})(?!\d))?")
 # at createOrder (/app/src/orders.ts:42:13)   or   at /app/src/orders.ts:42:13
 _TS_FRAME = re.compile(
-    r"\bat\s+(?:async\s+)?(?:(?P<symbol>[^\s()]+)(?:\s+\[as [^\]]+\])?\s+\()?(?:file://)?(?P<path>[^\s()]+?\.(?:ts|tsx|mts|cts)):(?P<line>\d+):\d+\)?")
+    r"\bat\s+(?:async\s+)?(?:(?P<symbol>[^\s()]+)(?:\s+\[as [^\]]+\])?\s+\()?(?:file://)?(?P<path>[^\s()]+?\.(?:ts|tsx|mts|cts)):(?P<line>\d{1,9})(?!\d):\d+\)?")
 
 _JS_FRAME = re.compile(
-    r"\bat\s+(?:async\s+)?(?:(?P<symbol>[^\s()]+)(?:\s+\[as [^\]]+\])?\s+\()?(?:file://)?(?P<path>[^\s()]+?\.(?:js|jsx|mjs|cjs)):(?P<line>\d+):\d+\)?")
+    r"\bat\s+(?:async\s+)?(?:(?P<symbol>[^\s()]+)(?:\s+\[as [^\]]+\])?\s+\()?(?:file://)?(?P<path>[^\s()]+?\.(?:js|jsx|mjs|cjs)):(?P<line>\d{1,9})(?!\d):\d+\)?")
 # Arguments of a JVM frame ("Orders.java:42", "Native Method"): the C# pattern would otherwise read those as C# frames.
 _JVM_FRAME_ARGS = re.compile(r"^(?:[\w$\-]+\.(?:java|kt|kts|scala|groovy|clj)(?::\d+)?|Native Method|Unknown Source)$")
 
@@ -168,7 +168,7 @@ class JavaScriptAnalyzer(TypeScriptAnalyzer):
 
 # main.(*Server).handle(0xc000010000, {0x0, 0x0})
 #         /app/server.go:42 +0x1d
-_GO_FRAME = re.compile(r"^(?P<func>\S+?)\((?P<args>[^()\n]*)\)[ \t]*\r?\n[ \t]+(?P<path>[^\s:]+\.go):(?P<line>\d+)", re.MULTILINE)
+_GO_FRAME = re.compile(r"^(?P<func>\S+?)\((?P<args>[^()\n]*)\)[ \t]*\r?\n[ \t]+(?P<path>[^\s:]+\.go):(?P<line>\d{1,9})(?!\d)", re.MULTILINE)
 
 
 def _go_symbol(func: str) -> str:
@@ -242,7 +242,7 @@ _JAVA_TYPES = {"class_declaration", "interface_declaration", "enum_declaration",
 # at com.shop.Orders$Line.total(Orders.java:42)   at java.base/jdk.internal.Foo.bar(Native Method)
 # Module and class-loader prefixes ("java.base/", "app//") come before the class name.
 _JAVA_FRAME = re.compile(r"\bat\s+(?:[\w.\-@]*/)*(?P<symbol>[A-Za-z_$][\w$]*(?:\.[\w$<>]+)+)\((?P<source>[^()\n]*)\)")
-_JAVA_SOURCE = re.compile(r"^(?P<file>[\w$\-]+\.java)(?::(?P<line>\d+))?$")
+_JAVA_SOURCE = re.compile(r"^(?P<file>[\w$\-]+\.java)(?::(?P<line>\d{1,9})(?!\d))?$")
 
 
 def _java_symbol(raw: str) -> tuple[str, list[str]]:

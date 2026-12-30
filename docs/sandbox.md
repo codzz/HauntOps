@@ -76,7 +76,7 @@ Every execution is stored in `test_runs` (commit, role, runner, target, status, 
 | Outcome | Reliability | Meaning |
 |---|---|---|
 | fails at the suspect, passes at the parent | 0.95 | The suspect commit changed the tested behaviour. This supports, but does not prove, that it caused the incident. |
-| fails at both | 0.80 | The failures predate the suspect commit. |
+| fails at both | 0.80 | Not counted, unless a failed test at the parent raised the incident's own error. Then it counts against the suspect commit with this value. See [hypotheses.md](hypotheses.md#tests-that-fail-at-the-commit-and-at-its-parent). |
 | passes at both | 0.70 | The existing tests do not cover the failure. |
 
 A run whose tool printed no result summary (a build failure, a suite that could not load, zero tests) has no counts and the status `error`, even when the tool exited with 0. It is never read as "passed".
