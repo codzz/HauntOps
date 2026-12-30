@@ -120,3 +120,29 @@ test("a link to /settings#model opens Settings at the model card", async ({ page
   await expect(card).toBeVisible({ timeout: 15_000 });
   await expect(card).toBeInViewport();
 });
+
+test("a saved key is not offered to another service, but stays for the same server", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Explore the demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await fakeModelApi(page);
+  await page.goto("/settings");
+  const card = page.locator("[data-slot=card]").filter({ hasText: "AI model provider" });
+  await expect(card.getByText("From .env", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await card.getByRole("button", { name: "Live model" }).click();
+  await choose(page, card.getByLabel("Provider"), "Other OpenAI-compatible");
+  await card.getByLabel("Endpoint").fill("https://models.example.test/v1");
+  await card.getByLabel("Model", { exact: true }).fill("test-model");
+  await card.getByLabel(/^API key/).fill("test-key-0000WXYZ");
+  await card.getByRole("button", { name: "Save and test" }).click();
+  const kept = card.getByLabel(/stored: ••••WXYZ; leave empty to keep it/);
+  await expect(kept).toBeVisible();
+
+  await card.getByLabel("Endpoint").fill("https://models.example.test/v2");
+  await expect(kept).toBeVisible();
+  await card.getByLabel("Endpoint").fill("https://other.example.test/v1");
+  await expect(kept).toHaveCount(0);
+  // Both use the same protocol, but the key belongs to the first server.
+  await choose(page, card.getByLabel("Provider"), "OpenAI");
+  await expect(kept).toHaveCount(0);
+});

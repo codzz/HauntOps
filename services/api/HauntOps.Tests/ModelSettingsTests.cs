@@ -134,6 +134,60 @@ public class ModelSettingsTests(PostgresFixture fixture)
         finally { await ResetAsync(); }
     }
 
+    // Where a stored key may go after an edit without a new key: only to the server it was entered for.
+    public static readonly TheoryData<string, string, string, string, bool> EndpointChanges = new()
+    {
+        { "openai-compatible", "https://generativelanguage.googleapis.com/v1beta/openai", "openai-compatible", "https://openrouter.ai/api/v1", false },
+        { "openai-compatible", "", "openai-compatible", "https://openrouter.ai/api/v1", false },
+        { "openai-compatible", "https://models.example.test/v1", "openai-compatible", "https://models.example.test.evil.test/v1", false },
+        { "openai-compatible", "https://models.example.test/v1", "openai-compatible", "https://models.example.test:8443/v1", false },
+        { "openai-compatible", "https://models.example.test/v1", "openai-compatible", "http://models.example.test/v1", false },
+        { "openai-compatible", "https://models.example.test/v1", "openai-compatible", "https://Models.Example.test/v2", true },
+        { "openai-compatible", "", "openai-compatible", "https://api.openai.com/v1", true },
+        { "bedrock", "us-east-1", "bedrock", "eu-west-1", true },
+        { "bedrock", "us-east-1", "bedrock", "https://proxy.example.test", false },
+        { "bedrock", "us-east-1", "bedrock", "https://bedrock-runtime.us-east-1.amazonaws.com", true },
+    };
+
+    [Theory]
+    [MemberData(nameof(EndpointChanges))]
+    public async Task A_stored_key_stays_only_when_the_model_stays_on_the_same_server(string from, string fromEndpoint, string to, string toEndpoint, bool kept)
+    {
+        await ResetAsync();
+        var admin = await AdminAsync();
+        try
+        {
+            await Ok(await admin.PutAsJsonAsync("/api/v1/admin/model",
+                new { mode = "live", provider = from, model = "m", endpoint = fromEndpoint, apiKey = OpenAiKey }));
+            var changed = await admin.PutAsJsonAsync("/api/v1/admin/model", new { mode = "live", provider = to, model = "m", endpoint = toEndpoint });
+            // A provider that always needs a key refuses the change instead of losing the key.
+            if (!kept && to == "bedrock") Assert.Equal(HttpStatusCode.BadRequest, changed.StatusCode);
+            else Assert.Equal(kept, (await Ok(changed)).GetProperty("keyConfigured").GetBoolean());
+        }
+        finally { await ResetAsync(); }
+    }
+
+    [Fact]
+    public async Task Changing_from_another_service_to_openai_asks_for_a_new_key_and_keeps_the_saved_settings()
+    {
+        await ResetAsync();
+        var admin = await AdminAsync();
+        const string gemini = "https://generativelanguage.googleapis.com/v1beta/openai";
+        try
+        {
+            await Ok(await admin.PutAsJsonAsync("/api/v1/admin/model",
+                new { mode = "live", provider = "openai-compatible", model = "gemini-2.5-flash", endpoint = gemini, apiKey = OpenAiKey }));
+            // What the Settings page sends when the provider changes to OpenAI and the key field stays empty.
+            var changed = await admin.PutAsJsonAsync("/api/v1/admin/model", new { mode = "live", provider = "openai-compatible", model = "gpt-5.1", endpoint = "" });
+            Assert.Equal(HttpStatusCode.BadRequest, changed.StatusCode);
+            Assert.Contains("apiKey", await changed.Content.ReadAsStringAsync());
+            var stored = await Ok(await admin.GetAsync("/api/v1/admin/model"));
+            Assert.Equal(gemini, stored.GetProperty("endpoint").GetString());
+            Assert.True(stored.GetProperty("keyConfigured").GetBoolean());
+        }
+        finally { await ResetAsync(); }
+    }
+
     [Fact]
     public async Task Azure_openai_needs_a_resource_url_an_api_version_and_a_key()
     {

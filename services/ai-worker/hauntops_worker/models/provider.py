@@ -129,6 +129,8 @@ VERTEX = "vertex"
 DEFAULT_VERTEX_REGION = "us-central1"
 DEFAULT_OPENAI_ENDPOINT = "https://api.openai.com/v1"
 DEFAULT_ANTHROPIC_ENDPOINT = "https://api.anthropic.com"
+# Labels that mean OpenAI itself when no endpoint is set. Any other label names another service, whose key must not go there.
+OPENAI_LABELS = (OPENAI_COMPATIBLE, "openai")
 
 
 def provider_kind(provider: str) -> str:
@@ -210,24 +212,27 @@ class LiveProvider:
         self._kind = kind or provider_kind(provider)
         where = "the model settings (Settings page)" if source == "settings" else "HAUNTOPS_MODEL_NAME"
         key_where = "the model settings (Settings page)" if source == "settings" else "HAUNTOPS_MODEL_API_KEY"
+        endpoint_where = "the model settings (Settings page)" if source == "settings" else "HAUNTOPS_MODEL_ENDPOINT"
         key = api_key.get_secret_value() if api_key is not None else ""
         self._region = ""
         if self._kind == ANTHROPIC:
             base = (endpoint or DEFAULT_ANTHROPIC_ENDPOINT).rstrip("/")
         elif self._kind == BEDROCK:
-            base = _region_base(endpoint, lambda r: f"https://bedrock-runtime.{r}.amazonaws.com", where, "Amazon Bedrock")
+            base = _region_base(endpoint, lambda r: f"https://bedrock-runtime.{r}.amazonaws.com", endpoint_where, "Amazon Bedrock")
         elif self._kind == VERTEX:
             region = (endpoint or DEFAULT_VERTEX_REGION).strip()
             self._region = region if not region.startswith("https://") else DEFAULT_VERTEX_REGION
-            base = _region_base(endpoint, lambda r: f"https://{r}-aiplatform.googleapis.com", where, "Google Vertex AI",
+            base = _region_base(endpoint, lambda r: f"https://{r}-aiplatform.googleapis.com", endpoint_where, "Google Vertex AI",
                                 default=DEFAULT_VERTEX_REGION)
         elif self._kind == AZURE_OPENAI:
             base = (endpoint or "").rstrip("/")
             if not base:
-                raise ModelUnavailable(f"Azure OpenAI needs the resource URL in {where}.")
+                raise ModelUnavailable(f"Azure OpenAI needs the resource URL in {endpoint_where}.")
             if not api_version:
-                raise ModelUnavailable(f"Azure OpenAI needs an API version in {where}.")
+                raise ModelUnavailable("Azure OpenAI needs an API version. Set it up on the Settings page.")
         else:
+            if not endpoint and provider.strip().lower() not in OPENAI_LABELS:
+                raise ModelUnavailable(f"The model provider \"{provider}\" needs its address in {endpoint_where}.")
             base = (endpoint or DEFAULT_OPENAI_ENDPOINT).rstrip("/")
         needs_key = self._kind != OPENAI_COMPATIBLE or httpx.URL(base).host == "api.openai.com"
         if needs_key and not key:
