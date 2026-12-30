@@ -51,7 +51,7 @@ An alert from your monitoring tool opens an incident, or you open one by hand, a
 git clone https://github.com/codzz/HauntOps.git && cd HauntOps && ./scripts/quickstart.sh
 ```
 
-Then open http://127.0.0.1:3000 and click **Explore the demo**. On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/smoke-compose.ps1` instead of the script. [Step-by-step walkthrough](#try-it-in-five-minutes). To download ready-made images instead of building them, see [docs/images.md](docs/images.md).
+Then open http://127.0.0.1:3000 and click **Explore the demo**. On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/smoke-compose.ps1` instead of the script. [Step-by-step walkthrough](#try-it-in-five-minutes). To download ready-made images instead of building them, [install with Docker](#install-with-docker).
 
 If HauntOps is useful to you, a star helps other people find it. Questions and ideas are welcome in [Discussions](https://github.com/codzz/HauntOps/discussions), and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to help.
 
@@ -104,7 +104,47 @@ If the page says the sandbox is offline or cooling down, the free machine has re
 
 ## Try it in five minutes
 
-You need Docker Engine 28 or later with Compose v2: about 6 GB of disk and 4 GB of memory for Docker. You don't need an account, an API key or a model. The demo is fully offline.
+You need [Docker](https://docs.docker.com/get-started/get-docker/) (Engine 28 or later, with Compose 2.24 or later), about 7 GB of disk and 4 GB of memory for Docker. You don't need an account, an API key or a model. The demo is fully offline.
+
+### Install with Docker
+
+This downloads ready-made images (about 1.6 GB) and builds nothing. You don't need a copy of this repository. It creates a folder named `hauntops` with the Compose file and a `.env` with random secrets, then starts everything.
+
+Linux, macOS or Git Bash:
+
+```bash
+mkdir hauntops && cd hauntops
+curl -fLO https://github.com/codzz/HauntOps/releases/latest/download/docker-compose.yml
+(
+  set -C; umask 077
+  cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+HAUNTOPS_SETUP_TOKEN=$(openssl rand -hex 32)
+HAUNTOPS_ENCRYPTION_KEY=$(openssl rand -base64 32)
+EOF
+)
+docker compose up -d --wait
+```
+
+Windows (PowerShell):
+
+```powershell
+mkdir hauntops; cd hauntops
+Invoke-WebRequest -UseBasicParsing https://github.com/codzz/HauntOps/releases/latest/download/docker-compose.yml -OutFile docker-compose.yml
+$bytes = New-Object byte[] 88
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$hex = [BitConverter]::ToString($bytes, 0, 56).Replace("-", "").ToLower()
+@(
+  "POSTGRES_PASSWORD=" + $hex.Substring(0, 48)
+  "HAUNTOPS_SETUP_TOKEN=" + $hex.Substring(48)
+  "HAUNTOPS_ENCRYPTION_KEY=" + [Convert]::ToBase64String($bytes, 56, 32)
+) | Out-File .env -Encoding ascii -NoClobber
+docker compose up -d --wait
+```
+
+[docs/images.md](docs/images.md) covers settings, upgrades and removal.
+
+### Or build it from source
 
 ```bash
 git clone https://github.com/codzz/HauntOps.git
@@ -112,13 +152,17 @@ cd HauntOps
 ./scripts/quickstart.sh
 ```
 
-On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/smoke-compose.ps1` instead.
+On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/smoke-compose.ps1` instead of the script. It writes a `.env` with random secrets and builds the images, which takes a few minutes the first time.
 
-No Docker? Run it in GitHub Codespaces instead. It's free within your GitHub account's monthly allowance, and you can share the link while it runs ([docs/codespaces.md](docs/codespaces.md)):
+### Or use GitHub Codespaces
+
+No Docker? Run it in the browser instead. It's free within your GitHub account's monthly allowance, and you can share the link while it runs ([docs/codespaces.md](docs/codespaces.md)):
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/codzz/HauntOps?quickstart=1)
 
-The script writes a `.env` with random secrets, builds five containers and waits until they are healthy. The first build takes a few minutes. Then:
+### Run your first investigation
+
+When the start command returns, five containers are running and healthy. Then:
 
 1. Open **http://127.0.0.1:3000** and click **Explore the demo**. No password is needed.
 2. Open **Incidents**, then the incident **Checkout returns HTTP 500 after latest deploy (DEMO DATA)**.

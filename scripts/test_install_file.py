@@ -118,6 +118,12 @@ class InstallFile(unittest.TestCase):
     def test_documented_bash_command_creates_the_secrets(self):
         self.check_secrets(shutil.which("bash"), "-c", documented_command("bash"))
 
+    def test_the_readme_uses_the_same_commands(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for language in ("bash", "powershell"):
+            with self.subTest(language=language):
+                self.assertIn(documented_command(language) + "docker compose up -d --wait\n```", readme)
+
     def test_documented_powershell_command_creates_the_secrets(self):
         shells = [path for name in ("powershell", "pwsh") if (path := shutil.which(name))]
         if not shells:
