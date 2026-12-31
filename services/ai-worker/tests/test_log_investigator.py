@@ -54,7 +54,7 @@ def scenario() -> list[LogRow]:
     return sorted(rows, key=lambda r: r.logged_at)
 
 
-def run(rows: list[LogRow], **kwargs: Any):  # noqa: ANN201
+def run(rows: list[LogRow], **kwargs: Any):
     return investigate(rows, window_start=T0 - timedelta(hours=2), window_end=T0 + timedelta(hours=1),
                        project_id="p", project_has_logs=kwargs.pop("project_has_logs", True), truncated=kwargs.pop("truncated", False))
 

@@ -12,7 +12,16 @@ from typing import Any
 import httpx
 from pydantic import SecretStr
 
-from hauntops_worker.logsources.base import PulledRecord, PullResult, SourceUnavailable, client, level_of, parse_time, record_id, send
+from hauntops_worker.logsources.base import (
+    PulledRecord,
+    PullResult,
+    SourceUnavailable,
+    client,
+    level_of,
+    parse_time,
+    record_id,
+    send,
+)
 from hauntops_worker.logsources.query import kql_list, render
 
 NAME = "Azure Monitor"

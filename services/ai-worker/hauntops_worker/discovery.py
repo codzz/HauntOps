@@ -17,10 +17,16 @@ from typing import Any
 
 import psycopg
 
-from hauntops_worker.contracts.generated.discovery_result_schema import AnalysisSupportItem, DiscoveryResult
 from hauntops_worker.analyzers import ANALYZERS
+from hauntops_worker.contracts.generated.discovery_result_schema import AnalysisSupportItem, DiscoveryResult
 from hauntops_worker.languages import DETECTORS, Findings, RepoView, count_languages
-from hauntops_worker.repos import Credentials, IntegrationConfig, RepositoryAdapter, RepositoryUnavailable, open_repository
+from hauntops_worker.repos import (
+    Credentials,
+    IntegrationConfig,
+    RepositoryAdapter,
+    RepositoryUnavailable,
+    open_repository,
+)
 from hauntops_worker.safety import redact, truncate
 
 log = logging.getLogger("hauntops.discovery")
@@ -95,7 +101,7 @@ def discover(repo: RepositoryAdapter, branch: str) -> DiscoveryResult:
     for detector in DETECTORS:
         try:
             found = detector.detect(view)
-        except Exception as ex:  # noqa: BLE001 - one broken detector must not hide the others' results
+        except Exception as ex:  # one broken detector must not hide the others' results
             log.exception("Detector %s failed.", detector.name)
             merged.limitations.append(f"The {detector.name} detector failed ({type(ex).__name__}); its results are missing.")
             continue
@@ -149,7 +155,7 @@ def process_discovery(conn: psycopg.Connection[Any], record: ClaimedDiscovery, w
         result = discover(repo, record.default_branch)
     except RepositoryUnavailable as ex:
         return _fail(conn, record, worker_id, str(ex), retry=False)
-    except Exception as ex:  # noqa: BLE001
+    except Exception as ex:
         log.exception("Discovery %s failed.", record.id)
         return _fail(conn, record, worker_id, f"{type(ex).__name__}: {ex}", retry=True)
 

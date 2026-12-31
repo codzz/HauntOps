@@ -59,7 +59,7 @@ class FallbackProvider:
             except ModelUnavailable as ex:
                 attempts.append({"label": e.label, "error": str(ex)[:MAX_REASON]})
                 continue
-            except Exception as ex:  # noqa: BLE001 - an adapter bug in one model must not cancel the rest of the chain
+            except Exception as ex:  # an adapter bug in one model must not cancel the rest of the chain
                 log.exception("Model %r failed unexpectedly; trying the next one.", e.label)
                 attempts.append({"label": e.label, "error": f"Unexpected error ({type(ex).__name__})."})
                 continue

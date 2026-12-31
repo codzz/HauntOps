@@ -18,7 +18,15 @@ import httpx
 from pydantic import SecretStr
 
 from hauntops_worker.net.guard import OutboundRefused, check_url, guarded_transport
-from hauntops_worker.repos.archive import MAX_ARCHIVE_BYTES, TreeCache, file_tree, pack_tar, read_capped, texts, unpack_tar
+from hauntops_worker.repos.archive import (
+    MAX_ARCHIVE_BYTES,
+    TreeCache,
+    file_tree,
+    pack_tar,
+    read_capped,
+    texts,
+    unpack_tar,
+)
 from hauntops_worker.repos.base import CommitInfo, FileTree, RepositoryUnavailable, check_ref
 
 _REPO_URL = re.compile(r"^https://([A-Za-z0-9.:\[\]-]+)/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))/([A-Za-z0-9._-]{1,100}?)(?:\.git)?/?$")

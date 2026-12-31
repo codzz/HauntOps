@@ -7,7 +7,14 @@ from typing import Any
 
 import psycopg
 
-from tests.conftest import detection_rows, incidents_for, insert_logs, run_detection_until_idle, seed_detection, seed_project
+from tests.conftest import (
+    detection_rows,
+    incidents_for,
+    insert_logs,
+    run_detection_until_idle,
+    seed_detection,
+    seed_project,
+)
 
 
 def _burst(count: int = 50) -> list[dict[str, Any]]:

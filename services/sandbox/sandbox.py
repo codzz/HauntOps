@@ -31,15 +31,15 @@ import tempfile
 import threading
 import time
 import uuid
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path, PurePosixPath
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import deps  # noqa: E402
-import parsers  # noqa: E402
+import deps
+import parsers
 
 MAX_BODY_BYTES = 72 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
@@ -424,7 +424,7 @@ def run_process(argv: list[str], cwd: Path, env: dict[str, str], timeout: float)
     """Run one process in its own process group. Returns (exit code or None on timeout, timed out, output)."""
     try:
         proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, preexec_fn=_limits if os.name == "posix" else None)  # noqa: PLW1509
+                                stderr=subprocess.STDOUT, preexec_fn=_limits if os.name == "posix" else None)
     except OSError as ex:  # the tool is not installed in this image
         return 127, False, f"{argv[0]} could not be started ({type(ex).__name__})."
     head = bytearray()
@@ -700,13 +700,13 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         if self.path == "/health":
             self._send(200, {"status": "ok", "runners": available_runners()})
         else:
             self._send(404, {"error": "not found"})
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         if self.path != "/v1/runs":
             self._send(404, {"error": "not found"})
             return

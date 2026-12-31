@@ -64,7 +64,8 @@ class NodeDetector:
             bins = data.get("bin")
             for target in ([bins] if isinstance(bins, str) else list((bins or {}).values()) if isinstance(bins, dict) else []):
                 found.entry_points.append(detection(str(target), language, path, '"bin" field'))
-            scripts = data.get("scripts") if isinstance(data.get("scripts"), dict) else {}
+            raw_scripts = data.get("scripts")
+            scripts = raw_scripts if isinstance(raw_scripts, dict) else {}
             if "start" in scripts:
                 found.entry_points.append(detection(f"npm start: {str(scripts['start'])[:200]}", language, path, '"scripts.start"'))
         return found

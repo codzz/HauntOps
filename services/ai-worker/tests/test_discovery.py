@@ -17,6 +17,7 @@ from hauntops_worker.repos import LocalGitRepository, RepositoryUnavailable, ope
 
 from .conftest import CONTRACTS, FIXTURE_HEADS, REPO, one
 
+
 def names(items: list[Any]) -> set[str]:
     return {i.name for i in items}
 

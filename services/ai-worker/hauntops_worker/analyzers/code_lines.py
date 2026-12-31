@@ -41,7 +41,7 @@ def _python_lines(text: str) -> CodeLines:
         if isinstance(node, _DOCUMENTED) and ast.get_docstring(node, clean=False) is not None:
             doc = node.body[0]
             spans.append(((doc.lineno, doc.col_offset), (doc.end_lineno or doc.lineno, doc.end_col_offset or 0)))
-    starts = {start: end for start, end in spans}
+    starts = dict(spans)
     code: set[int] = set()
     prose: set[int] = set()
     indents: dict[int, int] = {}

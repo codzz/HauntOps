@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import posixpath
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from hauntops_worker.analyzers.python_ast import _module_name
@@ -77,7 +77,7 @@ def _find(tree: ast.Module, symbol: Symbol) -> list[ast.AST]:
         for child in ast.iter_child_nodes(node):
             declares = isinstance(child, (*_FUNCTIONS, ast.ClassDef))
             here = [*owners, child] if declares else owners
-            if declares and child.lineno == symbol.startLine and child.name == symbol.name:
+            if isinstance(child, (*_FUNCTIONS, ast.ClassDef)) and child.lineno == symbol.startLine and child.name == symbol.name:
                 return here
             if result := search(child, here):
                 return result
@@ -152,7 +152,7 @@ class _Resolver:
                 found[name].append(_Binding((name,), False))
         return {name: bindings[0] for name, bindings in found.items() if len(set(bindings)) == 1}
 
-    def _local_names(self, functions: list[ast.AST]) -> set[str]:
+    def _local_names(self, functions: Sequence[ast.AST]) -> set[str]:
         """Names the functions around the code bind themselves. They hide module names, except for their own imports."""
         names: set[str] = set()
         shared: set[str] = set()
@@ -246,7 +246,9 @@ class _Resolver:
                 continue
             types = self._local_types(statement)
             for node in ast.walk(statement):
-                for target in node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []:
+                if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+                    continue
+                for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
                     chain = _chain(target)
                     if len(chain) == 2 and chain[0] == "self":
                         found[chain[1]].add(self._value_type(node, types))

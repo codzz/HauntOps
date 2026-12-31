@@ -1,0 +1,26 @@
+name: Python vulnerabilities
+
+# Checks the worker's locked packages against the published advisories. It is a workflow of its own, and not a required
+# check, because a new advisory can appear on any day and must not stop an unrelated pull request.
+on:
+  pull_request:
+    paths: [services/ai-worker/uv.lock, .github/workflows/python-audit.yml]
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Known vulnerabilities in Python packages
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ai-worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv export --locked --all-groups --no-emit-project --quiet --output-file "$RUNNER_TEMP/requirements.txt"
+      - run: uvx pip-audit@2.10.1 --disable-pip --require-hashes --requirement "$RUNNER_TEMP/requirements.txt"

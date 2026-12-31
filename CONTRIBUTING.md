@@ -18,6 +18,12 @@ cd services/ai-worker && uv run pytest
 cd apps/web && npm run lint && npm run e2e
 ```
 
+For a change to Python code, also run the style and type checks. `--fix` repairs most style findings:
+
+```
+cd services/ai-worker && uv run ruff check ../.. && uv run mypy
+```
+
 The API and worker integration tests use Testcontainers, so they need Docker. The browser tests need the demo stack running.
 
 ## Pull requests

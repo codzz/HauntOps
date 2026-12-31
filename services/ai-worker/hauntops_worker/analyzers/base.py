@@ -16,7 +16,11 @@ class Analyzer(Protocol):
     language: str
     name: str
     version: str
-    extensions: tuple[str, ...]
+
+    @property
+    def extensions(self) -> tuple[str, ...]:
+        """File name endings, read-only so a class can declare a fixed set."""
+        ...
 
     def symbols(self, path: str, text: str) -> list[Symbol]:
         """Declarations in one file. Raises on input the parser cannot handle; the caller records a limitation."""

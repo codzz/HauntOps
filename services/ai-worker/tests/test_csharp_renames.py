@@ -123,7 +123,7 @@ def test_renamed_locals_are_the_same_code(before: str, after: str) -> None:
     ('int a = p; Log($"{a}"); return a;', 'int x = p; Log($"{x}"); return x;'),
     ('int a = p; Log($"""{a}"""); return a;', 'int x = p; Log($"""{x}"""); return x;'),
     # Names with a meaning of their own, or written in more than one way.
-    *[(f"int a = p; return a;", f"int {name} = p; return {name};") for name in ("_", "var", "dynamic", "await", "nameof", "field", "@a", "@int", "@x")],
+    *[("int a = p; return a;", f"int {name} = p; return {name};") for name in ("_", "var", "dynamic", "await", "nameof", "field", "@a", "@int", "@x")],
     ("int \u00e9 = p; return \u00e9;", "int e\u0301 = p; return e\u0301;"),
     # Which declaration counts depends on the build.
     ("\n#if DEBUG\n int a = p;\n#endif\n return a;", "\n#if DEBUG\n int x = p;\n#endif\n return x;"),

@@ -68,12 +68,12 @@ def protect(key: bytes, plaintext: str, associated_data: str, nonce: bytes | Non
     return _PREFIX + base64.b64encode(n + AESGCM(key).encrypt(n, plaintext.encode("utf-8"), associated_data.encode("utf-8"))).decode()
 
 
-def credentials_for(conn: psycopg.Connection[Any], project_id: uuid.UUID, key: bytes | None):  # noqa: ANN201
+def credentials_for(conn: psycopg.Connection[Any], project_id: uuid.UUID, key: bytes | None):
     """A credentials callback for repository adapters, scoped to one project."""
     return lambda kind: integration_secret(conn, project_id, kind, key)[0]
 
 
-def config_for(conn: psycopg.Connection[Any], project_id: uuid.UUID):  # noqa: ANN201
+def config_for(conn: psycopg.Connection[Any], project_id: uuid.UUID):
     """The non-secret settings of a project's integrations, by kind ({} when there is none). Nothing is decrypted."""
     def read(kind: str) -> dict[str, Any]:
         with conn.transaction(), conn.cursor() as cur:

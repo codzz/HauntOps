@@ -181,8 +181,8 @@ def test_open_deployment_sources_uses_the_repository_hosts_token_and_jenkins_set
     assert notes == []
     assert sorted(s.name for s in sources) == ["github-actions", "jenkins"]
     actions = next(s for s in sources if s.name == "github-actions")
-    assert actions._token is not None and actions._token.get_secret_value() == "ghp_test_token"  # noqa: SLF001
-    assert actions._pipelines == ["Deploy"]  # noqa: SLF001
+    assert actions._token is not None and actions._token.get_secret_value() == "ghp_test_token"
+    assert actions._pipelines == ["Deploy"]
 
     sources, notes = open_deployment_sources(conn, ids["project"], None, False, "https://api.github.com")  # type: ignore[arg-type]
     assert [s.name for s in sources] == []

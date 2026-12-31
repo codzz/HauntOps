@@ -9,8 +9,18 @@ from typing import Any
 import httpx
 from pydantic import SecretStr
 
-from hauntops_worker.logsources.base import (PulledRecord, PullResult, SourceUnavailable, as_dict, as_list, auth_headers, client, level_of,
-                                              record_id, send)
+from hauntops_worker.logsources.base import (
+    PulledRecord,
+    PullResult,
+    SourceUnavailable,
+    as_dict,
+    as_list,
+    auth_headers,
+    client,
+    level_of,
+    record_id,
+    send,
+)
 from hauntops_worker.logsources.query import regex_alternation, render
 
 NAME = "Loki"
