@@ -1,0 +1,24 @@
+# Style and bug checks for the project's own Python. Run: cd services/ai-worker && uv run ruff check ../..
+target-version = "py312"
+line-length = 120
+src = ["services/ai-worker", "services/sandbox", "benchmark", "scripts"]
+extend-exclude = [
+    "benchmark/scenarios",                               # sample repositories with deliberate bugs
+    "demo/inventory-service/history",                    # the demo's sample repository
+    "services/ai-worker/hauntops_worker/contracts/generated",  # written by scripts/generate-contracts.ps1
+]
+
+[lint]
+select = [
+    "E", "W", "F",  # pycodestyle and Pyflakes
+    "I",            # import order
+    "B",            # likely bugs
+    "UP",           # outdated syntax
+    "C4",           # simpler comprehensions
+    "BLE",          # catching every exception
+    "S104", "S301", "S314",  # binding to all addresses, unpickling, unsafe XML
+    "RUF100",       # noqa comments that no longer do anything
+]
+ignore = [
+    "E501",  # long lines are allowed
+]

@@ -74,7 +74,10 @@ def redact(text: str) -> str:
     for kind, pattern in _PATTERNS:
         if kind in ("url-credentials", "basic-auth"):
             suffix = "@" if kind == "url-credentials" else ""
-            result = pattern.sub(lambda m, k=kind, sfx=suffix: f"{m.group(1)}[REDACTED:{k}]{sfx}", result)
+            def mask(m: re.Match[str], k: str = kind, sfx: str = suffix) -> str:
+                return f"{m.group(1)}[REDACTED:{k}]{sfx}"
+
+            result = pattern.sub(mask, result)
         else:
             result = pattern.sub(f"[REDACTED:{kind}]", result)
     return _redact_assignments(result)

@@ -6,7 +6,7 @@ import pytest
 
 from hauntops_worker.net.guard import OutboundRefused, check_url, is_private
 
-PRIVATE = ["127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "0.0.0.0", "::1", "fc00::1", "fe80::1",
+PRIVATE = ["127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "0.0.0.0", "::1", "fc00::1", "fe80::1",  # noqa: S104
            "::ffff:10.0.0.1"]
 
 
@@ -112,5 +112,5 @@ def test_self_hosted_adapters_use_the_guarded_transport() -> None:
     from hauntops_worker.repos.github import GitHubRepository
     from hauntops_worker.repos.gitlab import GitLabRepository
 
-    assert isinstance(GitLabRepository("https://8.8.8.8/g/p", None)._client._transport, GuardedTransport)  # noqa: SLF001
-    assert isinstance(GitHubRepository("https://8.8.8.8/o/r", None)._client._transport, GuardedTransport)  # noqa: SLF001
+    assert isinstance(GitLabRepository("https://8.8.8.8/g/p", None)._client._transport, GuardedTransport)
+    assert isinstance(GitHubRepository("https://8.8.8.8/o/r", None)._client._transport, GuardedTransport)

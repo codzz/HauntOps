@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import sandbox  # noqa: E402
+import sandbox
 
 
 def test_the_sweep_finishes_when_the_system_refuses_to_signal(monkeypatch: pytest.MonkeyPatch,

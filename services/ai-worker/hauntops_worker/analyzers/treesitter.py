@@ -249,7 +249,7 @@ def _java_symbol(raw: str) -> tuple[str, list[str]]:
     """Normalised symbol and the package parts: com.shop.Orders$Line.lambda$total$0 -> com.shop.Orders.Line.total."""
     owner, method = raw.rsplit(".", 1)
     parts = owner.split(".")
-    package = [p for p in parts[:-1]]
+    package = list(parts[:-1])
     classes = [c for c in parts[-1].split("$") if c and not c.isdigit()]
     if method.startswith("lambda$"):
         method = method.split("$")[1] if method.count("$") >= 2 else method

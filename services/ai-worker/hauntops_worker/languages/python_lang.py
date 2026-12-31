@@ -60,7 +60,8 @@ class PythonDetector:
             except tomllib.TOMLDecodeError:
                 found.limitations.append(f"{path} is not valid TOML, so its dependencies are unknown.")
                 continue
-            project = data.get("project") if isinstance(data.get("project"), dict) else {}
+            raw_project = data.get("project")
+            project = raw_project if isinstance(raw_project, dict) else {}
             name = str(project.get("name") or PurePosixPath(parent_dir(path) or ".").name or "root")
 
             backend = str((data.get("build-system") or {}).get("build-backend") or "")

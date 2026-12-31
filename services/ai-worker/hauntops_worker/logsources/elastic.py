@@ -8,8 +8,18 @@ from typing import Any
 import httpx
 from pydantic import SecretStr
 
-from hauntops_worker.logsources.base import (PulledRecord, PullResult, SourceUnavailable, as_dict, auth_headers, client, level_of, parse_time,
-                                              record_id, send)
+from hauntops_worker.logsources.base import (
+    PulledRecord,
+    PullResult,
+    SourceUnavailable,
+    as_dict,
+    auth_headers,
+    client,
+    level_of,
+    parse_time,
+    record_id,
+    send,
+)
 
 NAME = "Elastic"
 DEFAULT_FIELDS = {"timestamp": "@timestamp", "message": "message", "level": "log.level", "service": "service.name", "requestId": "trace.id"}
@@ -45,8 +55,7 @@ class ElasticSource:
         skipped = 0
         for hit in hits:
             source = hit.get("_source") if isinstance(hit, dict) else None
-            at = parse_time(_field(source, f["timestamp"])) if isinstance(source, dict) else None
-            if at is None:
+            if not isinstance(source, dict) or (at := parse_time(_field(source, f["timestamp"]))) is None:
                 skipped += 1
                 continue
             request_id = _field(source, f["requestId"]) if f.get("requestId") else None

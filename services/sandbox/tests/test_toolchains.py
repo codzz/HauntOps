@@ -18,9 +18,10 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import sandbox  # noqa: E402
-import parsers  # noqa: E402
-from image import in_image  # noqa: E402
+from image import in_image
+
+import parsers
+import sandbox
 
 
 def make_ctx(tmp_path: Path, files: dict[str, str], target: str = "") -> sandbox.Context:

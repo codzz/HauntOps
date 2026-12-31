@@ -38,7 +38,7 @@ def check_url(url: str, allow_private: bool) -> None:
         return
     host = parts.hostname
     try:
-        addresses = [host] if _is_literal(host) else sorted({info[4][0] for info in socket.getaddrinfo(host, parts.port or 443)})
+        addresses = [host] if _is_literal(host) else sorted({str(info[4][0]) for info in socket.getaddrinfo(host, parts.port or 443)})
     except socket.gaierror:
         raise OutboundRefused(f"The host {host} could not be resolved.") from None
     if not addresses:
@@ -105,7 +105,7 @@ class GuardedTransport(httpx.HTTPTransport):
 
     def __init__(self, allow_private: bool, resolve: Resolver | None = None) -> None:
         super().__init__()
-        self._pool._network_backend = _GuardedBackend(allow_private, resolve or _resolve)  # noqa: SLF001
+        self._pool._network_backend = _GuardedBackend(allow_private, resolve or _resolve)
 
 
 def guarded_transport(allow_private: bool, resolve: Resolver | None = None) -> GuardedTransport:

@@ -36,8 +36,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
+      # Style checks cover all of the project's own Python (ruff.toml), type checks cover the worker.
+      - run: uv run --locked ruff check --output-format github ../..
+      - run: uv run --locked mypy
       # Testcontainers starts PostgreSQL in Docker and applies database/schema.sql.
-      - run: uv run pytest -q
+      - run: uv run --locked pytest -q --cov --cov-report=term --cov-fail-under=85
 
   sandbox:
     name: Sandbox tests

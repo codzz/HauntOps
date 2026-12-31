@@ -286,7 +286,7 @@ class _Resolver:
         return names, node
 
     def _this_keys(self, members: list[str]) -> set[Key]:
-        if not members:
+        if not members or self._class is None:
             return set()
         owner = text_of(self._class.child_by_field_name("name"))
         own = prefixes(self._path, [owner, *members]) - {(self._path, owner)}

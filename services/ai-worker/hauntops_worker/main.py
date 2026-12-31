@@ -96,7 +96,7 @@ class Heartbeat:
                         self.lost.set()
                         return
                     touch(self._settings.health_file)  # a long job is still a healthy worker
-                except Exception:  # noqa: BLE001
+                except Exception:
                     log.exception("Lease renewal failed for %s.", self._work)
 
 
@@ -233,7 +233,7 @@ def run(settings: Settings, stop: threading.Event) -> None:
                     with job_heartbeat(settings, job):
                         outcome = process_job(conn, job, provider, settings)
                     log.info("Job %s finished: %s.", job.id, outcome)
-        except Exception:  # noqa: BLE001 - database outages: wait and reconnect
+        except Exception:  # database outages: wait and reconnect
             log.exception("Worker loop error; reconnecting in 5 seconds.")
             stop.wait(5)
 

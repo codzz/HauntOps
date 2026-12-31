@@ -34,7 +34,7 @@ import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Final, Literal
 
 import psycopg
 from psycopg import errors as pg_errors
@@ -60,7 +60,7 @@ from hauntops_worker.safety import redact, truncate
 
 log = logging.getLogger("hauntops.detection")
 
-SOURCE = "auto:logs"
+SOURCE: Final = "auto:logs"
 PATTERN_LIMIT = 300
 TITLE_LIMIT = 300
 EXCERPT_LIMIT = 300

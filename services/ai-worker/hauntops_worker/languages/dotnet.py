@@ -55,7 +55,7 @@ class DotnetDetector:
                 found.limitations.append(f"{path} could not be read (too large or not UTF-8), so its frameworks are unknown.")
                 continue
             try:
-                root = ET.fromstring(text)
+                root = ET.fromstring(text)  # noqa: S314 - size-capped, and expat refuses entity expansion (see above)
             except ET.ParseError:
                 found.limitations.append(f"{path} is not valid XML, so its frameworks are unknown.")
                 continue

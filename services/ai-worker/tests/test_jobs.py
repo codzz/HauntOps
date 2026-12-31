@@ -6,7 +6,15 @@ from typing import Any
 import psycopg
 from psycopg.rows import dict_row
 
-from hauntops_worker.jobs import ClaimedJob, backoff_seconds, claim_next, dead_letter_exhausted, mark_succeeded, record_failure, renew_lease
+from hauntops_worker.jobs import (
+    ClaimedJob,
+    backoff_seconds,
+    claim_next,
+    dead_letter_exhausted,
+    mark_succeeded,
+    record_failure,
+    renew_lease,
+)
 from tests.conftest import events, one, seed_job
 
 

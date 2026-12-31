@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The worker no longer contains `orjson`,** a JSON library with four published vulnerabilities and no fixed version. Only an optional tracing library that HauntOps does not turn on used it, and that library's new version uses a maintained replacement.
+
 ## 0.8.3 (2026-12-30)
 
 - **Security: a model's API key could be sent to the wrong provider.** This could happen in two ways, and both are fixed. **If either applies to you, replace that key at its provider.**

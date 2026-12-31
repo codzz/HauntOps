@@ -75,7 +75,7 @@ def test_request_key_is_stable_and_input_sensitive() -> None:
     assert request_key(a) != request_key(c)
 
 
-def test_replay_without_recordings_never_invents_output(tmp_path) -> None:  # noqa: ANN001
+def test_replay_without_recordings_never_invents_output(tmp_path) -> None:
     provider = ReplayProvider(tmp_path)
     with pytest.raises(ModelUnavailable, match="never calls a model"):
         provider.complete(ModelRequest(agent="triage", system="s", user="u", output_schema={}, max_output_tokens=10))

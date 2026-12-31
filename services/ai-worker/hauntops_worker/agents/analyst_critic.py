@@ -239,6 +239,7 @@ def analyse(
     cited_logs = {log.id for m in mappings for log in logs_for(m)}
 
     # Analyst 1: commits that changed code named by the stack frames.
+    d: Draft | None
     for c in candidates:
         touched = set(c.metadata.get("touchesSuspects") or [])
         if not touched:

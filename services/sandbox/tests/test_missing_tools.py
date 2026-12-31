@@ -8,9 +8,10 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import sandbox  # noqa: E402
-from image import IMAGE, RUNNERS_OF  # noqa: E402
-from test_sandbox import PROJECT, archive, request  # noqa: E402
+from image import IMAGE, RUNNERS_OF
+from test_sandbox import PROJECT, archive, request
+
+import sandbox
 
 LIGHT_TOOLS = {"dotnet"}  # Python runs this server, so it is always there
 

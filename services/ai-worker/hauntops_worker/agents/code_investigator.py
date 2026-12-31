@@ -20,7 +20,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from hauntops_worker.agents.commit_facts import CommitChange, called_by_suspects, called_summary, commits_without_code_effect
+from hauntops_worker.agents.commit_facts import (
+    CommitChange,
+    called_by_suspects,
+    called_summary,
+    commits_without_code_effect,
+)
 from hauntops_worker.analyzers import ANALYZERS, build_index, extract_frames
 from hauntops_worker.analyzers.diffs import added_files, edits
 from hauntops_worker.contracts.generated.code_analysis_schema import FrameMatch, MatchedBy, StackFrame, Symbol
@@ -122,13 +127,13 @@ def investigate(
     for source in logs:
         for message in source.messages:
             for f in extract_frames(message, MAX_FRAMES):
-                key = (f.language, f.path, f.line, f.symbol)
-                if key not in cited_by:
+                frame_key = (f.language, f.path, f.line, f.symbol)
+                if frame_key not in cited_by:
                     if len(frames) >= MAX_FRAMES:
                         continue
                     frames.append(f)
-                    cited_by[key] = set()
-                cited_by[key].add(source.evidence_id)
+                    cited_by[frame_key] = set()
+                cited_by[frame_key].add(source.evidence_id)
     if not logs:
         missing.append("No log evidence in this investigation, so there are no stack frames to map to code.")
     elif not frames:
@@ -258,7 +263,7 @@ def investigate(
         source_excerpt = "\n".join(f"{n:>5}  {lines[n - 1]}" for n in range(sym.startLine, min(last, len(lines)) + 1))
         if sym.endLine > last:
             source_excerpt += f"\n      … {sym.endLine - last} more lines"
-        source = EvidenceDraft(
+        source_file = EvidenceDraft(
             type="SourceFile", provider=AGENT_NAME,
             title=truncate(f"Source of {sym.qualifiedName} at {head[:10]}", 300),
             summary=truncate(f"{sym.kind.value} {sym.qualifiedName} in {sym.path}, lines {sym.startLine}-{sym.endLine}.", 2000),
@@ -267,7 +272,7 @@ def investigate(
             excerpt=truncate(redact(source_excerpt), MAX_EXCERPT_CHARS) if source_excerpt else None,
             metadata={"symbol": sym.model_dump(mode="json"), "commit": head, "changedBy": changed_by[key]},
         )
-        symbol_drafts += [mapping, source]
+        symbol_drafts += [mapping, source_file]
         suspect_items.append({"qualifiedName": sym.qualifiedName, "path": sym.path, "startLine": sym.startLine,
                               "endLine": sym.endLine, "language": sym.language, "matchedBy": matched_by.value,
                               "changedBy": changed_by[key], "evidenceId": mapping.id})

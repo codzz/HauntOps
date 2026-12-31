@@ -15,6 +15,7 @@ from functools import cached_property
 from hauntops_worker.analyzers.code_lines import CodeLines
 from hauntops_worker.analyzers.diffs import Edit
 from hauntops_worker.contracts.generated.code_analysis_schema import Symbol
+
 # What identifies a declaration: the file and the name inside it for Python and TypeScript, whose names belong to files,
 # and "" with the full name for C#, whose names belong to namespaces.
 Key = tuple[str, str]

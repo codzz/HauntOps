@@ -102,8 +102,8 @@ def test_github_enterprise_uses_its_api_base_and_same_host_downloads(repos_root:
 def test_github_enterprise_api_base_comes_from_the_integration_settings() -> None:
     repo = open_repository("GitHubEnterprise", "https://8.8.8.8/acme/shop", None, no_credentials,
                            integration_config=lambda kind: {"apiBase": "https://8.8.4.4/custom/api"} if kind == "GitHub" else {})
-    assert repo._api == "https://8.8.4.4/custom/api"  # noqa: SLF001
-    assert open_repository("GitHubEnterprise", "https://8.8.8.8/acme/shop", None, no_credentials)._api == "https://8.8.8.8/api/v3"  # noqa: SLF001
+    assert repo._api == "https://8.8.4.4/custom/api"
+    assert open_repository("GitHubEnterprise", "https://8.8.8.8/acme/shop", None, no_credentials)._api == "https://8.8.8.8/api/v3"
 
 
 def add_gitlab_integration(conn: psycopg.Connection[Any], project_id: uuid.UUID, key: bytes) -> None:

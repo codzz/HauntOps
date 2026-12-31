@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import base64
 import json
-from typing import Any
 
 import httpx
 import pytest
@@ -15,8 +14,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from pydantic import SecretStr
 
-from hauntops_worker.models import LiveProvider, ModelRequest, ModelUnavailable
-from hauntops_worker.models import google
+from hauntops_worker.models import LiveProvider, ModelRequest, ModelUnavailable, google
 
 REQUEST = ModelRequest(agent="triage", system="sys", user="usr", output_schema={}, max_output_tokens=100)
 

@@ -18,7 +18,15 @@ import httpx
 from pydantic import SecretStr
 
 from hauntops_worker.net.guard import OutboundRefused, check_url, guarded_transport
-from hauntops_worker.repos.archive import MAX_ARCHIVE_BYTES, TreeCache, file_tree, pack_tar, read_capped, texts, unpack_tar
+from hauntops_worker.repos.archive import (
+    MAX_ARCHIVE_BYTES,
+    TreeCache,
+    file_tree,
+    pack_tar,
+    read_capped,
+    texts,
+    unpack_tar,
+)
 from hauntops_worker.repos.base import CommitInfo, FileTree, RepositoryUnavailable, check_ref
 
 _SEGMENT = re.compile(r"^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,254}$")

@@ -17,8 +17,9 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import sandbox  # noqa: E402
-from test_sandbox import archive, request  # noqa: E402
+from test_sandbox import archive, request
+
+import sandbox
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux" or not sandbox.CLEANUP, reason="needs the sandbox image (SANDBOX_CLEANUP=1)")
 

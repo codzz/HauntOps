@@ -42,7 +42,8 @@ def parse_account(text: str) -> dict[str, str]:
     missing = [f for f in ("project_id", "client_email", "private_key") if not isinstance(data.get(f), str) or not data.get(f)]
     if missing:
         raise ModelUnavailable(f"The Vertex AI service account key has no {', '.join(missing)}.")
-    token_uri = data.get("token_uri") if isinstance(data.get("token_uri"), str) else DEFAULT_TOKEN_URI
+    raw_uri = data.get("token_uri")
+    token_uri = raw_uri if isinstance(raw_uri, str) else DEFAULT_TOKEN_URI
     if not _is_https_url(token_uri):
         raise ModelUnavailable("The Vertex AI service account key's token_uri must be an https address.")
     return {"project_id": data["project_id"], "client_email": data["client_email"], "private_key": data["private_key"],

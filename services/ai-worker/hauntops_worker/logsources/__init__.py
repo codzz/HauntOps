@@ -16,7 +16,9 @@ from hauntops_worker.secrets import SecretUnavailable, unprotect
 
 __all__ = ["LogPuller", "PullResult", "PulledRecord", "SourceUnavailable", "open_log_pullers"]
 
-_ADAPTERS = {"Loki": LokiSource, "Elastic": ElasticSource, "AzureMonitor": AzureMonitorSource}
+_ADAPTERS: dict[str, type[LokiSource] | type[ElasticSource] | type[AzureMonitorSource]] = {
+    "Loki": LokiSource, "Elastic": ElasticSource, "AzureMonitor": AzureMonitorSource,
+}
 LABELS = {"Loki": "Loki", "Elastic": "Elastic", "AzureMonitor": "Azure Monitor"}
 
 

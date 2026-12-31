@@ -20,7 +20,15 @@ from urllib.parse import quote, unquote, urlsplit
 import httpx
 from pydantic import SecretStr
 
-from hauntops_worker.repos.archive import MAX_ARCHIVE_BYTES, TreeCache, file_tree, pack_tar, read_capped, texts, unpack_zip
+from hauntops_worker.repos.archive import (
+    MAX_ARCHIVE_BYTES,
+    TreeCache,
+    file_tree,
+    pack_tar,
+    read_capped,
+    texts,
+    unpack_zip,
+)
 from hauntops_worker.repos.base import CommitInfo, FileTree, RepositoryUnavailable, check_ref
 
 _TIMEOUT = httpx.Timeout(30.0, connect=10.0)
@@ -169,8 +177,9 @@ class AzureDevOpsRepository:
         result: list[CommitInfo] = []
         for item in self._commit_list(sha, "commit", max(1, min(limit, 100)), since, until)[:limit]:
             commit_id = str(item["commitId"])
-            author = item.get("author", {}) if isinstance(item.get("author"), dict) else {}
-            committer = item.get("committer", {}) if isinstance(item.get("committer"), dict) else {}
+            raw_author, raw_committer = item.get("author"), item.get("committer")
+            author = raw_author if isinstance(raw_author, dict) else {}
+            committer = raw_committer if isinstance(raw_committer, dict) else {}
             comment = str(item.get("comment", ""))
             result.append(CommitInfo(
                 sha=commit_id, parents=self._parents(commit_id), author_name=str(author.get("name", "")),

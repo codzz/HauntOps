@@ -21,36 +21,42 @@ from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ValidationError
 
-from hauntops_worker.agents.analyst_critic import AGENT_NAME as ANALYST, Draft, EvidenceRow, PriorErrors
-from hauntops_worker.agents.analyst_critic import analyse
-from hauntops_worker.agents.code_investigator import AGENT_NAME as CODE, LogSource
+from hauntops_worker.agents.analyst_critic import AGENT_NAME as ANALYST
+from hauntops_worker.agents.analyst_critic import Draft, EvidenceRow, PriorErrors, analyse
+from hauntops_worker.agents.code_investigator import AGENT_NAME as CODE
+from hauntops_worker.agents.code_investigator import LogSource
 from hauntops_worker.agents.code_investigator import investigate as investigate_code
-from hauntops_worker.agents.report import AGENT_NAME as REPORT, IncidentInfo, SimilarIncident
-from hauntops_worker.agents.report import build as build_report
-from hauntops_worker.agents.test_runner import AGENT_NAME as TESTS, RunRecord
-from hauntops_worker.agents.test_runner import investigate as run_tests
-from hauntops_worker.agents.log_investigator import AGENT_NAME as LOGS, MAX_RECORDS as MAX_LOG_RECORDS, LogRow, fingerprint
-from hauntops_worker.agents.log_investigator import investigate as investigate_logs
 from hauntops_worker.agents.deployment_investigator import AGENT_NAME as DEPLOYMENTS
 from hauntops_worker.agents.deployment_investigator import investigate as investigate_deployments
+from hauntops_worker.agents.log_investigator import AGENT_NAME as LOGS
+from hauntops_worker.agents.log_investigator import MAX_RECORDS as MAX_LOG_RECORDS
+from hauntops_worker.agents.log_investigator import LogRow, fingerprint
+from hauntops_worker.agents.log_investigator import investigate as investigate_logs
 from hauntops_worker.agents.metrics_investigator import AGENT_NAME as METRICS
 from hauntops_worker.agents.metrics_investigator import investigate as investigate_metrics
-from hauntops_worker.agents.triage import AGENT_NAME as TRIAGE, TriageInput, run_triage
+from hauntops_worker.agents.report import AGENT_NAME as REPORT
+from hauntops_worker.agents.report import IncidentInfo, SimilarIncident
+from hauntops_worker.agents.report import build as build_report
+from hauntops_worker.agents.test_runner import AGENT_NAME as TESTS
+from hauntops_worker.agents.test_runner import RunRecord
+from hauntops_worker.agents.test_runner import investigate as run_tests
+from hauntops_worker.agents.triage import AGENT_NAME as TRIAGE
+from hauntops_worker.agents.triage import TriageInput, run_triage
 from hauntops_worker.config import Settings
 from hauntops_worker.contracts.generated.investigation_job_payload_schema import InvestigationJobPayload
 from hauntops_worker.db import Origin, append_event
+from hauntops_worker.deployments import open_deployment_sources
 from hauntops_worker.evidence import EvidenceDraft, insert_evidence
 from hauntops_worker.jobs import ClaimedJob, mark_succeeded, record_failure
 from hauntops_worker.logsources import LogPuller, SourceUnavailable, open_log_pullers
 from hauntops_worker.logsources.base import clean, record_id
-from hauntops_worker.deployments import open_deployment_sources
 from hauntops_worker.metrics.prometheus import open_prometheus
 from hauntops_worker.models import ModelProvider, ModelRequest, ModelResult
 from hauntops_worker.models.stored import mode_of
 from hauntops_worker.repos import open_repository
+from hauntops_worker.safety import redact, truncate
 from hauntops_worker.sandbox_client import SandboxClient
 from hauntops_worker.secrets import config_for, credentials_for, load_key
-from hauntops_worker.safety import redact, truncate
 
 # Stages from the investigation plan that this worker version does not run yet. Reported, not hidden.
 NOT_YET_AVAILABLE: list[str] = []
@@ -489,7 +495,7 @@ def write_usage(cur: psycopg.Cursor[Any], ctx: Context, agent: str, calls: list[
              r.profile_name[:100] if r.profile_name else None, r.input_tokens, r.output_tokens, r.cost))
 
 
-def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProvider, settings: Settings):  # noqa: ANN201
+def build_graph(ctx: Context, conn: psycopg.Connection[Any], provider: ModelProvider, settings: Settings):
     key = load_key(settings.encryption_key.get_secret_value() if settings.encryption_key else None)
 
     def triage_node(state: GraphState) -> dict[str, Any]:

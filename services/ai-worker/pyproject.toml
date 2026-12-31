@@ -30,9 +30,27 @@ module-root = ""
 [dependency-groups]
 dev = [
     "jsonschema>=4.23",
+    "mypy>=2.5",
     "pytest>=8",
+    "pytest-cov>=7",
+    "ruff>=0.17",
     "testcontainers[postgres]>=4.10",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.mypy]
+packages = ["hauntops_worker"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+
+[tool.coverage.run]
+source = ["hauntops_worker"]
+branch = true
+omit = ["hauntops_worker/contracts/generated/*"]
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true

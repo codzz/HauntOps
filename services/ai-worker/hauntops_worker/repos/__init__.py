@@ -8,6 +8,7 @@ from typing import Any
 
 from pydantic import SecretStr
 
+from hauntops_worker.repos.azure_devops import AzureDevOpsRepository
 from hauntops_worker.repos.base import (
     CommitInfo,
     FileEntry,
@@ -17,7 +18,6 @@ from hauntops_worker.repos.base import (
     check_path,
     check_ref,
 )
-from hauntops_worker.repos.azure_devops import AzureDevOpsRepository
 from hauntops_worker.repos.github import GitHubRepository
 from hauntops_worker.repos.gitlab import GitLabRepository, parse_gitlab_url
 from hauntops_worker.repos.local_git import LocalGitRepository
